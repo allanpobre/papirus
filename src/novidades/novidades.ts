@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-07a',
+    when: '7 de dezembro',
+    title: 'A verdade da ficha, e a aba Trajetória',
+    items: [
+      'Ao editar uma ficha, abaixo da descrição, o campo “A verdade” guarda o que só você sabe. Você escolhe a cena em que o leitor descobre e, se quiser, escreve o que se conta até lá.',
+      'Até a cena, a verdade fica escondida na wiki com limite, no modo leitor e no link de leitura; depois dela, aparece (e o que se contava some). Por baixo é o mesmo “Esconder do leitor até…” de antes, então o que você já marcou continua valendo.',
+      'A aba “Diário” da ficha agora se chama “Trajetória”: ela só junta as versões, a linha do tempo e “Aparece em”.',
+    ],
+  },
+  {
     id: '2026-12-06a',
     when: '6 de dezembro',
     title: 'Telas mais limpas, retratos por tipo e quadros mais bonitos',

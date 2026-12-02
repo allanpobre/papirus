@@ -15771,3 +15771,23 @@ button.presence-dot::before { content: ''; position: absolute; inset: -9px; }
 .ftree-node {
   overflow: hidden;
 }
+
+/* "A verdade" na ficha: o que só o autor sabe até a cena em que o leitor descobre. */
+.truth-field {
+  margin: 0.6rem 0 0.2rem;
+  padding: 0.6rem 0.8rem 0.8rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+  display: grid;
+  gap: 0.5rem;
+}
+.truth-field legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0 0.35rem;
+  font-weight: 650;
+}
+.truth-field p {
+  margin: 0;
+}
