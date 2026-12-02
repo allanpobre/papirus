@@ -32,7 +32,7 @@ import { LanguageEditor } from './LanguageEditor'
 import { CultureWorkshop } from './CultureWorkshop'
 import { PantheonPanel } from './PantheonPanel'
 import { PowerPanel } from './PowerPanel'
-import { SecretTextarea } from '../ui/SecretText'
+import { DescriptionFields } from './DescriptionFields'
 import { readerBook } from '../logic/reader'
 import { TreeSection } from './TreeSection'
 import { fold } from '../logic/text'
@@ -519,7 +519,7 @@ export function EntityReader({ entity: base, order, modeSwitch, onEdit }: { enti
           </>
         )
       case 'texto':
-        return <Field label="Descrição" wide>{(id) => <SecretTextarea id={id} value={base.description} placeholder="Escreva livremente." onChange={(v) => setBase({ description: v })} />}</Field>
+        return <DescriptionFields value={base.description} onChange={(v) => setBase({ description: v })} />
       case 'arvore':
         return <PowerTreeEditor entity={base} />
       case 'poderes':

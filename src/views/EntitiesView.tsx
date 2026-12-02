@@ -59,7 +59,7 @@ import { CanonBadge, CanonSelect, EditorialSelect, Empty, Field, Select, TagInpu
 import { Fold } from '../ui/Fold'
 import { ArcCard } from './ArcCard'
 import { ConfirmButton } from '../ui/ConfirmButton'
-import { SecretTextarea } from '../ui/SecretText'
+import { DescriptionFields } from './DescriptionFields'
 import { RevealPicker } from '../ui/RevealPicker'
 import { EntityPicker } from '../ui/EntityPicker'
 import { FactDialog } from '../ui/FactDialog'
@@ -943,9 +943,7 @@ function EntityDetail({ entity: e, modeSwitch }: { entity: Entity; modeSwitch: R
           {show('basico') && (
             <>
               {/* 3. Descrição. */}
-              <Field label="Descrição" wide>
-                {(id) => <SecretTextarea id={id} value={e.description} placeholder="Escreva livremente." onChange={(v) => set({ description: v })} />}
-              </Field>
+              <DescriptionFields value={e.description} onChange={(v) => set({ description: v })} />
 
               {/* 4. Campos (com as datas). */}
               <Fold id="ficha-campos" title="Campos">
