@@ -3,7 +3,7 @@ import { fichaModo } from './areas.ts'
 
 /*
  * Nova cara: a ficha vira a tela do personagem. Retrato em moldura, atributos em volta, papel, selos do Quem é
- * e abas (Visão, Ligações, Poderes, Diário, Referências). Tocar no retrato edita ali mesmo. No celular.
+ * e abas (Visão, Ligações, Poderes, Trajetória, Referências). Tocar no retrato edita ali mesmo. No celular.
  */
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 
@@ -28,7 +28,7 @@ test('tela do personagem: retrato, selos, abas e editar pelo retrato', async ({ 
   await abas.getByRole('button', { name: 'Ligações' }).click()
   await expect(page.locator('[data-block="ligacoes"]')).toBeVisible()
   await expect(page.locator('[data-block="texto"]')).toHaveCount(0)
-  await abas.getByRole('button', { name: 'Diário' }).click()
+  await abas.getByRole('button', { name: 'Trajetória' }).click()
   await expect(page.locator('[data-block="aparece"]')).toBeVisible()
   await abas.getByRole('button', { name: 'Visão' }).click()
   await expect(page.locator('[data-block="texto"]')).toBeVisible()

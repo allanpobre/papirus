@@ -13,7 +13,7 @@ test('a ficha mostra onde o personagem aparece, com o nome em destaque, e abre a
   await page.getByRole('region', { name: 'Lista de fichas' }).getByRole('button', { name: /^Kael/ }).first().click()
   await fichaModo(page, 'Ler')
 
-  await abaFicha(page, 'Diário')
+  await abaFicha(page, 'Trajetória')
   const resumo = page.locator('.appear-sum')
   await expect(resumo).toContainText(/Em \d+ de \d+ cenas/)
   const [em, de] = ((await resumo.innerText()).match(/Em (\d+) de (\d+)/) ?? []).slice(1).map(Number)

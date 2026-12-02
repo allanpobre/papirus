@@ -814,7 +814,7 @@ const HERO_TABS: [HeroTab, string][] = [
   ['visao', 'Visão'],
   ['ligacoes', 'Ligações'],
   ['poderes', 'Poderes'],
-  ['diario', 'Diário'],
+  ['diario', 'Trajetória'],
   ['referencias', 'Referências'],
 ]
 const HERO_TAB_OF: Record<string, HeroTab> = { ligacoes: 'ligacoes', listas: 'ligacoes', poderes: 'poderes', fases: 'diario', tempo: 'diario', aparece: 'diario', referencias: 'referencias' }

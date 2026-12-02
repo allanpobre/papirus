@@ -42,7 +42,7 @@ test('a ficha muda com o ponto da história: o autor vê as marcas, o leitor só
   await expect(quadro).toContainText('Cinzentos, segundo Mira')
   await expect(quadro).not.toContainText('vidro negro')
   // "Aparece em" só até ali.
-  await abaFicha(page, 'Diário')
+  await abaFicha(page, 'Trajetória')
   await expect(ficha.locator('.appear-sum')).toContainText('de 1 cena')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 
