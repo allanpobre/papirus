@@ -56,7 +56,8 @@ export function splitTruth(description: string): Truth | null {
   // Tem que começar um parágrafo.
   const head = description.slice(0, start)
   if (head.length > 0 && !/\n[ \t]*\n[ \t]*$/.test(head)) return null
-  return { body: head.replace(/\s+$/, ''), text: inner, sceneRef: open[2] ?? null, sceneTitle: open[1] ?? '', mask }
+  // O separador que o joinTruth põe (uma linha em branco) sai; o resto do fim do texto é do autor e fica.
+  return { body: head.replace(/\n[ \t]*\n[ \t]*$/, ''), text: inner, sceneRef: open[2] ?? null, sceneTitle: open[1] ?? '', mask }
 }
 
 /** Monta a descrição com a verdade no fim. Sem texto de verdade, devolve só o corpo (e a máscara some junto). */
@@ -67,5 +68,5 @@ export function joinTruth(body: string, truth: { text: string; scene: Pick<Scene
   const tag = truth.scene ? ` "${title}" #${truth.scene.id.slice(0, 6)}` : ''
   const mask = clean(truth.mask).trim() ? `[até${tag}]${clean(truth.mask)}[/até]` : ''
   const block = `${mask}[a partir de${tag}]${clean(truth.text)}[/a partir]`
-  return body.trim() ? `${body.replace(/\s+$/, '')}\n\n${block}` : block
+  return body.trim() ? `${body}\n\n${block}` : block
 }

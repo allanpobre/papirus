@@ -1,4 +1,5 @@
 import { Eye } from 'lucide-react'
+import { useState } from 'react'
 import { revealIndex } from '../logic/reveals'
 import { joinTruth, splitTruth } from '../logic/truth'
 import { manuscriptOrder } from '../model/universe'
@@ -18,10 +19,13 @@ export function DescriptionFields({ value, onChange }: { value: string; onChange
   const body = truth ? truth.body : value
   const at = truth ? revealIndex({ sceneTitle: truth.sceneTitle, sceneRef: truth.sceneRef, text: truth.text }, order) : null
   const scene = at !== null ? order[at] : null
+  // Apagar o texto da verdade tira o bloco; a cena e o "o que se conta" ficam guardados aqui para voltar se ela escrever de novo.
+  const [kept, setKept] = useState({ sceneId: '', mask: '' })
   const save = (changes: Partial<{ body: string; text: string; sceneId: string; mask: string }>) => {
-    const nextBody = changes.body ?? body
-    const nextScene = changes.sceneId !== undefined ? (order.find((s) => s.id === changes.sceneId) ?? null) : scene
-    onChange(joinTruth(nextBody, { text: changes.text ?? truth?.text ?? '', scene: nextScene, mask: changes.mask ?? truth?.mask ?? '' }))
+    const sceneId = changes.sceneId ?? scene?.id ?? kept.sceneId
+    const mask = changes.mask ?? truth?.mask ?? kept.mask
+    if (changes.sceneId !== undefined || changes.mask !== undefined || truth) setKept({ sceneId, mask })
+    onChange(joinTruth(changes.body ?? body, { text: changes.text ?? truth?.text ?? '', scene: order.find((s) => s.id === sceneId) ?? null, mask }))
   }
   return (
     <>

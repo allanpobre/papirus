@@ -34,3 +34,32 @@ test('a verdade da ficha: o leitor lê o que se conta até a cena, e descobre a 
   await expect(page.getByText('Totó é, na verdade, um espião de Oz.')).toBeVisible()
   await expect(page.getByText('Totó é só um cachorrinho.')).toHaveCount(0)
 })
+
+test('com uma verdade escrita, a descrição aceita espaço e linha nova no fim; apagar e reescrever a verdade traz a cena de volta', async ({ page }) => {
+  await page.goto('/app/?exemplo')
+  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Mundo/ }).first().click()
+  await page.getByText('Totó', { exact: true }).first().click()
+  await fichaModo(page, 'Editar')
+  const verdade = page.getByRole('textbox', { name: 'A verdade', exact: true })
+  await verdade.fill('Totó guarda um segredo.')
+  const cena = page.getByRole('combobox', { name: 'O leitor descobre a verdade em' })
+  await cena.selectOption({ index: 4 })
+  const escolhida = await cena.inputValue()
+  await page.getByRole('textbox', { name: 'O que se conta até lá (opcional)' }).fill('Só um cachorrinho.')
+
+  // Digitar no fim da descrição não "come" o espaço nem a linha nova.
+  const descricao = page.getByRole('textbox', { name: 'Descrição' })
+  await descricao.click()
+  await page.keyboard.press('Control+End')
+  await page.keyboard.type('Fim. ')
+  await expect(descricao).toHaveValue(/Fim\. $/)
+  await page.keyboard.press('Enter')
+  await expect(descricao).toHaveValue(/Fim\. \n$/)
+
+  // Apagar a verdade tira o bloco; escrever de novo traz a cena e o "o que se conta" de volta.
+  await verdade.fill('')
+  await expect(cena).toHaveCount(0)
+  await verdade.fill('Outra verdade.')
+  await expect(cena).toHaveValue(escolhida)
+  await expect(page.getByRole('textbox', { name: 'O que se conta até lá (opcional)' })).toHaveValue('Só um cachorrinho.')
+})

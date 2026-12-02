@@ -47,6 +47,17 @@ describe('a verdade de uma ficha', () => {
   })
 })
 
+describe('escrever a descrição com a verdade embaixo', () => {
+  it('um espaço ou uma linha nova no fim da descrição não somem (o texto vai e volta igual)', () => {
+    for (const body of ['Mira é órfã. ', 'Mira é órfã.\n', 'Mira é órfã.\n\n', '  ']) {
+      const d = joinTruth(body, { text: 'Verdade.', scene: cena, mask: '' })
+      const volta = splitTruth(d)!
+      expect(joinTruth(volta.body, { text: volta.text, scene: cena, mask: volta.mask })).toBe(d)
+      if (body.trim()) expect(volta.body).toBe(body)
+    }
+  })
+})
+
 describe('a verdade não vaza (wiki com limite)', () => {
   it('a wiki até uma cena antes da descoberta não traz a verdade (nem no html, nem nos dados), e a de depois traz', async () => {
     const { ostriaUniverse } = await import('../model/sampleOstria')
