@@ -66,10 +66,10 @@ test('fim da sessão: "O que aconteceu?" vai para a Linha do tempo e para o "Apa
   await openPart(page, 'Fichas')
   await page.locator('.entity-row-name', { hasText: /^Brenn$/ }).click()
   await fichaModo(page, 'Ler')
-  await abaFicha(page, 'Diário')
+  await abaFicha(page, 'Trajetória')
   await expect(page.getByRole('list', { name: 'Sessões' })).toContainText('Sessão 1 no resumo')
   await page.locator('.entity-row-name', { hasText: /^Kaya$/ }).click()
-  await abaFicha(page, 'Diário')
+  await abaFicha(page, 'Trajetória')
   await expect(page.getByRole('list', { name: 'Sessões' })).toContainText('Sessão 1 jogou · no resumo')
 })
 

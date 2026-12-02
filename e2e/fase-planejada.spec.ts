@@ -22,7 +22,7 @@ test('fase planejada: sem cena ainda, aparece só para o autor e passa a valer q
   await fichaModo(page, 'Ler')
   const ficha = page.getByRole('article', { name: /Ler a ficha/ })
   await expect(ficha.getByRole('heading', { level: 1 })).toHaveText('Kael')
-  await abaFicha(page, 'Diário')
+  await abaFicha(page, 'Trajetória')
   const planejadas = ficha.locator('.phase-planned')
   await expect(planejadas).toContainText('Rei do porto')
   await expect(planejadas).toContainText('Livro 2')
