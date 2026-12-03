@@ -1,14 +1,13 @@
 import { devices } from '@playwright/test'
 import { expect, test, type Page } from './fixtures.ts'
-import { fichaModo, abrirFiltros, abaFicha, fecharCriador } from './areas.ts'
+import { fichaModo, abrirFiltros, abaFicha, fecharCriador, irPara } from './areas.ts'
 
-const nav = (page: Page, name: string) => page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name, exact: true })
 const row = (page: Page, name: string) => page.locator('.entity-row').filter({ has: page.locator('.entity-row-name', { hasText: new RegExp(`^${name}$`) }) })
 
 async function mundo(page: Page) {
   await page.goto('/app/?exemplo=ostria')
   await expect(page.getByRole('navigation', { name: 'Áreas' })).toBeVisible()
-  await nav(page, 'Mundo').click()
+  await irPara(page, 'Mundo', { exact: true })
 }
 
 test('Mundo: criar várias de uma vez, busca nos campos e na descrição, e a ordem', async ({ page }) => {
@@ -84,7 +83,7 @@ test.describe('no celular', () => {
 
   test('a lista primeiro; o botão redondo cria uma atrás da outra sem sair da lista', async ({ page }) => {
     await page.goto('/app/?exemplo=ostria')
-    await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Mundo', exact: true }).tap()
+    await irPara(page, 'Mundo', { exact: true })
     await page.locator('[data-tour="partes"]').getByRole('button', { name: 'Fichas' }).click()
     // A primeira ficha aparece no alto da tela.
     const first = await page.locator('.entity-row').first().boundingBox()
@@ -216,10 +215,10 @@ test('"O que vamos criar hoje?": um toque cria do tipo escolhido, e a grade pode
   await janela.getByRole('button', { name: 'Criar e abrir' }).click()
   await expect(page.getByText('Facção').first()).toBeVisible()
   await page.goto('/app/?exemplo=ostria')
-  await nav(page, 'Mundo').click()
+  await irPara(page, 'Mundo', { exact: true })
   await grade.getByRole('button', { name: 'O que vamos criar hoje?' }).click()
   await expect(grade.getByRole('button', { name: 'Nova ficha: Facção' })).toHaveCount(0)
   await page.reload()
-  await nav(page, 'Mundo').click()
+  await irPara(page, 'Mundo', { exact: true })
   await expect(grade.getByRole('button', { name: 'Nova ficha: Facção' })).toHaveCount(0)
 })

@@ -327,6 +327,8 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
 {show('menu') && (
         <section className="settings-card">
           <h2 className="section-title">Menu</h2>
+          {/* Os modos (dez/2026): desligado, o menu volta a ser o de antes, com todas as áreas juntas. */}
+          <Toggle label="Usar modos: Escrita, Mundo e Mesa (o menu mostra só as partes do modo aberto)" checked={prefs.modos !== false} onChange={(v) => setPref('modos', v ? undefined : false)} />
           <p className="muted small">Esconda o que você não usa (vale para todos os universos deste tipo). Tudo continua acessível pela busca, e nada é apagado.</p>
           <div className="area-toggles">
             {[...NAV.flatMap((g) => g.items.filter((item) => !item.inside)), ...TOOLS].map((item) => (

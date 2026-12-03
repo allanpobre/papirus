@@ -241,7 +241,7 @@ export const PAGE_TOURS = {
         body: 'Protagonista, antagonista, secundário ou figurante. Aparece na ficha e na lista (que pode ordenar por papel). Num universo com vários livros, o papel pode mudar de um livro para outro (em “O básico”, no lápis do topo da ficha).',
         optional: true,
       },
-      { target: '[data-tour="partes"]', title: 'O mundo em quatro partes', body: 'Fichas, Ligações, Linha do tempo e Mapas: tudo sobre o mundo numa entrada só do menu. Toque para trocar de parte.', optional: true },
+      { target: '[data-tour="partes"]', title: 'As partes do Mundo', body: 'Fichas, Ligações, Mapas e a Linha do tempo (que também aparece na História). Toque para trocar de parte.', optional: true },
       { target: '.area-roll', title: 'Rolar no mundo', body: 'Sem ideia? Role um boato, um encontro, um segredo ou uma festa: o sorteio usa os lugares, povos e personagens do seu mundo, e os nomes novos saem na língua de um povo. O que gostar vira pista (Trama) ou ideia. As tabelas que você cria na Mesa entram também.', optional: true },
       { target: '.truth-field', title: 'A verdade', body: 'Ao editar a ficha, “A verdade” é o que só você sabe: o leitor descobre na cena que você escolher e, até lá, lê o que se conta (se você escrever). Fica escondida na wiki com limite, no modo leitor e no link de leitura, como o “Esconder do leitor até…”.', optional: true },
       { target: '.ftree-section', title: 'Árvore da ficha', body: 'Espécie, facção, reino ou religião podem ser divididos em galhos (Dragões → Cromáticos → Vermelho). Toque em “Dividir em tipos” ou use “Árvore” na grade de criar: o + cria um galho novo, Mover troca de lugar e Tirar solta. Por baixo são as listas e o “fica dentro de” da ficha.', optional: true },
@@ -337,7 +337,7 @@ export const PAGE_TOURS = {
     steps: [
       LIVRO_ATUAL,
       { target: '.quadro-modes', title: 'Formas de ver as ligações', body: 'Mural é o de sempre. Família mostra a árvore de parentesco (pai de, filha de, casado com…). Árvores mostra o que está dentro de quê (tipos de dragão, ordens, cidades) e deixa criar galhos. Diplomacia mostra facções e reinos com linhas de cor: aliança, guerra, paz tensa; um controle de ano mostra como mudou.', optional: true },
-      { target: '[data-tour="partes"]', title: 'O mundo em quatro partes', body: 'Fichas, Ligações, Linha do tempo e Mapas: tudo sobre o mundo numa entrada só do menu. Toque para trocar de parte.', optional: true },
+      { target: '[data-tour="partes"]', title: 'As partes do Mundo', body: 'Fichas, Ligações, Mapas e a Linha do tempo (que também aparece na História). Toque para trocar de parte.', optional: true },
       { target: '.area-roll', title: 'Rolar no mundo', body: 'Sem ideia? Role um boato, um encontro, um segredo ou uma festa: o sorteio usa os lugares, povos e personagens do seu mundo, e os nomes novos saem na língua de um povo. O que gostar vira pista (Trama) ou ideia. As tabelas que você cria na Mesa entram também.', optional: true },
       { target: '.graph-filters-btn', title: 'Filtros', body: 'No celular, o grafo vem primeiro. Os filtros (centrar numa ficha, tipos, um ponto da história) ficam aqui.', optional: true },
       { target: '.graph-find-btn', title: 'Achar uma ficha', body: 'A lupa leva o desenho até a ficha que você escolher e a deixa em destaque, com as ligações dela. Se ela não estiver no mapa agora, aparece só ela e quem se liga a ela.', optional: true },
@@ -357,7 +357,7 @@ export const PAGE_TOURS = {
     title: 'Linha do tempo',
     steps: [
       LIVRO_ATUAL,
-      { target: '[data-tour="partes"]', title: 'O mundo em quatro partes', body: 'Fichas, Ligações, Linha do tempo e Mapas: tudo sobre o mundo numa entrada só do menu. Toque para trocar de parte.', optional: true },
+      { target: '[data-tour="partes"]', title: 'As partes do Mundo', body: 'Fichas, Ligações, Mapas e a Linha do tempo (que também aparece na História). Toque para trocar de parte.', optional: true },
       { target: '.area-roll', title: 'Rolar no mundo', body: 'Sem ideia? Role um boato, um encontro, um segredo ou uma festa: o sorteio usa os lugares, povos e personagens do seu mundo, e os nomes novos saem na língua de um povo. O que gostar vira pista (Trama) ou ideia. As tabelas que você cria na Mesa entram também.', optional: true },
       { target: '.timeline-view .quick-create', title: 'Novo evento', body: 'O nome e o ano, no calendário do seu mundo. Toque num evento para mudar o tipo (uma Era é uma faixa de tempo), a importância, quem participa e onde.' },
       { target: '.timeline-filters', title: 'Filtrar', body: 'Mostre só o que envolve certas fichas, só o que aconteceu num lugar (e nos lugares dentro dele) ou numa região pintada no mapa, só os eventos mais importantes, e escolha se as cenas com data e as sessões de jogo aparecem.' },
@@ -372,7 +372,7 @@ export const PAGE_TOURS = {
   atlas: {
     title: 'Mapas',
     steps: [
-      { target: '[data-tour="partes"]', title: 'O mundo em quatro partes', body: 'Fichas, Ligações, Linha do tempo e Mapas: tudo sobre o mundo numa entrada só do menu. Toque para trocar de parte.', optional: true },
+      { target: '[data-tour="partes"]', title: 'As partes do Mundo', body: 'Fichas, Ligações, Mapas e a Linha do tempo (que também aparece na História). Toque para trocar de parte.', optional: true },
       { target: '.area-roll', title: 'Rolar no mundo', body: 'Sem ideia? Role um boato, um encontro, um segredo ou uma festa: o sorteio usa os lugares, povos e personagens do seu mundo, e os nomes novos saem na língua de um povo. O que gostar vira pista (Trama) ou ideia. As tabelas que você cria na Mesa entram também.', optional: true },
       { target: '.atlas-view .area-tools', title: 'Mapas', body: 'Cada mapa numa aba. “Adicionar mapa” envia uma imagem: desenho à mão, Inkarnate, qualquer coisa. Sem mapa? “Gerar” cria um continente com costa, montanhas, rios e florestas; “Outro” no aviso troca por outro.' },
       { target: '.atlas-toolbar', title: 'Marcar lugares', body: '“Marcar lugar” e toque no mapa para pôr um marcador ligado a uma ficha. Os botões − e + mudam o zoom, e os tipos mostram ou escondem marcadores.', optional: true },
@@ -430,6 +430,21 @@ export const PAGE_TOURS = {
       { target: '.archivist-ask', title: 'Pergunte', body: 'Sobre a sua lore: quem sabe o quê, o que não fecha, como algo aconteceu. A resposta só lê; nunca muda nada no universo.' },
       { target: '.archivist-options', title: 'O que vai junto', body: 'Só vai o que tem a ver com a pergunta. Escolha fichas extras, se vão segredos e trechos do manuscrito, e veja exatamente o que será enviado antes.' },
       { target: '.archivist-history', title: 'Respostas', body: 'Ficam só nesta visita. Guarde em Ideias o que quiser manter.', optional: true },
+    ],
+  },
+  // Os modos (dez/2026): o passeio mora no Guia (parte do Início) e explica o menu de três modos.
+  modos: {
+    title: 'Modos',
+    steps: [
+      {
+        target: '[data-tour="modos-app"]',
+        title: 'Escrita, Mundo e Mesa',
+        body: 'Três modos, cada um com as suas partes. Escrita: Início, Escrever, História e Publicar. Mundo: Fichas, Ligações, Mapas e Linha do tempo. Mesa: Preparar, Personagens, Codex e Regras. Um toque troca de modo.',
+        optional: true,
+      },
+      { target: '[data-tour="menu"]', title: 'As partes do modo', body: 'No celular, a barra de baixo mostra as partes do modo aberto; no computador, o menu do lado. Ideias, Guia e Ajustes ficam no Menu em todos os modos.' },
+      { title: 'O modo segue a tela', body: 'Tocou num nome no texto e a ficha abriu? O app passa para o Mundo sozinho, e o “voltar” traz de volta para a Escrita. A Linha do tempo aparece nos dois: na História e no Mundo. O app lembra o último modo de cada universo.' },
+      { title: 'Prefere o menu de antes?', body: 'Em Ajustes › Menu e ajuda, desligue “Usar modos”: o menu volta a mostrar todas as áreas juntas. Nada muda nas suas histórias.' },
     ],
   },
   config: {
@@ -635,7 +650,7 @@ export const PAGE_TOURS = {
   'rpg-mestre': {
     title: 'Preparar',
     steps: [
-      { target: '.rpg-view [data-tour="partes"]', title: 'A Mesa em quatro partes', body: 'Preparar (o painel e as sessões), Grupo (os personagens), Codex (o que os jogadores já sabem) e Regras (sistemas, dados e tabelas). Cada uma tem o seu (?). Durante o jogo, o app vira o modo sessão.' },
+      { target: '.rpg-view [data-tour="partes"], .rail-mesa-parts', title: 'A Mesa em quatro partes', body: 'Preparar (o painel e as sessões), Grupo (os personagens), Codex (o que os jogadores já sabem) e Regras (sistemas, dados e tabelas). Cada uma tem o seu (?). Durante o jogo, o app vira o modo sessão.' },
       { target: '.mesa-bar', title: 'O grupo', body: 'Qual grupo de jogadores, o sistema dele e se há uma sessão ao vivo, com a hora em que começou.', optional: true },
       { target: '.mesa-presence', title: 'Quem está conectado', body: 'Os jogadores com o Codex aberto no celular aparecem aqui, pelo personagem. “Convidar” mostra o QR code e o link para eles entrarem.', optional: true },
       { target: '.mesa-dice-mode', title: 'Dados', body: 'De verdade (o padrão): você rola os dados na mesa e diz o que saiu; o app soma o bônus e vê o crítico. Do app: ele sorteia.' },

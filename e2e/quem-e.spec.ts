@@ -1,12 +1,11 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { fichaModo } from './areas.ts'
+import { fichaModo, irPara } from './areas.ts'
 
-const nav = (page: Page, name: string) => page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name, exact: true })
 const row = (page: Page, name: string) => page.locator('.entity-row').filter({ has: page.locator('.entity-row-name', { hasText: new RegExp(`^${name}$`) }) })
 
 test('Quem é: o mundo diz o que define alguém, a opção passa o que tem e a ficha pode ser exceção', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
-  await nav(page, 'Mundo').click()
+  await irPara(page, 'Mundo', { exact: true })
   await row(page, 'Kael').click()
   await fichaModo(page, 'Editar')
 
@@ -30,7 +29,7 @@ test('Quem é: o mundo diz o que define alguém, a opção passa o que tem e a f
   await expect(passes).toContainText('1 ficha agora')
 
   // De volta ao Kael: herda, e vira exceção.
-  await nav(page, 'Mundo').click()
+  await irPara(page, 'Mundo', { exact: true })
   await row(page, 'Kael').click()
   await fichaModo(page, 'Editar')
   const traits = page.getByRole('list', { name: 'Por ser Meio-ciborgue' })
@@ -43,7 +42,7 @@ test('Quem é: o mundo diz o que define alguém, a opção passa o que tem e a f
   await expect(read).toContainText('sim (exceção)')
 
   // Vale também para reinos: o convite aparece na ficha do reino.
-  await nav(page, 'Mundo').click()
+  await irPara(page, 'Mundo', { exact: true })
   await row(page, 'Reino de Ostria').click()
   await fichaModo(page, 'Editar')
   await expect(page.getByRole('region', { name: 'Quem é' })).toContainText('O que define reino ou plano neste mundo?')

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from './fixtures.ts'
 import type { Browser } from '@playwright/test'
 import { createFakeSupabase, PASSWORD, PEOPLE, SERVER } from './fakeSupabase.ts'
+import { irPara } from './areas.ts'
 
 const words = (n: number) => Array.from({ length: n }, (_, i) => `palavra${i}`).join(' ')
 
@@ -57,7 +58,7 @@ test('treino de escrita: sprint com tempo e mínimo, resultado, histórico e ref
 test('treino em andamento sobrevive ao app fechar, e no universo (pela Oficina) o texto vira cena', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
   // Dentro do universo, o treino do dia mora na Oficina (o Início é do universo).
-  const oficina = async () => page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Oficina/ }).click()
+  const oficina = async () => irPara(page, /^Oficina/)
   await oficina()
   await page.getByRole('region', { name: 'Treino de hoje' }).getByRole('button', { name: 'Começar o treino' }).click()
   const treino = page.getByRole('dialog', { name: 'Treino de escrita' })
@@ -77,7 +78,7 @@ test('treino em andamento sobrevive ao app fechar, e no universo (pela Oficina) 
   await page.keyboard.press('Escape')
   const fechar = page.getByRole('button', { name: 'Fechar a Oficina' })
   if (await fechar.count()) await fechar.click()
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Escrever/ }).click()
+  await irPara(page, /^Escrever/)
   await expect(page.getByText(/^Treino: /).first()).toBeVisible()
 })
 

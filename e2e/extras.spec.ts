@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { openGraph, fichaModo, openPart } from './areas.ts'
+import { openGraph, fichaModo, openPart, irPara } from './areas.ts'
 import { readFile } from 'node:fs/promises'
 
 const editor = (page: Page) => page.getByRole('textbox', { name: 'Texto da cena' })
@@ -47,17 +47,21 @@ test('setores: campanha abre na mesa e tem menu de mestre; livro não mostra a m
   await expect(nav(page, 'Mesa')).toBeVisible()
   await expect(nav(page, 'Escrever')).toHaveCount(0)
 
-  await nav(page, 'Ajustes e dados').click()
+  await irPara(page, /^Ajustes e dados/)
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: 'Menu e ajuda' }).click()
   await page.getByRole('button', { name: 'Mostrar tudo' }).click()
+  // Com os modos, o Escrever mora no modo Escrita (a campanha abre na Mesa).
+  await irPara(page, 'Escrita', { exact: true })
   await expect(nav(page, 'Escrever')).toBeVisible()
   await page.reload()
   await expect(nav(page, 'Escrever')).toBeVisible()
+  await irPara(page, /^Ajustes e dados/)
+  await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: 'Menu e ajuda' }).click()
   await page.getByRole('button', { name: 'Voltar ao padrão' }).click()
   await expect(nav(page, 'Escrever')).toHaveCount(0)
 
   // De volta ao início: a campanha está no setor RPG, e um livro novo não tem a mesa no menu.
-  await nav(page, 'Mesa').click()
+  await irPara(page, /^Mesa/)
   await page.getByRole('button', { name: /trocar de universo/ }).click()
   await expect(page.getByRole('button', { name: /Continuar a campanha/ })).toContainText('Mar')
   // O cartão da campanha vem nas cores do tema da mesa (Tormenta: tempestade).
@@ -114,7 +118,7 @@ test('comentário num trecho: aparece na margem e some ao resolver', async ({ pa
 test('calendário próprio: meses nomeados nas datas das cenas', async ({ page }) => {
   await newUniverse(page)
   await page.keyboard.type('Neblina na costa.')
-  await nav(page, 'Ajustes e dados').click()
+  await irPara(page, /^Ajustes e dados/)
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: /^Universo/ }).click()
   await page.getByRole('button', { name: '+ Mês' }).click()
   await page.getByRole('button', { name: '+ Mês' }).click()
@@ -122,7 +126,7 @@ test('calendário próprio: meses nomeados nas datas das cenas', async ({ page }
   await page.getByRole('textbox', { name: 'Nome do mês 2' }).fill('Neblina')
   await expect(page.getByText('60 dias no ano')).toBeVisible()
 
-  await nav(page, 'Escrever').click()
+  await irPara(page, /^Escrever/)
   await page.getByRole('button', { name: 'Detalhes da cena' }).click()
   await page.getByRole('textbox', { name: 'Ano' }).fill('359')
   await page.getByRole('combobox', { name: 'Mês' }).selectOption({ label: 'Neblina' })
@@ -134,13 +138,13 @@ test('calendário próprio: meses nomeados nas datas das cenas', async ({ page }
 
 test('Codex mostra eventos revelados e nunca os segredos da ficha', async ({ page }) => {
   await openSample(page)
-  await nav(page, 'Mundo').click()
+  await irPara(page, /^Mundo/)
   await page.getByRole('button', { name: /^Ostria/ }).first().click()
   const desc = page.getByRole('textbox', { name: 'Descrição' })
   await desc.fill('Cidade portuária. [segredo]O porto é dos contrabandistas.[/segredo]')
   await expect(page.getByText(/1 trecho secreto/)).toBeVisible()
 
-  await nav(page, 'Mesa').click()
+  await irPara(page, /^Mesa/)
   await page.getByRole('tab', { name: 'Codex' }).click()
   await page.getByRole('combobox', { name: 'O que revelar' }).selectOption({ label: 'Evento' })
   const events = page.getByRole('combobox', { name: 'Escolher evento' })
@@ -156,7 +160,7 @@ test('Codex mostra eventos revelados e nunca os segredos da ficha', async ({ pag
 
 test('Na mesa: começa a sessão, anota, rola e ajusta recursos', async ({ page }) => {
   await openSample(page)
-  await nav(page, 'Mesa').click()
+  await irPara(page, /^Mesa/)
   await page.getByRole('tab', { name: 'Preparar' }).click()
   await page.getByRole('tab', { name: 'Painel', exact: true }).click()
   await page.getByRole('button', { name: 'Mais da Mesa' }).click()
@@ -184,7 +188,7 @@ test('Na mesa: começa a sessão, anota, rola e ajusta recursos', async ({ page 
 
 test('importa um livro em Markdown e baixa como Word e EPUB pelo Livro', async ({ page }) => {
   await newUniverse(page)
-  await nav(page, 'Ajustes e dados').click()
+  await irPara(page, /^Ajustes e dados/)
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: 'Importar e wiki' }).click()
   await page.getByLabel('Arquivo do livro').setInputFiles({
     name: 'sal.md',
@@ -209,7 +213,7 @@ test('importa um livro em Markdown e baixa como Word e EPUB pelo Livro', async (
   await page.getByRole('button', { name: /^E-book \(EPUB\)/ }).click()
   expect((await epub).suggestedFilename()).toMatch(/\.epub$/)
 
-  await nav(page, 'Escrever').click()
+  await irPara(page, /^Escrever/)
   const tree = page.getByRole('complementary', { name: 'Manuscrito' })
   await tree.getByRole('region', { name: 'O Sal' }).getByRole('button', { name: /Chegada/ }).click()
   await expect(editor(page)).toContainText('Kael desceu do barco.')
@@ -218,7 +222,7 @@ test('importa um livro em Markdown e baixa como Word e EPUB pelo Livro', async (
 
 test('relação com várias fichas: "criado por" duas pessoas numa linha só', async ({ page }) => {
   await openSample(page)
-  await nav(page, 'Mundo').click()
+  await irPara(page, /^Mundo/)
   await page.getByRole('button', { name: /^Lâmina de vidro negro/ }).first().click()
   await page.getByRole('combobox', { name: 'Nova ligação' }).fill('criado por')
   const com = page.getByRole('combobox', { name: 'Com' })
@@ -271,7 +275,7 @@ test('a barra da seleção some quando a janela do fato abre, e dá para marcar 
 
 test('ajustes por categoria: busca, cores do app e tema rápido', async ({ page }) => {
   await openSample(page)
-  await nav(page, 'Ajustes e dados').click()
+  await irPara(page, /^Ajustes e dados/)
   // As cores do app ficam em Este aparelho › Aparência: o Vinho e ouro é o padrão (sem atributo); a Floresta é a cara de antes.
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: 'Aparência' }).click()
   await expect(page.locator('html')).not.toHaveAttribute('data-accent', /./)
@@ -295,7 +299,7 @@ test('ajustes por categoria: busca, cores do app e tema rápido', async ({ page 
 
 test('relação indireta e com tempo: "envenenou, a mando de", só num período, no grafo', async ({ page }) => {
   await openSample(page)
-  await nav(page, 'Mundo').click()
+  await irPara(page, /^Mundo/)
   await page.getByRole('button', { name: /^Kael/ }).first().click()
   await page.getByRole('combobox', { name: 'Nova ligação' }).fill('envenenou')
   await page.getByRole('combobox', { name: 'Com', exact: true }).fill('Vaelor')
@@ -392,30 +396,29 @@ test('modelo de universo: fantasia já traz o Livro I e campos sugeridos nas fic
   await page.getByRole('article', { name: 'Criar Kael' }).getByRole('button', { name: 'Pronto' }).click()
   await fichaModo(page, 'Editar')
   await expect(page.getByRole('textbox', { name: 'Campo' }).first()).toHaveValue('Idade')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Escrever' }).click()
+  await irPara(page, 'Escrever')
   await expect(page.locator('.write-tree')).toContainText('Capítulo 1')
 })
 
 test.describe('no celular', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
 
-  test('a barra de baixo é fixa; o Menu tem a Oficina em destaque, a busca, e a Mesa leva o clima dela só para ela', async ({ page }) => {
+  test('a barra de baixo mostra as partes do modo; o Menu tem a Oficina em destaque, a busca, e a Mesa leva o clima dela só para ela', async ({ page }) => {
     await page.goto('/app/?exemplo=ostria')
     const bar = page.getByRole('navigation', { name: 'Áreas' })
-    const fixed = ['Escrever', 'Mundo', 'História', 'Menu']
-    for (const name of fixed) await expect(bar.getByRole('button', { name, exact: true })).toBeVisible()
-    await bar.getByRole('button', { name: 'Menu', exact: true }).click()
+    await expect(bar.getByRole('button')).toHaveText(['Início', 'Escrever', 'História', 'Publicar', 'Menu'])
+    await irPara(page, 'Menu', { exact: true })
     const mais = page.getByRole('group', { name: 'Todas as áreas' })
     await expect(mais.getByRole('button', { name: /^Oficina/ })).toContainText('Dicas, livros e exercícios')
     await expect(mais.getByRole('button', { name: 'Buscar em tudo' })).toBeVisible()
     await mais.getByRole('button', { name: /^Mesa/ }).click()
-    // Na Mesa: a mesma barra, e o clima da Mesa.
-    for (const name of fixed) await expect(bar.getByRole('button', { name, exact: true })).toBeVisible()
+    // Na Mesa: as quatro partes dela na barra, e o clima da Mesa.
+    await expect(bar.getByRole('tab')).toHaveText(['Preparar', 'Personagens', 'Codex', 'Regras'])
     await expect(page.locator('body')).toHaveAttribute('data-sector', 'mesa')
-    // Saindo da Mesa, o clima volta ao do livro e a barra continua igual.
-    await bar.getByRole('button', { name: 'Mundo', exact: true }).click()
+    // Saindo da Mesa, o clima volta ao do livro, e a barra mostra as partes do Mundo.
+    await irPara(page, 'Mundo', { exact: true })
     await expect(page.locator('body')).not.toHaveAttribute('data-sector', 'mesa')
-    for (const name of fixed) await expect(bar.getByRole('button', { name, exact: true })).toBeVisible()
+    await expect(bar.getByRole('button')).toHaveText(['Fichas', 'Ligações', 'Mapas', 'Tempo', 'Menu'])
   })
 })
 
@@ -469,7 +472,7 @@ test('a ficha tem um modo de leitura, com nomes que levam a outras fichas', asyn
 
 test('segredo na ficha: quem escreve vê o trecho pintado, não código, e consegue desfazer', async ({ page }) => {
   await openSample(page)
-  await nav(page, 'Mundo').click()
+  await irPara(page, /^Mundo/)
   await page.getByRole('button', { name: /^Ostria/ }).first().click()
   const desc = page.getByRole('textbox', { name: 'Descrição' })
   await desc.fill('Cidade portuária. O porto é dos contrabandistas.')

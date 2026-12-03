@@ -1,5 +1,6 @@
 import { strToU8, zipSync } from 'fflate'
 import { expect, test } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 // Pacote A (personas, menus): na Nova cara, cada coisa num lugar. No computador.
 test.use({ viewport: { width: 1280, height: 800 } })
@@ -28,6 +29,6 @@ test('quem traz um mundo pronto vê todas as partes, mesmo na primeira vez', asy
   await janela.locator('input[type=file]').setInputFiles({ name: 'mundo.zip', mimeType: 'application/zip', buffer: Buffer.from(zip) })
   await janela.getByRole('button', { name: /Trazer 2 fichas/ }).click()
   // Na Nova cara, a Linha do tempo mora na História; sem datas ainda, ela aparece mesmo assim.
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'História', exact: true }).click()
+  await irPara(page, 'História', { exact: true })
   await expect(page.locator('[data-tour="partes"]').getByRole('button', { name: /Linha do tempo|Tempo/ })).toBeVisible()
 })

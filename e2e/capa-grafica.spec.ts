@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 /*
  * Capa para gráfica: a lombada e a capa inteira, e a conta explicada em linguagem simples (de onde vem cada medida).
@@ -8,7 +9,7 @@ test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true
 test('a capa para gráfica mostra a lombada e a capa inteira, e explica de onde vem cada medida', async ({ page }) => {
   test.setTimeout(120_000)
   await page.goto('/app/?exemplo')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Menu', exact: true }).click()
+  await irPara(page, 'Menu', { exact: true })
   await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /^Publicar/ }).click()
   await page.getByRole('button', { name: /^Diagramar/ }).first().click()
   const designer = page.getByRole('dialog', { name: 'Diagramar o livro' })

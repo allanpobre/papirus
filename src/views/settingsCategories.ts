@@ -22,7 +22,7 @@ export const SETTINGS_HINTS: Record<SettingsCategory, string> = {
   livros: 'Trazer um livro do Word ou Markdown e baixar a wiki.',
   aparencia: 'Tema claro ou escuro, cores do app, letra e tamanho.',
   escrita: 'O que aparece enquanto você escreve: nomes, margem, perguntas e som.',
-  menu: 'Esconder áreas do menu, atalhos, passeios e ajuda.',
+  menu: 'Modos, esconder áreas do menu, atalhos, passeios e ajuda.',
   ferramentas: 'Todas as áreas do Papirus, cada uma com uma frase.',
   conta: 'Entrar, nuvem, amigos e o que você compartilha.',
   servidor: 'Usar um servidor próprio (só para quem instala o Papirus).',
@@ -69,7 +69,7 @@ export const SETTINGS_CATEGORIES: { id: SettingsCategory; label: string; icon: L
     icon: PanelLeft,
     group: 'aparelho',
     scope: 'Vale para este aparelho, em todos os universos do mesmo tipo.',
-    words: 'menu áreas esconder mostrar tour tutorial atalhos teclado ajuda versão',
+    words: 'menu áreas esconder mostrar modos modo escrita mundo mesa tour tutorial atalhos teclado ajuda versão',
   },
   {
     id: 'ferramentas',

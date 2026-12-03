@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 /*
  * Nova cara: as Ligações abrem no mural em foco (uma ficha no centro e só as ligações dela). Tocar em outra
@@ -12,7 +13,7 @@ test('mural em foco: a protagonista no centro, trocar o centro e ir ao grafo com
     localStorage.setItem('papirus:prefs', JSON.stringify({ ...prefs, novaCara: true }))
   })
   await page.goto('/app/?exemplo')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Mundo', exact: true }).click()
+  await irPara(page, 'Mundo', { exact: true })
   await page.locator('[data-tour="partes"]').getByRole('button', { name: /Ligações/ }).click()
   // Sem escolher, a protagonista fica no centro.
   const mural = page.getByRole('group', { name: 'Mural de Dorothy' })

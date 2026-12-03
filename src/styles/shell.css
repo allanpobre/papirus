@@ -2981,3 +2981,155 @@ body:has(.rail-phone) .live-return {
 :root:not([data-accent]) body:is(:not([data-clima]), [data-clima='caderno']) .rail .rail-item[aria-current='page'] svg {
   color: var(--frame-hi-ink);
 }
+
+/* ---------------------------------------------------------------- Os modos: Escrita, Mundo e Mesa (dez/2026)
+ * No computador, os três modos no alto do menu, e embaixo só as partes do modo aberto. No celular, os
+ * modos numa linha no alto da tela (com o livro), e a barra de baixo vira as partes do modo.
+ * Para desfazer: Ajustes › Menu e ajuda › "Usar modos" (o menu volta a ser o de antes). */
+.app-modes {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-s);
+  background: var(--surface-3);
+}
+.app-mode {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 0.3rem 0.2rem;
+  border: 0;
+  border-radius: calc(var(--radius-s) - 2px);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.app-mode:hover {
+  color: var(--ink);
+}
+.app-mode[aria-current='true'] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: var(--shadow-1);
+}
+.app-mode-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rail-collapsed .app-modes {
+  flex-direction: column;
+}
+.rail-collapsed .app-mode-label {
+  display: none;
+}
+.rail:not(.rail-phone) .rail-mode-items,
+.rail:not(.rail-phone) .rail-mesa-parts {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+/* As abas da Mesa, no lugar das áreas: a aberta como a área aberta. */
+.rail-mesa-parts .rail-item[aria-selected='true'] {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-1);
+}
+:root:not([data-accent]) body:is(:not([data-clima]), [data-clima='caderno']) .rail .rail-mesa-parts .rail-item[aria-selected='true'] {
+  background: var(--frame-hi);
+  color: var(--frame-hi-ink);
+  box-shadow: none;
+}
+
+/* Celular: a barra de baixo com as partes do modo (até quatro) e o Menu. */
+.rail-phone .rail-mode-items,
+.rail-phone .rail-mesa-slot,
+.rail-phone .rail-mesa-parts {
+  display: flex;
+  flex: 4 1 0;
+  min-width: 0;
+}
+.rail-phone .rail-mesa-slot > .rail-mesa-parts {
+  flex: 1 1 0;
+}
+.rail-phone .rail-mesa-parts .rail-item[aria-selected='true'] {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+/* Celular: o alto da tela numa linha só, com o modo e o livro. */
+.phone-top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 16px;
+  padding-top: max(0.4rem, env(safe-area-inset-top, 0px));
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+}
+.phone-top .app-modes {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.phone-top .app-mode {
+  flex-direction: row;
+  gap: 0.3rem;
+  min-height: 40px;
+  font-size: 0.8rem;
+}
+.phone-top .book-band {
+  position: static;
+  flex: 0 1 auto;
+  max-width: 42%;
+  margin: 0;
+  padding: 0 0 0 0.2rem;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.phone-top .book-band-cover,
+.phone-top .book-band-text > .tiny {
+  display: none;
+}
+.phone-top .book-band-text strong {
+  font-size: 0.85rem;
+}
+:root:not([data-accent]) body:is(:not([data-clima]), [data-clima='caderno']) .phone-top {
+  --bg: var(--frame);
+  --surface: var(--frame);
+  --surface-2: var(--frame);
+  --surface-3: var(--frame-3);
+  --paper: var(--frame-2);
+  --ink: var(--frame-ink);
+  --ink-2: var(--frame-ink);
+  --muted: var(--frame-muted);
+  --line: var(--frame-line);
+  --line-strong: var(--frame-muted);
+  --accent: var(--frame-hi);
+  --accent-hover: #f7d27a;
+  --accent-ink: var(--frame-hi-ink);
+  --accent-soft: var(--frame-3);
+  --accent-faint: var(--frame-2);
+  color: var(--frame-ink);
+  background: var(--frame);
+  border-color: var(--frame-line);
+}
+/* Na moldura vinho: o modo aberto com contorno e letra amarelos; o lugar aberto (embaixo) é o amarelo cheio. */
+:root:not([data-accent]) body:is(:not([data-clima]), [data-clima='caderno']) :is(.rail, .phone-top) .app-modes {
+  background: var(--frame-2);
+}
+:root:not([data-accent]) body:is(:not([data-clima]), [data-clima='caderno']) :is(.rail, .phone-top) .app-mode[aria-current='true'] {
+  background: var(--frame);
+  color: var(--frame-hi);
+  box-shadow: inset 0 0 0 1.5px var(--frame-hi);
+}

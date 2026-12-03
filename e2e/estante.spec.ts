@@ -1,6 +1,7 @@
 import type { Browser } from '@playwright/test'
 import { createFakeSupabase, PASSWORD, PEOPLE, SERVER } from './fakeSupabase.ts'
 import { expect, test, type Page } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 type Fake = ReturnType<typeof createFakeSupabase>
 
@@ -43,7 +44,7 @@ test('estante: ler ali mesmo, reagir a um capítulo, e capítulo novo chega aos 
   // Espera o exemplo abrir (antes disso, a tela é a lista de universos, que também tem "Entrar").
   await expect(page.getByRole('button', { name: 'Continuar escrevendo' })).toBeVisible()
   await signIn(page, PEOPLE.ana.email)
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Publicar', exact: true }).click()
+  await irPara(page, 'Publicar', { exact: true })
   await page.getByRole('button', { name: 'Novo livro' }).click()
   await page.getByRole('textbox', { name: 'Título' }).fill('A Maré')
   await page.getByRole('button', { name: 'Criar livro' }).click()
@@ -127,7 +128,7 @@ test('estante: ler ali mesmo, reagir a um capítulo, e capítulo novo chega aos 
   await anaSocial.getByRole('button', { name: 'Fechar' }).click()
 
   // Ana escreve uma cena nova: os amigos ficam sabendo do capítulo novo.
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Escrever', exact: true }).click()
+  await irPara(page, 'Escrever', { exact: true })
   // O comentário da Bia aparece na margem da primeira cena.
   await expect(page.getByRole('complementary', { name: 'Margem viva' }).locator('.beta-readers')).toContainText('Esse começo me pegou.')
   await page.getByRole('complementary', { name: 'Manuscrito' }).getByRole('button', { name: 'Nova cena', exact: true }).first().click()
@@ -150,7 +151,7 @@ test('estante com dois volumes: publicar, atualizar e tirar da estante age só n
   await page.goto('/app/?exemplo=ostria')
   await expect(page.getByRole('button', { name: 'Continuar escrevendo' })).toBeVisible()
   await signIn(page, PEOPLE.ana.email)
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Publicar', exact: true }).click()
+  await irPara(page, 'Publicar', { exact: true })
 
   // Dois volumes: o primeiro e o segundo.
   await page.getByRole('button', { name: 'Novo livro' }).click()

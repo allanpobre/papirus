@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 /*
  * Nova cara: um personagem novo abre no criador (papel, Quem é e retrato em cartas), não no formulário.
@@ -12,7 +13,7 @@ test('criador de personagem: papel e Quem é em cartas, e "Pronto" abre a tela d
     localStorage.setItem('papirus:prefs', JSON.stringify({ ...prefs, novaCara: true }))
   })
   await page.goto('/app/?exemplo')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Mundo', exact: true }).click()
+  await irPara(page, 'Mundo', { exact: true })
   await page.locator('[data-tour="partes"]').getByRole('button', { name: 'Fichas' }).click()
   await page.getByRole('button', { name: 'Nova ficha' }).click()
   const dialog = page.getByRole('dialog', { name: 'Nova ficha' })

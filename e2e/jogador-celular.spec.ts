@@ -1,9 +1,8 @@
 import { fakeRealtime } from './fakeRealtime.ts'
 import { expect, test, type BrowserContext, type Page } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 const SERVER = 'https://papirus-teste.supabase.co'
-const nav = (page: Page, name: string | RegExp) => page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name })
-
 /** As funções do supabase/codex.sql, em memória. */
 async function fakeCodex(context: BrowserContext) {
   const store = new Map<string, { data: unknown; updated_at: string }>()
@@ -25,13 +24,13 @@ async function fakeCodex(context: BrowserContext) {
 /** Ostria com o servidor configurado e uma sessão ao vivo; devolve o link do grupo. */
 async function mesaAoVivo(page: Page, baseURL: string) {
   await page.goto('/app/?exemplo=ostria')
-  await nav(page, 'Ajustes e dados').click()
+  await irPara(page, 'Ajustes e dados')
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByText('Avançado').click()
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: 'Servidor próprio' }).click()
   await page.getByRole('textbox', { name: 'Endereço do projeto' }).fill(SERVER)
   await page.getByRole('textbox', { name: 'Chave pública (anon key)' }).fill('eyJ.chave-de-teste')
   await page.getByRole('textbox', { name: 'Endereço público do Papirus' }).fill(baseURL + '/')
-  await nav(page, 'Mesa').click()
+  await irPara(page, 'Mesa')
   await page.getByRole('button', { name: 'Começar agora' }).click()
   await page.getByRole('button', { name: 'Começar a jogar' }).click()
   await page.locator('.sm-bar').getByRole('button', { name: 'Convidar jogadores' }).click()

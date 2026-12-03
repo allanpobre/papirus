@@ -1,7 +1,6 @@
 import { devices } from '@playwright/test'
 import { expect, test } from './fixtures.ts'
-
-const nav = (page: import('@playwright/test').Page, name: string) => page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name, exact: true })
+import { irPara } from './areas.ts'
 
 test('Seus universos: criar primeiro, o exemplo no fim com selo e o menu ··· de cada um', async ({ page }) => {
   await page.goto('/app/')
@@ -40,7 +39,7 @@ test('Seus universos: criar primeiro, o exemplo no fim com selo e o menu ··· 
 
 test('Ajustes em três grupos, cada painel dizendo para quem vale', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
-  await nav(page, 'Ajustes e dados').click()
+  await irPara(page, 'Ajustes e dados', { exact: true })
   const cats = page.getByRole('navigation', { name: 'Categorias dos ajustes' })
   await expect(cats.getByRole('group', { name: 'Este universo' }).getByRole('button')).toHaveText([/^Universo/, /^Dados e backup/, /^Lixeira e histórico/, /^Importar e wiki/])
   await expect(cats.getByRole('group', { name: 'Este aparelho' }).getByRole('button')).toHaveText([/^Aparência/, /^Escrita/, /^Menu e ajuda/, /^Todas as ferramentas/])

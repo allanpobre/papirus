@@ -1,4 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 // Auditoria 26, pacote 4: a Mesa do Rafa. O sistema antes do botão, a preparação em branco, “Nesta sessão”,
 // a rolagem de um toque, o nome do sistema inteiro e o Codex no celular; e o ensaio com quatro jogadores.
@@ -57,7 +58,7 @@ test.describe('no celular', () => {
 
   test('o nome do sistema cabe na tela e o “×” do Codex fica na linha do nome', async ({ page }) => {
     await page.goto('/app/?exemplo')
-    await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^(Mais|Menu)/ }).click()
+    await irPara(page, /^(Mais|Menu)/)
     await page.getByRole('group', { name: 'Mesa de RPG' }).getByRole('button', { name: /^Mesa/ }).click()
     await page.getByRole('tab', { name: 'Regras' }).click()
     const nome = page.locator('#system-name')
@@ -103,8 +104,7 @@ test('ensaio: quatro jogadores abrem o link ao mesmo tempo e todos recebem a rev
   test.setTimeout(120_000)
   await fakeCodex(context)
   await page.goto('/app/?exemplo=ostria')
-  const nav = page.getByRole('navigation', { name: 'Áreas' })
-  await nav.getByRole('button', { name: /^Mesa/ }).click()
+    await irPara(page, /^Mesa/)
   await page.getByRole('tab', { name: 'Codex' }).click()
   await page.getByRole('button', { name: 'Configurar servidor' }).click()
   await page.getByRole('textbox', { name: 'Endereço do projeto' }).fill(SERVER)
@@ -112,7 +112,7 @@ test('ensaio: quatro jogadores abrem o link ao mesmo tempo e todos recebem a rev
   await page.getByRole('textbox', { name: 'Endereço público do Papirus' }).fill(baseURL + '/')
   await page.getByRole('button', { name: 'Testar conexão' }).click()
   await expect(page.getByText('Conectado. O servidor está pronto')).toBeVisible()
-  await nav.getByRole('button', { name: /^Mesa/ }).click()
+  await irPara(page, /^Mesa/)
   await page.getByRole('tab', { name: 'Codex' }).click()
   await page.getByRole('button', { name: 'Compartilhar ao vivo' }).click()
   const link = await page.getByRole('textbox', { name: 'Link para os jogadores' }).inputValue()

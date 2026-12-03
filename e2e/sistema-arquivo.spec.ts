@@ -1,10 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from './fixtures.ts'
-
-const nav = (page: Page, name: string) => page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name, exact: true })
+import { irPara } from './areas.ts'
 
 async function abrirSistemas(page: Page) {
-  await nav(page, 'Mesa').click()
+  await irPara(page, 'Mesa', { exact: true })
   await page.getByRole('tab', { name: 'Regras' }).click()
   await page.getByRole('tab', { name: 'Sistemas' }).click()
 }

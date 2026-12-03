@@ -1,7 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { openPart, fichaModo, abaFicha } from './areas.ts'
-
-const nav = (page: Page, name: RegExp) => page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name }).first()
+import { openPart, fichaModo, abaFicha, irPara } from './areas.ts'
 
 async function newCampaign(page: Page, name = 'Sombras de Ostria') {
   await page.goto('/app/')
@@ -19,7 +17,7 @@ test('um personagem só: a Kaya criada na Mesa está no Mundo, com a aba Jogo', 
   await page.getByRole('button', { name: 'Criar personagem' }).click()
 
   // No Mundo, a Kaya já existe, com a ficha de jogo na aba Jogo.
-  await nav(page, /^Mundo/).click()
+  await irPara(page, /^Mundo/)
   await page.locator('.entity-row-name', { hasText: /^Kaya$/ }).click()
   await fichaModo(page, 'Jogo')
   const jogo = page.getByRole('region', { name: 'Ficha de jogo de Kaya' })
@@ -38,12 +36,12 @@ test('fim da sessão: "O que aconteceu?" vai para a Linha do tempo e para o "Apa
   await page.getByRole('textbox', { name: 'Nome do personagem' }).fill('Kaya')
   await page.getByRole('textbox', { name: 'Quem joga' }).fill('Ana')
   await page.getByRole('button', { name: 'Criar personagem' }).click()
-  await nav(page, /^Mundo/).click()
+  await irPara(page, /^Mundo/)
   await page.getByRole('textbox', { name: 'Nome da nova ficha' }).fill('Brenn')
   await page.keyboard.press('Enter')
 
   // Joga e encerra a sessão 1.
-  await nav(page, /^Mesa/).click()
+  await irPara(page, /^Mesa/)
   await page.getByRole('tab', { name: 'Preparar' }).click()
   await page.getByRole('tab', { name: 'Painel', exact: true }).click()
   await page.getByRole('button', { name: 'Começar agora' }).click()
@@ -86,25 +84,25 @@ test('jogar neste mundo: um livro sem Mesa ganha um caminho até ela, também em
   await expect(page.getByRole('list', { name: 'Livros para jogar' })).toContainText('Maré Baixa')
   await page.getByRole('list', { name: 'Livros para jogar' }).getByRole('button', { name: /Maré Baixa/ }).click()
   await expect(page.locator('main .empty-title')).toHaveText('Jogar neste mundo')
-  await nav(page, /^Início/).click()
+  await irPara(page, /^Início/)
 
   // No menu do livro, "Jogar neste mundo" abre a Mesa vazia; criado o grupo, a Mesa entra no menu.
-  await areas.getByRole('button', { name: 'Jogar neste mundo' }).click()
+  await irPara(page, 'Jogar neste mundo')
   await page.getByRole('textbox', { name: 'Nome do grupo' }).fill('Grupo de sexta')
   await page.getByRole('button', { name: 'Criar grupo' }).click()
   await expect(page.getByRole('tablist', { name: 'Partes da Mesa' })).toBeVisible()
   await expect(areas.getByRole('button', { name: /^Mesa/ })).toBeVisible()
-  await nav(page, /^Início/).click()
+  await irPara(page, /^Início/)
   await expect(areas.getByRole('button', { name: 'Jogar neste mundo' })).toHaveCount(0)
 })
 
 test('as espécies do Mundo viram inimigos prontos com um toque', async ({ page }) => {
   await newCampaign(page)
-  await nav(page, /^Mundo/).click()
+  await irPara(page, /^Mundo/)
   await page.getByLabel('Tipo da nova ficha').selectOption({ label: 'Espécie' })
   await page.getByRole('textbox', { name: 'Nome da nova ficha' }).fill('Lobo cinzento')
   await page.keyboard.press('Enter')
-  await nav(page, /^Mesa/).click()
+  await irPara(page, /^Mesa/)
   await page.getByRole('tab', { name: 'Regras' }).click()
   await page.getByRole('tab', { name: 'Dados e tabelas', exact: true }).click()
   const bestiario = page.getByRole('region', { name: 'Inimigos prontos' })

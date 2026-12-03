@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type BrowserContext } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 const SERVER = 'https://papirus-teste.supabase.co'
 const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url')
@@ -104,7 +105,7 @@ test('duplas: a cópia antiga vira versão guardada dentro do universo, e na nuv
   await expect(page.getByRole('status').first()).toHaveText('Salvo')
 
   // Como as versões antigas faziam: a cada conflito, a cópia da nuvem virava outro universo, "Nome (versão da nuvem)".
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /Ajustes e dados/ }).click()
+  await irPara(page, /Ajustes e dados/)
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: 'Dados e backup' }).click()
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: /Baixar backup/ }).first().click()
@@ -140,7 +141,7 @@ test('duplas: a cópia antiga vira versão guardada dentro do universo, e na nuv
 
   // A versão aberta e mexida continua só neste aparelho.
   await page.getByRole('list', { name: 'Versões guardadas de Ostria' }).getByRole('button', { name: 'Abrir' }).click()
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Escrever/ }).click()
+  await irPara(page, /^Escrever/)
   await page.getByRole('textbox', { name: 'Texto da cena' }).click()
   await page.keyboard.type(' Só na versão.')
   await expect(page.getByRole('status').first()).toHaveText('Salvo')
@@ -167,7 +168,7 @@ test('duplas: arrumar os repetidos deixa um universo e um só na nuvem; importar
   await page.getByRole('button', { name: 'Começar a escrever' }).click()
   await page.keyboard.type('Era noite em Ostria.')
   await expect(page.getByRole('status').first()).toHaveText('Salvo')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /Ajustes e dados/ }).click()
+  await irPara(page, /Ajustes e dados/)
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: 'Dados e backup' }).click()
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: /Baixar backup/ }).first().click()
@@ -277,7 +278,7 @@ test('duplas: mudou dos dois lados; junta sozinho quando não se cruzam e pergun
   const writeOffline = async (text: string) => {
     net.down = true
     await page.getByRole('button', { name: /^Continuar escrevendo Ostria/ }).click()
-    await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Escrever/ }).click()
+    await irPara(page, /^Escrever/)
     await page.getByRole('textbox', { name: 'Texto da cena' }).click()
     await page.keyboard.press('Control+End')
     await page.keyboard.type(text)
@@ -368,7 +369,7 @@ test.describe('dupla com dois lados diferentes, no celular', () => {
     // Sem sinal, escreve aqui; e, no outro aparelho, a mesma cena muda de nome.
     net.down = true
     await page.getByRole('button', { name: /^Continuar escrevendo Ostria/ }).click()
-    await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Escrever/ }).click()
+    await irPara(page, /^Escrever/)
     await page.getByRole('textbox', { name: 'Texto da cena' }).click()
     await page.keyboard.press('Control+End')
     await page.keyboard.type(' Mira também.')

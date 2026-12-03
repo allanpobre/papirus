@@ -2,9 +2,9 @@ import AxeBuilder from '@axe-core/playwright'
 import { fakeRealtime } from './fakeRealtime.ts'
 import { runPageTour } from './pageTour.ts'
 import { expect, test, type BrowserContext, type Locator, type Page } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 const SERVER = 'https://papirus-teste.supabase.co'
-const nav = (page: Page, name: string | RegExp) => page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name })
 const tray = (page: Page) => page.getByRole('complementary', { name: 'Últimas rolagens' })
 
 /** Problemas de acessibilidade (WCAG A e AA) na página, num texto curto. */
@@ -35,14 +35,14 @@ async function fakeCodex(context: BrowserContext) {
 async function ostria(page: Page, baseURL: string) {
   await page.goto('/app/?exemplo=ostria')
   await expect(page.getByRole('button', { name: 'Continuar escrevendo' })).toBeVisible()
-  await nav(page, 'Ajustes e dados').click()
+  await irPara(page, 'Ajustes e dados')
   // O servidor próprio fica em Ajustes › Avançado (fechado).
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByText('Avançado').click()
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: 'Servidor próprio' }).click()
   await page.getByRole('textbox', { name: 'Endereço do projeto' }).fill(SERVER)
   await page.getByRole('textbox', { name: 'Chave pública (anon key)' }).fill('eyJ.chave-de-teste')
   await page.getByRole('textbox', { name: 'Endereço público do Papirus' }).fill(baseURL + '/')
-  await nav(page, 'Mesa').click()
+  await irPara(page, 'Mesa')
 }
 
 /** Abre a linha de um combatente (vida, Defesa, condições), abrindo antes a parte recolhida, se precisar. */
@@ -421,7 +421,7 @@ test('modo sessão: o app vira a mesa, sai e volta de qualquer lugar, e no celul
   test.setTimeout(90_000)
   await page.goto('/app/?exemplo=ostria')
   await expect(page.getByRole('button', { name: 'Continuar escrevendo' })).toBeVisible()
-  await nav(page, 'Mesa').click()
+  await irPara(page, 'Mesa')
   await page.getByRole('button', { name: 'Começar agora' }).click()
   await page.getByRole('button', { name: 'Começar a jogar' }).click()
 
@@ -456,7 +456,7 @@ test('modo sessão: o app vira a mesa, sai e volta de qualquer lugar, e no celul
   await more(page, 'Sair do modo sessão')
   await expect(areas).toBeVisible()
   await expect(page.getByRole('button', { name: 'Voltar para a sessão' })).toBeVisible()
-  await nav(page, /^Mundo/).click()
+  await irPara(page, /^Mundo/)
   await page.getByRole('button', { name: /Sessão 2 ao vivo · Voltar/ }).click()
   await expect(page.locator('.session-mode-view')).toBeVisible()
   await expect(areas).toBeHidden()
@@ -723,6 +723,6 @@ test('o jogador cria o próprio personagem pelo convite: vira ficha do grupo e d
   await expect(ana.getByRole('status').filter({ hasText: 'foi para o mestre' })).toHaveCount(0)
 
   // Um personagem só: a Kaya também está no Mundo.
-  await nav(page, /^Mundo/).click()
+  await irPara(page, /^Mundo/)
   await expect(page.locator('.entity-row-name', { hasText: /^Kaya$/ })).toBeVisible()
 })

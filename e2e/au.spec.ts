@@ -1,10 +1,10 @@
 import type { Browser } from '@playwright/test'
 import { createFakeSupabase, PASSWORD, SERVER } from './fakeSupabase.ts'
 import { expect, test, type Page } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 type Fake = ReturnType<typeof createFakeSupabase>
 
-const nav = (page: Page, name: string) => page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name, exact: true })
 const row = (page: Page, name: string) => page.locator('.entity-row').filter({ has: page.locator('.entity-row-name', { hasText: name }) })
 
 async function newPerson(browser: Browser, fake: Fake): Promise<Page> {
@@ -29,7 +29,7 @@ async function signIn(page: Page, email: string) {
 }
 
 async function createFichas(page: Page, names: string) {
-  await nav(page, 'Mundo').click()
+  await irPara(page, 'Mundo', { exact: true })
   await page.getByRole('button', { name: 'Criar várias de uma vez' }).first().click()
   const dialog = page.getByRole('dialog', { name: 'Criar várias fichas' })
   await dialog.getByRole('textbox', { name: 'Um nome por linha' }).fill(names)
@@ -70,9 +70,9 @@ test('AU: o autor autoriza, a outra pessoa cria o AU com a lore, e o autor canon
   await expect(bia.getByRole('status').filter({ hasText: 'Universo alternativo de “Ostria”' })).toBeVisible()
 
   // No AU: o Kael é do original; a cena é lore, só leitura.
-  await nav(bia, 'Mundo').click()
+  await irPara(bia, 'Mundo', { exact: true })
   await expect(row(bia, 'Kael').getByText('Original')).toBeVisible()
-  await nav(bia, 'Escrever').click()
+  await irPara(bia, 'Escrever', { exact: true })
   await expect(bia.getByText('é lore, dá para ler, não para mudar')).toBeVisible()
   await expect(bia.getByRole('textbox', { name: 'Texto da cena' })).toHaveAttribute('contenteditable', 'false')
 
@@ -81,7 +81,7 @@ test('AU: o autor autoriza, a outra pessoa cria o AU com a lore, e o autor canon
   await expect(row(bia, 'Selma')).toBeVisible()
   await expect(row(bia, 'Selma').getByText('Original')).toHaveCount(0)
   // E escreve uma história nova no AU, com uma cena (a história é dela: não é lore).
-  await nav(bia, 'Escrever').click()
+  await irPara(bia, 'Escrever', { exact: true })
   const arvore = bia.getByRole('complementary', { name: 'Manuscrito' })
   if (await bia.getByRole('button', { name: 'Mostrar manuscrito' }).count()) await bia.getByRole('button', { name: 'Mostrar manuscrito' }).click()
   await arvore.getByRole('button', { name: 'Nova história' }).click()
@@ -113,10 +113,10 @@ test('AU: o autor autoriza, a outra pessoa cria o AU com a lore, e o autor canon
   await share.getByRole('button', { name: 'Canonizar (2)' }).click()
   await expect(share.getByText('2 coisas viraram canon (uma história com a cena; estão em Escrever)')).toBeVisible()
   await share.getByRole('button', { name: 'Fechar' }).click()
-  await nav(page, 'Mundo').click()
+  await irPara(page, 'Mundo', { exact: true })
   await expect(row(page, 'Selma')).toBeVisible()
   // A história e a cena chegaram ao mundo da Ana, e lá são dela (não é lore: dá para escrever).
-  await nav(page, 'Escrever').click()
+  await irPara(page, 'Escrever', { exact: true })
   const arvoreAna = page.getByRole('complementary', { name: 'Manuscrito' })
   if (await page.getByRole('button', { name: 'Mostrar manuscrito' }).count()) await page.getByRole('button', { name: 'Mostrar manuscrito' }).click()
   await expect(arvoreAna.getByRole('region', { name: 'A Selma em Ostria' })).toContainText('Chegada da Selma')
@@ -127,10 +127,10 @@ test('AU: o autor autoriza, a outra pessoa cria o AU com a lore, e o autor canon
   // Bia traz as novidades: a Selma agora é do original.
   await bia.waitForTimeout(3000)
   await bia.getByRole('button', { name: 'Novidades do original' }).click()
-  await nav(bia, 'Mundo').click()
+  await irPara(bia, 'Mundo', { exact: true })
   await expect(row(bia, 'Selma').getByText('Original')).toBeVisible({ timeout: 20_000 })
   // A história que a Ana canonizou agora é do original: no AU, vira lore (só leitura), e continua uma só.
-  await nav(bia, 'Escrever').click()
+  await irPara(bia, 'Escrever', { exact: true })
   const arvoreBia = bia.getByRole('complementary', { name: 'Manuscrito' })
   if (await bia.getByRole('button', { name: 'Mostrar manuscrito' }).count()) await bia.getByRole('button', { name: 'Mostrar manuscrito' }).click()
   await expect(arvoreBia.getByRole('region', { name: 'A Selma em Ostria' })).toHaveCount(1)

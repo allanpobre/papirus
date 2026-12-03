@@ -1,4 +1,5 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, test, type Locator } from '@playwright/test'
+import { irPara } from './areas.ts'
 
 /*
  * Jornada de quem mestra, no celular: cria a campanha, faz o mundo com a Semente, escolhe um sistema e cria 3
@@ -22,7 +23,6 @@ function counter() {
   }
 }
 
-const nav = (page: Page, name: string | RegExp) => page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name })
 
 test('o mestre vai da campanha ao fim da primeira sessão', async ({ page }) => {
   test.setTimeout(90_000)
@@ -48,7 +48,7 @@ test('o mestre vai da campanha ao fim da primeira sessão', async ({ page }) => 
   mark('2 semente')
 
   // 3. Escolhe um sistema e cria 3 fichas de jogo.
-  await tap(nav(page, 'Mesa'))
+  await irPara(page, 'Mesa')
   await tap(page.getByRole('tab', { name: 'Preparar' }))
   // Sem escolher na criação, a campanha nasce no Narrativo; aqui se troca por um estilo D&D novo (1 toque na lista).
   await page.getByRole('combobox', { name: 'Sistema do grupo' }).selectOption({ label: '+ Novo: estilo D&D 5e' })
@@ -65,7 +65,7 @@ test('o mestre vai da campanha ao fim da primeira sessão', async ({ page }) => 
   mark('3 sistema e fichas de jogo')
 
   // 4. Rola um boato do mundo e o vira pista.
-  await tap(nav(page, /^Mundo/))
+  await irPara(page, /^Mundo/)
   await tap(page.getByRole('button', { name: 'Rolar no mundo' }))
   const rolar = page.getByRole('dialog', { name: 'Rolar no mundo' })
   await tap(rolar.getByRole('radio', { name: /^Bo/ }))
@@ -97,7 +97,7 @@ test('o mestre vai da campanha ao fim da primeira sessão', async ({ page }) => 
   mark('5 viagem no mapa')
 
   // 6. Joga a sessão 1 (o celular do jogador ao vivo é testado em jogador-celular.spec).
-  await tap(nav(page, 'Mesa'))
+  await irPara(page, 'Mesa')
   await tap(page.getByRole('tab', { name: 'Preparar' }))
   await tap(page.getByRole('button', { name: 'Começar agora' }))
   await tap(page.getByRole('button', { name: 'Começar a jogar' }))

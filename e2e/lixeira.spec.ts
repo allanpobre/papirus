@@ -1,9 +1,9 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { fichaModo, abaFicha } from './areas.ts'
+import { fichaModo, abaFicha, irPara } from './areas.ts'
 
 test('lixeira e histórico: apagar, recuperar e voltar como estava', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Mundo', exact: true }).click()
+  await irPara(page, 'Mundo', { exact: true })
   await page.getByRole('button', { name: /^Kael/ }).first().click()
   const resumo = page.getByRole('textbox', { name: 'Resumo' })
   const original = await resumo.inputValue()
@@ -28,12 +28,11 @@ test('lixeira e histórico: apagar, recuperar e voltar como estava', async ({ pa
 
   // Voltar a como estava antes da edição do resumo.
   await historico.getByRole('listitem').filter({ hasText: 'editou a ficha' }).getByRole('button', { name: 'Voltar a como estava' }).click()
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Mundo', exact: true }).click()
+  await irPara(page, 'Mundo', { exact: true })
   await page.getByRole('button', { name: /^Kael/ }).first().click()
   await expect(page.getByRole('textbox', { name: 'Resumo' })).toHaveValue(original)
 })
 
-const nav = (page: Page, name: string) => page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name, exact: true })
 const tree = (page: Page) => page.getByRole('complementary', { name: 'Manuscrito' })
 
 async function openTrash(page: Page) {
@@ -82,7 +81,7 @@ test('com mais de um livro: apagar cenas e livros e recuperar devolve cada cena 
   // Recupera a cena: o livro dela volta junto, e a outra cena (a Dois-A) também volta para ele.
   await itemCena.getByRole('button', { name: 'Recuperar' }).click()
   await expect(lixeira).toContainText('A lixeira está vazia.')
-  await nav(page, 'Escrever').click()
+  await irPara(page, 'Escrever', { exact: true })
   await expect(livro('Livro dois')).toContainText('Dois-A')
   await expect(livro('Livro dois')).toContainText('Dois-B')
   await expect(livro('Livro um')).toContainText('Um-A')
@@ -95,14 +94,14 @@ test('com mais de um livro: apagar cenas e livros e recuperar devolve cada cena 
   await livro('Livro dois').getByRole('button', { name: 'Remover história' }).click()
   lixeira = await openTrash(page)
   await lixeira.getByRole('button', { name: 'Recuperar' }).click()
-  await nav(page, 'Escrever').click()
+  await irPara(page, 'Escrever', { exact: true })
   expect((await livro('Livro dois').locator('.tree-scene-link').allInnerTexts()).map((t) => t.match(/Dois-[AB]/)![0])).toEqual(['Dois-A', 'Dois-B'])
   await expect(tree(page).getByRole('region', { name: 'Sem capítulo' })).not.toContainText('Dois')
 })
 
 test('apagar uma ficha e recuperar: volta com as ligações, o ponto de vista das cenas e quem estava presente', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
-  await nav(page, 'Mundo').click()
+  await irPara(page, 'Mundo', { exact: true })
   await page.getByRole('button', { name: /^Kael/ }).first().click()
   await fichaModo(page, 'Ler')
   // Antes: Kael é irmão da Mira e desconfia de gente.
@@ -115,7 +114,7 @@ test('apagar uma ficha e recuperar: volta com as ligações, o ponto de vista da
   await page.getByRole('button', { name: 'Apagar ficha' }).last().click()
   await expect(page.getByRole('button', { name: /^Kael/ })).toHaveCount(0)
   // Sem ele, a cena "A chegada" fica sem ponto de vista.
-  await nav(page, 'Escrever').click()
+  await irPara(page, 'Escrever', { exact: true })
   await page.getByRole('button', { name: /A chegada/ }).first().click()
   await page.getByRole('button', { name: 'Detalhes da cena' }).click()
   const detalhes = page.getByRole('region', { name: 'Detalhes da cena' })
@@ -127,12 +126,12 @@ test('apagar uma ficha e recuperar: volta com as ligações, o ponto de vista da
   await expect(lixeira).toContainText('A lixeira está vazia.')
 
   // Depois: a ficha, as ligações e o ponto de vista da cena voltaram.
-  await nav(page, 'Mundo').click()
+  await irPara(page, 'Mundo', { exact: true })
   await page.getByRole('button', { name: /^Kael/ }).first().click()
   await fichaModo(page, 'Ler')
   await abaFicha(page, 'Ligações')
   await expect(ficha.first()).toContainText('irmão de')
-  await nav(page, 'Escrever').click()
+  await irPara(page, 'Escrever', { exact: true })
   await page.getByRole('button', { name: /A chegada/ }).first().click()
   await page.getByRole('button', { name: 'Detalhes da cena' }).click()
   await expect(page.getByRole('region', { name: 'Detalhes da cena' }).locator('.picker-value', { hasText: 'Kael' }).first()).toBeVisible()

@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts'
-import { fichaModo } from './areas.ts'
+import { fichaModo, irPara } from './areas.ts'
 
 /*
  * Nova cara: o Mundo abre no mapa (quando há um), as fichas viram cartas com rosto e os filtros ficam num
@@ -13,7 +13,7 @@ test('Mundo pelo mapa e fichas como cartas, com os filtros num botão', async ({
     localStorage.setItem('papirus:prefs', JSON.stringify({ ...prefs, novaCara: true }))
   })
   await page.goto('/app/?exemplo')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Mundo', exact: true }).click()
+  await irPara(page, 'Mundo', { exact: true })
   // O exemplo tem mapa: o Mundo abre nele.
   const partes = page.locator('[data-tour="partes"]')
   await expect(partes.getByRole('button', { name: 'Mapas' })).toHaveAttribute('aria-current', /true|page/)

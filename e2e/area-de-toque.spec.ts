@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 // Auditoria 18: ícones e abas de 28 a 34 px de altura precisam de uma zona de toque de 44 px.
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
@@ -16,7 +17,7 @@ async function alcance(page: Page, nome: string | RegExp) {
 
 test('os ícones e as abas do Mundo têm zona de toque de 44 px de altura', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Mundo/ }).click()
+  await irPara(page, /^Mundo/)
   for (const nome of ['Rolar no mundo', 'Wiki', 'Buscar em tudo']) {
     const a = await alcance(page, nome)
     expect(a.acima, `${nome} (acima)`).toContain(nome)

@@ -13,6 +13,8 @@ export interface Prefs {
   appScale?: 'normal' | 'grande' | 'maior'
   /** No celular, as partes de cada área (Fichas, Ligações, Mapas…) ficam embaixo, perto do polegar. */
   tabsBottom?: boolean
+  /** Os modos (Escrita, Mundo, Mesa): o menu mostra só as partes do modo aberto. Sem valor: ligados. */
+  modos?: boolean
   editorWidth: 'estreita' | 'media' | 'larga'
   /** Destacar nomes de fichas conhecidas no texto. */
   detection: boolean
@@ -134,6 +136,8 @@ function read(): Prefs {
     if (saved.sector && !SECTORS.includes(saved.sector)) delete saved.sector
     // A Wiki deixou de ser área do menu: se ficou guardada como escondida, deixa de estar.
     // Primeira vez: lê sem quebrar (parte desconhecida, de outra versão, fica de fora).
+    // Os modos: só sim ou não (outro valor, de outra versão, volta ao padrão, ligados).
+    if ('modos' in saved && typeof saved.modos !== 'boolean') delete saved.modos
     if ('firstSteps' in saved) saved.firstSteps = cleanFirstSteps(saved.firstSteps)
     if (saved.menus) saved.menus = Object.fromEntries(Object.entries(saved.menus).map(([k, v]) => [k, (v ?? []).filter((x) => (x as string) !== 'wiki')]))
     // A Nova cara é a cara de todos (decisão de 30/11/2026): a chave antiga guardada não vale mais.

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 /*
  * Escrever no celular com o teclado aberto: o texto precisa de espaço. Enquanto se digita na Página, a linha dos
@@ -42,7 +43,7 @@ test('Página com o teclado aberto: a linha dos modos some, o texto ganha espaç
   await page.addInitScript(() => localStorage.setItem('papirus:escrita-modo', 'pagina'))
   // Um livro só: sem a faixa de livro do alto (que também ocupa espaço).
   await page.goto('/app/?exemplo=alienista')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Escrever/ }).click()
+  await irPara(page, /^Escrever/)
   const barraDoAlto = page.locator('.write-bar')
   await expect(barraDoAlto).toBeVisible()
 
@@ -70,7 +71,7 @@ test('na Revisão, com o teclado aberto, a linha dos modos continua (só a Pági
   await prepararTecladoDeMentira(page)
   await page.addInitScript(() => localStorage.setItem('papirus:escrita-modo', 'revisao'))
   await page.goto('/app/?exemplo')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Escrever/ }).click()
+  await irPara(page, /^Escrever/)
   await page.evaluate(() => (window as unknown as { __teclado: (a: boolean) => void }).__teclado(true))
   await expect(page.locator('.write-bar')).toBeVisible()
 })

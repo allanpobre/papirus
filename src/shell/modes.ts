@@ -1,0 +1,79 @@
+import { Dices, Earth, NotebookPen, type LucideIcon } from 'lucide-react'
+import type { View } from '../state/workspace'
+
+/*
+ * Os três modos do app (dezembro de 2026): Escrita, Mundo e Mesa. Cada modo mostra no menu só as
+ * partes dele, e o modo segue a tela: abrir uma ficha pelo texto passa para o Mundo, e o "voltar"
+ * traz de volta. Dá para desligar em Ajustes › Menu e ajuda ("Usar modos"): o menu volta a ser o de antes.
+ */
+
+export type Modo = 'escrita' | 'mundo' | 'mesa'
+
+export const MODOS: { id: Modo; label: string; icon: LucideIcon; hint: string }[] = [
+  { id: 'escrita', label: 'Escrita', icon: NotebookPen, hint: 'Escrever, a história e publicar' },
+  { id: 'mundo', label: 'Mundo', icon: Earth, hint: 'Fichas, ligações, mapas e o tempo' },
+  { id: 'mesa', label: 'Mesa', icon: Dices, hint: 'Jogar RPG com o grupo' },
+]
+
+/** As áreas de cada modo, na ordem da barra (a Mesa mostra as partes dela no lugar). */
+export const MODE_VIEWS: Record<Modo, View[]> = {
+  escrita: ['inicio', 'escrever', 'tramas', 'livro'],
+  mundo: ['fichas', 'relacoes', 'atlas', 'timeline'],
+  mesa: ['rpg'],
+}
+
+/** Onde cada modo abre. */
+const MODE_HOME: Record<Modo, View> = { escrita: 'escrever', mundo: 'fichas', mesa: 'rpg' }
+
+const OF: Partial<Record<View, Modo>> = {
+  escrever: 'escrita',
+  organizar: 'escrita',
+  livro: 'escrita',
+  tramas: 'escrita',
+  conhecimento: 'escrita',
+  fichas: 'mundo',
+  relacoes: 'mundo',
+  atlas: 'mundo',
+  wiki: 'mundo',
+  rpg: 'mesa',
+}
+
+/**
+ * O modo de uma tela. As que servem a todos (Início, Ideias, Guia, Ajustes…) ficam no modo de antes;
+ * a Linha do tempo é da História (Escrita) e do Mundo, e fica no que estava (vinda da Mesa, vai para o Mundo).
+ */
+export function modeOf(view: View, before: Modo): Modo {
+  if (view === 'timeline') return before === 'mesa' ? 'mundo' : before
+  return OF[view] ?? before
+}
+
+/** Lê o modo guardado sem quebrar (valor de outra versão vira nada). */
+export const cleanModo = (v: unknown): Modo | null => (v === 'escrita' || v === 'mundo' || v === 'mesa' ? v : null)
+
+/** O modo de quem nunca escolheu: a campanha começa na Mesa; o resto, na Escrita. */
+export const firstModo = (campaign: boolean): Modo => (campaign ? 'mesa' : 'escrita')
+
+/** As áreas visíveis de um modo (a aberta sempre aparece, mesmo escondida). */
+export function modeViews(m: Modo, hidden: View[], open?: View): View[] {
+  return MODE_VIEWS[m].filter((v) => v === open || !hidden.includes(v))
+}
+
+/** Os modos que aparecem: os que têm alguma área visível além do Início (o aberto, sempre). */
+export function modesShown(hidden: View[], current: Modo): Modo[] {
+  return MODOS.map((m) => m.id).filter((m) => m === current || MODE_VIEWS[m].some((v) => v !== 'inicio' && !hidden.includes(v)))
+}
+
+/** A tela em que um modo abre: a dele, ou a primeira visível (numa campanha sem Escrever, a História). */
+export function modeHome(m: Modo, hidden: View[]): View {
+  const home = MODE_HOME[m]
+  if (!hidden.includes(home)) return home
+  return MODE_VIEWS[m].find((v) => v !== 'inicio' && !hidden.includes(v)) ?? home
+}
+
+/** A área marcada no menu em cada modo: a Linha do tempo é a História na Escrita e ela mesma no Mundo. */
+export function markedView(view: View, mode: Modo, inside: View | undefined): View {
+  if (view === 'timeline') return mode === 'escrita' ? 'tramas' : 'timeline'
+  // As partes do Mundo são entradas do menu no modo Mundo (no menu de antes, moram dentro das Fichas).
+  if (MODE_VIEWS[mode].includes(view)) return view
+  return inside ?? view
+}

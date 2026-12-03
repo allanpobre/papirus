@@ -15788,3 +15788,34 @@ button.presence-dot::before { content: ''; position: absolute; inset: -9px; }
 .truth-field p {
   margin: 0;
 }
+
+/* Modos (dez/2026): as partes da História (Pistas, Quem sabe o quê, Linha do tempo) viram abas finas,
+ * só com o texto sublinhado, em vez de três caixas grandes. As do Mundo moram no menu. */
+body[data-nova] .view-top.is-modes.has-parts .view-top-parts {
+  gap: 0;
+  border-bottom: 1px solid var(--line);
+}
+body[data-nova] .view-top.is-modes .view-top-parts::before {
+  display: none;
+}
+body[data-nova] .view-top.is-modes .view-top-parts button {
+  flex-direction: row;
+  min-height: 40px;
+  margin-bottom: -1px;
+  padding: 0.35rem 0.3rem;
+  border: 0;
+  border-bottom: 2.5px solid transparent;
+  border-radius: 0;
+  background: none;
+  font-size: 0.86rem;
+}
+body[data-nova] .view-top.is-modes .view-top-parts button > svg {
+  display: none;
+}
+body[data-nova] .view-top.is-modes .view-top-parts button[aria-current='page'] {
+  color: var(--ink);
+  font-weight: 700;
+  background: none;
+  border-bottom-color: var(--accent);
+  box-shadow: none;
+}

@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 /*
  * Diagramar o livro inteiro (Oz, ~150 páginas) leva um tempo, principalmente num celular fraco: a tela mostra em que
@@ -9,7 +10,7 @@ test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true
 test('Oz inteiro: mostra "Montando página N…", cancela, monta de novo e termina com o total de páginas', async ({ page }) => {
   test.setTimeout(150_000)
   await page.goto('/app/?exemplo')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Menu', exact: true }).click()
+  await irPara(page, 'Menu', { exact: true })
   await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /^Publicar/ }).click()
   await page.getByRole('button', { name: /^Diagramar/ }).first().click()
   const designer = page.getByRole('dialog', { name: 'Diagramar o livro' })

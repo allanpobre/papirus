@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { irPara } from './areas.ts'
 
 /*
  * As jornadas de quem chega, do primeiro clique em diante, contando os toques. Sem pular o tour
@@ -74,7 +75,7 @@ test('mestre no computador: da apresentação à sessão 1 encerrada, pelos prim
   await page.waitForTimeout(1000)
   await expect(page.locator('.tour')).toHaveCount(0)
   await expect(page.getByRole('tablist', { name: 'Partes da Mesa' })).toBeVisible()
-  await tap(page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Início/ }))
+  await irPara(page, /^Início/)
   await tap(firstSteps(page).getByRole('button', { name: 'Crie o personagem de cada jogador' }))
   await expect(page.getByRole('tab', { name: 'Personagens', exact: true })).toHaveAttribute('aria-selected', 'true')
   await page.getByRole('textbox', { name: 'Nome do personagem' }).fill('Kaya')
@@ -93,9 +94,9 @@ test('mestre no computador: da apresentação à sessão 1 encerrada, pelos prim
   await fim.getByRole('button', { name: 'Fechar' }).click()
 
   // A Kaya está no Mundo (um personagem só), e dois dos três passos estão feitos.
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Mundo/ }).click()
+  await irPara(page, /^Mundo/)
   await expect(page.locator('.entity-row-name', { hasText: /^Kaya$/ })).toBeVisible()
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Início/ }).click()
+  await irPara(page, /^Início/)
   await expect(firstSteps(page).locator('li.is-done')).toHaveCount(2)
   await expect(firstSteps(page).getByRole('button', { name: 'Convide o grupo' })).toBeVisible()
 })

@@ -1,8 +1,9 @@
 import { expect, test } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 test('Guia: todas as ferramentas, cada parte a fundo, e Abrir leva até ela', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Guia' }).click()
+  await irPara(page, 'Guia')
   await expect(page.getByRole('heading', { name: 'Mundo', level: 2 })).toBeVisible()
 
   // Uma parte abre com o que o passeio da tela explica.
@@ -22,7 +23,7 @@ test.describe('no celular', () => {
 
   test('o Mais em grupos, com o Guia em Ferramentas', async ({ page }) => {
     await page.goto('/app/?exemplo=ostria')
-    await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Menu', exact: true }).click()
+    await irPara(page, 'Menu', { exact: true })
     for (const g of ['Escrever', 'Ferramentas']) await expect(page.getByRole('group', { name: g })).toBeVisible()
     await page.getByRole('group', { name: 'Ferramentas' }).getByRole('button', { name: 'Guia' }).click()
     await expect(page.getByRole('searchbox', { name: 'Procurar no guia' })).toBeVisible()

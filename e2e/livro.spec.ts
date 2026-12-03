@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 test.setTimeout(90_000)
 
@@ -41,7 +42,7 @@ test('diagramar o livro: modelo, capa do autor, prévia paginada com sumário', 
 
   // Fica guardado no universo; e o livro tem lugar próprio no menu.
   await designer.getByRole('button', { name: 'Fechar' }).click()
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Publicar', exact: true }).click()
+  await irPara(page, 'Publicar', { exact: true })
   await expect(page.getByRole('img', { name: /^Capa de / })).toBeVisible()
   await page.locator('[data-tour="livro-acoes"]').getByRole('button', { name: 'Diagramar', exact: true }).click()
   await expect(designer.getByRole('img', { name: 'Capa escolhida' })).toBeVisible()
@@ -52,7 +53,7 @@ test('diagramar o livro: modelo, capa do autor, prévia paginada com sumário', 
 
 test('estante: segundo volume com o mesmo estilo do primeiro', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Publicar', exact: true }).click()
+  await irPara(page, 'Publicar', { exact: true })
   await expect(page.getByRole('heading', { name: 'Seu primeiro livro' })).toBeVisible()
   await page.getByRole('button', { name: 'Criar o livro' }).click()
   const designer = page.getByRole('dialog', { name: 'Diagramar o livro' })
@@ -88,7 +89,7 @@ test('estante: segundo volume com o mesmo estilo do primeiro', async ({ page }) 
 test('revisar antes de publicar: aponta e corrige a tipografia com desfazer', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
   // "- " no começo da fala vira travessão enquanto se digita (e não uma lista).
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Escrever' }).click()
+  await irPara(page, 'Escrever')
   const text = page.getByRole('textbox', { name: 'Texto da cena' })
   await text.click()
   await page.keyboard.press('Control+End')
@@ -98,7 +99,7 @@ test('revisar antes de publicar: aponta e corrige a tipografia com desfazer', as
   await expect(text.locator('ul')).toHaveCount(0)
   await expect(page.getByRole('status').filter({ hasText: 'Salvo' }).first()).toBeVisible()
 
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Publicar', exact: true }).click()
+  await irPara(page, 'Publicar', { exact: true })
   await page.getByRole('button', { name: 'Criar o livro' }).click()
   await page.getByRole('dialog', { name: 'Diagramar o livro' }).getByRole('button', { name: 'Fechar' }).click()
   // O caminho diz o que o Papirus arruma sozinho.
@@ -119,7 +120,7 @@ test('revisar antes de publicar: aponta e corrige a tipografia com desfazer', as
   await expect(page.getByRole('textbox', { name: 'Texto da cena' })).toContainText('— Espere… — disse Mira.')
 
   // As palavras repetidas, com quantas vezes; uma que é tema do livro pode ser ignorada.
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Publicar', exact: true }).click()
+  await irPara(page, 'Publicar', { exact: true })
   await path.getByRole('button', { name: 'Revisar' }).click()
   const top = review.locator('.review-scene').first()
   await top.locator('summary').click()
@@ -133,7 +134,7 @@ test('revisar antes de publicar: aponta e corrige a tipografia com desfazer', as
 
 test('o caminho do livro: passos, um Baixar só, leitores, capa para gráfica e "Também de"', async ({ page }) => {
   await page.goto('/app/?exemplo=alienista')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Publicar', exact: true }).click()
+  await irPara(page, 'Publicar', { exact: true })
 
   // Cinco passos, cada um com o que achou.
   const path = page.getByRole('list', { name: 'Do manuscrito ao livro' })
@@ -185,7 +186,7 @@ test('o caminho do livro: passos, um Baixar só, leitores, capa para gráfica e 
 
 test('importar pelo Livro: o texto vira uma história nova', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Publicar', exact: true }).click()
+  await irPara(page, 'Publicar', { exact: true })
   await page.getByRole('button', { name: 'Importar' }).click()
   await page.getByLabel('Arquivo do livro').setInputFiles({ name: 'sal.md', mimeType: 'text/markdown', buffer: Buffer.from('# O Sal\n\n## Chegada\n\nKael desceu.\n') })
   await expect(page.getByText('“O Sal” importado em 1 cena.')).toBeVisible()
@@ -194,7 +195,7 @@ test('importar pelo Livro: o texto vira uma história nova', async ({ page }) =>
 
 test('a wiki do mundo também sai do Baixar, em Publicar', async ({ page }) => {
   await page.goto('/app/?exemplo=alienista')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Publicar', exact: true }).click()
+  await irPara(page, 'Publicar', { exact: true })
   await page.locator('[data-tour="livro-acoes"]').getByRole('button', { name: /Baixar/ }).click()
   await page.getByRole('menuitem', { name: /Wiki do mundo/ }).or(page.getByRole('button', { name: /Wiki do mundo/ })).first().click()
   const wiki = page.getByRole('dialog', { name: 'Wiki do mundo' })
@@ -205,7 +206,7 @@ test('a wiki do mundo também sai do Baixar, em Publicar', async ({ page }) => {
 
 test('folhear: o livro diagramado, com duas páginas e páginas que viram', async ({ page }) => {
   await page.goto('/app/?exemplo=alienista')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Publicar', exact: true }).click()
+  await irPara(page, 'Publicar', { exact: true })
   await expect(page.locator('.book3d')).toBeVisible()
   await page.getByRole('button', { name: 'Folhear' }).click()
   const flip = page.frameLocator('.book-flip-frame')

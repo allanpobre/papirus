@@ -1,4 +1,4 @@
-import { openPart } from './areas.ts'
+import { openPart, irPara } from './areas.ts'
 import { expect, test } from './fixtures.ts'
 
 test.describe('no celular', () => {
@@ -137,7 +137,7 @@ test('mapa político: pintar a região de Ostria, ver o nome e apagar', async ({
 test('Mapas: tipos e camadas num menu só ("Camadas"), e o caminho de alguém com nome simples', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/app/?exemplo')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Mundo/ }).first().click()
+  await irPara(page, /^Mundo/)
   await page.locator('[data-tour="partes"]').getByRole('button', { name: 'Mapas' }).click()
   // Sem as fileiras de botões pretos soltas: elas só aparecem dentro do menu.
   await expect(page.getByRole('button', { name: 'Fronteiras' })).toHaveCount(0)
@@ -155,7 +155,7 @@ test('Mapas: tipos e camadas num menu só ("Camadas"), e o caminho de alguém co
 test('Mapas: "Apagar mapa" no menu pede confirmação (o menu não fecha antes) e dá para desfazer', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/app/?exemplo')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Mundo/ }).first().click()
+  await irPara(page, /^Mundo/)
   await page.locator('[data-tour="partes"]').getByRole('button', { name: 'Mapas' }).click()
   await page.getByRole('button', { name: 'Mais ações do mapa' }).click()
   await page.getByRole('button', { name: 'Apagar mapa' }).click()

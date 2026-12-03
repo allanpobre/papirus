@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { openPart, openGraph } from './areas.ts'
+import { openPart, openGraph, irPara } from './areas.ts'
 import { expect, test, type Page } from './fixtures.ts'
 
 const nav = (page: Page, name: string) => page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: new RegExp(`^${name}`) }).first()
@@ -39,7 +39,7 @@ for (const scheme of ['light', 'dark'] as const) {
     }
     // Os outros dois momentos da escrita: o Mapa e a Página.
     for (const mode of ['Estrutura', 'Página']) {
-      await nav(page, 'Escrever').click()
+      await irPara(page, /^Escrever/)
       await page.getByRole('navigation', { name: 'Momento da escrita' }).getByRole('button', { name: mode }).click()
       await page.waitForTimeout(400)
       found.push(...(await audit(page, `Escrita/${mode}`)))
@@ -51,7 +51,7 @@ for (const scheme of ['light', 'dark'] as const) {
       ['Regras', 'Sistemas'],
       ['Regras', 'Dados e tabelas'],
     ]) {
-      await nav(page, 'Mesa').click()
+      await irPara(page, /^Mesa/)
       await page.getByRole('tab', { name: part, exact: true }).click()
       if (tab) await page.getByRole('tab', { name: tab, exact: true }).click()
       await page.waitForTimeout(300)
@@ -86,7 +86,7 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.getByRole('dialog', { name: 'Trocar de livro' }).getByRole('radio').nth(2).click()
 
     // O selo do livro nas áreas do Mundo, e o papel na ficha (editar).
-    await nav(page, 'Mundo').click()
+    await irPara(page, /^Mundo/)
     await expect(page.getByRole('region', { name: 'Livro atual' })).toBeVisible()
     await page.locator('[data-tour="partes"]').getByRole('button', { name: 'Fichas' }).click()
     found.push(...(await audit(page, 'Fichas (faixa do livro)')))
@@ -95,7 +95,7 @@ for (const scheme of ['light', 'dark'] as const) {
     found.push(...(await audit(page, 'Ficha de personagem (papel)')))
 
     // O seletor da lista de cenas (Escrever).
-    await nav(page, 'Escrever').click()
+    await irPara(page, /^Escrever/)
     await page.getByRole('button', { name: 'Mostrar manuscrito' }).click()
     const tree = page.getByRole('complementary', { name: 'Manuscrito' })
     await expect(tree).toBeVisible()
@@ -151,7 +151,7 @@ test('a wiki aberta pelo link (celular): sem violações e com o botão Baixar a
   const mine = page.getByRole('dialog', { name: 'Sua conta' })
   await expect(mine).toContainText('ana@exemplo.com')
   await mine.getByRole('button', { name: 'Fechar' }).click()
-  await nav(page, 'Mundo').click()
+  await irPara(page, /^Mundo/)
   await page.getByRole('button', { name: 'Wiki', exact: true }).click()
   await page.getByRole('button', { name: 'Pegar o link da wiki' }).click()
   const share = page.getByRole('dialog', { name: 'Compartilhar' })

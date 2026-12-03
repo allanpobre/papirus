@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts'
-import { fichaModo } from './areas.ts'
+import { fichaModo, irPara } from './areas.ts'
 
 /*
  * Nova cara: a árvore de poderes vira uma constelação. Estrelas acesas (o que a ficha tem), apagadas (o que
@@ -13,7 +13,7 @@ test('constelação: estrelas acendem pela régua e a carta mostra o poder', asy
     localStorage.setItem('papirus:prefs', JSON.stringify({ ...prefs, novaCara: true }))
   })
   await page.goto('/app/?exemplo=ostria')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Mundo', exact: true }).click()
+  await irPara(page, 'Mundo', { exact: true })
   // Com a Nova cara, o Mundo abre no mapa (quando há um): as fichas ficam em "Fichas".
   await page.locator('[data-tour="partes"]').getByRole('button', { name: 'Fichas' }).click()
   // Um sistema pelo modelo "Elementos".
@@ -64,7 +64,7 @@ test.describe('no computador', () => {
       localStorage.setItem('papirus:prefs', JSON.stringify({ ...prefs, novaCara: true }))
     })
     await page.goto('/app/?exemplo=ostria')
-    await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Mundo/ }).first().click()
+    await irPara(page, /^Mundo/)
     await page.locator('[data-tour="partes"]').getByRole('button', { name: 'Fichas' }).click()
     await page.getByRole('textbox', { name: 'Nome da nova ficha' }).fill('Marés')
     await page.getByRole('combobox', { name: 'Tipo da nova ficha' }).selectOption('magia')

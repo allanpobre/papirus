@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 // Pacote B (personas, acessibilidade), na Nova cara: contraste medido, letra que se lê, letra do app que cresce,
 // zoom grande sem rolar para o lado, nada só por cor e os nomes dos botões do leitor.
@@ -43,7 +44,7 @@ test.describe('no computador', () => {
       }, tema)
       await page.goto('/app/?exemplo=ostria')
       for (const area of ['Início', 'Mundo', 'História']) {
-        await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: area, exact: true }).first().click()
+        await irPara(page, area, { exact: true })
         await page.waitForTimeout(300)
         const pior = await piorContraste(page)
         expect(pior.r, `${area}: “${pior.txt}”`).toBeGreaterThanOrEqual(4.5)
@@ -53,7 +54,7 @@ test.describe('no computador', () => {
 
   test('a lista de fichas e as dicas com pelo menos 13 px', async ({ page }) => {
     await page.goto('/app/?exemplo=ostria')
-    await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Mundo', exact: true }).click()
+    await irPara(page, 'Mundo', { exact: true })
     await page.locator('[data-tour="partes"]').getByRole('button', { name: 'Fichas' }).click()
     const tamanho = (sel: string) => page.locator(sel).first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
     expect(await tamanho('.entity-row-summary')).toBeGreaterThanOrEqual(13)
@@ -64,7 +65,7 @@ test.describe('no computador', () => {
     await page.setViewportSize({ width: 640, height: 400 })
     await page.goto('/app/?exemplo=ostria')
     for (const area of ['Mundo', 'História', 'Escrever']) {
-      await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: area, exact: true }).first().click()
+      await irPara(page, area, { exact: true })
       await page.waitForTimeout(300)
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), area).toBe(true)
     }
@@ -72,7 +73,7 @@ test.describe('no computador', () => {
 
   test('“pior” e “igual” na faixa da Estrutura têm textura, não só cor', async ({ page }) => {
     await page.goto('/app/?exemplo')
-    await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Escrever', exact: true }).click()
+    await irPara(page, 'Escrever', { exact: true })
     await page.getByRole('navigation', { name: 'Momento da escrita' }).getByRole('button', { name: /Estrutura/ }).click()
     await expect(page.locator('.map-legend').first()).toBeVisible()
     const textura = (sel: string) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).backgroundImage)
@@ -87,14 +88,13 @@ test.describe('no celular', () => {
 
   test('“Tamanho da letra do app” em Maior: tudo cresce e nada rola para o lado', async ({ page }) => {
     await page.goto('/app/?exemplo=ostria')
-    const nav = page.getByRole('navigation', { name: 'Áreas' })
-    await nav.getByRole('button', { name: 'Menu', exact: true }).click()
+        await irPara(page, 'Menu', { exact: true })
     await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /Ajustes/ }).click()
     await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: /^Aparência/ }).click()
     await page.getByRole('combobox', { name: 'Tamanho da letra do app' }).selectOption('maior')
     await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('20px')
     for (const area of ['Mundo', 'História', 'Escrever']) {
-      await nav.getByRole('button', { name: area, exact: true }).click()
+      await irPara(page, area, { exact: true })
       await page.waitForTimeout(300)
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), area).toBe(true)
     }

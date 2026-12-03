@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 // Pacote C (personas, teclado): atalhos para quem vem do Notion/Obsidian. No computador, na Nova cara.
 test.use({ viewport: { width: 1280, height: 800 } })
@@ -29,7 +30,7 @@ test('“?” mostra os atalhos; Alt+número troca de área; [ e ] trocam de par
 test('na lista de fichas, J e K andam; E alterna ler e editar; dentro de um campo, nada acontece', async ({ page, context }) => {
   await context.addInitScript(() => localStorage.setItem('papirus:ficha-vista', 'ler'))
   await page.goto('/app/?exemplo=ostria')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Mundo|^Fichas/ }).first().click()
+  await irPara(page, /^Mundo|^Fichas/)
   await expect(page.getByRole('heading', { name: 'Fichas', level: 1 })).toBeVisible()
   const pagina = page.getByRole('article', { name: /^Ler a ficha/ })
   await page.keyboard.press('j')

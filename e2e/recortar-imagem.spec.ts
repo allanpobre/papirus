@@ -1,4 +1,4 @@
-import { openPart, fichaModo, fecharCriador } from './areas.ts'
+import { openPart, fichaModo, fecharCriador, irPara } from './areas.ts'
 import { expect, test, type Page } from './fixtures.ts'
 
 /*
@@ -45,7 +45,7 @@ async function fichaNova(page: Page, nome: string) {
   await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Ilhas')
   await page.getByRole('button', { name: 'Criar universo' }).click()
   await page.getByRole('button', { name: 'Começar a escrever' }).click()
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Mundo/ }).click()
+  await irPara(page, /^Mundo/)
   // No celular, a ficha nova nasce pelo botão redondo "+".
   await page.getByRole('button', { name: 'Nova ficha' }).click()
   const nova = page.getByRole('dialog', { name: 'Nova ficha' })

@@ -1,18 +1,26 @@
 import { expect, test } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 // Pacote D (personas): abas perto do polegar no celular, e a sessão como centro da Mesa. Na Nova cara.
-test('celular: com a opção ligada, as partes do Mundo ficam embaixo, logo acima da barra', async ({ page }) => {
+test('celular, sem os modos: com a opção ligada, as partes do Mundo ficam embaixo, logo acima da barra', async ({ page }) => {
+  // Com os modos (o padrão), as partes já são a barra de baixo; a opção vale para quem desliga os modos.
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('prefs-postas')) {
+      localStorage.setItem('papirus:prefs', JSON.stringify({ modos: false }))
+      sessionStorage.setItem('prefs-postas', '1')
+    }
+  })
   await page.setViewportSize({ width: 390, height: 800 })
   await page.goto('/app/?exemplo=ostria')
   const areas = page.getByRole('navigation', { name: 'Áreas' })
   // A opção mora em Ajustes › Aparência.
-  await areas.getByRole('button', { name: 'Menu' }).click()
+  await irPara(page, 'Menu')
   await page.getByRole('button', { name: /^Ajustes/ }).first().click()
   await page.getByRole('button', { name: /^Aparência/ }).click()
   const opcao = page.getByRole('switch', { name: /partes de cada área .* ficam embaixo/ })
   await page.getByText(/^No celular, as partes de cada área/).click()
   await expect(opcao).toBeChecked()
-  await areas.getByRole('button', { name: 'Mundo' }).click()
+  await irPara(page, 'Mundo')
   const partes = page.getByRole('tablist', { name: 'Partes do mundo' }).or(page.getByRole('navigation', { name: 'Partes do mundo' }))
   await expect(partes).toBeVisible()
   const caixa = (await partes.boundingBox())!
@@ -28,7 +36,7 @@ test('celular: com a opção ligada, as partes do Mundo ficam embaixo, logo acim
 test('computador: no modo sessão, o Codex fica no painel do Grupo, sem trocar de aba', async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 900 })
   await page.goto('/app/?exemplo=ostria')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Mesa/ }).first().click()
+  await irPara(page, /^Mesa/)
   await page.getByRole('button', { name: 'Começar agora' }).click()
   await page.getByRole('button', { name: 'Começar a jogar' }).click()
   const grupo = page.getByRole('region', { name: 'Grupo', exact: true })

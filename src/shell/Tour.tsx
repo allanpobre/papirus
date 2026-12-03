@@ -36,7 +36,12 @@ const QUICK: Step[] = [
     title: 'Estrutura, Página e Revisão',
     body: 'Três momentos. A Estrutura mostra a história de cima: atos, viradas e promessas. A Página é só o texto. A Revisão traz a margem: quem aparece, comentários, perguntas de continuidade e os nomes novos (o botão Revisar conta os nomes com maiúscula que ainda não têm ficha).',
   },
-  { target: '[data-tour="nav-fichas"]', title: 'Mundo', body: 'Fichas de personagens, lugares, facções e o que mais você inventar, com as ligações, a linha do tempo e os mapas. Cada ficha abre como uma página de enciclopédia.' },
+  {
+    target: '[data-tour="modos-app"]',
+    title: 'Escrita, Mundo e Mesa',
+    body: 'Três modos: cada um mostra no menu só as partes dele, e um toque troca. Abriu uma ficha pelo texto? O app passa para o Mundo sozinho, e o “voltar” traz de volta. Prefere o menu de antes? Ajustes › Menu e ajuda.',
+  },
+  { target: '[data-tour="nav-fichas"], [data-tour="modo-mundo"]', title: 'Mundo', body: 'Fichas de personagens, lugares, facções e o que mais você inventar, com as ligações, a linha do tempo e os mapas. Cada ficha abre como uma página de enciclopédia.' },
   { target: '[data-tour="nav-livro"]', title: 'Publicar', body: 'Quando quiser ver o livro pronto: você escolhe a capa, o Papirus diagrama e gera o PDF. Também exporta Word e EPUB.' },
   { target: '[data-tour="nav-oficina"]', title: 'Oficina', body: 'Dicas de escrita por gênero, livros para estudar, curiosidades e exercícios que viram cena. Abre numa página à parte.' },
   { target: '[data-tour="conta"]', title: 'Conta (opcional)', body: 'Sem conta, tudo fica neste navegador. Com conta, seus universos aparecem em todos os seus aparelhos, e você ganha perfil, amigos e desafios.' },
@@ -59,6 +64,7 @@ const DEEP: Step[] = [
     body: 'No rodapé: palavras da cena e do dia, e o sprint (10, 15 ou 25 minutos de escrita sem parar). Cada cena guarda sozinha uma versão por dia; volte a uma antiga pelos detalhes da cena.',
   },
   QUICK[5],
+  QUICK[6],
   {
     view: 'fichas',
     title: 'O Mundo',
@@ -88,10 +94,10 @@ const DEEP: Step[] = [
     title: 'Compartilhar e leitores beta',
     body: 'Convide alguém para ver ou editar junto, ao vivo. Ou crie um link de leitura: quem lê seleciona um trecho e manda um comentário, que aparece na sua margem, na cena certa.',
   },
-  QUICK[9],
-  { target: '[data-tour="nav-config"]', title: 'Ajustes', body: 'Aparência (tema, cor, fonte de máquina de escrever, som ao digitar), calendário, metas, menu e backup. Tem busca: escreva “tema” ou “backup”.' },
   QUICK[10],
+  { target: '[data-tour="nav-config"]', title: 'Ajustes', body: 'Aparência (tema, cor, fonte de máquina de escrever, som ao digitar), calendário, metas, menu e backup. Tem busca: escreva “tema” ou “backup”.' },
   QUICK[11],
+  QUICK[12],
   { title: 'Pronto!', body: 'Agora você conhece tudo. Nada disso é obrigatório: use só o que ajudar a sua história. E em cada tela, o (?) explica só ela.' },
 ]
 
@@ -101,21 +107,22 @@ const CAMPAIGN: Step[] = [
   QUICK[1],
   QUICK[2],
   {
-    target: '.rpg-view [data-tour="partes"]',
+    target: '.rpg-view [data-tour="partes"], .rail-mesa-parts',
     view: 'rpg',
     title: 'A Mesa',
     body: 'Quatro partes: Preparar (o painel e as sessões), Grupo (o personagem de cada jogador), Codex (o que o grupo já sabe) e Regras (sistemas, dados e tabelas).',
   },
   { target: '.mesa-invite', view: 'rpg', title: 'Convidar', body: 'Os jogadores entram por um link no celular, sem conta, e escolhem o personagem.' },
   { target: '.gm-next', view: 'rpg', title: 'A sessão', body: '“Começar agora” abre a sessão na tela inteira: roteiro, palco e grupo. No fim, “Encerrar” pergunta o que aconteceu.' },
+  QUICK[6],
   {
-    target: '[data-tour="nav-fichas"]',
+    target: '[data-tour="nav-fichas"], [data-tour="modo-mundo"]',
     title: 'Mundo',
     body: 'Lugares, facções e personagens, inclusive os dos jogadores (com a aba Jogo). O que você revelar aparece no Codex do grupo.',
   },
-  QUICK[9],
   QUICK[10],
-  { ...QUICK[11], view: 'rpg' },
+  QUICK[11],
+  { ...QUICK[12], view: 'rpg' },
   { title: 'Pronto!', body: 'É isso. Comece criando o personagem de cada jogador, em Mesa › Grupo, e convide o grupo. Quando tiver um tempinho, faça o tour completo.' },
 ]
 

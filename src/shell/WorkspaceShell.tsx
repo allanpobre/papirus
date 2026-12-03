@@ -1,5 +1,5 @@
 import { novaOn, novaWords } from './novaWords'
-import { ArrowLeft, ArrowLeftRight, BookOpen, ChevronDown, ChevronsLeft, Dices, LayoutGrid, ChevronsRight, Eye, GraduationCap, Moon, Sparkles, Sun, Library as LibraryIcon, Menu, Search, Users, X } from 'lucide-react'
+import { ArrowLeft, ArrowLeftRight, BookMarked, BookOpen, ChevronDown, ChevronsLeft, Dices, LayoutGrid, ChevronsRight, Eye, GraduationCap, Moon, Sparkles, Sun, Library as LibraryIcon, Menu, Search, Users, X } from 'lucide-react'
 import { ConfirmButton } from '../ui/ConfirmButton'
 import { ErrorBoundary } from '../ui/ErrorBoundary'
 import { relativeDate } from '../logic/relativeDate'
@@ -67,6 +67,8 @@ import { syncMonstersFromWorld } from '../rpg/bestiary'
 import { newlyReady, waitingViews } from '../logic/firstSteps'
 import { firstView, hiddenViewsFor, universeKind, CAMPAIGN_SHORTCUTS, type UniverseKind } from '../model/kind'
 import { ALL_ITEMS, CONFIG_ITEM, DEFAULT_SHORTCUTS, NAV, TOOLS, type NavItem } from './nav'
+import { cleanModo, firstModo, markedView, modeHome, modeOf, MODOS, modesShown, modeViews, type Modo } from './modes'
+import { MESA_PARTS, openMesaPart } from '../views/rpg/mesaParts'
 import { CaptureDialog } from './CaptureDialog'
 import { PeekDrawer } from './PeekDrawer'
 import { SearchPalette } from './SearchPalette'
@@ -489,6 +491,16 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
     const fresh = newlyReady(universe, prefs.firstSteps)
     if (fresh.length && prefs.firstSteps) setPref('firstSteps', { ...prefs.firstSteps, revealed: [...prefs.firstSteps.revealed, ...fresh] })
   }, [universe, prefs.firstSteps, setPref])
+  // Os modos (Escrita, Mundo, Mesa): o menu mostra só as partes do modo aberto, e o modo segue a tela.
+  const modesOn = prefs.modos !== false
+  const [lastMode, setLastMode] = useState<Modo>(() => cleanModo(recall(`modo:${initial.id}`)) ?? firstModo(universeKind(initial) === 'campanha'))
+  const mode = modeOf(nav.view, lastMode)
+  useEffect(() => {
+    if (mode === lastMode) return
+    setLastMode(mode)
+    remember(`modo:${universe.id}`, mode)
+  }, [mode, lastMode, universe.id])
+  const [modeSlot, setModeSlot] = useState<HTMLElement | null>(null)
   const ws: Workspace = useMemo(
     () => ({
       universe,
@@ -544,8 +556,10 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
       showAllParts: () => setPref('firstSteps', { active: false, revealed: prefs.firstSteps?.revealed ?? [] }),
       bookId,
       setBookId,
+      mode: modesOn ? mode : null,
+      modeSlot: modesOn ? modeSlot : null,
     }),
-    [universe, update, status, flush, repo, library, prefs, setPref, nav, go, goBack, toast, undoable, onClose, folder, downloadBackup, source, readOnly, others, remoteRev, kind, hidden, waiting, bookId, setBookId],
+    [universe, update, status, flush, repo, library, prefs, setPref, nav, go, goBack, toast, undoable, onClose, folder, downloadBackup, source, readOnly, others, remoteRev, kind, hidden, waiting, bookId, setBookId, modesOn, mode, modeSlot],
   )
 
   // Arrastar texto selecionado sem querer inicia o "arrastar e soltar" do navegador, e alguns
@@ -610,9 +624,23 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
   const visibleItems = ALL_ITEMS.filter((item) => !item.inside && (item.view === 'config' || !hidden.includes(item.view) || nav.view === item.view)).map((item) =>
     item.view === 'tramas' ? { ...item, label: 'História' } : item,
   )
-  areaOrder.current = navFor(kind).flatMap((g) => g.items.filter((item) => !item.inside && (!hidden.includes(item.view) || nav.view === item.view)).map((item) => item.view))
   // A área marcada no menu: o Mapa, por exemplo, fica dentro de Escrever.
-  const area = nav.view === 'timeline' ? 'tramas' : (ALL_ITEMS.find((item) => item.view === nav.view)?.inside ?? nav.view)
+  const area = modesOn
+    ? markedView(nav.view, mode, ALL_ITEMS.find((item) => item.view === nav.view)?.inside)
+    : nav.view === 'timeline'
+      ? 'tramas'
+      : (ALL_ITEMS.find((item) => item.view === nav.view)?.inside ?? nav.view)
+  // Com os modos: as áreas do modo aberto (a aberta sempre aparece) e os modos que aparecem.
+  const shownModes = modesShown(hidden, mode)
+  const partsOfMode = modeViews(mode, hidden, area)
+  const pickMode = (m: Modo) => go(modeHome(m, hidden))
+  // Alt+1…9: a área nessa posição do menu (com os modos, o Início e as partes do modo aberto).
+  areaOrder.current = modesOn
+    ? ['inicio', ...partsOfMode.filter((v) => v !== 'inicio')]
+    : navFor(kind).flatMap((g) => g.items.filter((item) => !item.inside && (!hidden.includes(item.view) || nav.view === item.view)).map((item) => item.view))
+  const modeParts = (phone: boolean) => (
+    <ModeParts mode={mode} views={phone ? partsOfMode : partsOfMode.filter((v) => v !== 'inicio')} area={area} phone={phone} onRpg={nav.view === 'rpg'} slotRef={setModeSlot} inboxCount={openInbox} onGo={go} />
+  )
 
   return (
     <WorkspaceContext.Provider value={ws}>
@@ -627,6 +655,7 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
             current={area}
             inboxCount={openInbox}
             universeName={universe.name}
+            bar={modesOn ? { node: modeParts(true), views: mode === 'mesa' ? ['rpg'] : partsOfMode } : undefined}
             onGo={(v) => go(v === 'fichas' && universe.maps.length > 0 && nav.view !== 'fichas' && nav.view !== 'atlas' ? 'atlas' : v)}
             onTools={() => go('config', 'ferramentas')}
             shortcuts={NOVA_PLACES(visibleItems.some((i) => i.view === 'rpg'))}
@@ -679,7 +708,18 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
           </button>
 
           <div className="rail-groups">
-            {navFor(kind).map((g) => {
+            {modesOn && (
+              <>
+                {!hidden.includes('inicio') || area === 'inicio' ? (
+                  <div className="rail-group">
+                    <RailButton item={ALL_ITEMS.find((i) => i.view === 'inicio')!} active={area === 'inicio'} onClick={() => go('inicio')} />
+                  </div>
+                ) : null}
+                <ModeSwitch modes={shownModes} current={mode} onPick={pickMode} />
+                <div className="rail-group rail-mode-group">{modeParts(false)}</div>
+              </>
+            )}
+            {!modesOn && navFor(kind).map((g) => {
               // Áreas escondidas somem do menu, mas a aberta continua visível.
               const items = g.items.filter((item) => !item.inside && (!hidden.includes(item.view) || area === item.view))
               if (!items.length) return null
@@ -767,6 +807,13 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
         )}
 
         <main id="conteudo" className="stage" tabIndex={-1}>
+          {/* Celular com os modos: no alto, uma linha só, com o modo (um toque troca) e o livro. */}
+          {phone && modesOn && (
+            <div className="phone-top">
+              <ModeSwitch modes={shownModes} current={mode} onPick={pickMode} />
+              <BookBand view={nav.view} />
+            </div>
+          )}
           {phone && <MobileSaveStatus status={status} saveError={saveError} cloud={!!userId && !isLocalOnly(universe)} onFreeSpace={() => go('config')} />}
           {parked && (
             <div className="tab-parked" role="alert">
@@ -898,7 +945,7 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
             }
           >
             {/* Sem faixa fixa: o livro se escolhe no Início e na lista de cenas; aqui, só um selo quando há um escolhido. */}
-            <BookBand view={nav.view} />
+            {!(phone && modesOn) && <BookBand view={nav.view} />}
             {/* Cada área tem o seu próprio aviso de erro: se uma tela quebrar, o menu e o resto do app continuam. */}
             <ErrorBoundary resetKey={nav.view} label="Esta parte deu erro" onHome={nav.view === 'inicio' ? undefined : () => go('inicio')} copyDetails>
               <ViewSwitch view={nav.view} navId={nav.id ?? null} onOpenOther={onOpenOther} />
@@ -1055,7 +1102,7 @@ function OficinaCard({ compact = false, onClick }: { compact?: boolean; onClick:
   )
 }
 
-function RailButton({ item, active, onClick, badge }: { item: NavItem; active: boolean; onClick: () => void; badge?: number }) {
+function RailButton({ item, active, onClick, badge, short }: { item: NavItem; active: boolean; onClick: () => void; badge?: number; short?: string }) {
   const Icon = item.icon
   return (
     <button
@@ -1068,13 +1115,101 @@ function RailButton({ item, active, onClick, badge }: { item: NavItem; active: b
       onClick={onClick}
     >
       <Icon size={18} aria-hidden="true" />
-      <span className="rail-label">{item.label}</span>
+      <span className="rail-label">{short ?? item.label}</span>
       {badge !== undefined && (
         <span className="rail-badge" aria-hidden="true">
           {badge}
         </span>
       )}
     </button>
+  )
+}
+
+/** Os modos (Escrita, Mundo, Mesa): um toque troca o modo e abre a tela dele. */
+function ModeSwitch({ modes, current, onPick }: { modes: Modo[]; current: Modo; onPick: (m: Modo) => void }) {
+  if (modes.length < 2) return null
+  return (
+    <nav className="app-modes" aria-label="Modos" data-tour="modos-app">
+      {MODOS.filter((m) => modes.includes(m.id)).map(({ id, label, icon: Icon, hint }) => (
+        <button key={id} type="button" className="app-mode" data-tour={`modo-${id}`} aria-current={current === id ? 'true' : undefined} title={`${label}: ${hint.toLowerCase()}`} onClick={() => onPick(id)}>
+          <Icon size={16} aria-hidden="true" />
+          <span className="app-mode-label">{label}</span>
+        </button>
+      ))}
+    </nav>
+  )
+}
+
+/** Os nomes das áreas dentro de um modo (no menu de antes, o Mundo e a Trama são uma entrada só). */
+const MODE_ITEM: Partial<Record<View, Partial<NavItem>>> = {
+  fichas: { label: 'Fichas', icon: BookMarked },
+  tramas: { label: 'História' },
+}
+
+/** As partes do modo aberto, no menu (no celular, a barra de baixo). A Mesa põe ali as quatro abas dela. */
+function ModeParts({
+  mode,
+  views,
+  area,
+  phone,
+  onRpg,
+  slotRef,
+  inboxCount,
+  onGo,
+}: {
+  mode: Modo
+  views: View[]
+  area: View
+  phone: boolean
+  /** A Mesa está aberta: ela mesma põe as abas no lugar (as partes ficam com ela). */
+  onRpg: boolean
+  slotRef: (el: HTMLElement | null) => void
+  inboxCount: number
+  onGo: (v: View) => void
+}) {
+  if (mode === 'mesa') {
+    if (onRpg) return <div ref={slotRef} className="rail-mode-items rail-mesa-slot" />
+    // Fora da Mesa (num Ajuste, por exemplo): as partes levam de volta a ela, já na parte escolhida.
+    return (
+      <div className="rail-mode-items" role="group" aria-label="Partes da Mesa">
+        {MESA_PARTS.map(([p, label, Icon]) => (
+          <button
+            key={p}
+            type="button"
+            className="rail-item"
+            title={label}
+            onClick={() => {
+              openMesaPart(p)
+              onGo('rpg')
+            }}
+          >
+            <Icon size={18} aria-hidden="true" />
+            <span className="rail-label">{label}</span>
+          </button>
+        ))}
+      </div>
+    )
+  }
+  const items = views.flatMap((v) => {
+    const item = ALL_ITEMS.find((i) => i.view === v)
+    return item ? [{ ...item, ...MODE_ITEM[v] }] : []
+  })
+  const buttons = items.map((item) => (
+    <RailButton
+      key={item.view}
+      item={item}
+      short={phone && item.view === 'timeline' ? 'Tempo' : undefined}
+      active={area === item.view}
+      badge={item.view === 'inbox' && inboxCount ? inboxCount : undefined}
+      onClick={() => onGo(item.view)}
+    />
+  ))
+  return mode === 'mundo' ? (
+    <nav className="rail-mode-items" aria-label="Partes do mundo" data-tour="partes">
+      {buttons}
+    </nav>
+  ) : (
+    <div className="rail-mode-items">{buttons}</div>
   )
 }
 
@@ -1149,6 +1284,7 @@ function PhoneNav({
   universeName,
   shortcuts: chosen,
   defaults,
+  bar,
   onPlay,
   onGo,
   onTools,
@@ -1165,6 +1301,8 @@ function PhoneNav({
   shortcuts: View[]
   /** Os atalhos padrão deste tipo de universo (completam a barra quando falta um lugar). */
   defaults: View[]
+  /** Com os modos: a barra são as partes do modo aberto (e as áreas que elas cobrem). */
+  bar?: { node: ReactNode; views: View[] }
   /** Num livro sem Mesa: começar uma Mesa neste mesmo mundo. */
   onPlay?: () => void
   onGo: (v: View) => void
@@ -1182,10 +1320,12 @@ function PhoneNav({
   const byView = (v: View) => items.find((i) => i.view === v)
   // Os escolhidos (que estão visíveis), completados com os padrões até 4. Um atalho antigo para uma
   // parte (o Atlas, por exemplo) vira a área em que ela mora (o Mundo).
-  const picked = [...chosen, ...defaults]
-    .map((v) => ALL_ITEMS.find((i) => i.view === v)?.inside ?? v)
-    .filter((v, i, all) => all.indexOf(v) === i && byView(v))
-    .slice(0, 4)
+  const picked = bar
+    ? bar.views
+    : [...chosen, ...defaults]
+        .map((v) => ALL_ITEMS.find((i) => i.view === v)?.inside ?? v)
+        .filter((v, i, all) => all.indexOf(v) === i && byView(v))
+        .slice(0, 4)
   const shortcuts = picked.map(byView).filter((i): i is NavItem => Boolean(i))
   // A área aberta fora da barra: o "Mais" mostra o nome dela.
   const elsewhere = picked.includes(current) ? undefined : (byView(current) ?? ALL_ITEMS.find((i) => i.view === current))
@@ -1207,9 +1347,11 @@ function PhoneNav({
 
   return (
     <nav ref={slide} className="rail rail-phone" aria-label="Áreas" data-tour="menu">
-      {shortcuts.map((item) => (
-        <RailButton key={item.view} item={item} active={current === item.view} badge={item.view === 'inbox' && inboxCount ? inboxCount : undefined} onClick={() => choose(item.view)} />
-      ))}
+      {bar
+        ? bar.node
+        : shortcuts.map((item) => (
+            <RailButton key={item.view} item={item} active={current === item.view} badge={item.view === 'inbox' && inboxCount ? inboxCount : undefined} onClick={() => choose(item.view)} />
+          ))}
       <button
         type="button"
         className={`rail-item rail-more-btn${elsewhere ? ' is-elsewhere' : ''}`}

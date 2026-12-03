@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 // Auditoria 24, pacote 2: o movimento de base. O fundo da aba ativa desliza, as trocas de cor têm transição curta,
 // o tema muda com um fade, o toque dá resposta, e tudo isso some para quem pede menos movimento.
@@ -12,7 +13,7 @@ const slideOf = (page: Page, sel: string) =>
 test('o fundo da parte aberta acompanha a parte (Fichas · Ligações · Mapas)', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/app/?exemplo=ostria')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Mundo', exact: true }).click()
+  await irPara(page, 'Mundo', { exact: true })
   const partes = '[data-tour="partes"]'
   const a = await slideOf(page, partes)
   expect(a.on).toBe('on')
@@ -31,14 +32,14 @@ test('Estrutura · Página · Revisão e a barra de baixo do celular também des
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/app/?exemplo=ostria')
   const modos = '[data-tour="modos"]'
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Escrever' }).click()
+  await irPara(page, 'Escrever')
   const m = await slideOf(page, modos)
   expect(m.on).toBe('on')
   expect(m.x).toBe(`${m.left}px`)
   const barra = '[data-tour="menu"]'
   const r1 = await slideOf(page, barra)
   expect(r1.on).toBe('on')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'História' }).click()
+  await irPara(page, 'História')
   await expect.poll(async () => (await slideOf(page, barra)).x).not.toBe(r1.x)
 })
 

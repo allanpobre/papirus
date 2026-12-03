@@ -1,9 +1,10 @@
-import { Crown, Dices, Eye, Palette, Settings2, Swords, Undo2, Users, X, type LucideIcon } from 'lucide-react'
+import { Dices, Palette, Swords, Undo2, Users, X } from 'lucide-react'
 import '@fontsource/cinzel/400.css'
 import '@fontsource/cinzel/600.css'
 import '../../styles/mesa.css'
 import { tabListKeys } from '../../ui/keys'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { draftGroup, insert, newId, patch } from '../../model/universe'
 import { applyDamage, lifeBefore, lifeOf, restoreLife, type LifeBefore } from '../../rpg/combat'
 import { critDamage, damageAfter, describeOutcome, landed, type RollOutcome } from '../../rpg/rolls'
@@ -33,19 +34,11 @@ import { SessionsTab } from './SessionsTab'
 import { SheetsTab } from './SheetsTab'
 import { SystemsTab } from './SystemsTab'
 import { MoreMenu } from '../../ui/MoreMenu'
+import { MESA_PART, MESA_PARTS, mesaTabOf, type RpgPart, type RpgTab } from './mesaParts'
 import { ViewTop } from '../../ui/ViewTop'
 
-export type RpgTab = 'mestre' | 'sessoes' | 'personagens' | 'sistemas' | 'codex' | 'dados'
-
-/** A Mesa em quatro partes. Preparar e Regras têm duas abas cada uma. */
-type RpgPart = 'preparar' | 'grupo' | 'codex' | 'regras'
-const PARTS: [RpgPart, string, LucideIcon, RpgTab[]][] = [
-  ['preparar', 'Preparar', Crown, ['mestre', 'sessoes']],
-  // “Personagens” (feedback das personas, Rafa): “Grupo” aparecia três vezes na Mesa (aba, cartão e lista de grupos).
-  ['grupo', 'Personagens', Users, ['personagens']],
-  ['codex', 'Codex', Eye, ['codex']],
-  ['regras', 'Regras', Settings2, ['sistemas', 'dados']],
-]
+export type { RpgTab } from './mesaParts'
+const PARTS = MESA_PARTS
 const SUB_LABEL: Record<RpgTab, string> = { mestre: 'Painel', sessoes: 'Sessões', personagens: 'Personagens', codex: 'Codex', sistemas: 'Sistemas', dados: 'Dados e tabelas' }
 const ALL_TABS = PARTS.flatMap(([, , , tabs]) => tabs)
 
@@ -113,7 +106,7 @@ export default function RpgView() {
 }
 
 function MesaView() {
-  const { universe, update, nav, prefs, readOnly } = useWorkspace()
+  const { universe, update, nav, prefs, readOnly, modeSlot } = useWorkspace()
   const systemDark = useMediaQuery('(prefers-color-scheme: dark)')
   const dark = prefs.theme === 'escuro' || (prefs.theme === 'sistema' && systemDark)
   const [picking, setPicking] = useState(false)
@@ -141,13 +134,18 @@ function MesaView() {
   const pickPart = (p: RpgPart) => {
     const tabs = PARTS.find(([id]) => id === p)?.[3] ?? ['mestre']
     if (tabs.includes(tab)) return
-    const last = recall(`rpg-aba:${p}`) as RpgTab | null
-    choose(last && tabs.includes(last) ? last : tabs[0])
+    choose(mesaTabOf(p))
   }
   useEffect(() => {
     const p = PARTS.find(([, , , tabs]) => tabs.includes(tab))?.[0]
     if (p) remember(`rpg-aba:${p}`, tab)
   }, [tab])
+  // A parte escolhida no menu de fora da Mesa (no modo Mesa, estando nos Ajustes, por exemplo).
+  useEffect(() => {
+    const onPart = (e: Event) => setTab(mesaTabOf((e as CustomEvent<RpgPart>).detail))
+    addEventListener(MESA_PART, onPart)
+    return () => removeEventListener(MESA_PART, onPart)
+  }, [])
 
   const logText = useCallback(
     (text: string, kind: 'nota' | 'rolagem' = 'nota') => {
@@ -398,11 +396,24 @@ function MesaView() {
     <div className="view rpg-view">
       <ViewTop
         area="Mesa"
-        parts={PARTS.map(([p, label, Icon, tabs]) => ({ id: p, label, icon: Icon, current: tabs.includes(tab), onPick: () => pickPart(p) }))}
+        parts={modeSlot ? undefined : PARTS.map(([p, label, Icon, tabs]) => ({ id: p, label, icon: Icon, current: tabs.includes(tab), onPick: () => pickPart(p) }))}
         partsLabel="Partes da Mesa"
         tabs
         tour={`rpg-${tab}`}
       />
+      {/* Com os modos, as quatro partes moram no menu (no celular, na barra de baixo), no lugar das áreas. */}
+      {modeSlot &&
+        createPortal(
+          <div className="rail-mesa-parts" role="tablist" aria-label="Partes da Mesa" data-tour="partes" onKeyDown={tabListKeys}>
+            {PARTS.map(([p, label, Icon, tabs]) => (
+              <button key={p} type="button" role="tab" className="rail-item" aria-selected={tabs.includes(tab)} tabIndex={tabs.includes(tab) ? 0 : -1} title={label} onClick={() => pickPart(p)}>
+                <Icon size={18} aria-hidden="true" />
+                <span className="rail-label">{label}</span>
+              </button>
+            ))}
+          </div>,
+          modeSlot,
+        )}
       <div className="mesa-bar">
         {universe.groups.length > 0 && (
           <label className="inline-label mesa-bar-group">

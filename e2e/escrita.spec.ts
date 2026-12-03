@@ -1,12 +1,10 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { openPart, fichaModo } from './areas.ts'
+import { openPart, fichaModo, irPara } from './areas.ts'
 import { readFile } from 'node:fs/promises'
 
 const editor = (page: Page) => page.getByRole('textbox', { name: 'Texto da cena' })
 const status = (page: Page) => page.getByRole('status').first()
 const tree = (page: Page) => page.getByRole('complementary', { name: 'Manuscrito' })
-const nav = (page: Page, name: string | RegExp) => page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name })
-
 async function newUniverse(page: Page, name = 'Teste') {
   await page.goto('/app/')
   await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill(name)
@@ -19,7 +17,7 @@ async function openSample(page: Page) {
   await page.goto('/app/?exemplo=ostria')
   await expect(page.getByRole('navigation', { name: 'Áreas' })).toBeVisible()
   // Um universo abre no Início; estes testes são sobre a escrita.
-  await nav(page, 'Escrever').click()
+  await irPara(page, 'Escrever')
 }
 
 async function startWriting(page: Page) {
@@ -152,7 +150,7 @@ test('cria ficha a partir de uma seleção e a vê na margem e nas Fichas', asyn
   const margin = page.getByRole('complementary', { name: 'Margem viva' })
   await expect(margin.getByRole('button', { name: 'Kael', exact: true }).first()).toBeVisible()
 
-  await nav(page, /^Mundo/).click()
+  await irPara(page, /^Mundo/)
   await page.locator('.entity-row-name', { hasText: /^Kael$/ }).click()
   const ficha = page.getByRole('region', { name: 'Ficha' })
   await expect(ficha.getByRole('textbox', { name: 'Nome', exact: true })).toHaveValue('Kael')
@@ -183,10 +181,10 @@ test('a revisão encontra nomes novos e cria fichas sem interromper a escrita', 
 
 test('captura um fato a partir de uma fala, como afirmação de personagem', async ({ page }) => {
   await newUniverse(page)
-  await nav(page, /^Mundo/).click()
+  await irPara(page, /^Mundo/)
   await page.getByRole('textbox', { name: 'Nome da nova ficha' }).fill('Vaelor')
   await page.getByRole('button', { name: 'Criar ficha' }).click()
-  await nav(page, 'Escrever').click()
+  await irPara(page, 'Escrever')
   await startWriting(page)
   await page.keyboard.type('— Vaelor tem olhos cinzentos — disse a menina.')
   await selectText(page, 'Vaelor tem olhos cinzentos')
@@ -215,7 +213,7 @@ test('busca global encontra uma ficha pelo apelido, sem acento', async ({ page }
 
 test('RPG: revelar uma ficha a um grupo coloca no Codex dos jogadores', async ({ page }) => {
   await openSample(page)
-  await nav(page, 'Mesa').click()
+  await irPara(page, 'Mesa')
   await page.getByRole('tab', { name: 'Codex' }).click()
 
   const codex = page.getByRole('region', { name: 'Codex como os jogadores veem' })
@@ -231,7 +229,7 @@ test('RPG: revelar uma ficha a um grupo coloca no Codex dos jogadores', async ({
 
 test('RPG: registro de sessão vai para Ideias ao encerrar', async ({ page }) => {
   await openSample(page)
-  await nav(page, 'Mesa').click()
+  await irPara(page, 'Mesa')
   await page.getByRole('tab', { name: 'Preparar' }).click()
   await page.getByRole('tab', { name: 'Sessões' }).click()
   await page.getByRole('button', { name: 'Começar', exact: true }).click()
@@ -250,7 +248,7 @@ test('RPG: registro de sessão vai para Ideias ao encerrar', async ({ page }) =>
 
 test('dados: rola expressões e recusa as inválidas', async ({ page }) => {
   await openSample(page)
-  await nav(page, 'Mesa').click()
+  await irPara(page, 'Mesa')
   await page.getByRole('tab', { name: 'Regras' }).click()
   await page.getByRole('tab', { name: 'Dados e tabelas' }).click()
   await page.getByRole('button', { name: 'Mais da Mesa' }).click()
@@ -270,24 +268,24 @@ test('cópia guardada: volta ao estado anterior e guarda o atual', async ({ page
   await newUniverse(page)
   await startWriting(page)
   await page.keyboard.type('Versão um.')
-  await nav(page, 'Ajustes e dados').click()
+  await irPara(page, 'Ajustes e dados')
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: 'Dados e backup' }).click()
   await page.getByRole('textbox', { name: 'Nome da cópia' }).fill('Primeira versão')
   await page.getByRole('button', { name: 'Criar', exact: true }).click()
   await expect(page.getByText('Cópia guardada', { exact: true })).toBeVisible()
 
-  await nav(page, 'Escrever').click()
+  await irPara(page, 'Escrever')
   await editor(page).click()
   await page.keyboard.press('ControlOrMeta+a')
   await page.keyboard.type('Versão dois.')
-  await nav(page, 'Ajustes e dados').click()
+  await irPara(page, 'Ajustes e dados')
   const snap = page.getByRole('listitem').filter({ hasText: 'Primeira versão' })
   await snap.getByRole('button', { name: 'Voltar para esta' }).click()
   await snap.getByRole('group').getByRole('button', { name: 'Voltar para esta' }).click()
 
-  await nav(page, 'Escrever').click()
+  await irPara(page, 'Escrever')
   await expect(editor(page)).toContainText('Versão um.')
-  await nav(page, 'Ajustes e dados').click()
+  await irPara(page, 'Ajustes e dados')
   await expect(page.getByText('Antes de voltar para a cópia')).toBeVisible()
 })
 
@@ -296,7 +294,7 @@ test('Ideias: captura rápida de qualquer lugar e vira cena solta', async ({ pag
   await page.keyboard.press('ControlOrMeta+Shift+I')
   await page.getByRole('textbox', { name: 'Ideia' }).fill('Um navio sem nome no casco.')
   await page.getByRole('button', { name: 'Guardar em Ideias' }).click()
-  await nav(page, /^Ideias/).click()
+  await irPara(page, /^Ideias/)
   await page.getByRole('button', { name: 'Virar cena' }).click()
   await page.getByRole('button', { name: 'Abrir', exact: true }).click()
   await expect(editor(page)).toContainText('Um navio sem nome no casco.')
@@ -407,7 +405,7 @@ test('Perguntar ao mundo: mostra o contexto antes de enviar e exibe a resposta',
   })
 
   await openSample(page)
-  await nav(page, 'Perguntar ao mundo').click()
+  await irPara(page, 'Perguntar ao mundo')
   // A primeira vez: o que a ferramenta faz e exemplos com os nomes do mundo, antes de pedir a chave.
   const intro = page.getByRole('region', { name: 'O que é' })
   await expect(intro).toContainText('Pergunte ao seu mundo')
@@ -582,7 +580,7 @@ test('procurar e trocar: na cena, no livro todo e ao renomear uma ficha', async 
   await expect(editor(page)).toContainText('Mira subiu os degraus')
 
   // Renomear uma ficha oferece trocar o nome antigo nas cenas, mostrando antes.
-  await nav(page, /^Mundo$/).click()
+  await irPara(page, /^Mundo$/)
   await page.locator('.entity-row').filter({ has: page.locator('.entity-row-name', { hasText: /^Kael$/ }) }).click()
   await fichaModo(page, 'Editar')
   await page.locator('#entity-name').fill('Kaelan')
@@ -598,7 +596,7 @@ test('procurar e trocar: na cena, no livro todo e ao renomear uma ficha', async 
 test('Escrever: a lista de cenas cabe na coluna dela, com as cenas alinhadas à esquerda (sem o zigue-zague)', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/app/?exemplo')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Escrever/ }).first().click()
+  await irPara(page, /^Escrever/)
   const coluna = (await page.locator('.write-tree').boundingBox())!
   const links = page.locator('.tree-scene-link')
   await expect(links.first()).toBeVisible()
@@ -611,7 +609,7 @@ test('Escrever: a lista de cenas cabe na coluna dela, com as cenas alinhadas à 
 test('Escrever: os ícones da barra do editor têm nome ao passar o mouse', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/app/?exemplo')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Escrever/ }).first().click()
+  await irPara(page, /^Escrever/)
   const barra = page.locator('.write-bar')
   await expect(barra.getByRole('button', { name: 'Esconder manuscrito' })).toHaveAttribute('title', /lista de cenas/)
   await expect(barra.getByRole('button', { name: 'Texto da página' })).toHaveAttribute('title', 'Texto da página')

@@ -1,6 +1,7 @@
 import type { Browser } from '@playwright/test'
 import { createFakeSupabase, PASSWORD, SERVER } from './fakeSupabase.ts'
 import { expect, test, type Page } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 type Fake = ReturnType<typeof createFakeSupabase>
 
@@ -36,7 +37,7 @@ test('wiki com link: o dono pega o link na página Wiki, e quem abre vê a wiki 
   await signIn(page, 'ana@exemplo.com')
 
   // Na página Wiki: "Pegar o link da wiki" abre o Compartilhar já no jeito "Wiki do mundo".
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Mundo/ }).first().click()
+  await irPara(page, /^Mundo/)
   await page.getByRole('button', { name: 'Wiki', exact: true }).click()
   await page.getByRole('button', { name: 'Pegar o link da wiki' }).click()
   const share = page.getByRole('dialog', { name: 'Compartilhar' })
@@ -83,7 +84,7 @@ test('wiki com link só até uma cena: o dono escolhe no Compartilhar e quem abr
   await expect(page.getByRole('heading', { name: /As Cinzas de Ostria/ }).first()).toBeVisible()
   await signIn(page, 'ana@exemplo.com')
 
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Mundo/ }).first().click()
+  await irPara(page, /^Mundo/)
   await page.getByRole('button', { name: 'Wiki', exact: true }).click()
   await page.getByRole('button', { name: 'Pegar o link da wiki' }).click()
   const share = page.getByRole('dialog', { name: 'Compartilhar' })

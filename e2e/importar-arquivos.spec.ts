@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { zipSync } from 'fflate'
 import { expect, test, type Page } from './fixtures.ts'
-import { fichaModo } from './areas.ts'
+import { fichaModo, irPara } from './areas.ts'
 
 /*
  * Trazer de outro app com arquivos no formato de exportação de cada um (e2e/fixtures/importar), pela tela de verdade.
@@ -40,7 +40,7 @@ test('o cofre do Obsidian em .zip: fichas por pasta, campos, links limpos e o re
   await janela.getByRole('button', { name: 'Trazer 6 fichas' }).click()
   await expect(page.getByText('6 fichas trazidas, 1 com imagem.')).toBeVisible()
 
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Mundo/ }).first().click()
+  await irPara(page, /^Mundo/)
   await page.locator('.entity-row', { hasText: 'Kael Arvoredo' }).first().click()
   // A ficha tem o retrato da nota e os campos do cabeçalho; o texto veio limpo.
   await expect(page.locator('.entity-detail, .entity-side, .split-detail').locator('img').first()).toBeVisible()
@@ -63,7 +63,7 @@ test('a exportação do Kanka: o tipo vem do arquivo, o que era privado vira seg
   await expect(janela.getByText('1 era privada no outro app e vira segredo aqui.')).toBeVisible()
   await janela.getByRole('button', { name: 'Trazer 6 fichas' }).click()
 
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Mundo/ }).first().click()
+  await irPara(page, /^Mundo/)
   await page.locator('.entity-row', { hasText: 'Aldric Valmar' }).first().click()
   await fichaModo(page, 'Ler')
   const ficha = page.locator('.split-detail, .entity-detail').first()
@@ -83,7 +83,7 @@ test('os artigos do World Anvil: a lista {"articles": [...]} é lida, o BBCode v
   await expect(janela.getByText(/Achei 4 fichas \(World Anvil\)/)).toBeVisible()
   await expect(janela.getByText('1 era privada no outro app e vira segredo aqui.')).toBeVisible()
   await janela.getByRole('button', { name: 'Trazer 4 fichas' }).click()
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Mundo/ }).first().click()
+  await irPara(page, /^Mundo/)
   await page.locator('.entity-row', { hasText: 'Lyra, a Cartógrafa' }).first().click()
   await fichaModo(page, 'Ler')
   const ficha = page.locator('.split-detail, .entity-detail').first()

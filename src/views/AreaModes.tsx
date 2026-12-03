@@ -40,9 +40,13 @@ const partLabel = (view: View) => [...PARTS.mundo, ...PARTS.trama].find(([v]) =>
  * (as escondidas no menu ficam de fora), a busca no celular, o (?) e o botão principal.
  */
 export function AreaHead({ current, tour, actions }: { current: View; tour: PageTourId; actions?: ReactNode }) {
-  const { go, hiddenViews, waitingViews, showAllParts } = useWorkspace()
-  const area = areaOf(current)
-  const parts = NOVA_PARTS[area].filter(([v]) => v === current || !hiddenViews.includes(v))
+  const { go, hiddenViews, waitingViews, showAllParts, mode } = useWorkspace()
+  // Com os modos, as partes do Mundo moram no menu (a barra de baixo, no celular): aqui, só o nome da parte.
+  // A Linha do tempo aberta no modo Mundo é do Mundo; na Escrita, é uma parte da História.
+  const area = mode === 'mundo' && current === 'timeline' ? 'mundo' : areaOf(current)
+  const inMenu = mode !== null && area === 'mundo'
+  const all = inMenu ? [...NOVA_PARTS.mundo, NOVA_PARTS.trama.find(([v]) => v === 'timeline')!] : NOVA_PARTS[area]
+  const parts = all.filter(([v]) => v === current || !hiddenViews.includes(v))
   // A wiki do mundo: à mão em todas as partes do Mundo, direto na página com a prévia.
   const [rolling, setRolling] = useState(false)
   // [ e ]: a parte anterior e a próxima (fora de campos de texto e janelas).
@@ -85,10 +89,10 @@ export function AreaHead({ current, tour, actions }: { current: View; tour: Page
   return (
     <>
       <ViewTop
-        className="area-head"
-        area={area === 'mundo' ? 'Mundo' : 'História'}
+        className={mode ? 'area-head is-modes' : 'area-head'}
+        area={inMenu ? partLabel(current) : area === 'mundo' ? 'Mundo' : 'História'}
         heading={partLabel(current)}
-        parts={parts.map(([v, label, Icon]) => ({ id: v, label, short: v === 'timeline' ? 'Tempo' : undefined, icon: Icon, current: v === current, onPick: () => go(v) }))}
+        parts={inMenu ? undefined : parts.map(([v, label, Icon]) => ({ id: v, label, short: v === 'timeline' ? 'Tempo' : undefined, icon: Icon, current: v === current, onPick: () => go(v) }))}
         partsLabel={area === 'mundo' ? 'Partes do mundo' : 'Partes da história'}
         tour={tour}
         actions={

@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 // Wiki por coleção: Personalizar › "Só os livros de uma coleção" muda o recorte e o título da wiki.
 test.use({ viewport: { width: 1280, height: 800 } })
@@ -14,7 +15,7 @@ test('a wiki pode ser só dos livros de uma coleção', async ({ page }) => {
   await page.keyboard.press('Escape')
   await page.getByRole('dialog', { name: 'Trocar de livro' }).getByRole('button', { name: 'Fechar' }).click()
 
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Mundo/ }).first().click()
+  await irPara(page, /^Mundo/)
   await page.getByRole('button', { name: 'Wiki' }).click()
   const personalizar = page.getByRole('group', { name: 'Personalizar' })
   await personalizar.getByRole('combobox', { name: 'Só os livros de uma coleção' }).selectOption({ label: 'Contos de Ix' })
