@@ -42,9 +42,23 @@ const OF: Partial<Record<View, Modo>> = {
  * O modo de uma tela. As que servem a todos (Início, Ideias, Guia, Ajustes…) ficam no modo de antes;
  * a Linha do tempo é da História (Escrita) e do Mundo, e fica no que estava (vinda da Mesa, vai para o Mundo).
  */
-export function modeOf(view: View, before: Modo): Modo {
+export function modeOf(view: View, before: Modo, writing = true): Modo {
   if (view === 'timeline') return before === 'mesa' ? 'mundo' : before
-  return OF[view] ?? before
+  const m = OF[view] ?? before
+  // Sem a Escrita (numa campanha), a História e o Início ficam no modo de antes.
+  return m === 'escrita' && !writing ? before : m
+}
+
+/**
+ * A Escrita só aparece com algo de escrever à vista (Escrever ou Publicar). Numa campanha (que esconde os dois),
+ * os modos são só Mundo e Mesa; a História continua no Menu. Mostrar o Escrever em Ajustes traz a Escrita de volta.
+ */
+export const hasWriting = (hidden: View[]) => !hidden.includes('escrever') || !hidden.includes('livro')
+
+/** O modo guardado, se ainda cabe: sem a Escrita, vai para a Mesa (ou o Mundo, sem Mesa). */
+export function fitModo(m: Modo, hidden: View[]): Modo {
+  if (m !== 'escrita' || hasWriting(hidden)) return m
+  return hidden.includes('rpg') ? 'mundo' : 'mesa'
 }
 
 /** Lê o modo guardado sem quebrar (valor de outra versão vira nada). */
@@ -60,7 +74,7 @@ export function modeViews(m: Modo, hidden: View[], open?: View): View[] {
 
 /** Os modos que aparecem: os que têm alguma área visível além do Início (o aberto, sempre). */
 export function modesShown(hidden: View[], current: Modo): Modo[] {
-  return MODOS.map((m) => m.id).filter((m) => m === current || MODE_VIEWS[m].some((v) => v !== 'inicio' && !hidden.includes(v)))
+  return MODOS.map((m) => m.id).filter((m) => m === current || (m === 'escrita' ? hasWriting(hidden) : MODE_VIEWS[m].some((v) => v !== 'inicio' && !hidden.includes(v))))
 }
 
 /** A tela em que um modo abre: a dele, ou a primeira visível (numa campanha sem Escrever, a História). */
