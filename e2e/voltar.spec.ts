@@ -1,5 +1,4 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { openPart } from './areas.ts'
 
 /** Celular: o "voltar" do Android é o voltar do navegador. */
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
@@ -102,11 +101,9 @@ test('uma sequência longa de "voltar" refaz o caminho, e a cena aberta volta de
   await expect(page.getByRole('button', { name: 'Continuar escrevendo' })).toBeVisible()
   await fichas(page).click()
   await page.locator('.entity-row-name', { hasText: /^Kael$/ }).click()
-  // A Linha do tempo mora na História: com a ficha aberta, o caminho é a História e a parte (dois passos).
-  await openPart(page, 'Linha do tempo')
+  // Com os modos, a Linha do tempo é uma parte do Mundo: da ficha, um passo só.
+  await page.getByRole('navigation', { name: 'Partes do mundo' }).getByRole('button', { name: 'Linha do tempo' }).click()
   await expect(h1(page)).toHaveText('Linha do tempo')
-  await page.goBack()
-  await expect(h1(page)).toHaveText('Pistas e mistérios')
   await page.goBack()
   await expect(page.getByRole('textbox', { name: 'Nome', exact: true })).toHaveValue('Kael')
   await page.goBack()

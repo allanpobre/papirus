@@ -23,7 +23,8 @@ test('o mundo no Início: o que falta, e Simples ou Completo em qualquer univers
   await expect(world(page).getByRole('button', { name: /2 fichas sem resumo/ })).toBeVisible()
   await expect(world(page).getByRole('button', { name: /2 fichas soltas/ })).toBeVisible()
 
-  // Simples (em Ajustes › Universo): a ficha mostra o essencial e a Trama sai do menu.
+  // Simples (em Ajustes › Universo): a ficha mostra o essencial e a Trama sai do menu (o da Escrita).
+  await irPara(page, 'Escrita', { exact: true })
   await irPara(page, /^Ajustes e dados/)
   await page.getByRole('radio', { name: 'Simples' }).click()
   await expect(nav(page, 'História')).toHaveCount(0)
@@ -34,6 +35,7 @@ test('o mundo no Início: o que falta, e Simples ou Completo em qualquer univers
   await page.getByRole('button', { name: 'Mostrar tudo nesta ficha' }).click()
   await page.getByText('Mais opções', { exact: true }).click()
   await expect(page.getByText('É verdade no mundo?')).toBeVisible()
+  await irPara(page, 'Escrita', { exact: true })
   await irPara(page, /^Ajustes e dados/)
   await page.getByRole('radio', { name: 'Completo' }).click()
   await expect(nav(page, 'História')).toBeVisible()

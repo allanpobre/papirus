@@ -68,7 +68,7 @@ const DEEP: Step[] = [
   {
     view: 'fichas',
     title: 'O Mundo',
-    body: 'Fichas, Ligações, Linha do tempo e Mapas, numa entrada só. A ficha abre para ler, com tudo dela: ligações, o mapa, as pistas e as cenas em que aparece. Em Editar ficam o resumo, os campos e os segredos (só você vê).',
+    body: 'Fichas, Ligações, Mapas e a Linha do tempo, juntos no Mundo. A ficha abre para ler, com tudo dela: ligações, o mapa, as pistas e as cenas em que aparece. Em Editar ficam o resumo, os campos e os segredos (só você vê).',
   },
   {
     view: 'relacoes',

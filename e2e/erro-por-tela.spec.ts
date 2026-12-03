@@ -10,10 +10,10 @@ test('uma tela que quebra não derruba o app: o menu continua e o universo fica 
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/app/?exemplo')
   const menu = page.getByRole('navigation', { name: 'Áreas' })
-  await expect(menu.getByRole('button', { name: /^Mundo/ })).toBeVisible()
+  await expect(menu.getByRole('button', { name: /^Início/ })).toBeVisible()
 
   // O código da tela das Fichas deixa de chegar.
-  // (No celular, com mapas, o Mundo abre no Atlas: as duas telas deixam de chegar.)
+  // (O modo Mundo abre nas Fichas; o Atlas também deixa de chegar, para valer de qualquer jeito.)
   await page.route(/(EntitiesView|AtlasView)\.tsx/, (route) => route.abort())
   await irPara(page, /^Mundo/)
   const aviso = page.getByRole('alert').filter({ hasText: 'Esta parte deu erro' })

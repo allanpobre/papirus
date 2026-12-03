@@ -10,16 +10,17 @@ const slideOf = (page: Page, sel: string) =>
     return { ready: 'slideReady' in el.dataset, on: el.dataset.slide, x: el.style.getPropertyValue('--slide-x'), left: on.offsetLeft, w: el.style.getPropertyValue('--slide-w'), ow: on.offsetWidth }
   })
 
-test('o fundo da parte aberta acompanha a parte (Fichas · Ligações · Mapas)', async ({ page }) => {
+test('o fundo da parte aberta acompanha a parte (Pistas · Quem sabe · Linha do tempo)', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/app/?exemplo=ostria')
-  await irPara(page, 'Mundo', { exact: true })
-  const partes = '[data-tour="partes"]'
+  // Com os modos, as partes do Mundo ficam no menu; as da História continuam no alto.
+  await irPara(page, 'História', { exact: true })
+  const partes = 'nav[aria-label="Partes da história"]'
   const a = await slideOf(page, partes)
   expect(a.on).toBe('on')
   expect(a.x).toBe(`${a.left}px`)
   expect(a.w).toBe(`${a.ow}px`)
-  await page.locator(partes).getByRole('button', { name: 'Mapas' }).click()
+  await page.locator(partes).getByRole('button', { name: 'Quem sabe o quê' }).click()
   await expect.poll(async () => (await slideOf(page, partes)).x).not.toBe(a.x)
   const b = await slideOf(page, partes)
   expect(b.x).toBe(`${b.left}px`)
