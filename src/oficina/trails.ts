@@ -70,6 +70,11 @@ const PASSAGES: Partial<Record<GuideId, [number, number]>> = {
   dialogo: [4, 37],
   ritmo: [5, 21],
   revisao: [12, 14],
+  // O chamado de Bacamarte, o barbeiro que lidera a revolta, o fim da história e a regra que se volta contra ele.
+  arquetipos: [0, 4],
+  oposicao: [5, 10],
+  enredo: [12, 30],
+  motivacao: [12, 20],
 }
 
 /** Palavras que abrem frase com maiúscula ("Quando Dorothy chegou"): não fazem parte do nome que vem depois. */

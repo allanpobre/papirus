@@ -769,7 +769,7 @@ export const PAGE_TOURS = {
     title: 'Oficina',
     steps: [
       { target: '.hub-tabs', title: 'Os setores', body: 'Escrita, Campanhas, Oficina e Comunidade. Aqui você aprende.' },
-      { target: '.oficina-hero', title: 'Oficina', body: 'Gêneros, técnicas e guias para mestres: dicas, armadilhas, livros para estudar, curiosidades e exercícios. O seu progresso fica marcado.' },
+      { target: '.oficina-hero', title: 'Oficina', body: 'Gêneros, técnicas, arquétipos (herói, mentor, sombra…) e guias para mestres: dicas, armadilhas, livros para estudar, curiosidades e exercícios. O seu progresso fica marcado.' },
       { target: '.oficina-tip', title: 'Dica do dia', body: 'Uma dica nova por dia. Toque para abrir o guia dela.' },
       { target: '.oficina-shelf-section', title: 'Os guias', body: 'Toque num gênero ou técnica para abrir o guia.' },
       { target: '.oficina-ideas', title: 'Gerador de ideias', body: 'Para escrever (quem, quer, mas, onde) ou para a mesa (ganchos de aventura).', optional: true },
