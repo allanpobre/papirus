@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-14a',
+    when: '14 de dezembro',
+    title: 'Mais seguro ao fechar',
+    items: [
+      'Fechar ou recarregar o app bem na hora em que ele está salvando não perde mais a última mudança: ela fica guardada à parte e volta quando você abre de novo.',
+      'Oficina: conferimos as curiosidades e os livros dos guias novos (um título e uma data foram corrigidos).',
+    ],
+  },
+  {
     id: '2026-12-13a',
     when: '13 de dezembro',
     title: 'Oficina: arquétipos, enredo e motivação',

@@ -19,6 +19,10 @@ export function useUniverse(library: Library, initial: Universe, recovered: bool
   const [repo] = useState<UniverseRepository>(() => library.repository(initial.id))
   const latest = useRef<Universe>(initial)
   const dirty = useRef(false)
+  // O último universo que terminou de gravar (a cópia recuperada da emergência ainda não chegou ao armazenamento).
+  // Ao sair, tudo o que for diferente dele vai para a cópia de emergência, mesmo com uma gravação no meio:
+  // fechar a página interrompe a gravação, e o "dirty" já foi limpo quando ela começou.
+  const saved = useRef<Universe | null>(recovered ? null : initial)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const saving = useRef<Promise<void>>(Promise.resolve())
   // Parada porque outra aba abriu o mesmo universo (ver abaixo). Em ref: quem guardou a função de mudar antes
@@ -34,7 +38,10 @@ export function useUniverse(library: Library, initial: Universe, recovered: bool
     setStatus('salvando')
     saving.current = saving.current
       .then(() => r.save(snapshot))
-      .then(() => library.touch(snapshot))
+      .then(() => {
+        saved.current = snapshot
+        return library.touch(snapshot)
+      })
       .then(
         () => {
           setSaveError(null)
@@ -79,7 +86,7 @@ export function useUniverse(library: Library, initial: Universe, recovered: bool
   useEffect(() => {
     // Ao sair, grava primeiro a cópia síncrona: a gravação assíncrona pode não terminar.
     const leave = () => {
-      if (dirty.current) repo.saveEmergency(latest.current)
+      if (dirty.current || latest.current !== saved.current) repo.saveEmergency(latest.current)
       void flush()
     }
     const onHide = () => {
@@ -106,6 +113,7 @@ export function useUniverse(library: Library, initial: Universe, recovered: bool
     const fresh = await repo.load()
     if (fresh && fresh.id === latest.current.id) {
       latest.current = fresh
+      saved.current = fresh
       setUniverseState(fresh)
       setReloads((n) => n + 1)
     }
