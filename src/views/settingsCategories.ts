@@ -20,7 +20,7 @@ export const SETTINGS_HINTS: Record<SettingsCategory, string> = {
   dados: 'Baixar e trazer backup, pasta no computador, imagens e espaço.',
   historico: 'O que foi apagado e as versões de antes, para voltar atrás.',
   livros: 'Trazer um livro do Word ou Markdown e baixar a wiki.',
-  aparencia: 'Tema claro ou escuro, cor de destaque, letra e tamanho.',
+  aparencia: 'Tema claro ou escuro, cores do app, letra e tamanho.',
   escrita: 'O que aparece enquanto você escreve: nomes, margem, perguntas e som.',
   menu: 'Esconder áreas do menu, atalhos, passeios e ajuda.',
   ferramentas: 'Todas as áreas do Papirus, cada uma com uma frase.',

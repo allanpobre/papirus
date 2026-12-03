@@ -1,7 +1,7 @@
 /*
  * Papirus — tokens de design.
- * Direção: escritório de copista moderno. Neutros de pedra com leve tom de sálvia,
- * tinta verde-viridiana como acento, ocre para o que o sistema percebeu no texto.
+ * Direção: livro encadernado. O padrão é o Vinho e ouro (no fim do arquivo); as regras logo abaixo
+ * são a cara verde de antes (neutros de sálvia, tinta viridiana), que ficou como o tema Floresta.
  * Young Serif nos títulos, Instrument Sans na interface, Literata na prosa.
  */
 :root {
@@ -216,201 +216,271 @@
   --area-oficina: #ec8cec;
 }
 
-/* Cor de destaque escolhida em Ajustes → Aparência. Sem escolha, fica a viridiana. */
-:root[data-accent='azul'] {
-  --accent: #2459a6;
-  --accent-hover: #1c4785;
+
+/*
+ * Cores do app (Ajustes › Aparência), desde 03/12/2026: três temas.
+ * - Vinho e ouro (padrão, sem data-accent): no claro, papel creme com a moldura (barras) em vinho;
+ *   no escuro, tudo vinho. O amarelo é a segunda cor.
+ * - Floresta, o de antes (data-accent='floresta'): a cara verde de antes, guardada como estava
+ *   (as regras de cima, sem nada por cima). É o caminho de volta.
+ * - Noite (data-accent='noite'): azul-tinta com o mesmo amarelo.
+ * Cada bloco claro tem o par escuro com as MESMAS variáveis: o escuro vem depois e ganha.
+ * Contraste conferido em tokens.test.ts.
+ */
+
+/* ---- Vinho e ouro, claro ---- */
+:root:not([data-accent]) {
+  --bg: #f5ebe0;
+  --surface: #fdf8f1;
+  --surface-2: #f7eee3;
+  --surface-3: #eedfd0;
+  --inverse-bg: #4a0e20;
+  --inverse-fg: #fbf1e2;
+  --paper: #fffaf3;
+  --ink: #2e1219;
+  --ink-2: #5a2f3b;
+  --muted: #6e4b55;
+  --line: #e8d3c4;
+  --line-strong: #c79fa1;
+  --accent: #6b1630;
+  --accent-hover: #4a0e20;
   --accent-ink: #ffffff;
-  --accent-soft: #dce6f5;
-  --accent-faint: #edf2fa;
+  --accent-soft: #f6d9de;
+  --accent-faint: #fbecee;
+  --ochre: #85590a;
+  --ochre-soft: #fbe6ad;
+  --ochre-line: #e0ac34;
+  --shadow-1: 0 1px 2px rgb(46 18 25 / 7%), 0 1px 1px rgb(46 18 25 / 5%);
+  --shadow-2: 0 6px 24px rgb(46 18 25 / 12%), 0 2px 6px rgb(46 18 25 / 7%);
+  --shadow-page: 0 1px 0 rgb(46 18 25 / 5%), 0 12px 40px -18px rgb(46 18 25 / 25%);
+  /* A moldura: barras do app (menu, barra de baixo, faixa do livro, avisos do alto). */
+  --frame: #6b1630;
+  --frame-2: #571127;
+  --frame-3: #7f2242;
+  --frame-ink: #fbf1e2;
+  --frame-muted: #e8c7c4;
+  --frame-line: #8e3550;
+  --frame-hi: #f2c14e;
+  --frame-hi-ink: #4a0e20;
 }
 
-:root[data-accent='vinho'] {
-  --accent: #9b2c4f;
-  --accent-hover: #7d2340;
-  --accent-ink: #ffffff;
-  --accent-soft: #f3dce4;
-  --accent-faint: #f9edf1;
-}
-
-:root[data-accent='violeta'] {
-  --accent: #5f4596;
-  --accent-hover: #4d3879;
-  --accent-ink: #ffffff;
-  --accent-soft: #e8e1f5;
-  --accent-faint: #f3effa;
-}
-
-:root[data-accent='ocre'] {
-  --accent: #7d520c;
-  --accent-hover: #64420a;
-  --accent-ink: #ffffff;
-  --accent-soft: #f1e3c4;
-  --accent-faint: #f9f2e2;
-}
-
-:root[data-accent='grafite'] {
-  --accent: #2f3a36;
-  --accent-hover: #1e2623;
-  --accent-ink: #ffffff;
-  --accent-soft: #dfe4e1;
-  --accent-faint: #eef1ef;
-}
-
+/* ---- Vinho e ouro, escuro ---- */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light'])[data-accent='azul'] {
-    --accent: #7fb0f0;
-    --accent-hover: #9ec4f5;
-    --accent-ink: #0b1626;
-    --accent-soft: #1b2c45;
-    --accent-faint: #15202f;
+  :root:not([data-theme='light']):not([data-accent]) {
+    --bg: #3b0b1b;
+    --surface: #4b1124;
+    --surface-2: #56162b;
+    --surface-3: #641c33;
+    --inverse-bg: #fbf1e2;
+    --inverse-fg: #3b0b1b;
+    --paper: #44101f;
+    --ink: #fbf1e2;
+    --ink-2: #efd6c9;
+    --muted: #dcbab8;
+    --line: #6e2339;
+    --line-strong: #923c55;
+    --accent: #f2c14e;
+    --accent-hover: #f7d27a;
+    --accent-ink: #3b0b1b;
+    --accent-soft: #6b3a17;
+    --accent-faint: #552015;
+    --ochre: #f2c14e;
+    --ochre-soft: #6b3a17;
+    --ochre-line: #c9962c;
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 35%);
+    --shadow-2: 0 10px 30px rgb(0 0 0 / 50%), 0 2px 8px rgb(0 0 0 / 35%);
+    --shadow-page: 0 1px 0 rgb(0 0 0 / 25%), 0 16px 40px -20px rgb(0 0 0 / 65%);
+    --frame: #2a0712;
+    --frame-2: #3b0b1b;
+    --frame-3: #4b1124;
+    --frame-ink: #fbf1e2;
+    --frame-muted: #dcbab8;
+    --frame-line: #5a1a2c;
+    --frame-hi: #f2c14e;
+    --frame-hi-ink: #3b0b1b;
   }
-
-  :root:not([data-theme='light'])[data-accent='vinho'] {
-    --accent: #ec8fae;
-    --accent-hover: #f3a9c1;
-    --accent-ink: #2a0b16;
-    --accent-soft: #3d1a26;
-    --accent-faint: #2a141c;
-  }
-
-  :root:not([data-theme='light'])[data-accent='violeta'] {
-    --accent: #b9a2ee;
-    --accent-hover: #cbb9f3;
-    --accent-ink: #1a1230;
-    --accent-soft: #2c2445;
-    --accent-faint: #211b33;
-  }
-
-  :root:not([data-theme='light'])[data-accent='ocre'] {
-    --accent: #e0b65c;
-    --accent-hover: #ebc87c;
-    --accent-ink: #241806;
-    --accent-soft: #3a2f19;
-    --accent-faint: #2a2213;
-  }
-
-  :root:not([data-theme='light'])[data-accent='grafite'] {
-    --accent: #c8d2cd;
-    --accent-hover: #dde5e1;
-    --accent-ink: #111614;
-    --accent-soft: #2b3330;
-    --accent-faint: #1f2624;
-  }
-
+}
+:root[data-theme='dark']:not([data-accent]) {
+  --bg: #3b0b1b;
+  --surface: #4b1124;
+  --surface-2: #56162b;
+  --surface-3: #641c33;
+  --inverse-bg: #fbf1e2;
+  --inverse-fg: #3b0b1b;
+  --paper: #44101f;
+  --ink: #fbf1e2;
+  --ink-2: #efd6c9;
+  --muted: #dcbab8;
+  --line: #6e2339;
+  --line-strong: #923c55;
+  --accent: #f2c14e;
+  --accent-hover: #f7d27a;
+  --accent-ink: #3b0b1b;
+  --accent-soft: #6b3a17;
+  --accent-faint: #552015;
+  --ochre: #f2c14e;
+  --ochre-soft: #6b3a17;
+  --ochre-line: #c9962c;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 35%);
+  --shadow-2: 0 10px 30px rgb(0 0 0 / 50%), 0 2px 8px rgb(0 0 0 / 35%);
+  --shadow-page: 0 1px 0 rgb(0 0 0 / 25%), 0 16px 40px -20px rgb(0 0 0 / 65%);
+  --frame: #2a0712;
+  --frame-2: #3b0b1b;
+  --frame-3: #4b1124;
+  --frame-ink: #fbf1e2;
+  --frame-muted: #dcbab8;
+  --frame-line: #5a1a2c;
+  --frame-hi: #f2c14e;
+  --frame-hi-ink: #3b0b1b;
 }
 
-:root[data-theme='dark'][data-accent='azul'] {
-  --accent: #7fb0f0;
-  --accent-hover: #9ec4f5;
-  --accent-ink: #0b1626;
-  --accent-soft: #1b2c45;
-  --accent-faint: #15202f;
-}
-
-:root[data-theme='dark'][data-accent='vinho'] {
-  --accent: #ec8fae;
-  --accent-hover: #f3a9c1;
-  --accent-ink: #2a0b16;
-  --accent-soft: #3d1a26;
-  --accent-faint: #2a141c;
-}
-
-:root[data-theme='dark'][data-accent='violeta'] {
-  --accent: #b9a2ee;
-  --accent-hover: #cbb9f3;
-  --accent-ink: #1a1230;
-  --accent-soft: #2c2445;
-  --accent-faint: #211b33;
-}
-
-:root[data-theme='dark'][data-accent='ocre'] {
-  --accent: #e0b65c;
-  --accent-hover: #ebc87c;
-  --accent-ink: #241806;
-  --accent-soft: #3a2f19;
-  --accent-faint: #2a2213;
-}
-
-:root[data-theme='dark'][data-accent='grafite'] {
-  --accent: #c8d2cd;
-  --accent-hover: #dde5e1;
-  --accent-ink: #111614;
-  --accent-soft: #2b3330;
-  --accent-faint: #1f2624;
-}
-
-/* Rosa, turquesa e terracota */
-:root[data-accent='rosa'] {
-  --accent: #b0306a;
-  --accent-hover: #8f2656;
+/* ---- Noite, claro ---- */
+:root[data-accent='noite'] {
+  --bg: #e7eaf0;
+  --surface: #f6f7fa;
+  --surface-2: #eef0f5;
+  --surface-3: #e0e4ec;
+  --inverse-bg: #172036;
+  --inverse-fg: #f6f7fa;
+  --paper: #fbfcfd;
+  --ink: #172036;
+  --ink-2: #3b4661;
+  --muted: #535f78;
+  --line: #d2d8e3;
+  --line-strong: #a5afc2;
+  --accent: #1f3a68;
+  --accent-hover: #162a4d;
   --accent-ink: #ffffff;
-  --accent-soft: #f7dbe8;
-  --accent-faint: #fbeef4;
+  --accent-soft: #dbe3f1;
+  --accent-faint: #edf1f8;
+  --ochre: #85590a;
+  --ochre-soft: #fbe6ad;
+  --ochre-line: #e0ac34;
+  --shadow-1: 0 1px 2px rgb(23 32 54 / 7%), 0 1px 1px rgb(23 32 54 / 5%);
+  --shadow-2: 0 6px 24px rgb(23 32 54 / 12%), 0 2px 6px rgb(23 32 54 / 7%);
+  --shadow-page: 0 1px 0 rgb(23 32 54 / 5%), 0 12px 40px -18px rgb(23 32 54 / 25%);
 }
 
-:root[data-accent='turquesa'] {
-  --accent: #0f6f7a;
-  --accent-hover: #0b5862;
-  --accent-ink: #ffffff;
-  --accent-soft: #d3ecee;
-  --accent-faint: #ebf6f7;
-}
-
-:root[data-accent='terracota'] {
-  --accent: #a4462a;
-  --accent-hover: #85381f;
-  --accent-ink: #ffffff;
-  --accent-soft: #f5ddd3;
-  --accent-faint: #faefea;
-}
-
+/* ---- Noite, escuro ---- */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light'])[data-accent='rosa'] {
-    --accent: #f29ac0;
-    --accent-hover: #f6b3d0;
-    --accent-ink: #2b0a19;
-    --accent-soft: #3f1a2b;
-    --accent-faint: #2b1420;
-  }
-
-  :root:not([data-theme='light'])[data-accent='turquesa'] {
-    --accent: #6fd3dc;
-    --accent-hover: #93dfe6;
-    --accent-ink: #062124;
-    --accent-soft: #173336;
-    --accent-faint: #122527;
-  }
-
-  :root:not([data-theme='light'])[data-accent='terracota'] {
-    --accent: #f0a084;
-    --accent-hover: #f5b9a3;
-    --accent-ink: #2b1007;
-    --accent-soft: #3d2219;
-    --accent-faint: #2b1913;
+  :root:not([data-theme='light'])[data-accent='noite'] {
+    --bg: #0f1522;
+    --surface: #172033;
+    --surface-2: #1d2840;
+    --surface-3: #24314d;
+    --inverse-bg: #e8ecf4;
+    --inverse-fg: #0f1522;
+    --paper: #131b2b;
+    --ink: #e8ecf4;
+    --ink-2: #c3cbdb;
+    --muted: #a3aec3;
+    --line: #2a3650;
+    --line-strong: #45557a;
+    --accent: #f2c14e;
+    --accent-hover: #f7d27a;
+    --accent-ink: #141b2a;
+    --accent-soft: #3a3220;
+    --accent-faint: #262418;
+    --ochre: #f2c14e;
+    --ochre-soft: #3a3220;
+    --ochre-line: #a8833a;
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 35%);
+    --shadow-2: 0 10px 30px rgb(0 0 0 / 50%), 0 2px 8px rgb(0 0 0 / 35%);
+    --shadow-page: 0 1px 0 rgb(0 0 0 / 25%), 0 16px 40px -20px rgb(0 0 0 / 65%);
   }
 }
-
-:root[data-theme='dark'][data-accent='rosa'] {
-  --accent: #f29ac0;
-  --accent-hover: #f6b3d0;
-  --accent-ink: #2b0a19;
-  --accent-soft: #3f1a2b;
-  --accent-faint: #2b1420;
+:root[data-theme='dark'][data-accent='noite'] {
+  --bg: #0f1522;
+  --surface: #172033;
+  --surface-2: #1d2840;
+  --surface-3: #24314d;
+  --inverse-bg: #e8ecf4;
+  --inverse-fg: #0f1522;
+  --paper: #131b2b;
+  --ink: #e8ecf4;
+  --ink-2: #c3cbdb;
+  --muted: #a3aec3;
+  --line: #2a3650;
+  --line-strong: #45557a;
+  --accent: #f2c14e;
+  --accent-hover: #f7d27a;
+  --accent-ink: #141b2a;
+  --accent-soft: #3a3220;
+  --accent-faint: #262418;
+  --ochre: #f2c14e;
+  --ochre-soft: #3a3220;
+  --ochre-line: #a8833a;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 35%);
+  --shadow-2: 0 10px 30px rgb(0 0 0 / 50%), 0 2px 8px rgb(0 0 0 / 35%);
+  --shadow-page: 0 1px 0 rgb(0 0 0 / 25%), 0 16px 40px -20px rgb(0 0 0 / 65%);
 }
 
-:root[data-theme='dark'][data-accent='turquesa'] {
-  --accent: #6fd3dc;
-  --accent-hover: #93dfe6;
-  --accent-ink: #062124;
-  --accent-soft: #173336;
-  --accent-faint: #122527;
+/*
+ * Tipos de ficha e áreas em tinta antiga (âmbar, petróleo, lavanda, terracota…), no lugar do
+ * arco-íris: vale para o Vinho e ouro e a Noite. A Floresta fica com as cores de antes.
+ */
+:root:not([data-accent='floresta']) {
+  --kind-personagem: #8f5a14;
+  --kind-lugar: #2c6475;
+  --kind-reino: #5b4d8c;
+  --kind-faccao: #9a3533;
+  --kind-cultura: #9a521c;
+  --kind-religiao: #6d4383;
+  --kind-magia: #8a3a66;
+  --kind-artefato: #7a6110;
+  --kind-especie: #4d6a28;
+  --kind-conceito: #5e5650;
+  --kind-documento: #7a4f2f;
+  --area-escrever: #2c6475;
+  --area-livro: #9a521c;
+  --area-fichas: #8f5a14;
+  --area-tramas: #5b4d8c;
+  --area-rpg: #9a3533;
+  --area-inbox: #7a6110;
+  --area-archivist: #2c6475;
+  --area-oficina: #8a3a66;
 }
-
-:root[data-theme='dark'][data-accent='terracota'] {
-  --accent: #f0a084;
-  --accent-hover: #f5b9a3;
-  --accent-ink: #2b1007;
-  --accent-soft: #3d2219;
-  --accent-faint: #2b1913;
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']):not([data-accent='floresta']) {
+    --kind-personagem: #e2a95c;
+    --kind-lugar: #8fc0cf;
+    --kind-reino: #b9abe3;
+    --kind-faccao: #f19a90;
+    --kind-cultura: #f0a66c;
+    --kind-religiao: #d2a3e2;
+    --kind-magia: #eb9cc6;
+    --kind-artefato: #e7c45c;
+    --kind-especie: #b6d080;
+    --kind-conceito: #d0c3b9;
+    --kind-documento: #ddb089;
+    --area-escrever: #8fc0cf;
+    --area-livro: #f0a66c;
+    --area-fichas: #e2a95c;
+    --area-tramas: #b9abe3;
+    --area-rpg: #f19a90;
+    --area-inbox: #e7c45c;
+    --area-archivist: #8fc0cf;
+    --area-oficina: #eb9cc6;
+  }
+}
+:root[data-theme='dark']:not([data-accent='floresta']) {
+  --kind-personagem: #e2a95c;
+  --kind-lugar: #8fc0cf;
+  --kind-reino: #b9abe3;
+  --kind-faccao: #f19a90;
+  --kind-cultura: #f0a66c;
+  --kind-religiao: #d2a3e2;
+  --kind-magia: #eb9cc6;
+  --kind-artefato: #e7c45c;
+  --kind-especie: #b6d080;
+  --kind-conceito: #d0c3b9;
+  --kind-documento: #ddb089;
+  --area-escrever: #8fc0cf;
+  --area-livro: #f0a66c;
+  --area-fichas: #e2a95c;
+  --area-tramas: #b9abe3;
+  --area-rpg: #f19a90;
+  --area-inbox: #e7c45c;
+  --area-archivist: #8fc0cf;
+  --area-oficina: #eb9cc6;
 }

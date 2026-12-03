@@ -42,7 +42,7 @@ export interface Prefs {
   publicUrl: string
   /** Já fez (ou pulou) o tour guiado. */
   tourDone: boolean
-  /** Cor de destaque do app. */
+  /** As cores do app (o tema): Vinho e ouro (padrão), Floresta (a cara de antes) ou Noite. */
   accent: Accent
   /** Modo máquina de escrever: a linha em que se escreve fica no meio da tela. */
   typewriter: boolean
@@ -60,7 +60,21 @@ export interface Prefs {
   autoBackup: boolean
 }
 
-export type Accent = 'viridiana' | 'azul' | 'vinho' | 'violeta' | 'ocre' | 'grafite' | 'rosa' | 'turquesa' | 'terracota'
+export type Accent = 'vinho' | 'floresta' | 'noite'
+
+/**
+ * As nove cores de destaque de antes (até 03/12/2026) viraram três temas. A viridiana era o padrão de todo
+ * mundo (sem escolha), então vai para o padrão novo; as frias vão para a Noite; as quentes, para o Vinho.
+ * Valor desconhecido (de outra versão) também cai no padrão. A cara de antes continua em "Floresta".
+ */
+export function cleanAccent(v: unknown): Accent {
+  if (v === 'floresta' || v === 'noite' || v === 'vinho') return v
+  if (v === 'azul' || v === 'turquesa' || v === 'grafite') return 'noite'
+  return 'vinho'
+}
+
+/** O atributo data-accent da página (o Vinho e ouro é o padrão, sem atributo). */
+export const accentAttr = (a: Accent) => (a === 'vinho' ? null : a)
 
 export const DEFAULT_PREFS: Prefs = {
   theme: 'sistema',
@@ -91,7 +105,7 @@ export const DEFAULT_PREFS: Prefs = {
   server: { url: '', anonKey: '' },
   publicUrl: '',
   tourDone: false,
-  accent: 'viridiana',
+  accent: 'vinho',
   typewriter: false,
   focusParagraph: false,
   keySound: 'nenhum',
@@ -124,6 +138,8 @@ function read(): Prefs {
     if (saved.menus) saved.menus = Object.fromEntries(Object.entries(saved.menus).map(([k, v]) => [k, (v ?? []).filter((x) => (x as string) !== 'wiki')]))
     // A Nova cara é a cara de todos (decisão de 30/11/2026): a chave antiga guardada não vale mais.
     delete (saved as { novaCara?: boolean }).novaCara
+    // As nove cores de antes viraram três temas (03/12/2026).
+    if ('accent' in saved) saved.accent = cleanAccent(saved.accent)
     return { ...DEFAULT_PREFS, ...saved, continuity: { ...DEFAULT_PREFS.continuity, ...saved.continuity } }
   } catch {
     return DEFAULT_PREFS
@@ -155,8 +171,9 @@ export function usePrefs() {
     root.style.fontSize = prefs.appScale === 'maior' ? '125%' : prefs.appScale === 'grande' ? '112.5%' : ''
     if (prefs.tabsBottom) root.setAttribute('data-abas', 'baixo')
     else root.removeAttribute('data-abas')
-    if (prefs.accent === 'viridiana') root.removeAttribute('data-accent')
-    else root.setAttribute('data-accent', prefs.accent)
+    const accent = accentAttr(prefs.accent)
+    if (accent) root.setAttribute('data-accent', accent)
+    else root.removeAttribute('data-accent')
   }, [prefs])
 
   const setPref = useCallback(<K extends keyof Prefs>(key: K, value: Prefs[K]) => {

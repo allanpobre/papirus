@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-08a',
+    when: '8 de dezembro',
+    title: 'Cara nova: Vinho e ouro',
+    items: [
+      'As cores do Papirus agora são vinho e amarelo. No claro, o papel é creme e as barras (o menu, a barra de baixo e a faixa do livro) são vinho, com a tela aberta em amarelo. No escuro, o app inteiro fica vinho.',
+      'Os tipos de ficha trocaram o arco-íris por tons de tinta antiga (âmbar, petróleo, lavanda, terracota…), que combinam com o vinho.',
+      'Em Ajustes › Aparência ficaram três temas: Vinho e ouro, Floresta (a cara verde de antes, do jeito que era) e Noite (azul-tinta e ouro). Quem tinha escolhido uma das cores antigas passou para o tema mais parecido.',
+    ],
+  },
+  {
     id: '2026-12-07a',
     when: '7 de dezembro',
     title: 'A verdade da ficha, e a aba Trajetória',

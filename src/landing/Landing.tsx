@@ -46,6 +46,7 @@ import { FriendsPhone, MesaDemo, ScreensShowcase, StepScreen } from './Demos'
 import { BookDemo, QuadrosDemo, WikiDemo } from './WorldDemos'
 import { rollIdea, type IdeaMode } from '../oficina/ideas'
 import { MESA_THEMES } from '../rpg/themes'
+import { accentAttr, cleanAccent } from '../state/prefs'
 
 const APP = 'app/'
 
@@ -76,11 +77,11 @@ export function Landing() {
     document.documentElement.setAttribute('data-theme', theme)
   }, [theme])
 
-  // A mesma cor de destaque escolhida no app.
+  // As mesmas cores (o tema) escolhidas no app.
   useEffect(() => {
     try {
-      const accent = JSON.parse(localStorage.getItem('papirus:prefs') ?? '{}').accent
-      if (accent && accent !== 'viridiana') document.documentElement.setAttribute('data-accent', accent)
+      const accent = accentAttr(cleanAccent(JSON.parse(localStorage.getItem('papirus:prefs') ?? '{}').accent))
+      if (accent) document.documentElement.setAttribute('data-accent', accent)
     } catch {
       // Sem armazenamento: fica a cor padrão.
     }
