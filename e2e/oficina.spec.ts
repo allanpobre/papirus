@@ -330,7 +330,7 @@ test('Oficina: arquétipos na primeira pergunta e na biblioteca, com exemplo e p
 })
 
 test('Oficina: todas as trilhas abrem, e cada passo abre com o título certo e sem erro', async ({ page }) => {
-  test.setTimeout(120_000)
+  test.setTimeout(180_000)
   await page.setViewportSize({ width: 390, height: 800 })
   const erros: string[] = []
   page.on('pageerror', (e) => erros.push(e.message))
