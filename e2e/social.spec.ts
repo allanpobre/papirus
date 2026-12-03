@@ -2,6 +2,7 @@ import type { Browser } from '@playwright/test'
 import { createFakeSupabase, PASSWORD, SERVER } from './fakeSupabase.ts'
 import { runPageTour } from './pageTour.ts'
 import { expect, test, type Page } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 type Fake = ReturnType<typeof createFakeSupabase>
 
@@ -44,7 +45,7 @@ test('social: perfil, pedido de amizade, estante para amigos e para todo mundo',
   // Espera o exemplo abrir (antes disso, a tela é a lista de universos, que também tem "Entrar").
   await expect(page.getByRole('button', { name: 'Continuar escrevendo' })).toBeVisible()
   await signIn(page, 'ana@exemplo.com')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Publicar', exact: true }).click()
+  await irPara(page, 'Publicar', { exact: true })
   await page.getByRole('button', { name: 'Novo livro' }).click()
   await page.getByRole('textbox', { name: 'Título' }).fill('A Maré')
   await page.getByRole('button', { name: 'Criar livro' }).click()

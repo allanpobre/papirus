@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 /*
  * Nova cara: mundo → livro. No Início, as capas ("Em qual livro você vai trabalhar?"); em todas as telas, a
@@ -20,7 +21,7 @@ test('escolher o livro pelas capas e ver sempre em qual se está', async ({ page
   await expect(capas.getByRole('radio', { name: /^O Mágico de Oz/ })).toHaveAttribute('aria-checked', 'true')
 
   // Em outra área, a faixa diz o mundo e o livro.
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Mundo', exact: true }).click()
+  await irPara(page, 'Mundo', { exact: true })
   const faixa = page.getByRole('region', { name: 'Livro atual' })
   await expect(faixa).toContainText('O Mágico de Oz')
   // Trocar livro: as capas numa janela; escolher fecha e a faixa muda.

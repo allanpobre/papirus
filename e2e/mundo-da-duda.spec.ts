@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { expect, test, type Page } from './fixtures.ts'
-import { abrirFiltros, openPart } from './areas.ts'
+import { abrirFiltros, openPart, irPara } from './areas.ts'
 
 // Auditoria 26, pacote 3: a Duda traz o mundo do Obsidian, põe os anos na linha do tempo, guarda uma vista da lista
 // e leva tudo de volta ao Obsidian. No computador.
@@ -18,7 +18,7 @@ async function trazerMundo(page: Page) {
   const janela = page.getByRole('dialog', { name: 'Trazer de outro app' })
   await janela.locator('input[type=file]').setInputFiles({ name: 'mundo.zip', mimeType: 'application/zip', buffer: Buffer.from(zip) })
   await janela.getByRole('button', { name: /Trazer 3 fichas/ }).click()
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Mundo', exact: true }).click()
+  await irPara(page, 'Mundo', { exact: true })
 }
 
 test('os anos escritos nas notas viram eventos da linha do tempo, com o título que ela escolher', async ({ page }) => {
@@ -57,7 +57,7 @@ test('filtros da lista em duas linhas, vista guardada que volta depois de recarr
 
 test('levar de volta para o Obsidian: um .zip com pastas e [[ligações]]', async ({ page }) => {
   await trazerMundo(page)
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Ajustes e dados/ }).click()
+  await irPara(page, /^Ajustes e dados/)
   await page.getByRole('button', { name: /^Importar e wiki/ }).click()
   const baixou = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Baixar o cofre (.zip)' }).click()

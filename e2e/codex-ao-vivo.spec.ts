@@ -1,4 +1,5 @@
 import { expect, test, type BrowserContext } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 const SERVER = 'https://papirus-teste.supabase.co'
 
@@ -36,10 +37,8 @@ async function fakeSupabase(context: BrowserContext) {
 test('Codex ao vivo: o mestre compartilha, o jogador vê e recebe as novas revelações', async ({ page, context, baseURL }) => {
   const fake = await fakeSupabase(context)
   await page.goto('/app/?exemplo=ostria')
-  const nav = page.getByRole('navigation', { name: 'Áreas' })
-
-  // Sem servidor, o Codex aponta para os Ajustes.
-  await nav.getByRole('button', { name: /^Mesa/ }).click()
+    // Sem servidor, o Codex aponta para os Ajustes.
+  await irPara(page, /^Mesa/)
   await page.getByRole('tab', { name: 'Codex' }).click()
   await page.getByRole('button', { name: 'Configurar servidor' }).click()
 
@@ -49,7 +48,7 @@ test('Codex ao vivo: o mestre compartilha, o jogador vê e recebe as novas revel
   await page.getByRole('button', { name: 'Testar conexão' }).click()
   await expect(page.getByText('Conectado. O servidor está pronto')).toBeVisible()
 
-  await nav.getByRole('button', { name: /^Mesa/ }).click()
+  await irPara(page, /^Mesa/)
   await page.getByRole('tab', { name: 'Codex' }).click()
   await page.getByRole('button', { name: 'Compartilhar ao vivo' }).click()
   await expect(page.getByText('Codex ao vivo. Mande o link para o grupo.')).toBeVisible()

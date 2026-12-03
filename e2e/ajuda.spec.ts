@@ -1,9 +1,8 @@
 import AxeBuilder from '@axe-core/playwright'
-import { openPart } from './areas.ts'
+import { openPart, irPara } from './areas.ts'
 import { runPageTour } from './pageTour.ts'
-import { expect, test, type Page } from './fixtures.ts'
+import { expect, test } from './fixtures.ts'
 
-const nav = (page: Page, name: string) => page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: new RegExp(`^${name}`) }).first()
 const spotted = (steps: { spot: boolean }[]) => steps.filter((s) => s.spot).length
 
 test('cada área do universo tem o seu (?), que destaca as partes da tela', async ({ page }) => {
@@ -34,7 +33,7 @@ test('cada área do universo tem o seu (?), que destaca as partes da tela', asyn
     ['Ajustes e dados', 'Ajustes'],
   ]
   for (const [area, title] of areas) {
-    await nav(page, area).click()
+    await irPara(page, new RegExp(`^${area}`))
     expect(spotted(await runPageTour(page, title)), title).toBeGreaterThan(0)
   }
   // As partes do Mundo e da Trama: cada uma com o seu (?).
@@ -49,7 +48,7 @@ test('cada área do universo tem o seu (?), que destaca as partes da tela', asyn
   }
 
   // O tour do Escrever explica onde ficam os nomes novos.
-  await nav(page, 'Escrever').click()
+  await irPara(page, /^Escrever/)
   await page.getByRole('button', { name: 'Como usar: Escrever' }).click()
   for (let i = 0; i < 12 && !(await card.getByRole('heading', { name: 'Nomes novos' }).count()); i++) await card.getByRole('button', { name: 'Próximo' }).click()
   await expect(card).toContainText('o botão Revisar mostra “1 nome novo”')
@@ -57,7 +56,7 @@ test('cada área do universo tem o seu (?), que destaca as partes da tela', asyn
   await page.keyboard.press('Escape')
 
   // Na mesa, cada aba tem o seu tour.
-  await nav(page, 'Mesa').click()
+  await irPara(page, /^Mesa/)
   for (const [tab, title] of [
     ['Preparar', 'Preparar'],
     ['Sessões', 'Sessões'],
@@ -122,7 +121,7 @@ test('fora do universo: setores, Oficina, treino, leitor e diagramação têm o 
   await page.getByRole('button', { name: 'Ler como leitor' }).click()
   await runPageTour(page, 'Modo leitor')
   await page.keyboard.press('Escape')
-  await nav(page, 'Publicar').click()
+  await irPara(page, /^Publicar/)
   await page.getByRole('button', { name: /^(Diagramar|Criar o livro)$/ }).first().click()
   await runPageTour(page, 'Diagramar')
 })
@@ -132,7 +131,7 @@ test('no celular, o (?) também cabe e o balão não sai da tela', async ({ page
   await page.goto('/app/?exemplo=ostria')
   await expect(page.getByRole('button', { name: 'Continuar escrevendo' })).toBeVisible()
   await runPageTour(page, 'Início')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Escrever' }).click()
+  await irPara(page, 'Escrever')
   const steps = await runPageTour(page, 'Escrever')
   // A margem fica fechada no celular: o passo dos nomes novos aponta o botão que a abre.
   expect(steps.find((s) => s.title === 'Nomes novos')?.spot).toBe(true)
@@ -144,7 +143,7 @@ test('as janelas que funcionam como tela também têm o (?)', async ({ page }) =
   await expect(page.getByRole('button', { name: 'Continuar escrevendo' })).toBeVisible()
 
   // Escrever: a Revisão (nomes novos) e as versões da cena.
-  await nav(page, 'Escrever').click()
+  await irPara(page, /^Escrever/)
   await page.getByRole('complementary', { name: 'Margem viva' }).getByRole('button', { name: /Revisar/ }).click()
   // As abas da Revisão aparecem inteiras, mesmo com a lista comprida.
   const perguntas = page.getByRole('dialog', { name: 'Revisão' }).getByRole('tab', { name: /^Perguntas/ })
@@ -166,7 +165,7 @@ test('as janelas que funcionam como tela também têm o (?)', async ({ page }) =
   await page.getByRole('dialog', { name: /^Versões/ }).getByRole('button', { name: 'Fechar' }).click()
 
   // O livro revisado, o placar, os treinos e as medalhas.
-  await nav(page, 'Publicar').click()
+  await irPara(page, /^Publicar/)
   await page.getByRole('button', { name: 'Criar o livro' }).click()
   await page.getByRole('dialog', { name: 'Diagramar o livro' }).getByRole('button', { name: 'Fechar' }).click()
   await page.getByRole('button', { name: 'Revisar' }).click()
@@ -174,7 +173,7 @@ test('as janelas que funcionam como tela também têm o (?)', async ({ page }) =
   await page.getByRole('dialog', { name: /^Revisar/ }).getByRole('button', { name: 'Fechar' }).click()
 
   // (O placar e os seus treinos ficam no cartão do treino, fora do universo: veja o teste de fora.)
-  await nav(page, 'Início').click()
+  await irPara(page, /^Início/)
   // O nível e as medalhas ficam no "Seu ritmo", dobrado.
   await page.getByText('Seu ritmo', { exact: true }).click()
   await page.getByRole('button', { name: /^Medalhas:/ }).click()
@@ -182,7 +181,7 @@ test('as janelas que funcionam como tela também têm o (?)', async ({ page }) =
   await page.getByRole('dialog', { name: 'Medalhas' }).getByRole('button', { name: 'Fechar' }).click()
 
   // Na mesa, a janela do dado de verdade.
-  await nav(page, 'Mesa').click()
+  await irPara(page, /^Mesa/)
   await page.getByRole('tab', { name: 'Personagens', exact: true }).click()
   await page.locator('.entity-row-name', { hasText: /^Brisa$/ }).click()
   await page.getByRole('button', { name: /^Rolar Destreza/ }).click()
@@ -201,7 +200,7 @@ test('a página em branco do Escrever também explica', async ({ page }) => {
   await page.goto('/app/')
   await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Novo')
   await page.getByRole('button', { name: 'Criar universo' }).click()
-  await nav(page, 'Escrever').click()
+  await irPara(page, /^Escrever/)
   await expect(page.getByRole('heading', { name: 'Uma página em branco.' })).toBeVisible()
   const steps = await runPageTour(page, 'Escrever')
   expect(steps[0]).toEqual({ title: 'A primeira cena', spot: true })
@@ -215,9 +214,9 @@ test('Atlas com mapa e o Mapa da história em cada aba: o (?) explica o que est�
   await openPart(page, 'Mapas')
   await expect(page.locator('.atlas-scroll')).toBeVisible()
   const atlas = await runPageTour(page, 'Mapas')
-  expect(atlas.filter((s) => s.spot).map((s) => s.title)).toEqual(['O mundo em três partes', 'Rolar no mundo', 'Mapas', 'Marcar lugares', 'Caminho de', 'Rotas e dias de viagem', 'O mapa'])
+  expect(atlas.filter((s) => s.spot).map((s) => s.title)).toEqual(['As partes do Mundo', 'Rolar no mundo', 'Mapas', 'Marcar lugares', 'Caminho de', 'Rotas e dias de viagem', 'O mapa'])
 
-  await nav(page, 'Escrever').click()
+  await irPara(page, /^Escrever/)
   await page.getByRole('navigation', { name: 'Momento da escrita' }).getByRole('button', { name: 'Estrutura' }).click()
   const abas: [string, string[]][] = [
     ['Cenas', ['Modelo da história', 'A faixa', 'Promessas', 'Vale olhar', 'Os cartões', 'Três jeitos de ver']],

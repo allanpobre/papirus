@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { fichaModo, openPart } from './areas.ts'
+import { fichaModo, openPart, irPara } from './areas.ts'
 
 // O exemplo de Oz mostra as oficinas do mundo já preenchidas: a cultura dos Munchkins (costumes, festa e
 // língua), a crença nas Bruxas (o “panteão”), tensões e comércio, causas na Linha do tempo e rotas no mapa.
@@ -10,7 +10,7 @@ async function abrir(page: Page, nome: RegExp) {
 
 test('Oz: cultura, crença, tensões e comércio já preenchidos', async ({ page }) => {
   await page.goto('/app/?exemplo')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Mundo', exact: true }).first().click()
+  await irPara(page, 'Mundo', { exact: true })
 
   await abrir(page, /^Munchkins/)
   await expect(page.getByText('Oficina da cultura (5/8)')).toBeVisible()
@@ -31,7 +31,7 @@ test('Oz: cultura, crença, tensões e comércio já preenchidos', async ({ page
 
 test('Oz: rotas com dias no mapa', async ({ page }) => {
   await page.goto('/app/?exemplo')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Mundo', exact: true }).first().click()
+  await irPara(page, 'Mundo', { exact: true })
   await openPart(page, 'Mapas')
   await expect(page.locator('.atlas-road-label')).toHaveCount(3)
   await expect(

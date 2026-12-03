@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 // Auditoria 24, pacote 2: o movimento de base. O fundo da aba ativa desliza, as trocas de cor têm transição curta,
 // o tema muda com um fade, o toque dá resposta, e tudo isso some para quem pede menos movimento.
@@ -9,16 +10,17 @@ const slideOf = (page: Page, sel: string) =>
     return { ready: 'slideReady' in el.dataset, on: el.dataset.slide, x: el.style.getPropertyValue('--slide-x'), left: on.offsetLeft, w: el.style.getPropertyValue('--slide-w'), ow: on.offsetWidth }
   })
 
-test('o fundo da parte aberta acompanha a parte (Fichas · Ligações · Mapas)', async ({ page }) => {
+test('o fundo da parte aberta acompanha a parte (Pistas · Quem sabe · Linha do tempo)', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/app/?exemplo=ostria')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Mundo', exact: true }).click()
-  const partes = '[data-tour="partes"]'
+  // Com os modos, as partes do Mundo ficam no menu; as da História continuam no alto.
+  await irPara(page, 'História', { exact: true })
+  const partes = 'nav[aria-label="Partes da história"]'
   const a = await slideOf(page, partes)
   expect(a.on).toBe('on')
   expect(a.x).toBe(`${a.left}px`)
   expect(a.w).toBe(`${a.ow}px`)
-  await page.locator(partes).getByRole('button', { name: 'Mapas' }).click()
+  await page.locator(partes).getByRole('button', { name: 'Quem sabe o quê' }).click()
   await expect.poll(async () => (await slideOf(page, partes)).x).not.toBe(a.x)
   const b = await slideOf(page, partes)
   expect(b.x).toBe(`${b.left}px`)
@@ -31,14 +33,14 @@ test('Estrutura · Página · Revisão e a barra de baixo do celular também des
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/app/?exemplo=ostria')
   const modos = '[data-tour="modos"]'
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Escrever' }).click()
+  await irPara(page, 'Escrever')
   const m = await slideOf(page, modos)
   expect(m.on).toBe('on')
   expect(m.x).toBe(`${m.left}px`)
   const barra = '[data-tour="menu"]'
   const r1 = await slideOf(page, barra)
   expect(r1.on).toBe('on')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'História' }).click()
+  await irPara(page, 'História')
   await expect.poll(async () => (await slideOf(page, barra)).x).not.toBe(r1.x)
 })
 

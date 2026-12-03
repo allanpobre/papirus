@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
+import { irPara } from './areas.ts'
 
 /*
  * Jornada de quem escreve, no celular, do zero ao livro e à wiki: cria o universo, escreve 3 cenas, cria
@@ -70,7 +71,7 @@ test('a escritora vai do zero ao livro e à wiki', async ({ page }) => {
   mark('3 fichas pela Revisão')
 
   // 4. Monta um lugar no mapa: gera um continente e marca Ostria.
-  await tap(nav(page, /^Mundo/))
+  await irPara(page, /^Mundo/)
   await tap(page.locator('[data-tour="partes"]').getByRole('button', { name: 'Mapas' }))
   await tap(page.getByRole('button', { name: 'Gerar', exact: true }))
   await tap(page.getByRole('button', { name: 'Marcar lugar' }))
@@ -102,7 +103,7 @@ test('a escritora vai do zero ao livro e à wiki', async ({ page }) => {
   mark('5 língua do povo')
 
   // 6. Marca um segredo na última cena.
-  await tap(nav(page, 'Escrever'))
+  await irPara(page, 'Escrever')
   await tap(editor(page))
   await page.keyboard.press('Control+End')
   await page.keyboard.type(' [segredo]Kaya é a herdeira perdida de Ostria.[/segredo]')

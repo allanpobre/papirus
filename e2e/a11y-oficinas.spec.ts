@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from './fixtures.ts'
-import { openPart } from './areas.ts'
+import { openPart, irPara } from './areas.ts'
 
 // Auditoria 18: as telas das oficinas (Rolar no mundo, Faixas, mapa com rota, ficha de religião) no celular.
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
@@ -14,7 +14,7 @@ async function limpo(page: Page, onde: string) {
 test('as telas das oficinas, no celular, sem violações e com Esc e foco no lugar', async ({ page }) => {
   test.setTimeout(100_000)
   await page.goto('/app/?exemplo=ostria')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Mundo/ }).click()
+  await irPara(page, /^Mundo/)
   const abrir = page.getByRole('button', { name: 'Rolar no mundo' })
   await abrir.click()
   await limpo(page, 'Rolar no mundo')

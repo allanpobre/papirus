@@ -1,6 +1,7 @@
 import type { Browser } from '@playwright/test'
 import { createFakeSupabase, PASSWORD, PEOPLE, SERVER } from './fakeSupabase.ts'
 import { expect, test, type Page } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 type Fake = ReturnType<typeof createFakeSupabase>
 
@@ -51,7 +52,7 @@ test('Comunidade: seguir, continuar lendo, capítulo novo, até onde leram, denu
   await page.goto('/app/?exemplo=ostria')
   await expect(page.getByRole('button', { name: 'Continuar escrevendo' })).toBeVisible()
   await signIn(page, PEOPLE.ana.email)
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Publicar', exact: true }).click()
+  await irPara(page, 'Publicar', { exact: true })
   await page.getByRole('button', { name: 'Novo livro' }).click()
   await page.getByRole('textbox', { name: 'Título' }).fill('A Maré')
   await page.getByRole('button', { name: 'Criar livro' }).click()
@@ -174,7 +175,7 @@ test.describe('Comunidade no celular: vazios e casos chatos', () => {
     await page.goto('/app/?exemplo=ostria')
     await expect(page.getByRole('button', { name: 'Continuar escrevendo' })).toBeVisible()
     await signIn(page, PEOPLE.ana.email)
-    await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Publicar', exact: true }).click()
+    await irPara(page, 'Publicar', { exact: true })
     await page.getByRole('button', { name: 'Novo livro' }).click()
     await page.getByRole('textbox', { name: 'Título' }).fill('A Maré')
     await page.getByRole('button', { name: 'Criar livro' }).click()

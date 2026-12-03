@@ -2,12 +2,11 @@ import { readFile } from 'node:fs/promises'
 import type { Browser } from '@playwright/test'
 import { createFakeSupabase, PASSWORD, PEOPLE, SERVER } from './fakeSupabase.ts'
 import { expect, test, type Page } from './fixtures.ts'
-
-const nav = (page: Page, name: string) => page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: new RegExp(`^${name}`) }).first()
+import { irPara } from './areas.ts'
 
 test('arco na história: onde o boticário aparece e quando muda de lado', async ({ page }) => {
   await page.goto('/app/?exemplo=alienista')
-  await nav(page, 'Mundo').click()
+  await irPara(page, /^Mundo/)
   await page.locator('.entity-row-name', { hasText: /^Crispim Soares$/ }).click()
   const strip = page.getByRole('list', { name: 'Onde Crispim Soares aparece, cena a cena' })
   await expect(strip.getByRole('listitem')).toHaveCount(13)
@@ -19,7 +18,7 @@ test('arco na história: onde o boticário aparece e quando muda de lado', async
 
 test('wiki do mundo: só até uma cena, sem spoiler', async ({ page }) => {
   await page.goto('/app/?exemplo=alienista')
-  await nav(page, 'Ajustes e dados').click()
+  await irPara(page, /^Ajustes e dados/)
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: 'Importar e wiki' }).click()
   await page.getByRole('combobox', { name: 'O que entra' }).selectOption({ label: 'Só o que o leitor sabe até “De como Itaguaí ganhou uma casa de orates” (1)' })
   const download = page.waitForEvent('download')
@@ -44,7 +43,7 @@ test('wiki do mundo: só até uma cena, sem spoiler', async ({ page }) => {
 
 test('wiki do mundo: personalizar título e o que entra', async ({ page }) => {
   await page.goto('/app/?exemplo=alienista')
-  await nav(page, 'Ajustes e dados').click()
+  await irPara(page, /^Ajustes e dados/)
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: 'Importar e wiki' }).click()
   // O atalho leva à página Wiki, com o Personalizar aberto e a prévia ao lado.
   await page.getByRole('button', { name: 'Personalizar e ver como fica' }).click()
@@ -73,7 +72,7 @@ test('wiki do mundo: personalizar título e o que entra', async ({ page }) => {
 
 test('aparência: tema Noite, fonte de máquina e modo máquina de escrever', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
-  await nav(page, 'Ajustes e dados').click()
+  await irPara(page, /^Ajustes e dados/)
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: 'Aparência' }).click()
   await page.getByRole('radio', { name: /^Noite/ }).click()
   await expect(page.locator('html')).toHaveAttribute('data-accent', 'noite')
@@ -82,7 +81,7 @@ test('aparência: tema Noite, fonte de máquina e modo máquina de escrever', as
   await page.getByText('Modo máquina de escrever: a linha em que você escreve fica no meio da tela').click()
   await page.getByText('Destacar só o parágrafo atual').click()
   await page.getByRole('combobox', { name: 'Som ao digitar' }).selectOption('maquina')
-  await nav(page, 'Escrever').click()
+  await irPara(page, /^Escrever/)
   const article = page.locator('article.page')
   await expect(article).toHaveClass(/font-maquina/)
   await expect(article).toHaveClass(/typewriter/)
@@ -212,13 +211,13 @@ test('som ao digitar: toca em letras, espaço e Enter (pelo texto que entra, com
     }
   })
   await page.goto('/app/?exemplo=ostria')
-  await nav(page, 'Ajustes e dados').click()
+  await irPara(page, /^Ajustes e dados/)
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: 'Escrita' }).click()
   await page.getByRole('combobox', { name: 'Som ao digitar' }).selectOption('maquina')
   // Escolher já toca uma amostra.
   await expect.poll(() => page.evaluate(() => (window as unknown as { sons: string[] }).sons.length)).toBeGreaterThan(0)
   await page.evaluate(() => ((window as unknown as { sons: string[] }).sons = []))
-  await nav(page, 'Escrever').click()
+  await irPara(page, /^Escrever/)
   await page.getByRole('textbox', { name: 'Texto da cena' }).click()
   await page.keyboard.press('End')
   await page.keyboard.type('Oi a')

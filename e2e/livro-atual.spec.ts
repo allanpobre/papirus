@@ -1,7 +1,6 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { openPart } from './areas.ts'
+import { openPart, irPara } from './areas.ts'
 
-const nav = (page: Page, name: string) => page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: new RegExp(`^${name}`) }).first()
 /** A faixa fixa no alto: em que livro se está. */
 const band = (page: Page) => page.getByRole('region', { name: 'Livro atual' })
 /** O livro 3 do exemplo (com ou sem "(trechos)" no nome, conforme a versão do exemplo). */
@@ -30,7 +29,7 @@ test.describe('o livro escolhido no alto', () => {
     await expect(page.getByText(/^Ozma de Oz.* · onde você parou$/)).toBeVisible()
 
     // Escrever: no celular a faixa não cabe; o livro fica no topo da lista de cenas.
-    await nav(page, 'Escrever').click()
+    await irPara(page, /^Escrever/)
     await expect(page.getByText(/^Ozma de Oz.* · cena 1 de/).filter({ visible: true }).first()).toBeVisible()
     await page.getByRole('button', { name: 'Mostrar manuscrito' }).click()
     const tree = page.getByRole('complementary', { name: 'Manuscrito' })
@@ -66,7 +65,7 @@ test.describe('o livro escolhido no alto', () => {
 
     // Todos os livros (pela faixa): o manuscrito volta a ter todas as histórias.
     await pick(page, /^Todos os livros/)
-    await nav(page, 'Escrever').click()
+    await irPara(page, /^Escrever/)
     await page.getByRole('button', { name: 'Mostrar manuscrito' }).click()
     await expect.poll(() => tree.getByRole('textbox', { name: 'Título da história' }).count()).toBeGreaterThan(2)
   })
@@ -108,7 +107,7 @@ test.describe('o livro escolhido no alto', () => {
     await expect(page.locator('.pin.off-book').first()).toBeAttached()
 
     // Estrutura: só o mapa deste livro.
-    await nav(page, 'Escrever').click()
+    await irPara(page, /^Escrever/)
     await page.getByRole('link', { name: 'Estrutura' }).or(page.getByRole('button', { name: 'Estrutura' })).first().click()
     await expect(page.locator('.cork-group')).toHaveCount(1)
   })
@@ -140,7 +139,7 @@ test.describe('o livro escolhido no alto', () => {
 
   test('num universo de um livro só, a faixa não aparece', async ({ page }) => {
     await page.goto('/app/?exemplo=alienista')
-    await nav(page, 'Escrever').click()
+    await irPara(page, /^Escrever/)
     await expect(page.locator('.view').first()).toBeVisible()
     await expect(page.locator('[data-tour="livro-atual"]')).toHaveCount(0)
   })
@@ -180,7 +179,7 @@ test.describe('procurar e trocar com um livro escolhido', () => {
   test('"Só neste livro" é o padrão, mostra quantos achados há em cada, e "Em todos os livros" amplia', async ({ page }) => {
     await page.goto('/app/?exemplo')
     await pick(page, OZMA)
-    await nav(page, 'Escrever').click()
+    await irPara(page, /^Escrever/)
     // O Ctrl+K do computador não existe no celular: abre pelo "Mais" da barra da cena (⋯) ou por Procurar e trocar.
     await page.evaluate(() => window.dispatchEvent(new CustomEvent('papirus:trocar-no-livro', { detail: { find: 'Dorothy' } })))
     const janela = page.getByRole('dialog', { name: 'Procurar e trocar no livro' })
@@ -206,7 +205,7 @@ test.describe('procurar e trocar com um livro escolhido', () => {
 
   test('sem livro escolhido, a janela não pergunta o escopo', async ({ page }) => {
     await page.goto('/app/?exemplo')
-    await nav(page, 'Escrever').click()
+    await irPara(page, /^Escrever/)
     await page.evaluate(() => window.dispatchEvent(new CustomEvent('papirus:trocar-no-livro', { detail: { find: 'Dorothy' } })))
     await expect(page.getByRole('dialog', { name: 'Procurar e trocar no livro' })).toBeVisible()
     await expect(page.getByRole('radiogroup', { name: 'Onde procurar' })).toHaveCount(0)
@@ -270,7 +269,7 @@ test('a faixa do livro é de uma linha, e nem aparece onde o livro não muda nad
   await expect(faixa).toBeVisible()
   // Uma linha só: baixa, e sem o texto empilhado de antes.
   expect((await faixa.boundingBox())!.height).toBeLessThan(44)
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Mesa/ }).first().click()
+  await irPara(page, /^Mesa/)
   await expect(page.getByRole('heading', { name: 'Mesa' })).toBeVisible()
   await expect(faixa).toHaveCount(0)
 })

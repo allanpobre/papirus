@@ -1,9 +1,10 @@
 import { expect, test } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 /** Cria uma ficha do tipo "Cultura" já em Editar, com o idioma preenchido. */
 async function culturaComIdioma(page: import('@playwright/test').Page) {
   await page.goto('/app/?exemplo=ostria')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Mundo/ }).first().click()
+  await irPara(page, /^Mundo/)
   await page.getByRole('combobox', { name: 'Tipo da nova ficha' }).selectOption({ label: 'Cultura' })
   await page.getByLabel('Nome da nova ficha').fill('Gente do Sal')
   await page.getByRole('button', { name: 'Criar ficha' }).click()
@@ -26,14 +27,14 @@ test('o povo ganha um idioma (sílabas, como soa e um exemplo) e dá para testar
   for (const n of names) expect(n.toLowerCase(), n).toMatch(/^(sal|vo|ra|mi|dun|esh)+$/)
   // E o que foi escrito fica guardado.
   await page.reload()
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Mundo/ }).first().click()
+  await irPara(page, /^Mundo/)
   await page.getByRole('button', { name: /^Gente do Sal/ }).first().click()
   await expect(page.locator('details.fold', { has: page.locator('summary', { hasText: 'Língua' }) }).getByLabel('Sílabas')).toHaveValue('sal- vo ra mi -dun -esh')
 })
 
 test('ao criar uma ficha, "Sugerir nomes" pode ser no estilo de um povo com idioma; sem idioma, no dos nomes que já existem', async ({ page }) => {
   await culturaComIdioma(page)
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Mundo/ }).first().click()
+  await irPara(page, /^Mundo/)
   // O mundo agora tem um idioma: a escolha do estilo aparece depois do primeiro sorteio (na linha curta de criar).
   await page.getByRole('combobox', { name: 'Tipo da nova ficha' }).selectOption({ label: 'Personagem' })
   await page.getByRole('button', { name: 'Sugerir nomes' }).click()
@@ -58,7 +59,7 @@ test('ao criar uma ficha, "Sugerir nomes" pode ser no estilo de um povo com idio
 
 test('criar várias fichas na lista de um povo: os nomes sugeridos já vêm no estilo do idioma dele', async ({ page }) => {
   await culturaComIdioma(page)
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Mundo/ }).first().click()
+  await irPara(page, /^Mundo/)
   await page.getByRole('button', { name: 'Criar várias de uma vez' }).click()
   const janela = page.getByRole('dialog', { name: 'Criar várias fichas' })
   await janela.getByRole('combobox', { name: 'Pôr na lista de (opcional)' }).fill('Gente do')

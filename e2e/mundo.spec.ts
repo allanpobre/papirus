@@ -1,16 +1,15 @@
-import { openPart, fichaModo } from './areas.ts'
-import { expect, test, type Page } from './fixtures.ts'
-
-const nav = (page: Page, name: string) => page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: new RegExp(`^${name}`) }).first()
+import { openPart, fichaModo, irPara } from './areas.ts'
+import { expect, test } from './fixtures.ts'
 
 test('o Mundo: as partes no alto, a ficha abre para ler com o mapa, e a lista mostra o que a história usa', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('papirus:ficha-vista', 'ler'))
   await page.goto('/app/?exemplo=ostria')
-  await nav(page, 'Mundo').click()
+  await irPara(page, /^Mundo/)
   const parts = page.getByRole('navigation', { name: 'Partes do mundo' })
   // Pelo nome que o leitor de tela lê (no celular, "Linha do tempo" aparece como "Tempo").
-  await expect(parts.getByRole('button')).toHaveCount(3)
-  for (const [i, name] of ['Fichas', 'Ligações', 'Mapas'].entries()) await expect(parts.getByRole('button').nth(i)).toHaveAccessibleName(name)
+  // Com os modos, o Mundo tem quatro partes (a Linha do tempo também mora na História).
+  await expect(parts.getByRole('button')).toHaveCount(4)
+  for (const [i, name] of ['Fichas', 'Ligações', 'Mapas', 'Linha do tempo'].entries()) await expect(parts.getByRole('button').nth(i)).toHaveAccessibleName(name)
   await expect(parts.getByRole('button', { name: 'Fichas' })).toHaveAttribute('aria-current', 'page')
 
   // Sem ficha aberta: o mundo em resumo, com o que está só nas notas.
@@ -41,7 +40,7 @@ test('o Mundo: as partes no alto, a ficha abre para ler com o mapa, e a lista mo
 test('ficha nova abre em Editar com perguntas do tipo dela, em palavras simples', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('papirus:ficha-vista', 'ler'))
   await page.goto('/app/?exemplo=ostria')
-  await nav(page, 'Mundo').click()
+  await irPara(page, /^Mundo/)
   await page.getByRole('textbox', { name: 'Nome da nova ficha' }).fill('Sal Negro')
   await page.getByRole('combobox', { name: 'Tipo da nova ficha' }).selectOption('magia')
   await page.getByRole('button', { name: 'Criar ficha' }).click()
@@ -118,8 +117,8 @@ test.describe('no celular', () => {
     const name = page.getByRole('textbox', { name: 'Nome', exact: true })
     await expect(name).toHaveValue('Homem Pálido')
     expect((await name.boundingBox())!.width).toBeGreaterThan(200)
-    // A ficha aberta ocupa a tela: as partes saem até voltar para a lista.
-    await expect(page.locator('[data-tour="partes"]')).toBeHidden()
+    // A ficha aberta ocupa a tela: no alto, nada de partes (com os modos, elas moram na barra de baixo).
+    await expect(page.locator('.view-top-parts')).toHaveCount(0)
     await page.getByRole('button', { name: 'Voltar para a lista' }).click()
     await expect(page.locator('[data-tour="partes"]')).toBeVisible()
   })

@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts'
-import { fichaModo } from './areas.ts'
+import { fichaModo, irPara } from './areas.ts'
 
 /*
  * Nova cara: a ficha vira a tela do personagem. Retrato em moldura, atributos em volta, papel, selos do Quem é
@@ -13,7 +13,7 @@ test('tela do personagem: retrato, selos, abas e editar pelo retrato', async ({ 
     localStorage.setItem('papirus:prefs', JSON.stringify({ ...prefs, novaCara: true }))
   })
   await page.goto('/app/?exemplo')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Mundo', exact: true }).click()
+  await irPara(page, 'Mundo', { exact: true })
   // Com a Nova cara, o Mundo abre no mapa (quando há um): as fichas ficam em "Fichas".
   await page.locator('[data-tour="partes"]').getByRole('button', { name: 'Fichas' }).click()
   await page.getByRole('region', { name: 'Lista de fichas' }).getByRole('button', { name: /^Dorothy/ }).first().click()
@@ -45,7 +45,7 @@ test('topo da ficha: "Editar" escrito e o "⋯" com itens explicados', async ({ 
     localStorage.setItem('papirus:prefs', JSON.stringify({ ...prefs, novaCara: true }))
   })
   await page.goto('/app/?exemplo')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Mundo', exact: true }).click()
+  await irPara(page, 'Mundo', { exact: true })
   await page.locator('[data-tour="partes"]').getByRole('button', { name: 'Fichas' }).click()
   await page.getByRole('region', { name: 'Lista de fichas' }).getByRole('button', { name: /^Dorothy/ }).first().click()
   await fichaModo(page, 'Ler')

@@ -1,12 +1,12 @@
 import { expect, test } from './fixtures.ts'
-import { fichaModo } from './areas.ts'
+import { fichaModo, irPara } from './areas.ts'
 
 // "A verdade" na ficha: o que só o autor sabe até a cena em que o leitor descobre (e o que se conta até lá).
 test.use({ viewport: { width: 1280, height: 800 } })
 
 test('a verdade da ficha: o leitor lê o que se conta até a cena, e descobre a verdade nela', async ({ page }) => {
   await page.goto('/app/?exemplo')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Mundo/ }).first().click()
+  await irPara(page, /^Mundo/)
   await page.getByText('Totó', { exact: true }).first().click()
   await fichaModo(page, 'Editar')
 
@@ -37,7 +37,7 @@ test('a verdade da ficha: o leitor lê o que se conta até a cena, e descobre a 
 
 test('com uma verdade escrita, a descrição aceita espaço e linha nova no fim; apagar e reescrever a verdade traz a cena de volta', async ({ page }) => {
   await page.goto('/app/?exemplo')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Mundo/ }).first().click()
+  await irPara(page, /^Mundo/)
   await page.getByText('Totó', { exact: true }).first().click()
   await fichaModo(page, 'Editar')
   const verdade = page.getByRole('textbox', { name: 'A verdade', exact: true })

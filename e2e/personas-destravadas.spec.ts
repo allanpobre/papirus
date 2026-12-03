@@ -1,5 +1,6 @@
 import { zipSync, strToU8 } from 'fflate'
 import { expect, test } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 // Auditoria 26: onde cada persona travou, refeito do jeito que ela faria.
 
@@ -37,7 +38,7 @@ test.describe('no computador', () => {
     await janela.locator('input[type=file]').setInputFiles({ name: 'mundo.zip', mimeType: 'application/zip', buffer: Buffer.from(zip) })
     await janela.getByRole('button', { name: /Trazer 4 fichas/ }).click()
 
-    await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Mundo', exact: true }).click()
+    await irPara(page, 'Mundo', { exact: true })
     await page.locator('[data-tour="partes"]').getByRole('button', { name: 'Ligações' }).click()
     const faixa = page.getByRole('region', { name: 'Ligações achadas no texto' })
     await expect(faixa).toContainText('3 ligações')
@@ -81,7 +82,7 @@ test.describe('no celular', () => {
 
     // O primeiro livro nasce com o nome do universo, e não “Livro I”.
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
-    await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^(Mais|Menu)/ }).click()
+    await irPara(page, /^(Mais|Menu)/)
     await page.getByRole('group', { name: 'Escrever' }).getByRole('button', { name: /^Publicar/ }).click()
     await page.getByRole('button', { name: 'Criar o livro' }).click()
     await expect(page.getByText('Diagramar: A Coroa de Sal')).toBeVisible()

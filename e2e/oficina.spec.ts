@@ -1,13 +1,12 @@
-import { expect, test, type Page } from './fixtures.ts'
-
-const nav = (page: Page, name: string | RegExp) => page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name })
+import { expect, test } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 test('Oficina: página à parte, com o gênero do universo, curiosidades, exercício que vira cena e o voltar do aparelho', async ({ page }) => {
   await page.goto('/app/')
   await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Mar')
   await page.getByRole('radiogroup', { name: 'Começar como' }).getByRole('radio', { name: 'Fantasia' }).click()
   await page.getByRole('button', { name: 'Criar universo' }).click()
-  await nav(page, 'Oficina').click()
+  await irPara(page, 'Oficina')
   const oficina = page.getByRole('dialog', { name: 'Oficina' })
   await expect(oficina.getByRole('heading', { name: /Escrever melhor/ })).toBeVisible()
   // Na primeira vez, a pergunta sugere a trilha do gênero do universo.
@@ -32,7 +31,7 @@ test('Oficina: página à parte, com o gênero do universo, curiosidades, exerc�
   await expect(oficina).toHaveCount(0)
 
   // De novo, até o exercício: vira uma cena e a Oficina fecha.
-  await nav(page, 'Oficina').click()
+  await irPara(page, 'Oficina')
   await oficina.getByRole('button', { name: /^Mistério/ }).click()
   const exercicios = oficina.locator('details', { hasText: 'Mais exercícios' })
   await exercicios.locator('summary').click()
@@ -63,16 +62,16 @@ test('Oficina também abre pela tela de universos', async ({ page }) => {
 
 test('meta com prazo e calendário de escrita no Início', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
-  await nav(page, 'Ajustes e dados').click()
+  await irPara(page, 'Ajustes e dados')
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: /^Universo/ }).click()
   await page.getByRole('textbox', { name: 'Meta do livro: palavras' }).fill('5000')
   await expect(page.getByLabel('Até')).toBeVisible()
-  await nav(page, 'Escrever').click()
+  await irPara(page, 'Escrever')
   await page.getByRole('textbox', { name: 'Texto da cena' }).click()
   await page.keyboard.press('Control+End')
   await page.keyboard.type(' Mais umas palavras para hoje contar.')
   await expect(page.getByRole('status').first()).toHaveText('Salvo')
-  await nav(page, 'Início').click()
+  await irPara(page, 'Início')
   // No alto, o dia; o prazo e o calendário ficam no "Seu ritmo", dobrado.
   await expect(page.locator('.home-stats')).toContainText('1 dia seguido')
   await expect(page.getByRole('img', { name: 'Esta semana: escreveu em 1 de 7 dias' })).toBeVisible()
@@ -86,7 +85,7 @@ test('meta com prazo e calendário de escrita no Início', async ({ page }) => {
 
 test('backup sozinho toda semana', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
-  await nav(page, 'Ajustes e dados').click()
+  await irPara(page, 'Ajustes e dados')
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: 'Dados e backup' }).click()
   await page.getByText('Baixar o backup sozinho toda semana').click()
   await expect(page.getByRole('switch', { name: /Baixar o backup sozinho/ })).toBeChecked()
@@ -152,7 +151,7 @@ test('Oficina funciona mesmo quando o navegador (ou uma extensão) muda o scroll
 test('desafio do dia é o treino de hoje: bater o mínimo conta para a medalha', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
   // Dentro do universo, o treino de hoje fica na Oficina.
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Oficina/ }).click()
+  await irPara(page, /^Oficina/)
   const card = page.getByRole('region', { name: 'Treino de hoje' })
   await expect(card).toBeVisible()
   const prompt = (await card.locator('.play-prompt').innerText()).trim()
@@ -177,7 +176,7 @@ test('desafio do dia é o treino de hoje: bater o mínimo conta para a medalha',
 
 test('Oficina: técnicas, guias de mestre, gerador de ideias e exercícios feitos', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Oficina/ }).click()
+  await irPara(page, /^Oficina/)
   const oficina = page.getByRole('dialog', { name: 'Oficina' })
 
   // O gerador sorteia e guarda a ideia nas Ideias do universo.
@@ -201,7 +200,7 @@ test('Oficina: técnicas, guias de mestre, gerador de ideias e exercícios feito
   await oficina.getByRole('button', { name: 'Oficina', exact: true }).click()
   await expect(oficina.getByRole('button', { name: /^Mestrar/ })).toContainText('1/3 feitos')
   await oficina.getByRole('button', { name: 'Fechar a Oficina' }).click()
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Ideias/ }).click()
+  await irPara(page, /^Ideias/)
   await expect(page.getByText(/pede ao grupo para/)).toBeVisible()
 })
 

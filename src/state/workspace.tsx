@@ -7,6 +7,7 @@ import type { SaveStatus } from '../persistence/useUniverse'
 import type { LiveSource, Presence } from '../share/useLiveSync'
 import type { Prefs } from './prefs'
 import type { UniverseKind } from '../model/kind'
+import type { Modo } from '../shell/modes'
 
 export type View =
   | 'inicio'
@@ -104,6 +105,10 @@ export interface Workspace {
    */
   bookId: string | null
   setBookId: (id: string | null) => void
+  /** O modo aberto (Escrita, Mundo, Mesa), ou null com os modos desligados (o menu de antes). */
+  mode: Modo | null
+  /** Com os modos, o lugar no menu onde a tela aberta põe as partes dela (a Mesa põe as quatro abas). */
+  modeSlot: HTMLElement | null
 }
 
 export const WorkspaceContext = createContext<Workspace | null>(null)

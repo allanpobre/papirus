@@ -9,8 +9,41 @@ export type Part = 'Fichas' | 'Ligações' | 'Linha do tempo' | 'Mapas' | 'Pista
  */
 export async function openPart(page: Page, part: Part) {
   const area = part === 'Pistas e mistérios' || part === 'Quem sabe o quê' || part === 'Linha do tempo' ? 'História' : 'Mundo'
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: new RegExp(`^${area}`) }).first().click()
+  await irPara(page, new RegExp(`^${area}`))
   await page.locator('[data-tour="partes"]').getByRole('button', { name: part }).click()
+}
+
+/** As áreas de cada modo: para chegar a uma área que não está no menu do modo aberto. */
+const MODO_DA_AREA: Record<string, string> = {
+  Início: 'Escrita',
+  Escrever: 'Escrita',
+  História: 'Escrita',
+  Publicar: 'Escrita',
+  Fichas: 'Mundo',
+  Ligações: 'Mundo',
+  Mapas: 'Mundo',
+  'Linha do tempo': 'Mundo',
+}
+
+/**
+ * Vai para uma área pelo menu (a barra de baixo no celular, o menu do lado no computador). Com os modos
+ * (Escrita, Mundo, Mesa), "Mundo" e "Mesa" são modos, e uma área de outro modo (Publicar, estando no Mundo)
+ * troca de modo antes. Com os modos desligados, é o botão do menu de antes.
+ */
+export async function irPara(page: Page, nome: string | RegExp, { exact = false }: { exact?: boolean } = {}) {
+  const areas = page.getByRole('navigation', { name: 'Áreas' })
+  await areas.first().waitFor()
+  const opcao = typeof nome === 'string' ? { name: nome, exact } : { name: nome }
+  const modos = page.getByRole('navigation', { name: 'Modos' })
+  const modo = modos.getByRole('button', opcao)
+  if (await modo.count()) return modo.first().click()
+  const area = areas.getByRole('button', opcao).first()
+  if (!(await area.isVisible()) && (await modos.count())) {
+    const rotulo = typeof nome === 'string' ? nome : Object.keys(MODO_DA_AREA).find((k) => nome.test(k))
+    const outro = rotulo ? MODO_DA_AREA[rotulo] : undefined
+    if (outro) await modos.getByRole('button', { name: outro, exact: true }).click()
+  }
+  await area.click()
 }
 
 /** Escolhe o livro pela faixa do alto ("Trocar livro"), em qualquer tela. */

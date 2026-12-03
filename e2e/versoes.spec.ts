@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 /*
  * Comparar versões da cena: uma versão com o texto atual (padrão) ou com outra versão; juntos ou lado a lado.
@@ -22,7 +23,7 @@ async function guardar(page: Page, nome: string) {
 
 test('comparar duas versões da cena, juntas ou lado a lado (um embaixo do outro no celular)', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Escrever/ }).click()
+  await irPara(page, /^Escrever/)
   await page.evaluate(() => localStorage.setItem('papirus:escrita-modo', 'pagina'))
   await page.getByRole('navigation', { name: 'Momento da escrita' }).getByRole('button', { name: 'Página' }).click()
   const editor = page.getByRole('textbox', { name: 'Texto da cena' })

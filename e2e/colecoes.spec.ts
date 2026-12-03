@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 // Coleções de livros: "Tales of Papilio" com "Tales of Malkai" dentro, cada livro numa casa só.
 test.use({ viewport: { width: 1280, height: 800 } })
@@ -34,7 +35,7 @@ test('agrupar livros em coleções, uma dentro da outra, e escolher a coleção 
   await troca.getByRole('radio', { name: 'Todos de Tales of Papilio' }).click()
   await expect(faixa).toContainText('Tales of Papilio')
   // A escolha segue por outra área.
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Escrever/ }).first().click()
+  await irPara(page, /^Escrever/)
   await expect(page.getByRole('region', { name: 'Livro atual' })).toContainText('Tales of Papilio')
 
   // Escolher só o Malkai.

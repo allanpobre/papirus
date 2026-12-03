@@ -1,11 +1,12 @@
 import { expect, test, type Page } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 // O mesmo universo em duas abas: a mais nova fica com ele, a outra salva o que tinha e para (só ler) até
 // "Continuar aqui", quando relê o que a outra salvou. Antes, as duas diziam "Salvo" e uma apagava a outra.
 const texto = (p: Page) => p.getByRole('textbox', { name: 'Texto da cena' })
 
 async function abrirEscrever(p: Page) {
-  await p.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Escrever/ }).first().click()
+  await irPara(p, /^Escrever/)
   await expect(texto(p)).toBeVisible()
 }
 

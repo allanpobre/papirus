@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 // Auditoria 24, pacote 4: a barra lateral do computador (Ferramentas num grupo que se recolhe, Oficina como item
 // comum) e a cor da área aberta num filete no alto da tela.
@@ -22,9 +23,9 @@ test('Ferramentas num grupo com nome: recolhe, lembra e a Oficina é um item com
   await page.reload()
   await expect(barra.getByRole('button', { name: /^Ferramentas/ })).toHaveAttribute('aria-expanded', 'false')
   // Abrir uma delas pelo atalho mantém o grupo aberto enquanto ela está aberta.
-  await barra.getByRole('button', { name: /^Ferramentas/ }).click()
-  await barra.getByRole('button', { name: /^Guia/ }).click()
-  await barra.getByRole('button', { name: /^Ferramentas/ }).click()
+  await irPara(page, /^Ferramentas/)
+  await irPara(page, /^Guia/)
+  await irPara(page, /^Ferramentas/)
   await expect(barra.getByRole('button', { name: /^Guia/ })).toBeVisible()
 })
 
@@ -32,11 +33,10 @@ test('cada área tem a sua cor no alto da tela', async ({ page }) => {
   await page.goto('/app/')
   await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Cores')
   await page.getByRole('button', { name: 'Criar universo' }).click()
-  const barra = page.getByRole('navigation', { name: 'Áreas' })
   const cor = () => page.locator('.stage').evaluate((el) => getComputedStyle(el).boxShadow)
-  await barra.getByRole('button', { name: 'Mundo', exact: true }).click()
+  await irPara(page, 'Mundo', { exact: true })
   const mundo = await cor()
-  await barra.getByRole('button', { name: 'História' }).click()
+  await irPara(page, 'História')
   const trama = await cor()
   expect(mundo).toContain('inset')
   expect(trama).toContain('inset')

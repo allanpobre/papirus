@@ -2353,7 +2353,8 @@ body.escrevendo-no-celular .shared-banner {
 /* Celular, Página, teclado aberto: a linha dos modos some e o texto ganha uns dois linhas. A barra acima do teclado
    fica; fechando o teclado (botão "Fechar o teclado"), a linha volta. */
 @media (max-width: 760px) {
-  .view.write.is-typing .write-bar {
+  .view.write.is-typing .write-bar,
+  main:has(.view.write.is-typing) .phone-top {
     display: none;
   }
 }

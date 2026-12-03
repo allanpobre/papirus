@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { irPara } from './areas.ts'
 
 test('o tour não abre sozinho; pelos Ajustes, destaca as partes, pode ser pulado e refeito', async ({ page }) => {
   await page.goto('/app/')
@@ -11,7 +12,7 @@ test('o tour não abre sozinho; pelos Ajustes, destaca as partes, pode ser pulad
   await expect(page.locator('.tour')).toHaveCount(0)
 
   const refazer = async () => {
-    await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Ajustes e dados' }).click()
+    await irPara(page, 'Ajustes e dados')
     await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: 'Menu e ajuda' }).click()
     await page.getByRole('button', { name: 'Refazer o tour' }).click()
   }
@@ -23,7 +24,7 @@ test('o tour não abre sozinho; pelos Ajustes, destaca as partes, pode ser pulad
   expect(violations.map((v) => v.id)).toEqual([])
 
   await tour.getByRole('button', { name: 'Rápido' }).click()
-  await expect(page.getByRole('dialog', { name: 'O menu' })).toContainText('1 de 13')
+  await expect(page.getByRole('dialog', { name: 'O menu' })).toContainText('1 de 14')
   await expect(page.locator('.tour-spot')).toBeVisible()
   await page.keyboard.press('ArrowRight')
   await expect(page.getByRole('dialog', { name: 'Seus universos' })).toBeVisible()
@@ -45,11 +46,11 @@ test('o tour não abre sozinho; pelos Ajustes, destaca as partes, pode ser pulad
   await expect(page.locator('.tour')).toHaveCount(0)
 
   // Refazer pelo Início, agora o completo, até o fim: passa por cada área.
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Ajustes e dados' }).click()
+  await irPara(page, 'Ajustes e dados')
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: 'Menu e ajuda' }).click()
   await page.getByRole('button', { name: 'Refazer o tour' }).click()
   await page.getByRole('dialog', { name: 'Bem-vindo ao Papirus' }).getByRole('button', { name: 'Completo' }).click()
-  for (let i = 0; i < 8; i++) await page.keyboard.press('ArrowRight')
+  for (let i = 0; i < 9; i++) await page.keyboard.press('ArrowRight')
   await expect(page.getByRole('dialog', { name: 'Ligações' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Ligações' }).first()).toBeAttached()
   for (let i = 0; i < 30 && !(await page.getByRole('button', { name: 'Começar', exact: true }).count()); i++) await page.keyboard.press('ArrowRight')

@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 // Apagar um universo não tinha volta (auditoria 23). Agora vai para "Apagados recentemente" por 30 dias.
 async function abrirUniverso(page: import('@playwright/test').Page) {
@@ -21,7 +22,7 @@ test('apagar um universo manda para a lixeira; Recuperar traz tudo de volta; Apa
 
   // Apaga pelos Ajustes (o mesmo caminho do menu do cartão).
   await page.getByRole('button', { name: 'Fechar o teclado' }).click().catch(() => {})
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Menu', exact: true }).click()
+  await irPara(page, 'Menu', { exact: true })
   await page.locator('#menu-mais').getByRole('button', { name: /^Ajustes e dados/ }).click()
   await abrirUniverso(page)
   await page.getByRole('button', { name: 'Apagar este universo…' }).click()
@@ -35,11 +36,11 @@ test('apagar um universo manda para a lixeira; Recuperar traz tudo de volta; Apa
   await lixeira.getByRole('button', { name: 'Recuperar' }).click()
 
   // Volta aberto, com o texto.
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Escrever' }).first().click()
+  await irPara(page, 'Escrever')
   await expect(page.getByRole('textbox', { name: 'Texto da cena' })).toContainText('O farol apagou na noite em que ela voltou.')
 
   // Apagar de novo e, desta vez, de vez.
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Menu', exact: true }).click()
+  await irPara(page, 'Menu', { exact: true })
   await page.locator('#menu-mais').getByRole('button', { name: /^Ajustes e dados/ }).click()
   await abrirUniverso(page)
   await page.getByRole('button', { name: 'Apagar este universo…' }).click()

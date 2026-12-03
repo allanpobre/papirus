@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts'
-import { fichaModo, openPart } from './areas.ts'
+import { fichaModo, openPart, irPara } from './areas.ts'
 
 // Auditoria 24, pacote 3: o movimento com sentido. A ficha troca com fade ao mudar, a lista entra em cascata,
 // os marcadores caem no mapa, o “Salvo” e o anel da meta têm vida; e quem pede menos movimento não vê nada.
@@ -39,7 +39,7 @@ test('o “Salvo” e o anel da meta têm animação', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
   await expect(page.locator('.save-status').first()).toBeVisible()
   expect(await nome(page, '.save-status[data-status="salvo"] .save-dot')).toBe('save-pop')
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Início', exact: true }).first().click()
+  await irPara(page, 'Início', { exact: true })
   const anel = page.locator('.home-ring').first()
   if (await anel.count()) expect(await anel.evaluate((el) => getComputedStyle(el).animationName)).toBe('home-ring-fill')
 })

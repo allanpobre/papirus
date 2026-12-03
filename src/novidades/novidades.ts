@@ -13,6 +13,17 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-09a',
+    when: '9 de dezembro',
+    title: 'Modos: Escrita, Mundo e Mesa',
+    items: [
+      'O menu agora tem três modos. Cada um mostra só as partes dele: Escrita (Início, Escrever, História e Publicar), Mundo (Fichas, Ligações, Mapas e Linha do tempo) e Mesa (Preparar, Personagens, Codex e Regras). Um toque troca de modo.',
+      'No celular, os modos ficam numa linha no alto da tela, e a barra de baixo mostra as partes do modo aberto. As caixas grandes de Fichas, Ligações e Mapas saíram do alto da tela, e a História ganhou abas finas.',
+      'O modo segue a tela: tocou num nome no texto e a ficha abriu, o app passa para o Mundo, e o “voltar” traz de volta. O app lembra o último modo de cada universo.',
+      'Prefere o menu de antes? Em Ajustes › Menu e ajuda, desligue “Usar modos”.',
+    ],
+  },
+  {
     id: '2026-12-08a',
     when: '8 de dezembro',
     title: 'Cara nova: Vinho e ouro',

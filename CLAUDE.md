@@ -42,7 +42,7 @@ App (PWA) de escrita, mundo (worldbuilding) e RPG de mesa. React + TypeScript + 
   - `worldGaps.ts` (o que falta no mundo), `worldSeed.ts` (Semente do mundo), `timeMachine.ts` (o mundo num ano), `domino.ts` (e se a ficha sumir), `regions.ts` (mapa político).
 - `views/` — telas. Áreas: Início, Escrever, Publicar, Mundo (Fichas, Ligações, Mapas), História (Pistas e mistérios, Quem sabe o quê, Linha do tempo; era a Trama), Mesa (RPG), Ajustes. `AreaModes.tsx` = topo do Mundo/História (com o botão Wiki; as partes de cada área em `NOVA_PARTS`). A **Nova cara** é a única: não existe mais a cara antiga nem `prefs.novaCara`.
   - Mundo: `WorldCard.tsx` (cartão no Início), `SeedDialog.tsx`, `TimeMachine.tsx` (na Linha do tempo), `DominoDialog.tsx` (na leitura da ficha), `GameRules.tsx` ("No jogo" de espécie/cultura), `ForeignImport.tsx`, `TogetherHere.tsx`, `WikiCard.tsx` (baixar; nas janelas, só o atalho) + `WikiView.tsx` (página Wiki: prévia ao vivo e Personalizar; o botão Wiki do Mundo leva para lá).
-- `shell/` — moldura do app, lista de universos e setores (Escrita, Mesa, Oficina), navegação (`nav.ts`; o "Menu" do celular em grupos em `MORE_GROUPS`; a barra de baixo é fixa, `NOVA_PLACES` em `WorkspaceShell.tsx`; atalhos de teclado em `keys.ts`), tours (`pageTours.ts`). O **Guia** (`views/GuideView.tsx`) lista todas as áreas e partes e mostra o texto dos passeios de cada tela: tela nova ganha passeio e entra no Guia.
+- `shell/` — moldura do app, lista de universos e setores (Escrita, Mesa, Oficina), navegação (`nav.ts`; os **modos** Escrita/Mundo/Mesa em `modes.ts`, com o menu mostrando só as partes do modo aberto; o "Menu" do celular em grupos em `MORE_GROUPS`; sem os modos, a barra de baixo é `NOVA_PLACES` em `WorkspaceShell.tsx`; atalhos de teclado em `keys.ts`), tours (`pageTours.ts`). O **Guia** (`views/GuideView.tsx`) lista todas as áreas e partes e mostra o texto dos passeios de cada tela: tela nova ganha passeio e entra no Guia.
 - `state/` — `useWorkspace()` (`universe`, `update`, `go`, `others`…) e preferências (`prefs.ts`).
 - `persistence/` + `account/cloud.ts` — salvar local, versões e nuvem (duplas local/nuvem, conflitos).
 - `export/` — livro, wiki do mundo (`wiki.ts`: site, .md e .json; personalizável em `settings.wiki`, com 4 estilos em `wikiLook`), downloads.
@@ -52,7 +52,7 @@ App (PWA) de escrita, mundo (worldbuilding) e RPG de mesa. React + TypeScript + 
 - `player/`, `share/` — celular do jogador, canal da mesa, compartilhar e presença ao vivo (`useLiveSync.ts`, com a ficha aberta).
 - `landing/` — a apresentação (`/`): `Landing.tsx`, telinhas em `Demos.tsx`, Mundo e Livro em `WorldDemos.tsx`.
 - `ui/` — peças comuns (`ViewTop`, `Modal`, capa gerada…). `styles/` — CSS por área (`views.css` é o maior; blocos novos vão no fim). Cores de cada área e tipo de ficha em `tokens.css` (`--area-*`, `--kind-*`, com versão escura).
-- `e2e/` — Playwright; `areas.ts` tem `openPart(page, 'Ligações')`, `openGraph`, `abrirFiltros`, `fecharCriador`, `abaFicha` e `escolherLivro`; `mundos.spec.ts` cobre o cartão do mundo.
+- `e2e/` — Playwright; `areas.ts` tem `irPara(page, 'Publicar')` (vai pelo menu e troca de modo se precisar), `openPart(page, 'Ligações')`, `openGraph`, `abrirFiltros`, `fecharCriador`, `abaFicha` e `escolherLivro`; `mundos.spec.ts` cobre o cartão do mundo.
 
 ## Decisões de produto
 

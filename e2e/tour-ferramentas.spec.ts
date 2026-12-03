@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 // Auditoria 25, item 2: o tour completo com “Ferramentas” recolhido. O grupo abre sozinho enquanto o tour
 // passa (senão o passo da Oficina apontaria para um botão que não existe) e volta a ficar recolhido depois.
@@ -12,7 +13,7 @@ test('tour completo com Ferramentas recolhido: o grupo abre, cada passo da barra
   const grupo = barra.getByRole('button', { name: /^Ferramentas/ })
   await expect(grupo).toHaveAttribute('aria-expanded', 'false')
 
-  await barra.getByRole('button', { name: /^Ajustes e dados/ }).click()
+  await irPara(page, /^Ajustes e dados/)
   await page.getByRole('button', { name: /^Menu e ajuda/ }).click()
   await page.getByRole('button', { name: 'Refazer o tour' }).click()
   await expect(page.locator('.tour-title')).toBeVisible()

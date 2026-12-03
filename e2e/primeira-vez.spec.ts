@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 /*
  * Primeira vez mais curta, no celular: no primeiro universo, o Mundo começa só com as Fichas; as Ligações
@@ -18,7 +19,7 @@ test('primeiro universo: as partes do Mundo aparecem conforme o uso', async ({ p
   await page.goto('/app/')
   await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Primeiro')
   await page.getByRole('button', { name: 'Criar universo' }).click()
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Mundo', exact: true }).click()
+  await irPara(page, 'Mundo', { exact: true })
 
   const partes = page.getByRole('navigation', { name: 'Partes do mundo' }).or(page.getByRole('group', { name: 'Partes do mundo' }))
   await expect(page.getByText('Mais partes aparecem com o uso')).toBeVisible()

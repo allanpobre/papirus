@@ -1,12 +1,10 @@
 import { expect, test } from './fixtures.ts'
-import { fichaModo } from './areas.ts'
-
-const nav = (page: import('@playwright/test').Page, name: string) => page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name, exact: true })
+import { fichaModo, irPara } from './areas.ts'
 
 test('árvore: criar pela grade, galhos com o +, mover, e a seção na ficha', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
   await expect(page.getByRole('navigation', { name: 'Áreas' })).toBeVisible()
-  await nav(page, 'Mundo').click()
+  await irPara(page, 'Mundo', { exact: true })
   await page.locator('[data-tour="partes"]').getByRole('button', { name: 'Fichas' }).click()
   const grade = page.getByRole('region', { name: 'O que vamos criar hoje?' })
   if (!(await grade.getByRole('button', { name: 'Árvore' }).isVisible())) await grade.getByRole('button', { name: 'O que vamos criar hoje?' }).click()
@@ -51,7 +49,7 @@ test('árvore: criar pela grade, galhos com o +, mover, e a seção na ficha', a
 test('Ligações ganha quadros: Família à vista, Árvores e Diplomacia com cores e texto', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
   await expect(page.getByRole('navigation', { name: 'Áreas' })).toBeVisible()
-  await nav(page, 'Mundo').click()
+  await irPara(page, 'Mundo', { exact: true })
   // Uma ligação entre duas facções/reinos, pela ficha.
   await page.getByRole('button', { name: /^Casa de Vaelor/ }).first().click()
   await page.getByRole('combobox', { name: 'Nova ligação' }).fill('em guerra com')
@@ -77,7 +75,7 @@ test('Ligações ganha quadros: Família à vista, Árvores e Diplomacia com cor
 
   // A escolha fica: ao voltar a Ligações, abre na última.
   await page.reload()
-  await nav(page, 'Mundo').click()
+  await irPara(page, 'Mundo', { exact: true })
   await page.locator('[data-tour="partes"]').getByRole('button', { name: 'Ligações' }).click()
   await expect(modos.getByRole('button', { name: 'Família' })).toHaveAttribute('aria-pressed', 'true')
 })
@@ -86,7 +84,7 @@ test('o exemplo de Oz mostra as mesmas árvores e a diplomacia da apresentação
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/app/?exemplo')
   await expect(page.getByRole('navigation', { name: 'Áreas' })).toBeVisible()
-  await nav(page, 'Mundo').click()
+  await irPara(page, 'Mundo', { exact: true })
   await page.locator('[data-tour="partes"]').getByRole('button', { name: 'Ligações' }).click()
   const modos = page.getByRole('group', { name: 'Ver as ligações como' })
 
@@ -118,7 +116,7 @@ test('Diplomacia lê as tensões da ficha (Em guerra) também entre lugares', as
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/app/?exemplo=ostria')
   await expect(page.getByRole('navigation', { name: 'Áreas' })).toBeVisible()
-  await nav(page, 'Mundo').click()
+  await irPara(page, 'Mundo', { exact: true })
   // Uma tensão entre dois lugares (a Torre de Marfim e a Taverna do Anzol), pela ficha.
   await page.getByRole('button', { name: /^Torre de Marfim/ }).first().click()
   await page.getByRole('combobox', { name: 'Nova ligação' }).fill('em guerra com')

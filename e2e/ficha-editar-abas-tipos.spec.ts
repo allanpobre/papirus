@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { fichaModo, openPart } from './areas.ts'
+import { fichaModo, openPart, irPara } from './areas.ts'
 
 // As abas do Editar em cada tipo: “Mundo” só aparece quando há o que mostrar ali; e com a Nova cara também.
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
@@ -57,7 +57,7 @@ test('com a Nova cara: “Editar tudo de uma vez” abre com as abas', async ({ 
   })
   await page.goto('/app/?exemplo=ostria')
   // Com mapa, a Nova cara abre o Mundo no mapa: vai para as Fichas.
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Mundo', exact: true }).click()
+  await irPara(page, 'Mundo', { exact: true })
   await page.getByRole('navigation', { name: 'Partes do mundo' }).getByRole('button', { name: 'Fichas' }).click()
   await page.getByRole('region', { name: 'Lista de fichas' }).getByRole('button', { name: /^Kael/ }).first().click()
   await fichaModo(page, 'Editar')

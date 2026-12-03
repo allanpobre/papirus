@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { strFromU8, unzipSync } from 'fflate'
 import { createFakeSupabase, PASSWORD, SERVER, PEOPLE } from './fakeSupabase.ts'
 import { expect, test, type Page } from './fixtures.ts'
-import { openPart, fichaModo, fecharCriador } from './areas.ts'
+import { openPart, fichaModo, fecharCriador, irPara } from './areas.ts'
 
 /** Enquanto não migra para a Nova cara (veja playwright.config.ts). */
 
@@ -41,8 +41,6 @@ const newUniverse = async (page: Page, name = 'Ilhas') => {
   await expect(page.getByRole('textbox', { name: 'Texto da cena' })).toBeFocused()
 }
 
-const nav = (page: Page, name: string) => page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: new RegExp(`^${name}`) })
-
 test('imagens: retrato na ficha, capa do universo e imagem na cena, encolhidas e guardadas', async ({ page }) => {
   await newUniverse(page)
   const pic = await photo(page)
@@ -57,7 +55,7 @@ test('imagens: retrato na ficha, capa do universo e imagem na cena, encolhidas e
   expect(await figure.evaluate((img: HTMLImageElement) => Math.max(img.naturalWidth, img.naturalHeight))).toBe(1600)
 
   // Retrato numa ficha.
-  await nav(page, 'Mundo').click()
+  await irPara(page, /^Mundo/)
   await page.getByRole('textbox', { name: 'Nome da nova ficha' }).fill('Mira')
   await page.getByRole('button', { name: 'Criar ficha' }).click()
   await fecharCriador(page)
@@ -71,7 +69,7 @@ test('imagens: retrato na ficha, capa do universo e imagem na cena, encolhidas e
   expect(await page.getByRole('img', { name: 'Imagem de Mira' }).evaluate((img: HTMLImageElement) => img.naturalHeight)).toBe(800)
 
   // Capa do universo, no Início (em miniatura, na faixa do alto).
-  await nav(page, 'Início').click()
+  await irPara(page, /^Início/)
   await page.locator('.home-quick input[type=file]').setInputFiles(await photo(page, '#1d6b58'))
   await expect(page.locator('.home-id img.home-thumb')).toHaveAttribute('src', /^blob:/)
 
@@ -83,11 +81,11 @@ test('imagens: retrato na ficha, capa do universo e imagem na cena, encolhidas e
   await page.getByRole('button', { name: 'Seus universos' }).click()
   await expect(page.locator('.hub-continue-cover')).toHaveAttribute('src', /^blob:/)
   await page.getByRole('button', { name: /Ilhas/ }).click()
-  await nav(page, 'Escrever').click()
+  await irPara(page, /^Escrever/)
   await expect(page.getByRole('textbox', { name: 'Texto da cena' }).locator('figure.scene-figure img')).toHaveAttribute('src', /^blob:/)
 
   // O backup leva as imagens dentro; importado em outro navegador, tudo volta.
-  await nav(page, 'Ajustes').click()
+  await irPara(page, /^Ajustes/)
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: 'Dados e backup' }).click()
   // Uma versão guardada com nome também vai no backup (e volta).
   await page.getByRole('textbox', { name: 'Nome da cópia' }).fill('Antes do backup')
@@ -109,7 +107,7 @@ test('imagens: retrato na ficha, capa do universo e imagem na cena, encolhidas e
   await p2.locator('input[type=file][accept*="json"]').first().setInputFiles(file)
   await expect(p2.locator('.home-id img.home-thumb')).toHaveAttribute('src', /^blob:/)
   // A versão guardada voltou junto.
-  await p2.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Ajustes/ }).click()
+  await irPara(p2, /^Ajustes/)
   await p2.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: 'Dados e backup' }).click()
   await expect(p2.locator('.snapshots')).toContainText('Antes do backup')
   await other.close()
@@ -160,7 +158,7 @@ test('imagens: com conta, sobem sozinhas e aparecem no outro aparelho', async ({
   const a = await device(browser, fake)
   await newUniverse(a, 'Nuvem')
   await signIn(a, PEOPLE.ana.email)
-  await nav(a, 'Mundo').click()
+  await irPara(a, /^Mundo/)
   await a.getByRole('textbox', { name: 'Nome da nova ficha' }).fill('Kael')
   await a.getByRole('button', { name: 'Criar ficha' }).click()
   await fecharCriador(a)
@@ -173,7 +171,7 @@ test('imagens: com conta, sobem sozinhas e aparecem no outro aparelho', async ({
   expect(stored.body.length).toBeLessThan(200_000)
 
   // Ajustes mostra o uso da conta.
-  await nav(a, 'Ajustes').click()
+  await irPara(a, /^Ajustes/)
   await a.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: 'Dados e backup' }).click()
   await expect(a.getByText(/Na conta: .* de 100 MB/)).toBeVisible()
 
@@ -182,7 +180,7 @@ test('imagens: com conta, sobem sozinhas e aparecem no outro aparelho', async ({
   await b.goto('/app/')
   await signIn(b, PEOPLE.ana.email)
   await b.getByRole('button', { name: /Nuvem/ }).click()
-  await nav(b, 'Mundo').click()
+  await irPara(b, /^Mundo/)
   await b.locator('.entity-row-name', { hasText: /^Kael$/ }).click()
   // Noutro aparelho, a ficha abre para ler: o retrato fica no quadro de resumo.
   await expect(b.getByRole('img', { name: 'Imagem de Kael' })).toHaveAttribute('src', /^blob:/)
@@ -220,7 +218,7 @@ test('imagens: a imagem da cena vai para o e-book como arquivo', async ({ page }
   await expect(page.getByRole('textbox', { name: 'Texto da cena' }).locator('figure.scene-figure img')).toHaveAttribute('src', /^blob:/)
   await expect(page.getByRole('status').first()).toHaveText('Salvo')
   // Baixar o livro fica no Livro.
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Publicar', exact: true }).click()
+  await irPara(page, 'Publicar', { exact: true })
   await page.getByRole('button', { name: 'Criar o livro' }).click()
   await page.getByRole('dialog', { name: 'Diagramar o livro' }).getByRole('button', { name: 'Fechar' }).click()
   const epub = page.waitForEvent('download')
@@ -253,21 +251,21 @@ test('imagens: no Codex dos jogadores, a ficha revelada mostra o retrato (miniat
   await context.route(`${SERVER}/realtime/**`, (route) => route.abort())
 
   await page.goto('/app/?exemplo=ostria')
-  await nav(page, 'Mundo').click()
+  await irPara(page, /^Mundo/)
   await page.locator('.entity-row-name', { hasText: /^Ostria$/ }).click()
   await page.locator('.portrait-edit input[type=file]').setInputFiles(await photo(page, '#2f6fae', 1200, 900))
   // A imagem passa por um recorte antes de guardar: aqui, sem recortar.
   await page.getByRole('dialog', { name: 'Enquadrar o retrato' }).getByRole('button', { name: 'Sem recortar' }).click()
   await expect(page.locator('.entity-card-img')).toBeVisible()
 
-  await nav(page, 'Ajustes').click()
+  await irPara(page, /^Ajustes/)
   // O servidor próprio fica em Ajustes › Avançado (fechado).
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByText('Avançado').click()
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: 'Servidor próprio' }).click()
   await page.getByRole('textbox', { name: 'Endereço do projeto' }).fill(SERVER)
   await page.getByRole('textbox', { name: 'Chave pública (anon key)' }).fill('eyJ.chave-de-teste')
   await page.getByRole('textbox', { name: 'Endereço público do Papirus' }).fill(baseURL + '/')
-  await nav(page, 'Mesa').click()
+  await irPara(page, /^Mesa/)
   await page.getByRole('tab', { name: 'Codex' }).click()
   await page.getByRole('button', { name: 'Compartilhar ao vivo' }).click()
   const link = await page.getByRole('textbox', { name: 'Link para os jogadores' }).inputValue()

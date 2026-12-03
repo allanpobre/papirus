@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 // Coleções em Publicar: um volume novo nasce com os livros de uma coleção (as de dentro também).
 test.use({ viewport: { width: 1280, height: 800 } })
@@ -17,7 +18,7 @@ test('Publicar: o volume novo pode nascer com os livros de uma coleção', async
   await expect(ed).toBeHidden()
   await page.getByRole('dialog', { name: 'Trocar de livro' }).getByRole('button', { name: 'Fechar' }).click()
 
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Publicar/ }).click()
+  await irPara(page, /^Publicar/)
   await page.getByRole('button', { name: 'Novo livro' }).click()
   await page.getByLabel('Com os livros de uma coleção').selectOption({ label: 'Contos de Ix (2)' })
   await page.getByRole('button', { name: 'Criar livro' }).click()

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 /*
  * A Nova cara é a de todos: cada mundo escolhe o seu clima em Ajustes › Universo, e o app inteiro muda de cara na
@@ -7,7 +8,7 @@ import { expect, test, type Page } from './fixtures.ts'
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 
 async function ajustesUniverso(page: Page) {
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Menu', exact: true }).click()
+  await irPara(page, 'Menu', { exact: true })
   await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /Ajustes/ }).click()
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: /^Universo/ }).click()
 }
