@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts'
-import { fichaModo, openPart } from './areas.ts'
+import { fichaModo, openPart, abrirRegua } from './areas.ts'
 
 /*
  * A espécie verdadeira revelada mais tarde (o caso do Malkai), no celular: o autor marca em que cena o leitor
@@ -41,6 +41,7 @@ test('Quem é revelado numa cena, com máscara até lá', async ({ page }) => {
   await expect(lendo).toContainText('o leitor descobre em “O retrato” · até lá, parece Humano')
 
   // Como o leitor, antes de "O retrato": Humano. Na cena: Vanderyu.
+  await abrirRegua(page)
   const regua = page.getByRole('group', { name: 'Ponto da história' })
   const ate = regua.getByRole('combobox', { name: 'Até onde na história' })
   await ate.selectOption((await ate.locator('option', { hasText: 'A chegada' }).getAttribute('value'))!)

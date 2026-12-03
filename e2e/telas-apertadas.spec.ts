@@ -26,10 +26,10 @@ test('Mapas no celular: ferramentas em poucas linhas, nomes na lista de Lugares,
   expect(mapa.y).toBeLessThan(400)
 })
 
-test('Trama no celular: os quatro estados cabem na barra de pular', async ({ page }) => {
+test('Trama no celular: os quatro estados cabem na linha do alto', async ({ page }) => {
   await page.goto('/app/?exemplo')
   await irPara(page, 'História')
-  const pular = page.getByRole('group', { name: 'Ir para a coluna' })
+  const pular = page.getByRole('group', { name: 'Estado das tramas' })
   const barra = (await pular.boundingBox())!
   const ultimo = (await pular.getByRole('button').last().boundingBox())!
   expect(ultimo.x + ultimo.width).toBeLessThanOrEqual(barra.x + barra.width + 2)

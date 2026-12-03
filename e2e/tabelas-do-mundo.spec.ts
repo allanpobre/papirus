@@ -1,14 +1,13 @@
 import { expect, test } from './fixtures.ts'
-import { irPara } from './areas.ts'
+import { abrirCriar, irPara } from './areas.ts'
 
 test('tabelas de sorteio no Mundo: criar, encadear uma na outra e rolar', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
   await expect(page.getByRole('navigation', { name: 'Áreas' })).toBeVisible()
   await irPara(page, 'Mundo', { exact: true })
   await page.locator('[data-tour="partes"]').getByRole('button', { name: 'Fichas' }).click()
-  const grade = page.getByRole('region', { name: 'O que vamos criar hoje?' })
-  if (!(await grade.getByRole('button', { name: 'Tabela' }).isVisible())) await grade.getByRole('button', { name: 'O que vamos criar hoje?' }).click()
-  await grade.getByRole('button', { name: 'Tabela' }).click()
+  const criar = await abrirCriar(page)
+  await criar.getByRole('group', { name: 'Também dá para criar' }).getByRole('button', { name: 'Tabela' }).click()
   const janela = page.getByRole('dialog', { name: 'Tabelas de sorteio' })
 
   // Uma tabela de tavernas e outra de rumores que chama a primeira.

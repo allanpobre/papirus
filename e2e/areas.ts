@@ -97,3 +97,20 @@ export async function fichaModo(page: Page, nome: 'Ler' | 'Editar' | 'Jogo') {
   await page.getByRole('button', { name: 'Mais da ficha' }).click()
   await page.getByRole('button', { name: nome === 'Editar' ? 'Editar tudo de uma vez' : 'Ficha de jogo' }).click()
 }
+
+/** Abre a janela do "+" das Fichas (Nova ficha): o botão redondo no celular, "Mais jeitos de criar" no computador. */
+export async function abrirCriar(page: Page) {
+  const redondo = page.getByRole('button', { name: 'Nova ficha', exact: true })
+  if (await redondo.isVisible()) await redondo.click()
+  else await page.getByRole('button', { name: 'Mais jeitos de criar' }).click()
+  const janela = page.getByRole('dialog', { name: 'Nova ficha' })
+  await janela.waitFor()
+  return janela
+}
+
+/** Na ficha, a régua da história ("Ponto da história") mora atrás do olho do alto: abre se estiver fechada. */
+export async function abrirRegua(page: Page) {
+  const olho = page.getByRole('button', { name: 'Até onde e como o leitor' }).first()
+  await olho.waitFor()
+  if ((await olho.getAttribute('aria-expanded')) === 'false') await olho.click()
+}

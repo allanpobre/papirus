@@ -6,7 +6,7 @@ import { pointIndex, relationRevealAt } from '../logic/storyPoint'
 import { manuscriptOrder } from '../model/universe'
 import type { Relation } from '../model/schema'
 import { useStoryPoint } from '../state/storyPoint'
-import { StoryPointBar } from '../ui/StoryPointBar'
+import { StoryPointBar, useRulerEye } from '../ui/StoryPointBar'
 import type { Entity } from '../model/schema'
 import { useWorkspace } from '../state/workspace'
 import { Picture } from '../images/Picture'
@@ -24,6 +24,7 @@ export function FocusMural({ centerId, onCenter, onFullGraph }: { centerId: stri
   // A régua da história: só o que já vale naquela cena e, como o leitor, só o que ele já descobriu.
   const scenes = manuscriptOrder(universe)
   const [point] = useStoryPoint(universe.id)
+  const ruler = useRulerEye()
   const index = pointIndex(scenes, point.sceneId)
   const scene = point.sceneId ? (scenes[index] ?? null) : null
   const reader = point.reader && scenes.length > 0
@@ -75,8 +76,9 @@ export function FocusMural({ centerId, onCenter, onFullGraph }: { centerId: stri
         <button type="button" className="btn btn-ghost btn-sm" onClick={onFullGraph}>
           <Network size={15} aria-hidden="true" /> Grafo completo
         </button>
+        {ruler.eye}
       </div>
-      <StoryPointBar />
+      {ruler.show && <StoryPointBar />}
       <div className="focus-mural" role="group" aria-label={`Mural de ${center.name || 'Sem nome'}`}>
         <svg className="focus-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           {[...shown, ...clues].map((_, i) => {

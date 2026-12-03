@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { fichaModo, openPart } from './areas.ts'
+import { fichaModo, openPart, abrirRegua } from './areas.ts'
 
 /*
  * Máscara no texto e ficha revelada numa cena, no celular. O autor marca o que o leitor lê até a revelação
@@ -12,6 +12,7 @@ const abrir = async (page: Page, nome: string) => {
   await page.getByRole('region', { name: 'Lista de fichas' }).getByRole('button', { name: new RegExp(`^${nome}`) }).first().click()
 }
 const ate = async (page: Page, cena: string | null) => {
+  await abrirRegua(page)
   const sel = page.getByRole('group', { name: 'Ponto da história' }).getByRole('combobox', { name: 'Até onde na história' })
   await sel.selectOption(cena ? (await sel.locator('option', { hasText: cena }).getAttribute('value'))! : '')
 }
@@ -35,6 +36,7 @@ test('o leitor lê a máscara até a revelação, e só conhece a ficha a partir
   await expect(quadro).toContainText('Lâmina de vidro negro')
   // Leitor antes da revelação: a máscara; depois, a verdade.
   await ate(page, 'A chegada')
+  await abrirRegua(page)
   await page.getByRole('group', { name: 'Ponto da história' }).getByText('Ver como o leitor').click()
   await expect(quadro).toContainText('Uma espada embrulhada em pano')
   await expect(quadro).not.toContainText('vidro negro')

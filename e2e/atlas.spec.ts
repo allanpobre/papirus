@@ -91,9 +91,12 @@ test.describe('no celular: mover e aproximar o mapa com o dedo', () => {
   test('com o mapa aproximado, o ponto entre os dedos continua debaixo deles', async ({ page }) => {
     await page.goto('/app/')
     await page.getByRole('button', { name: /O Alienista, de Machado de Assis/ }).click()
+    const cdp = await page.context().newCDPSession(page)
     await openPart(page, 'Mapas')
     await expect(page.locator('.pin').first()).toBeVisible()
-    const cdp = await page.context().newCDPSession(page)
+    // Os marcadores "caem no lugar" (14 px, com atraso): medir antes do fim da queda erra a âncora, e a pinça
+    // multiplica o erro (14 px × 2,4 ≈ 33 px). Espera a animação terminar.
+    await page.locator('.pin').first().evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
     const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', pts: [number, number][]) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) })
     // O marcador mais perto do meio vira a âncora: pinça com ele entre os dedos.
     const pb = (await page.locator('.pin').first().boundingBox())!

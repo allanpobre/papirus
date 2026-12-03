@@ -1,14 +1,14 @@
 import { expect, test } from './fixtures.ts'
-import { fichaModo, irPara } from './areas.ts'
+import { abrirCriar, fichaModo, irPara } from './areas.ts'
 
-test('árvore: criar pela grade, galhos com o +, mover, e a seção na ficha', async ({ page }) => {
+test('árvore: criar pelo +, galhos com o +, mover, e a seção na ficha', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
   await expect(page.getByRole('navigation', { name: 'Áreas' })).toBeVisible()
   await irPara(page, 'Mundo', { exact: true })
   await page.locator('[data-tour="partes"]').getByRole('button', { name: 'Fichas' }).click()
-  const grade = page.getByRole('region', { name: 'O que vamos criar hoje?' })
-  if (!(await grade.getByRole('button', { name: 'Árvore' }).isVisible())) await grade.getByRole('button', { name: 'O que vamos criar hoje?' }).click()
-  await grade.getByRole('button', { name: 'Árvore' }).click()
+  // A árvore nasce pelo "+" (a janela Nova ficha), em "Também dá para criar".
+  const criar = await abrirCriar(page)
+  await criar.getByRole('group', { name: 'Também dá para criar' }).getByRole('button', { name: 'Árvore' }).click()
 
   // 1. A ficha do alto: não existe ainda, então cria ali mesmo.
   const janela = page.getByRole('dialog', { name: 'Criar uma árvore' })

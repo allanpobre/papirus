@@ -1,5 +1,6 @@
 import { Eye, Milestone } from 'lucide-react'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
+import { recall, remember } from '../state/prefs'
 import { manuscriptOrder, sceneTitle } from '../model/universe'
 import { useStoryPoint } from '../state/storyPoint'
 import { useWorkspace } from '../state/workspace'
@@ -61,4 +62,34 @@ export function StoryPointBar() {
       )}
     </div>
   )
+}
+
+/**
+ * O olho do alto (ficha e mural das Ligações): a régua fica escondida atrás dele, para a página ter menos coisa.
+ * Aberta uma vez, fica aberta neste aparelho. Com uma cena escolhida ou "como o leitor" ligado, a régua aparece
+ * sempre (para ninguém se perder) e o olho fica marcado.
+ */
+export function useRulerEye() {
+  const { universe } = useWorkspace()
+  const [point] = useStoryPoint(universe.id)
+  const [open, setOpen] = useState(() => recall('regua') === 'aberta')
+  const on = point.reader || !!point.sceneId
+  const show = open || on
+  const hasScenes = universe.scenes.length > 0
+  const eye = hasScenes ? (
+    <button
+      type="button"
+      className={`btn-icon ruler-eye${on ? ' is-on' : ''}`}
+      aria-label="Até onde e como o leitor"
+      aria-expanded={show}
+      title={on ? 'A régua da história está ligada (até uma cena, ou como o leitor)' : 'Ver até uma cena, ou como o leitor'}
+      onClick={() => {
+        setOpen(!show)
+        remember('regua', show ? null : 'aberta')
+      }}
+    >
+      <Eye size={18} aria-hidden="true" />
+    </button>
+  ) : null
+  return { show: show && hasScenes, eye }
 }

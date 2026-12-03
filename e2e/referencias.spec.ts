@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts'
-import { fichaModo, openPart, abaFicha } from './areas.ts'
+import { fichaModo, openPart, abaFicha, abrirRegua } from './areas.ts'
 
 /*
  * Referências da ficha (o mural do que a inspirou), no celular: imagem, link e trecho, com o que se pegou
@@ -46,6 +46,7 @@ test('o mural de referências: imagem, link e trecho, com o que se pegou; o leit
   await expect(mural.locator('img.ref-image')).toBeVisible()
 
   // Como o leitor: o mural some.
+  await abrirRegua(page)
   await page.getByRole('group', { name: 'Ponto da história' }).getByText('Ver como o leitor').click()
   await expect(page.getByRole('region', { name: 'Referências', exact: true })).toHaveCount(0)
 })

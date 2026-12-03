@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts'
-import { irPara } from './areas.ts'
+import { irPara, abrirRegua } from './areas.ts'
 
 /*
  * Nova cara: as Ligações abrem no mural em foco (uma ficha no centro e só as ligações dela). Tocar em outra
@@ -20,6 +20,7 @@ test('mural em foco: a protagonista no centro, trocar o centro e ir ao grafo com
   await expect(mural).toBeVisible()
   await expect(mural.getByRole('button', { name: /^Espantalho:/ })).toBeVisible()
   // A régua: no começo da história, o Espantalho ainda não está ligado à Dorothy.
+  await abrirRegua(page)
   const regua = page.getByRole('combobox', { name: 'Até onde na história' })
   await regua.selectOption({ index: 1 })
   await expect(mural.getByRole('button', { name: /^Espantalho:/ })).toHaveCount(0)

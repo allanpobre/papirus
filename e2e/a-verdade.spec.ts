@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts'
-import { fichaModo, irPara } from './areas.ts'
+import { fichaModo, irPara, abrirRegua } from './areas.ts'
 
 // "A verdade" na ficha: o que só o autor sabe até a cena em que o leitor descobre (e o que se conta até lá).
 test.use({ viewport: { width: 1280, height: 800 } })
@@ -23,6 +23,7 @@ test('a verdade da ficha: o leitor lê o que se conta até a cena, e descobre a 
   await expect(page.getByText('Totó é, na verdade, um espião de Oz.')).toBeVisible()
 
   // Como o leitor, no começo da história: só o que se conta.
+  await abrirRegua(page)
   const ponto = page.getByRole('group', { name: 'Ponto da história' })
   await ponto.getByRole('combobox', { name: 'Até onde na história' }).selectOption({ index: 1 })
   await ponto.getByRole('switch', { name: /Ver como o leitor/ }).check({ force: true })

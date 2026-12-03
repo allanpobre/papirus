@@ -127,6 +127,8 @@ function read(): Prefs {
     const raw = localStorage.getItem(KEY)
     // A chave dos testes antigos (da migração para a Nova cara) não vale mais.
     localStorage.removeItem('papirus:cara-antiga')
+    // A grade "O que vamos criar hoje?" saiu do alto das Fichas (mora no "+"): o aberto/fechado guardado não vale mais.
+    localStorage.removeItem('papirus:criar-hoje')
     if (!raw) return DEFAULT_PREFS
     const saved = JSON.parse(raw) as Partial<Prefs>
     // Os atalhos que se escolhiam para a barra de baixo (cara antiga) não valem mais: a barra é fixa.
