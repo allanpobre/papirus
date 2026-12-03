@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cleanModo, firstModo, markedView, modeHome, modeOf, modesShown, modeViews } from './modes'
+import { cleanModo, firstModo, fitModo, hasWriting, markedView, modeHome, modeOf, modesShown, modeViews } from './modes'
 
 describe('modos (Escrita, Mundo, Mesa)', () => {
   it('o modo segue a tela; as telas de todos ficam no modo de antes', () => {
@@ -31,6 +31,26 @@ describe('modos (Escrita, Mundo, Mesa)', () => {
     expect(modeHome('mundo', [])).toBe('fichas')
     expect(modeViews('escrita', [...campanha])).toEqual(['inicio', 'tramas'])
     expect(modeViews('mundo', ['timeline'], 'timeline')).toEqual(['fichas', 'relacoes', 'atlas', 'timeline'])
+  })
+  it('numa campanha (sem Escrever nem Publicar), os modos são só Mundo e Mesa', () => {
+    const campanha = ['escrever', 'organizar', 'livro', 'conhecimento'] as const
+    expect(hasWriting([...campanha])).toBe(false)
+    expect(hasWriting(['livro'])).toBe(true)
+    expect(modesShown([...campanha], 'mesa')).toEqual(['mundo', 'mesa'])
+    expect(modesShown([...campanha, 'rpg'], 'mundo')).toEqual(['mundo'])
+    // O modo guardado "escrita" não cabe mais: vai para a Mesa (ou o Mundo, se a Mesa estiver escondida).
+    expect(fitModo('escrita', [...campanha])).toBe('mesa')
+    expect(fitModo('escrita', [...campanha, 'rpg'])).toBe('mundo')
+    expect(fitModo('escrita', [])).toBe('escrita')
+    expect(fitModo('mundo', [...campanha])).toBe('mundo')
+    // Sem a Escrita, a História mora no Mundo (com a Linha do tempo dentro dela); o Início fica no modo de antes.
+    expect(modeOf('tramas', 'mesa', false)).toBe('mundo')
+    expect(modeOf('tramas', 'mesa', true)).toBe('escrita')
+    expect(modeOf('inicio', 'mesa', false)).toBe('mesa')
+    expect(modeOf('fichas', 'mesa', false)).toBe('mundo')
+    expect(modeViews('mundo', [...campanha])).toEqual(['fichas', 'relacoes', 'atlas', 'tramas'])
+    expect(markedView('timeline', 'mundo', undefined, false)).toBe('tramas')
+    expect(markedView('timeline', 'mundo', undefined, true)).toBe('timeline')
   })
   it('o guardado de outra versão não quebra; quem nunca escolheu começa pelo tipo do universo', () => {
     expect(cleanModo('mundo')).toBe('mundo')

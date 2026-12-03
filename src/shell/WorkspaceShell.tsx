@@ -1,5 +1,5 @@
 import { novaOn, novaWords } from './novaWords'
-import { ArrowLeft, ArrowLeftRight, BookMarked, BookOpen, ChevronDown, ChevronsLeft, Dices, LayoutGrid, ChevronsRight, Eye, GraduationCap, Moon, Sparkles, Sun, Library as LibraryIcon, Menu, Search, Users, X } from 'lucide-react'
+import { ArrowLeft, ArrowLeftRight, BookMarked, BookOpen, ChevronDown, ChevronsLeft, Dices, LayoutGrid, ChevronsRight, Eye, GraduationCap, Moon, Sparkles, Sun, Library as LibraryIcon, LibraryBig, Menu, Search, Users, X } from 'lucide-react'
 import { ConfirmButton } from '../ui/ConfirmButton'
 import { ErrorBoundary } from '../ui/ErrorBoundary'
 import { relativeDate } from '../logic/relativeDate'
@@ -67,7 +67,7 @@ import { syncMonstersFromWorld } from '../rpg/bestiary'
 import { newlyReady, waitingViews } from '../logic/firstSteps'
 import { firstView, hiddenViewsFor, universeKind, CAMPAIGN_SHORTCUTS, type UniverseKind } from '../model/kind'
 import { ALL_ITEMS, CONFIG_ITEM, DEFAULT_SHORTCUTS, NAV, TOOLS, type NavItem } from './nav'
-import { cleanModo, firstModo, markedView, modeHome, modeOf, MODOS, modesShown, modeViews, type Modo } from './modes'
+import { cleanModo, firstModo, fitModo, hasWriting, markedView, modeHome, modeOf, MODOS, modesShown, modeViews, type Modo } from './modes'
 import { MESA_PARTS, openMesaPart } from '../views/rpg/mesaParts'
 import { CaptureDialog } from './CaptureDialog'
 import { PeekDrawer } from './PeekDrawer'
@@ -494,7 +494,7 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
   // Os modos (Escrita, Mundo, Mesa): o menu mostra só as partes do modo aberto, e o modo segue a tela.
   const modesOn = prefs.modos !== false
   const [lastMode, setLastMode] = useState<Modo>(() => cleanModo(recall(`modo:${initial.id}`)) ?? firstModo(universeKind(initial) === 'campanha'))
-  const mode = modeOf(nav.view, lastMode)
+  const mode = modeOf(nav.view, fitModo(lastMode, hidden), hasWriting(hidden))
   useEffect(() => {
     if (mode === lastMode) return
     setLastMode(mode)
@@ -626,7 +626,7 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
   )
   // A área marcada no menu: o Mapa, por exemplo, fica dentro de Escrever.
   const area = modesOn
-    ? markedView(nav.view, mode, ALL_ITEMS.find((item) => item.view === nav.view)?.inside)
+    ? markedView(nav.view, mode, ALL_ITEMS.find((item) => item.view === nav.view)?.inside, hasWriting(hidden))
     : nav.view === 'timeline'
       ? 'tramas'
       : (ALL_ITEMS.find((item) => item.view === nav.view)?.inside ?? nav.view)
@@ -810,6 +810,10 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
           {/* Celular com os modos: no alto, uma linha só, com o modo (um toque troca) e o livro. */}
           {phone && modesOn && (
             <div className="phone-top">
+              {/* Sair para a tela inicial (Seus universos): à vista no alto, não escondido no Menu. */}
+              <button type="button" className="phone-library" data-tour="universos" aria-label="Sair deste universo" title={`Seus universos (sair de ${universe.name || 'Sem nome'})`} onClick={() => void ws.closeUniverse()}>
+                <LibraryBig size={20} aria-hidden="true" />
+              </button>
               <ModeSwitch modes={shownModes} current={mode} onPick={pickMode} />
               <BookBand view={nav.view} />
             </div>

@@ -3078,8 +3078,22 @@ body:has(.rail-phone) .live-return {
   border-bottom: 1px solid var(--line);
 }
 .phone-top .app-modes {
-  flex: 1 1 100%;
+  flex: 1 1 0;
   min-width: 0;
+}
+/* Seus universos: o botão à esquerda dos modos (a saída para a tela inicial fica à vista). */
+.phone-library {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-3, var(--surface));
+  color: var(--ink);
+  cursor: pointer;
 }
 .phone-top .app-mode {
   flex-direction: row;
@@ -3138,4 +3152,13 @@ body:has(.rail-phone) .live-return {
 /* Sem modos para trocar nem livro para escolher, a linha do alto some. */
 .phone-top:empty {
   display: none;
+}
+
+/* "Personagens" cabe na barra de baixo da Mesa no celular (antes virava "Persona…"). */
+.rail.rail-phone .rail-mesa-parts .rail-item {
+  padding-inline: 0.1rem;
+}
+.rail.rail-phone .rail-mesa-parts .rail-item .rail-label {
+  font-size: 0.62rem;
+  letter-spacing: -0.02em;
 }

@@ -42,9 +42,24 @@ const OF: Partial<Record<View, Modo>> = {
  * O modo de uma tela. As que servem a todos (Início, Ideias, Guia, Ajustes…) ficam no modo de antes;
  * a Linha do tempo é da História (Escrita) e do Mundo, e fica no que estava (vinda da Mesa, vai para o Mundo).
  */
-export function modeOf(view: View, before: Modo): Modo {
+export function modeOf(view: View, before: Modo, writing = true): Modo {
   if (view === 'timeline') return before === 'mesa' ? 'mundo' : before
-  return OF[view] ?? before
+  const m = OF[view] ?? before
+  // Sem a Escrita (numa campanha), a História mora no Mundo; o Início e o resto ficam no modo de antes.
+  if (m === 'escrita' && !writing) return view === 'tramas' ? 'mundo' : before
+  return m
+}
+
+/**
+ * A Escrita só aparece com algo de escrever à vista (Escrever ou Publicar). Numa campanha (que esconde os dois),
+ * os modos são só Mundo e Mesa; a História continua no Menu. Mostrar o Escrever em Ajustes traz a Escrita de volta.
+ */
+export const hasWriting = (hidden: View[]) => !hidden.includes('escrever') || !hidden.includes('livro')
+
+/** O modo guardado, se ainda cabe: sem a Escrita, vai para a Mesa (ou o Mundo, sem Mesa). */
+export function fitModo(m: Modo, hidden: View[]): Modo {
+  if (m !== 'escrita' || hasWriting(hidden)) return m
+  return hidden.includes('rpg') ? 'mundo' : 'mesa'
 }
 
 /** Lê o modo guardado sem quebrar (valor de outra versão vira nada). */
@@ -55,12 +70,14 @@ export const firstModo = (campaign: boolean): Modo => (campaign ? 'mesa' : 'escr
 
 /** As áreas visíveis de um modo (a aberta sempre aparece, mesmo escondida). */
 export function modeViews(m: Modo, hidden: View[], open?: View): View[] {
-  return MODE_VIEWS[m].filter((v) => v === open || !hidden.includes(v))
+  // Numa campanha (sem a Escrita), a História passa para o Mundo e leva a Linha do tempo com ela.
+  const views = m === 'mundo' && !hasWriting(hidden) ? MODE_VIEWS.mundo.map((v) => (v === 'timeline' ? 'tramas' : v)) : MODE_VIEWS[m]
+  return views.filter((v) => v === open || !hidden.includes(v))
 }
 
 /** Os modos que aparecem: os que têm alguma área visível além do Início (o aberto, sempre). */
 export function modesShown(hidden: View[], current: Modo): Modo[] {
-  return MODOS.map((m) => m.id).filter((m) => m === current || MODE_VIEWS[m].some((v) => v !== 'inicio' && !hidden.includes(v)))
+  return MODOS.map((m) => m.id).filter((m) => m === current || (m === 'escrita' ? hasWriting(hidden) : MODE_VIEWS[m].some((v) => v !== 'inicio' && !hidden.includes(v))))
 }
 
 /** A tela em que um modo abre: a dele, ou a primeira visível (numa campanha sem Escrever, a História). */
@@ -71,8 +88,8 @@ export function modeHome(m: Modo, hidden: View[]): View {
 }
 
 /** A área marcada no menu em cada modo: a Linha do tempo é a História na Escrita e ela mesma no Mundo. */
-export function markedView(view: View, mode: Modo, inside: View | undefined): View {
-  if (view === 'timeline') return mode === 'escrita' ? 'tramas' : 'timeline'
+export function markedView(view: View, mode: Modo, inside: View | undefined, writing = true): View {
+  if (view === 'timeline') return mode === 'escrita' || !writing ? 'tramas' : 'timeline'
   // As partes do Mundo são entradas do menu no modo Mundo (no menu de antes, moram dentro das Fichas).
   if (MODE_VIEWS[mode].includes(view)) return view
   return inside ?? view
