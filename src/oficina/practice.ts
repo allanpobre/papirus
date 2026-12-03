@@ -1,3 +1,4 @@
+import { ARQUETIPO_PRACTICE } from './arquetipos'
 import type { GuideId } from './guides'
 
 /** O que o app conta no texto depois de um exercício (sem IA: só contas). */
@@ -26,6 +27,7 @@ export interface Practice {
 
 /** Um exercício para cada técnica de cada guia, na mesma ordem de "O que funciona". */
 export const PRACTICE: Record<GuideId, Practice[]> = {
+  ...ARQUETIPO_PRACTICE,
   fundamentos: [
     {
       prompt: 'Alguém quer muito uma coisa simples (um lugar no ônibus, a última fatia de bolo) e algo atrapalha. Termine a cena sem resolver.',

@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-13a',
+    when: '13 de dezembro',
+    title: 'Oficina: arquétipos, enredo e motivação',
+    items: [
+      'A Oficina ganhou uma prateleira de Arquétipos: “Herói e quem o guia” (herói, mentor, guardião do limiar, arauto e aliado) e “Quem complica” (sombra, trapaceiro, camaleão…). Cada lição tem um exemplo de “O Mágico de Oz” ou “O Alienista”, uma pergunta para a ficha e um exercício que vira cena.',
+      'Dois guias de técnica novos: “Formatos de enredo” (três atos, jornada em doze passos, kishōtenketsu e sete pontos) e “Motivação e falha” (o que a personagem quer, do que precisa e em que mentira acredita).',
+      'Cada guia novo também vira uma trilha, com revisão, imitação de um trecho de Machado de Assis e desafio. Para quem mestra, a prateleira dos mestres continua em primeiro.',
+    ],
+  },
+  {
     id: '2026-12-12a',
     when: '12 de dezembro',
     title: 'Campanha mais simples, e Seus universos à vista',

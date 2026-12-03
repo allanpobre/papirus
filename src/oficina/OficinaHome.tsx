@@ -6,7 +6,7 @@ import { treinoStreak, useTreinos, type Treino } from '../treino/treino'
 import { TreinoCard } from '../treino/TreinoCard'
 import { GUIDES, sectionOf, type Guide, type GuideId } from './guides'
 import { IdeaGenerator } from './IdeaGenerator'
-import { LOOK, SECTIONS } from './look'
+import { LOOK, sectionsFor } from './look'
 import { chooseTrail, exerciseKey, skipQuestion, useOficinaProgress, type OficinaProgress } from './progress'
 import { StepPage } from './StepPage'
 import { doneCount, isStepDone, nextStep, startedTrails, STEP_KIND_LABEL, stepTime, todayStep, trailComplete, trailOf, TRAILS, type Trail, type TrailStep } from './trails'
@@ -182,7 +182,7 @@ function TodayTab({
 
 /** Na primeira vez: o que a pessoa quer treinar escolhe a trilha do passo de hoje. */
 function FirstQuestion({ genre, onTrail }: { genre?: GuideId; onTrail: (id: GuideId) => void }) {
-  const [more, setMore] = useState<'genero' | 'tecnica' | null>(null)
+  const [more, setMore] = useState<'genero' | 'tecnica' | 'arquetipos' | null>(null)
   const mine = genre && genre !== 'fundamentos' ? GUIDES.find((g) => g.id === genre) : undefined
   const pick = (id: GuideId) => {
     chooseTrail(id)
@@ -191,7 +191,8 @@ function FirstQuestion({ genre, onTrail }: { genre?: GuideId; onTrail: (id: Guid
   const options: [string, string, () => void][] = [
     ['Escrever melhor', 'Desejo e obstáculo, mostrar e contar, ponto de vista.', () => pick('fundamentos')],
     ['Um gênero', 'Fantasia, mistério, romance, terror…', () => setMore(more === 'genero' ? null : 'genero')],
-    ['Uma técnica', 'Personagem, diálogo, ritmo, estrutura, revisão.', () => setMore(more === 'tecnica' ? null : 'tecnica')],
+    ['Uma técnica', 'Personagem, diálogo, ritmo, enredo, motivação, revisão.', () => setMore(more === 'tecnica' ? null : 'tecnica')],
+    ['Um arquétipo', 'Herói, mentor, sombra, trapaceiro…', () => setMore(more === 'arquetipos' ? null : 'arquetipos')],
     ['Mestrar RPG', 'Preparar a sessão, começar na ação, vilões e pistas.', () => pick('mestrar')],
   ]
   return (
@@ -207,14 +208,14 @@ function FirstQuestion({ genre, onTrail }: { genre?: GuideId; onTrail: (id: Guid
       )}
       <div className="oficina-first-options">
         {options.map(([label, hint, go]) => (
-          <button key={label} type="button" className="oficina-first-option" aria-expanded={label === 'Um gênero' ? more === 'genero' : label === 'Uma técnica' ? more === 'tecnica' : undefined} onClick={go}>
+          <button key={label} type="button" className="oficina-first-option" aria-expanded={label === 'Um gênero' ? more === 'genero' : label === 'Uma técnica' ? more === 'tecnica' : label === 'Um arquétipo' ? more === 'arquetipos' : undefined} onClick={go}>
             <strong>{label}</strong>
             <span>{hint}</span>
           </button>
         ))}
       </div>
       {more && (
-        <div className="oficina-first-chips" role="group" aria-label={more === 'genero' ? 'Gêneros' : 'Técnicas'}>
+        <div className="oficina-first-chips" role="group" aria-label={more === 'genero' ? 'Gêneros' : more === 'tecnica' ? 'Técnicas' : 'Arquétipos'}>
           {GUIDES.filter((g) => sectionOf(g) === more).map((g) => {
             const { icon: Icon, color } = LOOK[g.id]
             return (
@@ -291,7 +292,7 @@ function TrailRow({ trail, progress, onClick }: { trail: Trail; progress: Oficin
 
 function TrailsTab({ genre, progress, onTrail }: { genre?: GuideId; progress: OficinaProgress; onTrail: (id: GuideId) => void }) {
   const forTable = genre === 'mestrar' || genre === 'aventuras'
-  const sections = forTable ? [SECTIONS[2], SECTIONS[0], SECTIONS[1]] : SECTIONS
+  const sections = sectionsFor(forTable)
   return (
     <div className="oficina-trails">
       {sections.map((sec) => (
@@ -454,7 +455,7 @@ function Caderno({ progress, list, onStart }: { progress: OficinaProgress; list:
 function Library({ genre, progress, onChoose }: { genre?: GuideId; progress: OficinaProgress; onChoose: (id: GuideId) => void }) {
   const mine = genre && genre !== 'fundamentos' ? genre : null
   const forTable = genre === 'mestrar' || genre === 'aventuras'
-  const sections = forTable ? [SECTIONS[2], SECTIONS[0], SECTIONS[1]] : SECTIONS
+  const sections = sectionsFor(forTable)
   const doneIn = (g: Guide) => g.exercises.filter((e) => progress.done.includes(exerciseKey(g.id, e.title))).length
   // A ordem em que cada guia aparece (para a animação de entrada), na ordem das seções.
   const order = new Map(sections.flatMap((sec) => GUIDES.filter((g) => sectionOf(g) === sec.id)).map((g, n) => [g.id, n]))

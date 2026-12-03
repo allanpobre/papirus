@@ -16,6 +16,7 @@ import { PageHelp } from '../ui/PageTour'
 const HEADINGS: Record<GuideSection, { expect: string; exercises: string }> = {
   genero: { expect: 'O que o leitor espera', exercises: 'Mais exercícios' },
   tecnica: { expect: 'Por que importa', exercises: 'Mais exercícios' },
+  arquetipos: { expect: 'Por que importa', exercises: 'Mais exercícios' },
   mestre: { expect: 'O que a mesa espera', exercises: 'Para a próxima sessão' },
 }
 

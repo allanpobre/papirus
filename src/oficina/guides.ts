@@ -1,3 +1,4 @@
+import { ARQUETIPO_GUIDES } from './arquetipos'
 import { CRAFT_GUIDES } from './craft'
 
 /**
@@ -19,9 +20,13 @@ export type GuideId =
   | 'revisao'
   | 'mestrar'
   | 'aventuras'
+  | 'arquetipos'
+  | 'oposicao'
+  | 'enredo'
+  | 'motivacao'
 
-/** As prateleiras da Oficina: gêneros, técnicas de escrita e guias para quem mestra. */
-export type GuideSection = 'genero' | 'tecnica' | 'mestre'
+/** As prateleiras da Oficina: gêneros, técnicas de escrita, arquétipos (os papéis das histórias) e guias para quem mestra. */
+export type GuideSection = 'genero' | 'tecnica' | 'arquetipos' | 'mestre'
 
 export interface Guide {
   id: GuideId
@@ -272,8 +277,8 @@ const GENRE_GUIDES: Guide[] = [
   },
 ]
 
-/** Todos os guias: gêneros, técnicas e os de quem mestra. */
-export const GUIDES: Guide[] = [...GENRE_GUIDES, ...CRAFT_GUIDES]
+/** Todos os guias: gêneros, técnicas, arquétipos e os de quem mestra. */
+export const GUIDES: Guide[] = [...GENRE_GUIDES, ...CRAFT_GUIDES, ...ARQUETIPO_GUIDES]
 
 export const sectionOf = (g: Guide): GuideSection => g.section ?? 'genero'
 

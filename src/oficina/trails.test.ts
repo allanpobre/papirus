@@ -32,6 +32,16 @@ describe('as trilhas', () => {
     expect(f.steps[4].passage?.text).toMatch(/^As crônicas da vila de Itaguaí/)
   })
 
+  it('as trilhas de arquétipos, enredo e motivação imitam um trecho de O Alienista', () => {
+    for (const id of ['arquetipos', 'oposicao', 'enredo', 'motivacao'] as const) {
+      const imit = trailOf(id).steps.find((s) => s.kind === 'imitacao')
+      expect(imit?.passage?.text.length, id).toBeGreaterThan(80)
+      expect(imit?.passage?.keys.length, id).toBeGreaterThanOrEqual(2)
+    }
+    expect(trailOf('oposicao').steps.find((s) => s.id === 'imit')?.passage?.text).toMatch(/barbeiro/)
+    expect(trailOf('enredo').steps.find((s) => s.id === 'imit')?.passage?.text).toMatch(/Casa Verde/)
+  })
+
   it('o passo de hoje é o próximo da trilha escolhida, e o desafio antigo já marcado conta', () => {
     const f = trailOf('fundamentos')
     expect(todayStep(blank())?.step.id).toBe('l1')

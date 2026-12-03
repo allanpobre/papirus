@@ -189,6 +189,7 @@ test('Oficina: técnicas, guias de mestre, gerador de ideias e exercícios feito
   // A biblioteca tem técnicas e guias de mestre.
   await oficina.getByRole('tab', { name: 'Biblioteca' }).click()
   await expect(oficina.getByRole('heading', { name: 'Técnicas' })).toBeVisible()
+  await expect(oficina.getByRole('heading', { name: 'Arquétipos' })).toBeVisible()
   await expect(oficina.getByRole('heading', { name: 'Para mestres de RPG' })).toBeVisible()
 
   // Um guia de mestre: os títulos são da mesa, e o exercício fica marcado como feito.
@@ -309,8 +310,27 @@ test('Oficina: a trilha de Diálogo tem a imitação de Oz logo depois da de Mac
   await expect(page.locator('.oficina-node.is-done')).toContainText('Baum, diálogo')
 })
 
+test('Oficina: arquétipos na primeira pergunta e na biblioteca, com exemplo e pergunta para a ficha em cada lição', async ({ page }) => {
+  await page.goto('/app/?exemplo=ostria')
+  await irPara(page, /^Oficina/)
+  const oficina = page.getByRole('dialog', { name: 'Oficina' })
+
+  // Na primeira vez: "Um arquétipo" abre os dois guias, e escolher um leva à trilha dele.
+  await oficina.getByRole('button', { name: /^Um arquétipo/ }).click()
+  const escolhas = oficina.getByRole('group', { name: 'Arquétipos' })
+  await expect(escolhas.getByRole('button')).toHaveText([/Herói e quem o guia/, /Quem complica/])
+
+  // Na biblioteca: a prateleira e as cinco lições do guia.
+  await oficina.getByRole('tab', { name: 'Biblioteca' }).click()
+  await oficina.getByRole('button', { name: /^Herói e quem o guia/ }).click()
+  await expect(oficina.getByRole('heading', { name: 'Herói e quem o guia', level: 1 })).toBeVisible()
+  for (const titulo of ['O herói', 'O mentor', 'O guardião do limiar', 'O arauto', 'O aliado']) await expect(oficina.getByText(titulo, { exact: true }).first()).toBeVisible()
+  await expect(oficina).toContainText('Pergunta para a ficha')
+  await expect(oficina).toContainText('Dorothy')
+})
+
 test('Oficina: todas as trilhas abrem, e cada passo abre com o título certo e sem erro', async ({ page }) => {
-  test.setTimeout(120_000)
+  test.setTimeout(180_000)
   await page.setViewportSize({ width: 390, height: 800 })
   const erros: string[] = []
   page.on('pageerror', (e) => erros.push(e.message))
@@ -319,7 +339,7 @@ test('Oficina: todas as trilhas abrem, e cada passo abre com o título certo e s
   await page.getByRole('navigation', { name: 'Setores' }).getByRole('button', { name: 'Oficina' }).click()
   await page.getByRole('tab', { name: 'Trilhas' }).click()
   const nomes = await page.locator('.oficina-trail-rows li button').evaluateAll((bs) => bs.map((b) => b.querySelector('strong')?.textContent ?? ''))
-  expect(nomes.length).toBe(14)
+  expect(nomes.length).toBe(18)
   let passos = 0
   for (const [n, nome] of nomes.entries()) {
     await page.getByRole('tab', { name: 'Trilhas' }).click()
