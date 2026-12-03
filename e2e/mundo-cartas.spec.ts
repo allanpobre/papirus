@@ -2,22 +2,22 @@ import { expect, test } from './fixtures.ts'
 import { fichaModo, irPara } from './areas.ts'
 
 /*
- * Nova cara: o Mundo abre no mapa (quando há um), as fichas viram cartas com rosto e os filtros ficam num
- * botão. No celular.
+ * Nova cara: o modo Mundo abre nas Fichas (o mapa fica a um toque, em Mapas), as fichas viram cartas com
+ * rosto e os filtros ficam num botão. No celular.
  */
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 
-test('Mundo pelo mapa e fichas como cartas, com os filtros num botão', async ({ page }) => {
+test('Mundo pelas fichas, que viram cartas, com os filtros num botão', async ({ page }) => {
   await page.addInitScript(() => {
     const prefs = JSON.parse(localStorage.getItem('papirus:prefs') ?? '{}')
     localStorage.setItem('papirus:prefs', JSON.stringify({ ...prefs, novaCara: true }))
   })
   await page.goto('/app/?exemplo')
   await irPara(page, 'Mundo', { exact: true })
-  // O exemplo tem mapa: o Mundo abre nele.
+  // O modo Mundo abre nas Fichas; o mapa fica a um toque.
   const partes = page.locator('[data-tour="partes"]')
-  await expect(partes.getByRole('button', { name: 'Mapas' })).toHaveAttribute('aria-current', /true|page/)
-  await partes.getByRole('button', { name: 'Fichas' }).click()
+  await expect(partes.getByRole('button', { name: 'Fichas' })).toHaveAttribute('aria-current', /true|page/)
+  await expect(partes.getByRole('button', { name: 'Mapas' })).toBeVisible()
 
   const lista = page.getByRole('region', { name: 'Lista de fichas' })
   await expect(lista.locator('.entity-list.is-cards')).toBeVisible()
