@@ -97,7 +97,7 @@ export const ARQUETIPO_GUIDES: Guide[] = [
     books: [
       { title: 'A Jornada do Escritor', author: 'Christopher Vogler', what: 'Tem capítulos para a sombra, o trapaceiro e o camaleão, com exemplos de filmes conhecidos.' },
       { title: 'Story', author: 'Robert McKee', what: 'Defende que o herói só mostra quem é diante de uma oposição à altura, e explica como ir aumentando a pressão.' },
-      { title: 'A Anatomia da História', author: 'John Truby', what: 'Mostra como herói e opositor disputam o mesmo objetivo, por motivos contrários.' },
+      { title: 'The Anatomy of Story', author: 'John Truby', what: 'Em inglês: mostra como herói e opositor disputam o mesmo objetivo, por motivos contrários.' },
     ],
     facts: [
       'Carl Jung chamou de “sombra” a parte de nós que a gente nega e prefere não ver; dele a escrita herdou o nome do papel.',
@@ -128,7 +128,7 @@ export const ARQUETIPO_GUIDES: Guide[] = [
       },
       {
         title: 'Kishōtenketsu',
-        text: 'Estrutura do Leste Asiático em quatro partes: ki (apresentar), shō (desenvolver), ten (virar, com algo inesperado) e ketsu (juntar tudo). O motor não é a briga, é a surpresa e o jeito novo de ver as partes. Em “O Alienista”, o final tem essa virada: depois de recolher a vila inteira, o doutor conclui que o único equilibrado era ele e se tranca na Casa Verde. Pergunta: que virada muda o sentido do começo?',
+        text: 'Estrutura do Leste Asiático em quatro partes: ki (apresentar), shō (desenvolver), ten (virar, com algo inesperado) e ketsu (juntar tudo). O motor não é a briga, é a surpresa e o jeito novo de ver as partes. Em “O Alienista”, o final tem essa virada: depois de recolher quase toda a vila e soltar todos de novo, o doutor conclui que o único equilibrado era ele e se tranca na Casa Verde. Pergunta: que virada muda o sentido do começo?',
       },
       {
         title: 'Sete pontos',
@@ -149,7 +149,7 @@ export const ARQUETIPO_GUIDES: Guide[] = [
       { title: 'Poética', author: 'Aristóteles', what: 'O primeiro texto a falar de começo, meio e fim e de viradas (a peripécia e o reconhecimento). Curto e surpreendentemente atual.' },
       { title: 'Manual do Roteiro', author: 'Syd Field', what: 'Popularizou no cinema o paradigma em três atos, com pontos de virada em lugares marcados.' },
       { title: 'A Jornada do Escritor', author: 'Christopher Vogler', what: 'Os doze passos da jornada do herói, explicados um a um com exemplos.' },
-      { title: 'Story Structure (palestras em vídeo)', author: 'Dan Wells', what: 'Em inglês: a estrutura de sete pontos, explicada com um exemplo de começo a fim.' },
+      { title: 'Seven Point Story Structure (palestra em vídeo)', author: 'Dan Wells', what: 'Em inglês: a estrutura de sete pontos, explicada com exemplos de começo a fim.' },
     ],
     facts: [
       'Aristóteles escreveu na “Poética” (século IV a.C.) que uma história bem feita tem começo, meio e fim.',
@@ -200,11 +200,11 @@ export const ARQUETIPO_GUIDES: Guide[] = [
     ],
     books: [
       { title: 'Creating Character Arcs', author: 'K. M. Weiland', what: 'Em inglês: o arco da personagem como o caminho de uma mentira até uma verdade, passo a passo.' },
-      { title: 'A Anatomia da História', author: 'John Truby', what: 'Liga a fraqueza, a necessidade e o desejo da personagem ao resto da trama.' },
+      { title: 'The Anatomy of Story', author: 'John Truby', what: 'Em inglês: liga a fraqueza, a necessidade e o desejo da personagem ao resto da trama.' },
       { title: 'The Art of Dramatic Writing', author: 'Lajos Egri', what: 'Em inglês: defende que a personagem vem antes do enredo e que toda ação nasce de uma motivação clara.' },
     ],
     facts: [
-      'Lajos Egri publicou “The Art of Dramatic Writing” em 1946 e defendia que o enredo nasce da personagem, não o contrário.',
+      'Lajos Egri lançou o livro em 1942, com o título “How to Write a Play”, e o revisou em 1946 como “The Art of Dramatic Writing”. Ele defendia que o enredo nasce da personagem, não o contrário.',
       'K. M. Weiland chama de “a Mentira em que a personagem acredita” o ponto de partida do arco de mudança, em “Creating Character Arcs” (2016).',
       'No livro de L. Frank Baum (1900), os sapatos de Dorothy são de prata; no filme de 1939, ficaram vermelhos para aproveitar o Technicolor.',
     ],
