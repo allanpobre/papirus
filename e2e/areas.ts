@@ -40,7 +40,9 @@ export async function irPara(page: Page, nome: string | RegExp, { exact = false 
   const area = areas.getByRole('button', opcao).first()
   if (!(await area.isVisible()) && (await modos.count())) {
     const rotulo = typeof nome === 'string' ? nome : Object.keys(MODO_DA_AREA).find((k) => nome.test(k))
-    const outro = rotulo ? MODO_DA_AREA[rotulo] : undefined
+    let outro = rotulo ? MODO_DA_AREA[rotulo] : undefined
+    // Numa campanha não há Escrita: a História mora no Mundo.
+    if (outro === 'Escrita' && !(await modos.getByRole('button', { name: 'Escrita', exact: true }).count())) outro = 'Mundo'
     if (outro) await modos.getByRole('button', { name: outro, exact: true }).click()
   }
   await area.click()

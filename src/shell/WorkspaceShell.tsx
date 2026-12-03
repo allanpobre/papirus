@@ -626,7 +626,7 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
   )
   // A área marcada no menu: o Mapa, por exemplo, fica dentro de Escrever.
   const area = modesOn
-    ? markedView(nav.view, mode, ALL_ITEMS.find((item) => item.view === nav.view)?.inside)
+    ? markedView(nav.view, mode, ALL_ITEMS.find((item) => item.view === nav.view)?.inside, hasWriting(hidden))
     : nav.view === 'timeline'
       ? 'tramas'
       : (ALL_ITEMS.find((item) => item.view === nav.view)?.inside ?? nav.view)
@@ -811,7 +811,7 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
           {phone && modesOn && (
             <div className="phone-top">
               {/* Sair para a tela inicial (Seus universos): à vista no alto, não escondido no Menu. */}
-              <button type="button" className="phone-library" data-tour="universos" aria-label="Seus universos" title={`Seus universos (sair de ${universe.name || 'Sem nome'})`} onClick={() => void ws.closeUniverse()}>
+              <button type="button" className="phone-library" data-tour="universos" aria-label="Sair deste universo" title={`Seus universos (sair de ${universe.name || 'Sem nome'})`} onClick={() => void ws.closeUniverse()}>
                 <LibraryBig size={20} aria-hidden="true" />
               </button>
               <ModeSwitch modes={shownModes} current={mode} onPick={pickMode} />

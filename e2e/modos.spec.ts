@@ -62,13 +62,14 @@ test.describe('campanha, no celular', () => {
     await expect(modos.getByRole('button', { name: 'Mesa' })).toHaveAttribute('aria-current', 'true')
     await expect(modos.getByRole('button', { name: 'Escrita' })).toHaveCount(0)
 
-    // A História (do Menu) abre sem trazer a Escrita de volta.
+    // A História (do Menu) abre no Mundo, sem trazer a Escrita de volta.
     await irPara(page, 'Menu')
     await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /^História/ }).click()
     await expect(modos.getByRole('button', { name: 'Escrita' })).toHaveCount(0)
+    await expect(modos.getByRole('button', { name: 'Mundo' })).toHaveAttribute('aria-current', 'true')
 
     // "Seus universos" à vista no alto: um toque e está na tela inicial.
-    await page.getByRole('button', { name: 'Seus universos', exact: true }).click()
+    await page.getByRole('button', { name: 'Sair deste universo', exact: true }).click()
     await expect(page.getByRole('navigation', { name: 'Setores' })).toBeVisible()
   })
 })

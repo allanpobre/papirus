@@ -43,10 +43,14 @@ describe('modos (Escrita, Mundo, Mesa)', () => {
     expect(fitModo('escrita', [...campanha, 'rpg'])).toBe('mundo')
     expect(fitModo('escrita', [])).toBe('escrita')
     expect(fitModo('mundo', [...campanha])).toBe('mundo')
-    // A História e o Início, sem a Escrita, ficam no modo de antes (a História abre sem trocar para a Escrita).
-    expect(modeOf('tramas', 'mesa', false)).toBe('mesa')
+    // Sem a Escrita, a História mora no Mundo (com a Linha do tempo dentro dela); o Início fica no modo de antes.
+    expect(modeOf('tramas', 'mesa', false)).toBe('mundo')
     expect(modeOf('tramas', 'mesa', true)).toBe('escrita')
+    expect(modeOf('inicio', 'mesa', false)).toBe('mesa')
     expect(modeOf('fichas', 'mesa', false)).toBe('mundo')
+    expect(modeViews('mundo', [...campanha])).toEqual(['fichas', 'relacoes', 'atlas', 'tramas'])
+    expect(markedView('timeline', 'mundo', undefined, false)).toBe('tramas')
+    expect(markedView('timeline', 'mundo', undefined, true)).toBe('timeline')
   })
   it('o guardado de outra versão não quebra; quem nunca escolheu começa pelo tipo do universo', () => {
     expect(cleanModo('mundo')).toBe('mundo')
