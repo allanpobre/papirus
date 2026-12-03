@@ -15883,6 +15883,31 @@ body[data-nova] .home-quick {
     margin-left: 0;
   }
 }
+/* No celular, a folha de rosto fica enxuta: o próximo passo ("Continuar escrevendo") cabe na primeira tela. */
+@media (max-width: 760px) {
+  body[data-nova] .home-today {
+    gap: 0.3rem;
+    padding: 0.35rem 0.25rem 0.1rem;
+  }
+  body[data-nova] .home-id {
+    gap: 0.3rem;
+  }
+  body[data-nova] .home-id h1 {
+    font-size: clamp(1.5rem, 7vw, 1.9rem);
+  }
+  body[data-nova] .home-id-text::after {
+    margin-top: 0.2rem;
+    font-size: 0.95rem;
+  }
+  body[data-nova] .home-desc {
+    -webkit-line-clamp: 1;
+  }
+}
+@media (max-width: 760px) and (max-height: 700px) {
+  body[data-nova] .home-desc {
+    display: none;
+  }
+}
 
 /* Onde você parou: a fita marcadora, pendurada no alto da página. */
 body[data-nova] .home-next {
