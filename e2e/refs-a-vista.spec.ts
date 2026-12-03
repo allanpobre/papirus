@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts'
-import { fichaModo, openPart, abaFicha } from './areas.ts'
+import { fichaModo, openPart, abaFicha, abrirRegua } from './areas.ts'
 
 // As referências ficam no alto da ficha: colar um link, uma frase ou um nome vira referência; tocar abre em grande.
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
@@ -38,6 +38,7 @@ test('a faixa de referências no alto da ficha: colar, abrir, marcar o que pegue
   await expect(page.getByRole('region', { name: 'Referências', exact: true })).toContainText('personalidade')
 
   // Como o leitor: a faixa some.
+  await abrirRegua(page)
   await page.getByText('Ver como o leitor').click()
   await expect(page.getByRole('region', { name: 'Referências desta ficha' })).toHaveCount(0)
 })

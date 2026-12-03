@@ -42,7 +42,7 @@ import { formatYear, KNOWLEDGE_LABEL, kindLabel, ROLE_LABEL, SEED_STATUS_LABEL }
 import type { Entity } from '../model/schema'
 import { byId, entityName, manuscriptOrder, patch, sceneTitle } from '../model/universe'
 import { useStoryPoint } from '../state/storyPoint'
-import { StoryPointBar } from '../ui/StoryPointBar'
+import { StoryPointBar, useRulerEye } from '../ui/StoryPointBar'
 import { useWorkspace } from '../state/workspace'
 import { CanonBadge, EditorialBadge, Field } from '../ui/bits'
 import { Picture } from '../images/Picture'
@@ -58,6 +58,8 @@ export function EntityReader({ entity: base, order, modeSwitch, onEdit }: { enti
   const scenes = manuscriptOrder(universe)
   const [point] = useStoryPoint(universe.id)
   const index = pointIndex(scenes, point.sceneId)
+  // A régua fica escondida atrás do olho do alto (menos coisa na página).
+  const ruler = useRulerEye()
   // A versão escolhida na barra de versões (vale só para esta ficha); sem escolha, a da régua da história.
   const [picked, setPicked] = useState<{ id: string; v: string } | null>(null)
   const versionId = picked?.id === base.id ? picked.v : null
@@ -597,6 +599,7 @@ export function EntityReader({ entity: base, order, modeSwitch, onEdit }: { enti
         </button>
         <span className="reader-head-space" />
           <>
+            {ruler.eye}
             {tools && (
               <button type="button" className="btn btn-sm ficha-edit-btn" aria-pressed={editHead} onClick={() => setEditHead(!editHead)}>
                 <Pencil size={15} aria-hidden="true" /> Editar
@@ -623,7 +626,7 @@ export function EntityReader({ entity: base, order, modeSwitch, onEdit }: { enti
       </header>
       {dominoOpen && <DominoDialog entity={e} onClose={() => setDominoOpen(false)} />}
       <TogetherHere entityId={e.id} />
-      <StoryPointBar />
+      {ruler.show && <StoryPointBar />}
       {tools && <VersionsBar entity={base} current={view ? versionId : null} onPick={(v) => setPicked(v ? { id: base.id, v } : null)} />}
       {view && <VersionBanner entity={base} view={view} onBack={() => setPicked(null)} />}
 

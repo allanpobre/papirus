@@ -62,9 +62,8 @@ export function TimeMachine() {
           </button>
         </div>
       </div>
-      {at === null ? (
-        <p className="muted small">Arraste a régua para ver o mundo num ano: quem vivia e com que idade, quem mandava, o que existia. As Fichas e os Mapas também mostram só o que existia nele.</p>
-      ) : (
+      {/* A explicação mora no (?) da tela (o passeio da Linha do tempo): aqui, só a régua. */}
+      {at === null ? null : (
         <div className="time-machine-out">
           <p className="time-machine-year-label">
             <strong>{fy(year!)}</strong>

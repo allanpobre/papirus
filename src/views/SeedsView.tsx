@@ -1,5 +1,5 @@
 import { HelpCircle, Plus, Sprout, Trash2, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { SEED_STATUS_LABEL } from '../model/labels'
 import { SEED_STATUSES, type Seed, type SeedStatus } from '../model/schema'
 import { byId, draftSeed, entityName, insert, manuscriptOrder, newId, patch, remove, inBook as storyInBook } from '../model/universe'
@@ -35,36 +35,10 @@ export default function SeedsView() {
     toast(`“${seed.title || 'Sem título'}” foi para ${SEED_STATUS_LABEL[status]}`, { action: { label: 'Desfazer', run: () => move(seed.id, before) } })
   }
 
-  // No celular as colunas rolam de lado, uma de cada vez; os botões do alto levam à coluna e dizem qual está à vista.
-  const boardRef = useRef<HTMLDivElement>(null)
+  // No celular, uma lista só: a do estado escolhido nos botões do alto (antes, colunas que rolavam de lado).
+  // No computador, as quatro colunas lado a lado.
   const [shown, setShown] = useState<SeedStatus>('aberta')
-  useEffect(() => {
-    const el = boardRef.current
-    if (!el) return
-    let frame = 0
-    const onScroll = () => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => {
-        const cols = [...el.querySelectorAll<HTMLElement>('.board-col')]
-        const left = el.getBoundingClientRect().left
-        let best = 0
-        cols.forEach((c, i) => {
-          if (Math.abs(c.getBoundingClientRect().left - left) < Math.abs(cols[best].getBoundingClientRect().left - left)) best = i
-        })
-        setShown(SEED_STATUSES[best] ?? 'aberta')
-      })
-    }
-    el.addEventListener('scroll', onScroll, { passive: true })
-    return () => {
-      cancelAnimationFrame(frame)
-      el.removeEventListener('scroll', onScroll)
-    }
-  })
-  const goTo = (status: SeedStatus) => {
-    const col = boardRef.current?.querySelector<HTMLElement>(`.seed-col-${status}`)
-    col?.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' })
-    setShown(status)
-  }
+  const goTo = (status: SeedStatus) => setShown(status)
 
   return (
     <div className="view seeds-view">
@@ -122,20 +96,20 @@ export default function SeedsView() {
         </Empty>
       ) : (
         <>
-        <div className="board-jump" role="group" aria-label="Ir para a coluna">
+        <div className="board-jump" role="group" aria-label="Estado das tramas">
           {SEED_STATUSES.map((status) => (
             <button key={status} type="button" className="chip" aria-pressed={shown === status} onClick={() => goTo(status)}>
               {SEED_STATUS_LABEL[status]} <span className="chip-count">{seeds.filter((s) => s.status === status).length}</span>
             </button>
           ))}
         </div>
-        <div className="board" ref={boardRef}>
+        <div className="board">
           {SEED_STATUSES.map((status) => {
             const col = seeds.filter((s) => s.status === status)
             return (
               <section
                 key={status}
-                className={`board-col seed-col-${status}`}
+                className={`board-col seed-col-${status}${shown === status ? ' is-shown' : ''}`}
                 aria-label={SEED_STATUS_LABEL[status]}
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={(e) => {
@@ -146,6 +120,7 @@ export default function SeedsView() {
                 <h2 className="board-title">
                   {SEED_STATUS_LABEL[status]} <span className="muted">{col.length}</span>
                 </h2>
+                {col.length === 0 && <p className="muted small board-empty">Nenhuma trama aqui.</p>}
                 {col.map((s) => (
                   <article
                     key={s.id}

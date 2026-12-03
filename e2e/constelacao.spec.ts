@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts'
-import { fichaModo, irPara } from './areas.ts'
+import { fichaModo, irPara, abrirRegua } from './areas.ts'
 
 /*
  * Nova cara: a árvore de poderes vira uma constelação. Estrelas acesas (o que a ficha tem), apagadas (o que
@@ -44,6 +44,7 @@ test('constelação: estrelas acendem pela régua e a carta mostra o poder', asy
   await expect(ceuKael.getByRole('button', { name: 'Água, acesa' })).toBeVisible()
   await expect(ceuKael.getByRole('button', { name: 'Fogo, apagada' })).toBeVisible()
   // Antes da cena, apagada.
+  await abrirRegua(page)
   await page.getByRole('combobox', { name: 'Até onde na história' }).selectOption({ index: 1 })
   await expect(ceuKael.getByRole('button', { name: 'Água, apagada' })).toBeVisible()
   await page.getByRole('combobox', { name: 'Até onde na história' }).selectOption({ index: 0 })

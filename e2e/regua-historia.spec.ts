@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts'
-import { openPart, openGraph, fichaModo, abaFicha } from './areas.ts'
+import { openPart, openGraph, fichaModo, abaFicha, abrirRegua } from './areas.ts'
 
 /*
  * A régua da história na ficha, no celular: até qual cena se olha, e "ver como o leitor".
@@ -17,6 +17,7 @@ test('a ficha muda com o ponto da história: o autor vê as marcas, o leitor só
   await page.goto('/app/?exemplo=ostria')
   await abrir(page, 'Homem Pálido')
   const ficha = page.getByRole('article', { name: /Ler a ficha Homem Pálido/ })
+  await abrirRegua(page)
   const regua = ficha.getByRole('group', { name: 'Ponto da história' })
   await expect(regua).toBeVisible()
 

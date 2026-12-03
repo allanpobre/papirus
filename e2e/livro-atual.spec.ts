@@ -45,7 +45,7 @@ test.describe('o livro escolhido no alto', () => {
     // Várias fichas de uma vez com o livro escolhido: elas ficam na lista (ainda não aparecem no texto).
     // No celular: o + abre "Nova ficha", e dali "Criar várias de uma vez".
     await page.getByRole('button', { name: 'Nova ficha' }).click()
-    await page.getByRole('button', { name: /Criar várias de uma vez/ }).click()
+    await page.getByRole('dialog', { name: 'Nova ficha' }).getByRole('button', { name: 'Várias fichas de uma vez' }).click()
     const bulk = page.getByRole('dialog', { name: 'Criar várias fichas' })
     await bulk.locator('textarea').fill('Zorba Um\nZorba Dois')
     await bulk.locator('.btn-primary').click()

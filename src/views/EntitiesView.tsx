@@ -8,7 +8,7 @@ import { GAME_KINDS } from '../rpg/worldBonuses'
 import { VersionsBar } from './VersionsView'
 import { SuggestedDates } from './SuggestedDates'
 import { NameIdeas } from './NameIdeas'
-import { ArrowLeft, BookMarked, BookOpen, Check, Copy, Dices, ImagePlus, ListPlus, Loader2, PenLine, Pencil, Plus, Stamp, Trash2, X, SlidersHorizontal } from 'lucide-react'
+import { ArrowLeft, BookMarked, BookOpen, Check, Copy, Dices, ImagePlus, LayoutGrid, ListPlus, Loader2, PenLine, Pencil, Plus, Stamp, Trash2, X, SlidersHorizontal } from 'lucide-react'
 import { Picture } from '../images/Picture'
 import { useImagePicker } from '../images/useImagePicker'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -67,7 +67,6 @@ import { AreaHead } from './AreaModes'
 import { findRanges } from '../editor/find'
 import { openBookReplace } from './write/replaceEvents'
 import { BulkCreateDialog, NewEntityDialog } from './EntityCreate'
-import { CreateToday } from './CreateToday'
 import { KindPortrait } from '../ui/KindPortrait'
 import { TreeDialog } from './TreeDialog'
 import { TablesDialog } from './TablesDialog'
@@ -127,9 +126,7 @@ export default function EntitiesView() {
   const phone = useMediaQuery('(max-width: 760px)')
   // Criar uma (no celular, numa janela que não sai da lista) ou várias de uma vez.
   const [creating, setCreating] = useState<null | 'uma' | 'varias'>(null)
-  // O tipo escolhido na grade "O que vamos criar hoje?" (vale para a próxima janela de criar).
-  const [tileKind, setTileKind] = useState<string | null>(null)
-  // A árvore aberta pela grade: '' = escolhendo a ficha do alto; null = fechada.
+  // A árvore aberta pelo "+": '' = escolhendo a ficha do alto; null = fechada.
   const [treeRoot, setTreeRoot] = useState<string | null>(null)
   const [tables, setTables] = useState(false)
   // Selecionar várias: pôr numa lista, etiqueta, tipo ou apagar de uma vez.
@@ -279,20 +276,6 @@ export default function EntitiesView() {
       <AreaHead current="fichas" tour="fichas" />
       <section className="split-list" aria-label="Lista de fichas">
         <SuggestedDates />
-        {!readOnly && !picked && (
-          <CreateToday
-            universe={universe}
-            onKind={(k) => {
-              setTileKind(k)
-              setCreating('uma')
-            }}
-            onGo={(v) => (v === 'arvore' ? setTreeRoot('') : v === 'tabela' ? setTables(true) : go(v))}
-            onMore={() => {
-              setTileKind(null)
-              setCreating('uma')
-            }}
-          />
-        )}
         {/* No celular, a lista vem primeiro: criar fica no botão redondo. */}
         {!phone && !readOnly && (
           <>
@@ -304,6 +287,9 @@ export default function EntitiesView() {
               <Select label="Tipo da nova ficha" value={newKind} onChange={setNewKind} options={kindOptions} />
               <button type="submit" className="btn btn-primary" aria-label="Criar ficha">
                 <Plus size={16} />
+              </button>
+              <button type="button" className="btn btn-ghost" aria-label="Mais jeitos de criar" title="Mais jeitos de criar: os tipos num toque, árvore, tabela, mapa e linha do tempo" onClick={() => setCreating('uma')}>
+                <LayoutGrid size={16} />
               </button>
               <button type="button" className="btn btn-ghost" aria-label="Criar várias de uma vez" title="Criar várias de uma vez (colar uma lista de nomes)" onClick={() => setCreating('varias')}>
                 <ListPlus size={16} />
@@ -529,15 +515,21 @@ export default function EntitiesView() {
           </>
         )}
         {phone && !readOnly && !picked && (
-          <button type="button" className="fab" aria-label="Nova ficha" onClick={() => (setTileKind(null), setCreating('uma'))}>
+          <button type="button" className="fab" aria-label="Nova ficha" onClick={() => setCreating('uma')}>
             <Plus size={22} />
           </button>
         )}
         {creating === 'uma' && (
           <NewEntityDialog
-            initialKind={tileKind ?? (kind !== 'todos' ? kind : newKind)}
-            onClose={() => (setCreating(null), setTileKind(null))}
+            initialKind={kind !== 'todos' ? kind : newKind}
+            onClose={() => setCreating(null)}
             onMany={() => setCreating('varias')}
+            onGo={(v) => {
+              setCreating(null)
+              if (v === 'arvore') setTreeRoot('')
+              else if (v === 'tabela') setTables(true)
+              else go(v)
+            }}
             onOpenExisting={(id) => {
               setCreating(null)
               go('fichas', id)

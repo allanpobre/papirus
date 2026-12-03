@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts'
-import { fichaModo, openPart, abaFicha } from './areas.ts'
+import { fichaModo, openPart, abaFicha, abrirRegua } from './areas.ts'
 
 // Uma fase do personagem antes de existir a cena: fica planejada, só para o autor, e depois se prende a uma cena.
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
@@ -29,6 +29,7 @@ test('fase planejada: sem cena ainda, aparece só para o autor e passa a valer q
   await expect(planejadas.getByRole('list', { name: /Como fica em Rei do porto/ })).toContainText('Kael I')
 
   // Como o leitor: nada da fase planejada.
+  await abrirRegua(page)
   await ficha.getByText('Ver como o leitor').click()
   await expect(ficha.locator('.phase-planned')).toHaveCount(0)
   await ficha.getByText('Ver como o leitor').click()

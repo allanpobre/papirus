@@ -9,9 +9,25 @@ import { Modal } from '../ui/Modal'
 import { NameIdeas } from './NameIdeas'
 import { SameNameHint } from './SameName'
 import { namesFromText, useKindOptions } from './kindOptions'
+import { AlsoCreate, QuickKinds, type CreateGo } from './CreateToday'
 
 /** No celular: criar uma ficha sem sair da lista ("Criar e fazer outra") ou abrir a nova. */
-export function NewEntityDialog({ initialKind, onClose, onOpen, onOpenExisting, onMany }: { initialKind: string; onClose: () => void; onOpen: (id: string) => void; onOpenExisting?: (id: string) => void; onMany: () => void }) {
+export function NewEntityDialog({
+  initialKind,
+  onClose,
+  onOpen,
+  onOpenExisting,
+  onMany,
+  onGo,
+}: {
+  initialKind: string
+  onClose: () => void
+  onOpen: (id: string) => void
+  onOpenExisting?: (id: string) => void
+  onMany: () => void
+  /** Com isto, a janela também mostra o que nasce pelo "+" sem ser ficha (árvore, tabela, mapa, linha do tempo). */
+  onGo?: (go: CreateGo) => void
+}) {
   const { update, toast, bookId, universe } = useWorkspace()
   // Com um livro escolhido, a ficha nasce dele (não aparece nos outros livros).
   const inBook = bookIdsOf(bookId)
@@ -59,14 +75,19 @@ export function NewEntityDialog({ initialKind, onClose, onOpen, onOpenExisting, 
           {(id) => <input id={id} className="input" autoFocus value={name} onChange={(e) => setName(e.target.value)} enterKeyHint="next" />}
         </Field>
         <SameNameHint entities={universe.entities} name={name} onOpen={onOpenExisting ?? onOpen} />
+        <QuickKinds universe={universe} kind={kind} onKind={setKind} />
         <Field label="Tipo" wide>
           {(id) => <Select id={id} value={kind} onChange={setKind} options={options} />}
         </Field>
       </form>
       <NameIdeas kind={kind} onPick={setName} />
-      <button type="button" className="link-btn small" onClick={onMany}>
-        Criar várias de uma vez (colar uma lista de nomes)
-      </button>
+      {onGo ? (
+        <AlsoCreate onGo={onGo} onMany={onMany} />
+      ) : (
+        <button type="button" className="link-btn small" onClick={onMany}>
+          Criar várias de uma vez (colar uma lista de nomes)
+        </button>
+      )}
     </Modal>
   )
 }

@@ -1,6 +1,6 @@
 import { devices } from '@playwright/test'
 import { expect, test, type Page } from './fixtures.ts'
-import { fichaModo, abrirFiltros, abaFicha, fecharCriador, irPara } from './areas.ts'
+import { fichaModo, abrirFiltros, abaFicha, fecharCriador, irPara, abrirCriar } from './areas.ts'
 
 const row = (page: Page, name: string) => page.locator('.entity-row').filter({ has: page.locator('.entity-row-name', { hasText: new RegExp(`^${name}$`) }) })
 
@@ -204,21 +204,19 @@ test('em Ler, campo vazio some; o que as ligações já dizem preenche o campo',
   await expect(peek.locator('dl.kv')).not.toContainText('Clima')
 })
 
-test('"O que vamos criar hoje?": um toque cria do tipo escolhido, e a grade pode ser fechada', async ({ page }) => {
+test('"O que vamos criar hoje?" mora no +: a lista vem primeiro, e um toque escolhe o tipo', async ({ page }) => {
   await mundo(page)
-  const grade = page.getByRole('region', { name: 'O que vamos criar hoje?' })
-  await expect(grade.getByRole('button', { name: 'Nova ficha: Facção' })).toBeVisible()
-  await grade.getByRole('button', { name: 'Nova ficha: Facção' }).click()
-  const janela = page.getByRole('dialog', { name: 'Nova ficha' })
+  // A lista de fichas vem primeiro: a grade não fica mais no alto.
+  await expect(page.getByRole('radiogroup', { name: 'O que vamos criar hoje?' })).toHaveCount(0)
+  const janela = await abrirCriar(page)
+  const grade = janela.getByRole('radiogroup', { name: 'O que vamos criar hoje?' })
+  await grade.getByRole('radio', { name: /^Facção/ }).click()
+  await expect(grade.getByRole('radio', { name: /^Facção/ })).toHaveAttribute('aria-checked', 'true')
   await expect(janela.getByLabel('Tipo', { exact: true })).toHaveValue('faccao')
   await janela.getByRole('textbox', { name: 'Nome' }).fill('Ordem do Corvo Nova')
   await janela.getByRole('button', { name: 'Criar e abrir' }).click()
-  await expect(page.getByText('Facção').first()).toBeVisible()
-  await page.goto('/app/?exemplo=ostria')
-  await irPara(page, 'Mundo', { exact: true })
-  await grade.getByRole('button', { name: 'O que vamos criar hoje?' }).click()
-  await expect(grade.getByRole('button', { name: 'Nova ficha: Facção' })).toHaveCount(0)
-  await page.reload()
-  await irPara(page, 'Mundo', { exact: true })
-  await expect(grade.getByRole('button', { name: 'Nova ficha: Facção' })).toHaveCount(0)
+  // A ficha nasce e abre, do tipo escolhido.
+  await expect(janela).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Ordem do Corvo Nova' }).or(page.getByRole('textbox', { name: 'Nome', exact: true })).first()).toBeVisible()
+  await expect(page.locator('.entity-row', { hasText: 'Ordem do Corvo Nova' }).first()).toBeAttached()
 })

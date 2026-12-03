@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { fichaModo, openPart, abaFicha } from './areas.ts'
+import { fichaModo, openPart, abaFicha, abrirRegua } from './areas.ts'
 
 /*
  * As fases: o personagem muda ao longo da história. No celular, o autor cria uma fase (a partir de uma cena,
@@ -7,6 +7,7 @@ import { fichaModo, openPart, abaFicha } from './areas.ts'
  */
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 const ate = async (page: Page, cena: string | null) => {
+  await abrirRegua(page)
   const sel = page.getByRole('group', { name: 'Ponto da história' }).getByRole('combobox', { name: 'Até onde na história' })
   await sel.selectOption(cena ? (await sel.locator('option', { hasText: cena }).getAttribute('value'))! : '')
 }
@@ -50,6 +51,7 @@ test('uma fase muda nome e campos a partir de uma cena, e dá para comparar', as
   await expect(ficha.locator('.phase-now')).toHaveCount(0)
   await expect(linha.locator('.phase-line li.is-current')).toContainText('O começo')
   // Como o leitor, antes da fase: ela nem aparece.
+  await abrirRegua(page)
   await page.getByRole('group', { name: 'Ponto da história' }).getByText('Ver como o leitor').click()
   await expect(ficha.getByRole('region', { name: 'Ao longo da história' })).toHaveCount(0)
   await expect(ficha).not.toContainText('O Fugitivo')

@@ -1,77 +1,82 @@
-import { Castle, CalendarRange, ChevronDown, Dices, GitBranch, Gem, Map as MapIcon, MapPin, PawPrint, Plus, User, Users } from 'lucide-react'
+import { Castle, CalendarRange, Dices, GitBranch, Gem, ListPlus, Map as MapIcon, MapPin, PawPrint, User, Users } from 'lucide-react'
 import type { ComponentType } from 'react'
-import { useState } from 'react'
-import { recall, remember } from '../state/prefs'
-import { useMediaQuery } from '../ui/useMediaQuery'
 import { kindPlural } from '../model/labels'
 import type { Universe } from '../model/schema'
 
-type Tile = { key: string; label: string; icon: ComponentType<{ size?: number; 'aria-hidden'?: boolean }>; kind?: string; go?: 'atlas' | 'timeline' | 'arvore' | 'tabela'; count: (u: Universe) => number | null }
+type Icon = ComponentType<{ size?: number; 'aria-hidden'?: boolean }>
+export type CreateGo = 'atlas' | 'timeline' | 'arvore' | 'tabela'
 
-const ofKind = (k: string) => (u: Universe) => u.entities.filter((e) => e.kind === k).length
+const KINDS: { kind: string; label: string; icon: Icon }[] = [
+  { kind: 'personagem', label: 'Personagem', icon: User },
+  { kind: 'faccao', label: 'Facção', icon: Users },
+  { kind: 'reino', label: 'Reino', icon: Castle },
+  { kind: 'artefato', label: 'Item', icon: Gem },
+  { kind: 'lugar', label: 'Lugar', icon: MapPin },
+  { kind: 'especie', label: 'Espécie', icon: PawPrint },
+]
 
-const TILES: Tile[] = [
-  { key: 'personagem', label: 'Personagem', icon: User, kind: 'personagem', count: ofKind('personagem') },
-  { key: 'faccao', label: 'Facção', icon: Users, kind: 'faccao', count: ofKind('faccao') },
-  { key: 'reino', label: 'Reino', icon: Castle, kind: 'reino', count: ofKind('reino') },
-  { key: 'artefato', label: 'Item', icon: Gem, kind: 'artefato', count: ofKind('artefato') },
-  { key: 'lugar', label: 'Lugar', icon: MapPin, kind: 'lugar', count: ofKind('lugar') },
-  { key: 'especie', label: 'Espécie', icon: PawPrint, kind: 'especie', count: ofKind('especie') },
-  { key: 'arvore', label: 'Árvore', icon: GitBranch, go: 'arvore', count: () => null },
-  { key: 'tabela', label: 'Tabela', icon: Dices, go: 'tabela', count: (u) => u.tables.length },
-  { key: 'mapa', label: 'Mapa', icon: MapIcon, go: 'atlas', count: (u) => u.maps.length },
-  { key: 'tempo', label: 'Linha do tempo', icon: CalendarRange, go: 'timeline', count: (u) => u.events.length },
+const OTHERS: { go: CreateGo; label: string; icon: Icon }[] = [
+  { go: 'arvore', label: 'Árvore', icon: GitBranch },
+  { go: 'tabela', label: 'Tabela', icon: Dices },
+  { go: 'atlas', label: 'Mapa', icon: MapIcon },
+  { go: 'timeline', label: 'Linha do tempo', icon: CalendarRange },
 ]
 
 /**
- * "O que vamos criar hoje?": os tipos mais usados num toque, no alto das Fichas. Cada um mostra quantos já existem
- * e, se faltar resumo, avisa. Pode ser fechado; fica fechado neste aparelho.
+ * "O que vamos criar hoje?", dentro da janela do "+" (Nova ficha): os tipos mais usados num toque, cada um com
+ * quantos já existem. Antes ficava no alto das Fichas, empurrando a lista para baixo. Escolher aqui troca o
+ * "Tipo" da janela (os outros tipos continuam na lista "Tipo").
  */
-export function CreateToday({ universe, onKind, onGo, onMore }: { universe: Universe; onKind: (kind: string) => void; onGo: (view: 'atlas' | 'timeline' | 'arvore' | 'tabela') => void; onMore: () => void }) {
-  // No celular a lista vem primeiro: a grade começa fechada (um toque abre); no computador, aberta.
-  const phone = useMediaQuery('(max-width: 760px)')
-  const saved = recall('criar-hoje')
-  const [chosen, setChosen] = useState<boolean | null>(saved === 'aberto' ? true : saved === 'fechado' ? false : null)
-  const open = chosen ?? !phone
-  const toggle = () => {
-    setChosen(!open)
-    remember('criar-hoje', open ? 'fechado' : 'aberto')
-  }
+export function QuickKinds({ universe, kind, onKind }: { universe: Universe; kind: string; onKind: (kind: string) => void }) {
   return (
-    <section className="create-today" aria-label="O que vamos criar hoje?">
-      <button type="button" className="create-today-head" aria-expanded={open} onClick={toggle}>
-        <span>O que vamos criar hoje?</span>
-        <ChevronDown size={16} aria-hidden="true" className={open ? 'is-open' : ''} />
-      </button>
-      {open && (
-        <div className="create-today-grid">
-          {TILES.map((t) => {
-            const n = t.count(universe)
-            const bare = t.kind ? universe.entities.filter((e) => e.kind === t.kind && !e.summary.trim()).length : 0
-            const Icon = t.icon
-            return (
-              <button
-                key={t.key}
-                type="button"
-                className="create-tile"
-                style={t.kind ? ({ '--k': `var(--kind-${t.kind})` } as React.CSSProperties) : undefined}
-                aria-label={t.kind ? `Nova ficha: ${t.label}` : t.label}
-                title={t.kind ? `Criar: ${kindPlural(t.kind).toLowerCase()} (${n} já no mundo)` : undefined}
-                onClick={() => (t.kind ? onKind(t.kind) : onGo(t.go!))}
-              >
-                <Icon size={22} aria-hidden />
-                <b>{t.label}</b>
-                <small>{t.key === 'arvore' ? 'tipos, ordens, cidades…' : t.key === 'tabela' ? (n ? `${n} para rolar` : 'rumores, nomes…') : n ? `${n}${bare ? ` · ${bare} sem resumo` : ''}` : 'nenhum ainda'}</small>
-              </button>
-            )
-          })}
-          <button type="button" className="create-tile is-more" aria-label="Mais tipos de ficha" onClick={onMore}>
-            <Plus size={22} aria-hidden />
-            <b>Mais</b>
-            <small>Cultura, magia, lenda…</small>
-          </button>
-        </div>
-      )}
-    </section>
+    <div className="create-today" role="radiogroup" aria-label="O que vamos criar hoje?">
+      <span className="create-today-title" aria-hidden="true">
+        O que vamos criar hoje?
+      </span>
+      <div className="create-today-grid">
+        {KINDS.map((t) => {
+          const n = universe.entities.filter((e) => e.kind === t.kind).length
+          const Icon = t.icon
+          return (
+            <button
+              key={t.kind}
+              type="button"
+              role="radio"
+              aria-checked={kind === t.kind}
+              className="create-tile"
+              style={{ '--k': `var(--kind-${t.kind})` } as React.CSSProperties}
+              title={`${kindPlural(t.kind)}: ${n} já no mundo`}
+              onClick={() => onKind(t.kind)}
+            >
+              <Icon size={18} aria-hidden />
+              <b>{t.label}</b>
+              <small>{n || 'nenhum'}</small>
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+/** O que também nasce pelo "+", mas não é uma ficha: árvore, tabela, mapa, linha do tempo, e várias fichas de uma vez. */
+export function AlsoCreate({ onGo, onMany }: { onGo: (go: CreateGo) => void; onMany: () => void }) {
+  return (
+    <div className="create-also" role="group" aria-label="Também dá para criar">
+      <span className="create-also-title">Também dá para criar</span>
+      <div className="create-also-row">
+        {OTHERS.map((t) => {
+          const Icon = t.icon
+          return (
+            <button key={t.go} type="button" className="chip" onClick={() => onGo(t.go)}>
+              <Icon size={14} aria-hidden /> {t.label}
+            </button>
+          )
+        })}
+        <button type="button" className="chip" onClick={onMany}>
+          <ListPlus size={14} aria-hidden /> Várias fichas de uma vez
+        </button>
+      </div>
+    </div>
   )
 }

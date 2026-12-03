@@ -13,6 +13,17 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-11a',
+    when: '11 de dezembro',
+    title: 'Faxina: menos coisa na tela',
+    items: [
+      'Fichas: a lista vem primeiro. A grade “O que vamos criar hoje?” agora mora no “+” (no computador, no botão de grade ao lado de “Nova ficha…”), junto com árvore, tabela, mapa, linha do tempo e várias fichas de uma vez.',
+      'A régua da história (até qual cena, e “Ver como o leitor”) fica atrás de um olho no alto da ficha e do mural das Ligações. Aberta uma vez, fica aberta; ligada, o olho fica marcado.',
+      'Pistas e mistérios no celular: uma lista só, do estado escolhido no alto (aberta, parcial, resolvida, abandonada), em vez de colunas que rolavam de lado.',
+      'A Máquina do tempo perdeu o parágrafo de explicação: ele mora no (?) da Linha do tempo.',
+    ],
+  },
+  {
     id: '2026-12-10a',
     when: '10 de dezembro',
     title: 'Cara de livro',

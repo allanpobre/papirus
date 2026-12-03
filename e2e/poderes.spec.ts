@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts'
-import { fichaModo, openPart } from './areas.ts'
+import { fichaModo, openPart, abrirRegua } from './areas.ts'
 
 /*
  * Poderes e magia, no celular: um sistema montado a partir de um modelo, o personagem aprende um poder numa
@@ -46,6 +46,7 @@ test('poderes: árvore pelo modelo, aprende numa cena, acende pela régua e avis
   await expect(poderes.getByRole('list', { name: 'O que não fecha nos poderes' })).toContainText('antes de “Primeiro grau”')
 
   // Antes da cena, ainda não tem.
+  await abrirRegua(page)
   const regua = page.getByRole('combobox', { name: 'Até onde na história' })
   await regua.selectOption({ index: 1 })
   await expect(poderes.getByRole('button', { name: 'Segundo grau, apagada' })).toBeVisible()
