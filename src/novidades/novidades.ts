@@ -23,6 +23,16 @@ export const NOVIDADES: Novidade[] = [
     ],
   },
   {
+    id: '2026-12-12a',
+    when: '12 de dezembro',
+    title: 'Campanha mais simples, e Seus universos à vista',
+    items: [
+      'Numa campanha, os modos agora são só Mundo e Mesa: a Escrita sai do alto, já que a campanha não tem Escrever nem Publicar. A História (com a Linha do tempo dentro) passa para o Mundo. Mostrar o Escrever em Ajustes › Menu e ajuda traz a Escrita de volta.',
+      'No celular, o botão da estante, no canto do alto, leva direto a “Seus universos” (a tela inicial). Antes era preciso abrir o Menu e rolar.',
+      'Na barra da Mesa, “Personagens” agora aparece inteiro.',
+    ],
+  },
+  {
     id: '2026-12-11a',
     when: '11 de dezembro',
     title: 'Faxina: menos coisa na tela',
