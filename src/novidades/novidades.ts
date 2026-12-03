@@ -13,6 +13,17 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-10a',
+    when: '10 de dezembro',
+    title: 'Cara de livro',
+    items: [
+      'O Início virou uma folha de rosto: o nome do universo no centro, com um florão embaixo.',
+      '“Onde você parou” ganhou uma fita marcadora, como a de um livro.',
+      'As fichas viraram retratos emoldurados, em arco, três por linha no celular. O “+” das fichas virou um lacre de cera, e os botões principais ganharam uma moldura fina.',
+      'Nada mudou de lugar: é só a aparência.',
+    ],
+  },
+  {
     id: '2026-12-09a',
     when: '9 de dezembro',
     title: 'Modos: Escrita, Mundo e Mesa',
