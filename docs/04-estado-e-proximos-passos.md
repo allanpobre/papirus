@@ -8,6 +8,10 @@ A navegação é uma só. A barra de baixo no celular é fixa (**Escrever, Mundo
 
 Também desde então: **atalhos de teclado** (`?` mostra todos; Alt+1…9 áreas; `[` `]` partes; J/K lista; E ler/editar), **tamanho da letra do app** (Ajustes › Aparência), nada só por cor, opção de **abas embaixo no celular**, **coleções de livros** (“Tales of Papilio” com “Tales of Malkai” dentro; cada livro numa coleção só; escolher “Todos de…” filtra as telas) e, na Mesa, o **Codex dentro do modo sessão**.
 
+**Cores (03/12/2026): Vinho e ouro** é o padrão (`tokens.css`, fim do arquivo): no claro, papel creme e a **moldura** (menu, barra de baixo, faixa do livro, aviso do exemplo) em vinho, com o item aberto em amarelo (`shell.css`, fim: a moldura troca as variáveis por dentro); no escuro, tudo vinho. Tipos de ficha e áreas em **tinta antiga**. Três temas em Ajustes › Aparência (`prefs.accent`): `vinho` (sem `data-accent`), `floresta` (a cara verde de antes, intacta) e `noite`. As nove cores antigas são convertidas ao ler (`cleanAccent`). Backup do app de antes no ramo `backup/antes-do-vinho`. Contraste conferido em `src/styles/tokens.test.ts`.
+
+**Próximos pacotes da cara nova (combinados com o dono, um de cada vez):** 2) **modos** Escrita / Mundo / Mesa, com a barra de baixo mostrando as partes do modo e o alto enxuto (modo + livro numa linha), o "O que vamos criar hoje?" saindo do alto para o botão redondo; 3) **cara de livro** (Início como folha de rosto, fichas como retratos emoldurados três por linha, fita marcadora, botões com moldura, o "+" como lacre de cera); 4) **faxina tela por tela** (formulários atrás do botão de criar, conteúdo primeiro, a barra "Ver como o leitor" vira um olho no alto, explicações no (?), Pistas em lista no celular, mapa grande com os lugares numa gaveta, no máximo ~12 coisas para tocar por tela).
+
 ## Onde o app está
 
 | Parte | Estado |

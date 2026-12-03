@@ -269,13 +269,15 @@ test('a barra da seleção some quando a janela do fato abre, e dá para marcar 
   await expect(dialog.getByRole('combobox', { name: 'É verdade no mundo?' })).toHaveValue('falso')
 })
 
-test('ajustes por categoria: busca, cor de destaque e tema rápido', async ({ page }) => {
+test('ajustes por categoria: busca, cores do app e tema rápido', async ({ page }) => {
   await openSample(page)
   await nav(page, 'Ajustes e dados').click()
-  // A cor de destaque fica em Este aparelho › Aparência.
+  // As cores do app ficam em Este aparelho › Aparência: o Vinho e ouro é o padrão (sem atributo); a Floresta é a cara de antes.
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: 'Aparência' }).click()
-  await page.getByRole('radio', { name: 'Azul' }).click()
-  await expect(page.locator('html')).toHaveAttribute('data-accent', 'azul')
+  await expect(page.locator('html')).not.toHaveAttribute('data-accent', /./)
+  await expect(page.getByRole('radio', { name: /^Vinho e ouro/ })).toHaveAttribute('aria-checked', 'true')
+  await page.getByRole('radio', { name: /^Floresta/ }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-accent', 'floresta')
   // A busca leva à categoria certa.
   await page.getByRole('searchbox', { name: 'Procurar nos ajustes' }).fill('backup')
   await expect(page.getByRole('heading', { name: 'Seus dados' })).toBeVisible()
@@ -288,7 +290,7 @@ test('ajustes por categoria: busca, cor de destaque e tema rápido', async ({ pa
   await toggle.click()
   await expect(page.locator('html')).not.toHaveAttribute('data-theme', before ?? 'nenhum')
   await page.reload()
-  await expect(page.locator('html')).toHaveAttribute('data-accent', 'azul')
+  await expect(page.locator('html')).toHaveAttribute('data-accent', 'floresta')
 })
 
 test('relação indireta e com tempo: "envenenou, a mando de", só num período, no grafo', async ({ page }) => {

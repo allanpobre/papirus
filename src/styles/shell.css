@@ -2929,3 +2929,55 @@ body:has(.rail-phone) .live-return {
 .stage {
   box-shadow: inset 0 3px 0 var(--area-now);
 }
+
+/* ---------------------------------------------------------------- Vinho e ouro: a moldura (03/12/2026)
+ * No tema padrão, as barras do app (o menu do lado, a barra de baixo, a faixa do livro e o aviso do
+ * exemplo) ficam vinho, com o item aberto em amarelo. Em vez de pintar peça por peça, a moldura troca
+ * as variáveis por dentro: tudo o que mora nela (botões, busca, selos) se acerta sozinho.
+ * Um clima do mundo (fantasia, ficção, terror) tem a cara dele: ali a moldura não entra.
+ * Para desfazer: apagar este bloco (ou escolher outro tema em Ajustes › Aparência). */
+:root:not([data-accent]) body:is(:not([data-clima]), [data-clima='caderno']) :is(.rail, .book-band, .sample-banner) {
+  --bg: var(--frame);
+  --surface: var(--frame);
+  --surface-2: var(--frame);
+  --surface-3: var(--frame-3);
+  --paper: var(--frame-2);
+  --ink: var(--frame-ink);
+  --ink-2: var(--frame-ink);
+  --muted: var(--frame-muted);
+  --line: var(--frame-line);
+  --line-strong: var(--frame-muted);
+  --accent: var(--frame-hi);
+  --accent-hover: #f7d27a;
+  --accent-ink: var(--frame-hi-ink);
+  --accent-soft: var(--frame-3);
+  --accent-faint: var(--frame-2);
+  --ochre: var(--frame-hi);
+  --ochre-soft: var(--frame-3);
+  /* Ícones das áreas na cor do texto: a moldura não é arco-íris. */
+  --area-inicio: var(--frame-ink);
+  --area-escrever: var(--frame-ink);
+  --area-livro: var(--frame-ink);
+  --area-fichas: var(--frame-ink);
+  --area-tramas: var(--frame-ink);
+  --area-rpg: var(--frame-ink);
+  --area-inbox: var(--frame-ink);
+  --area-archivist: var(--frame-ink);
+  --area-oficina: var(--frame-ink);
+  --area-config: var(--frame-muted);
+  color: var(--frame-ink);
+  background: var(--frame);
+  border-color: var(--frame-line);
+}
+:root:not([data-accent]) body:is(:not([data-clima]), [data-clima='caderno']) .book-band {
+  backdrop-filter: none;
+}
+/* O item aberto: amarelo, com o texto e o ícone em vinho. */
+:root:not([data-accent]) body:is(:not([data-clima]), [data-clima='caderno']) .rail .rail-item[aria-current='page'] {
+  background: var(--frame-hi);
+  color: var(--frame-hi-ink);
+  box-shadow: none;
+}
+:root:not([data-accent]) body:is(:not([data-clima]), [data-clima='caderno']) .rail .rail-item[aria-current='page'] svg {
+  color: var(--frame-hi-ink);
+}

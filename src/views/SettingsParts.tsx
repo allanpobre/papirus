@@ -9,30 +9,27 @@ import { kindLabel } from '../model/labels'
 import { DEFAULT_LIST_TEMPLATES } from '../model/lists'
 import { removeTemplate, renameTemplate, templatesOf } from '../model/entityTemplates'
 
-const ACCENTS: { id: Accent; label: string }[] = [
-  { id: 'viridiana', label: 'Viridiana' },
-  { id: 'azul', label: 'Azul' },
-  { id: 'vinho', label: 'Vinho' },
-  { id: 'violeta', label: 'Violeta' },
-  { id: 'ocre', label: 'Ocre' },
-  { id: 'grafite', label: 'Grafite' },
-  { id: 'rosa', label: 'Rosa' },
-  { id: 'turquesa', label: 'Turquesa' },
-  { id: 'terracota', label: 'Terracota' },
+const ACCENTS: { id: Accent; label: string; hint: string }[] = [
+  { id: 'vinho', label: 'Vinho e ouro', hint: 'O padrão do Papirus' },
+  { id: 'floresta', label: 'Floresta (o de antes)', hint: 'O verde de antes' },
+  { id: 'noite', label: 'Noite', hint: 'Azul-tinta e ouro' },
 ]
 
-/** Cor de destaque: botões, links, item ativo do menu. */
+/** As cores do app (o tema): vale para os botões, as barras e o fundo, no claro e no escuro. */
 export function AccentPicker({ value, onChange }: { value: Accent; onChange: (v: Accent) => void }) {
   return (
     <fieldset className="accent-picker">
-      <legend className="field-label">Cor de destaque</legend>
-      <div className="accent-options" role="radiogroup" aria-label="Cor de destaque">
+      <legend className="field-label">Cores do app</legend>
+      <div className="accent-options" role="radiogroup" aria-label="Cores do app">
         {ACCENTS.map((a) => (
           <button key={a.id} type="button" role="radio" aria-checked={value === a.id} className={`accent-option accent-${a.id}`} onClick={() => onChange(a.id)}>
             <span className="accent-swatch" aria-hidden="true">
               {value === a.id && <Check size={14} />}
             </span>
-            {a.label}
+            <span className="accent-text">
+              {a.label}
+              <small>{a.hint}</small>
+            </span>
           </button>
         ))}
       </div>

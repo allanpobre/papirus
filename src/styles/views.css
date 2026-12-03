@@ -4456,16 +4456,13 @@ code {
   color: #fff;
 }
 
-/* As amostras mostram cada cor como é no tema claro, para comparar. */
-.accent-viridiana .accent-swatch { background: #1d6b58; }
-.accent-azul .accent-swatch { background: #2459a6; }
-.accent-vinho .accent-swatch { background: #9b2c4f; }
-.accent-violeta .accent-swatch { background: #5f4596; }
-.accent-ocre .accent-swatch { background: #7d520c; }
-.accent-grafite .accent-swatch { background: #2f3a36; }
-.accent-rosa .accent-swatch { background: #b0306a; }
-.accent-turquesa .accent-swatch { background: #0f6f7a; }
-.accent-terracota .accent-swatch { background: #a4462a; }
+/* Cada amostra mostra as duas cores do tema (a de fundo e a de destaque), metade e metade. */
+.accent-vinho .accent-swatch { background: linear-gradient(135deg, #6b1630 50%, #f2c14e 50%); }
+.accent-floresta .accent-swatch { background: linear-gradient(135deg, #1d6b58 50%, #e9ece7 50%); }
+.accent-noite .accent-swatch { background: linear-gradient(135deg, #1f3a68 50%, #f2c14e 50%); }
+.accent-swatch svg { filter: drop-shadow(0 0 1.5px rgb(0 0 0 / 80%)); }
+.accent-text { display: grid; text-align: left; line-height: 1.2; }
+.accent-text small { color: var(--muted); font-size: 0.76rem; }
 
 @media (max-width: 860px) {
   .settings-layout {

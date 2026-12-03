@@ -71,12 +71,12 @@ test('wiki do mundo: personalizar título e o que entra', async ({ page }) => {
   await expect(page.getByRole('textbox', { name: 'Título' })).toHaveValue('')
 })
 
-test('aparência: cor rosa, fonte de máquina e modo máquina de escrever', async ({ page }) => {
+test('aparência: tema Noite, fonte de máquina e modo máquina de escrever', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
   await nav(page, 'Ajustes e dados').click()
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: 'Aparência' }).click()
-  await page.getByRole('radio', { name: 'Rosa' }).click()
-  await expect(page.locator('html')).toHaveAttribute('data-accent', 'rosa')
+  await page.getByRole('radio', { name: /^Noite/ }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-accent', 'noite')
   await page.getByRole('combobox', { name: 'Fonte do texto' }).selectOption('maquina')
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: 'Escrita' }).click()
   await page.getByText('Modo máquina de escrever: a linha em que você escreve fica no meio da tela').click()
