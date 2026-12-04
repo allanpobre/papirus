@@ -123,9 +123,9 @@ export function CopiesCard() {
           question={`Apagar ${same === 1 ? 'a cópia igual' : `as ${same} cópias iguais`} à original? Vão para a Lixeira.`}
           confirmLabel="Apagar"
           onConfirm={() => {
-            const { universe: next, count } = dropIdenticalCopies(universe)
-            update(() => next)
-            toast(`${count === 1 ? 'Uma cópia foi' : `${count} cópias foram`} para a Lixeira.`)
+            // Sobre o universo mais novo (não o desta tela): uma mudança que chegou nesse meio-tempo não se perde.
+            update((u) => dropIdenticalCopies(u).universe)
+            toast(`${same === 1 ? 'Uma cópia foi' : `${same} cópias foram`} para a Lixeira.`)
           }}
         >
           Apagar {same === 1 ? 'a cópia igual' : `as ${same} cópias iguais`} à original
