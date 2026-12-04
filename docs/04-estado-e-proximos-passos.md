@@ -1,6 +1,6 @@
 # Estado e próximos passos
 
-Retrato do Papirus na versão 1.6.0 (atualizado em 2 de dezembro de 2026). Serve para retomar o trabalho depois de uma pausa, sozinho ou com qualquer assistente. As regras do dia a dia estão no [CLAUDE.md](../CLAUDE.md).
+Retrato do Papirus na versão 1.6.0 (atualizado em 4 de dezembro de 2026). Serve para retomar o trabalho depois de uma pausa, sozinho ou com qualquer assistente. As regras do dia a dia estão no [CLAUDE.md](../CLAUDE.md).
 
 ## A Nova cara (desde 30/11/2026, para todos)
 
@@ -14,7 +14,24 @@ Também desde então: **atalhos de teclado** (`?` mostra todos; Alt+1…9 áreas
 
 **Cara de livro (dez/2026):** só CSS, num bloco no fim de `styles/views.css` ("Cara de livro"): o Início como folha de rosto (centro, florão ❦, a capa gerada some e a de verdade fica emoldurada), a fita marcadora em "onde você parou" (`.home-next::before`), as fichas em cartas como retratos em arco (três por linha no celular, sem o resumo), o "+" das fichas como lacre de cera e os botões principais com um fio por dentro. Desfazer: apagar o bloco. Não testado num celular de verdade nem nos temas Floresta e Noite (só no Vinho e ouro, claro e escuro).
 
-**Faxina (dez/2026), primeira passada:** Fichas sem a grade no alto (`QuickKinds` e `AlsoCreate` em `views/CreateToday.tsx`, dentro da `NewEntityDialog`; no computador, o botão "Mais jeitos de criar"; nos testes, `abrirCriar(page)`); a régua da história atrás do olho (`useRulerEye` em `ui/StoryPointBar.tsx`, na ficha e no mural; guardado em `regua`; nos testes, `abrirRegua(page)`); Pistas no celular como lista do estado escolhido (grupo "Estado das tramas"); a Máquina do tempo sem o parágrafo. **Ficou na fila:** o mapa grande no celular com os lugares numa gaveta (mexe no zoom e na pinça), os formulários de criar da História e da Linha do tempo atrás de um "+", e contar os toques de cada tela (meta: uns 12).
+**Faxina (dez/2026), primeira passada:** Fichas sem a grade no alto (`QuickKinds` e `AlsoCreate` em `views/CreateToday.tsx`, dentro da `NewEntityDialog`; no computador, o botão "Mais jeitos de criar"; nos testes, `abrirCriar(page)`); a régua da história atrás do olho (`useRulerEye` em `ui/StoryPointBar.tsx`, na ficha e no mural; guardado em `regua`; nos testes, `abrirRegua(page)`); Pistas no celular como lista do estado escolhido (grupo "Estado das tramas"); a Máquina do tempo sem o parágrafo. **Segunda passada (dez/2026), feita:** "Nova trama" e "Novo evento" atrás de um "+" no celular (a lista vem primeiro; `SeedsView.tsx`, `TimelineView.tsx`); o Menu do celular sem a frase nos itens que já estão na barra de baixo (`WorkspaceShell.tsx`, `TOOL_HINTS`); e o **mapa grande no celular**: em Mapas, "Ampliar" abre a tela cheia já aproximada, "Lugares (N)" abre a gaveta com os nomes (tocar leva o mapa até o lugar) e "Reduzir" volta (`AtlasView.tsx`: `toggleBig`, `focusPin`; `.atlas.is-big` e `.places-sheet` no fim de `views.css`). O padrão continua o mapa inteiro com a lista de baixo.
+
+**Quantas coisas dá para tocar por tela (celular de 390 x 844, sem rolar; meta: até uns 12 controles).** Medido com `node scripts/contar-toques.mjs` (servidor de pé; `--detalhes` lista os nomes) no exemplo de Oz. A **moldura** (alto com os modos e o livro, faixa do exemplo, barra de baixo) são 13 em toda tela e não entram. **Conteúdo** são cartas, marcadores e itens de lista (conta aparte, regra aproximada).
+
+| Tela | Controles | Conteúdo |
+| --- | ---: | ---: |
+| Início | 5 | 6 |
+| Escrever | 10 | 4 |
+| Publicar | 8 | 0 |
+| Fichas | 7 | 6 |
+| Ligações | 18 (6 são os itens do mural) | 0 |
+| Mapas | 11 | 21 |
+| Linha do tempo | 16 (3 são as faixas) | 2 |
+| Pistas e mistérios | 13 | 2 |
+| Quem sabe o quê | 12 | 5 |
+| Mesa | 7 | 4 |
+
+Lendo com cuidado, **só Linha do tempo, Pistas e Ligações ficam um ou dois acima da meta**, e nenhuma passa de 13 controles de verdade. Os repetidos em toda tela são "Buscar em tudo" e "Como usar" (2 por tela), e as três telas da História repetem as 3 partes no alto. **Não mexi em nada por causa da contagem** (a meta está quase cumprida e tirar busca ou ajuda seria decisão de produto). Candidatos, se quiser baixar mais: juntar "Buscar em tudo" e "Como usar" num só botão "⋯" no alto da tela; na Linha do tempo, esconder "Ano antes / Ir para o ano / Ano depois" atrás de "Filtros"; em Pistas, juntar os quatro estados (Aberta, Parcial, Resolvida, Abandonada) num seletor só. Rodar o script de novo depois de mexer numa tela.
 
 **Próximos pacotes da cara nova (combinados com o dono, um de cada vez):** o "O que vamos criar hoje?" saindo do alto das Fichas para o botão redondo ficou para a faxina; 3) **cara de livro** (Início como folha de rosto, fichas como retratos emoldurados três por linha, fita marcadora, botões com moldura, o "+" como lacre de cera); 4) **faxina tela por tela** (formulários atrás do botão de criar, conteúdo primeiro, a barra "Ver como o leitor" vira um olho no alto, explicações no (?), Pistas em lista no celular, mapa grande com os lugares numa gaveta, no máximo ~12 coisas para tocar por tela).
 
