@@ -13,6 +13,14 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-17a',
+    when: '17 de dezembro',
+    title: 'Mudança pequena também fica guardada',
+    items: [
+      'Se o app fecha logo depois de mudar só o nome do universo ou um ajuste, essa mudança agora também é recuperada na próxima vez que você abrir.',
+    ],
+  },
+  {
     id: '2026-12-16a',
     when: '16 de dezembro',
     title: 'Mapa grande no celular',

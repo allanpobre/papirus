@@ -23,6 +23,10 @@ export function useUniverse(library: Library, initial: Universe, recovered: bool
   // Ao sair, tudo o que for diferente dele vai para a cópia de emergência, mesmo com uma gravação no meio:
   // fechar a página interrompe a gravação, e o "dirty" já foi limpo quando ela começou.
   const saved = useRef<Universe | null>(recovered ? null : initial)
+  // A marca da última mudança (cresce sempre): vai junto na gravação e na cópia de emergência, que a comparam para
+  // saber qual é a mais nova. A data do universo não serve: há mudanças que não mexem nela (nome, ajustes).
+  // Uma cópia recuperada ganha a marca de agora (abaixo), que passa a de qualquer cópia de emergência de antes.
+  const changeAt = useRef(0)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const saving = useRef<Promise<void>>(Promise.resolve())
   // Parada porque outra aba abriu o mesmo universo (ver abaixo). Em ref: quem guardou a função de mudar antes
@@ -34,10 +38,11 @@ export function useUniverse(library: Library, initial: Universe, recovered: bool
     if (!dirty.current) return saving.current
     dirty.current = false
     const snapshot = latest.current
+    const stamp = changeAt.current
     const r = repo
     setStatus('salvando')
     saving.current = saving.current
-      .then(() => r.save(snapshot))
+      .then(() => r.save(snapshot, stamp))
       .then(() => {
         saved.current = snapshot
         return library.touch(snapshot)
@@ -66,6 +71,7 @@ export function useUniverse(library: Library, initial: Universe, recovered: bool
       const next = change(latest.current)
       if (next === latest.current) return
       latest.current = next
+      changeAt.current = Math.max(Date.now(), changeAt.current + 1)
       setUniverseState(next)
       dirty.current = true
       setStatus('pendente')
@@ -78,6 +84,7 @@ export function useUniverse(library: Library, initial: Universe, recovered: bool
   useEffect(() => {
     // Uma cópia recuperada da emergência ainda precisa chegar ao armazenamento principal.
     if (recovered) {
+      changeAt.current = Date.now()
       dirty.current = true
       void flush()
     }
@@ -86,7 +93,7 @@ export function useUniverse(library: Library, initial: Universe, recovered: bool
   useEffect(() => {
     // Ao sair, grava primeiro a cópia síncrona: a gravação assíncrona pode não terminar.
     const leave = () => {
-      if (dirty.current || latest.current !== saved.current) repo.saveEmergency(latest.current)
+      if (dirty.current || latest.current !== saved.current) repo.saveEmergency(latest.current, changeAt.current)
       void flush()
     }
     const onHide = () => {

@@ -9,8 +9,8 @@ import { useUniverse } from './useUniverse'
 function fakeLibrary() {
   let finish: () => void = () => {}
   const repo = {
-    save: vi.fn(() => new Promise<void>((resolve) => (finish = resolve))),
-    saveEmergency: vi.fn(),
+    save: vi.fn((_universe: unknown, _changeAt?: number) => new Promise<void>((resolve) => (finish = resolve))),
+    saveEmergency: vi.fn((_universe: { name: string }, _changeAt?: number) => {}),
     load: vi.fn(async () => null),
   }
   const library = { repository: () => repo, touch: vi.fn(async () => {}) } as unknown as Library
@@ -45,5 +45,21 @@ describe('salvar o universo aberto', () => {
     })
     window.dispatchEvent(new Event('pagehide'))
     expect(repo.saveEmergency).not.toHaveBeenCalled()
+  })
+
+  it('a mudança feita durante uma gravação vai para a emergência com uma marca mais nova que a da gravação', async () => {
+    const { library, repo } = fakeLibrary()
+    const { result } = renderHook(() => useUniverse(library, createUniverse('Meu mundo'), false))
+    act(() => result.current.update((u) => ({ ...u, name: 'Primeiro nome' })))
+    act(() => void result.current.flush())
+    await act(async () => {})
+    expect(repo.save).toHaveBeenCalledTimes(1)
+    // Muda de novo com a gravação ainda no meio (sem mexer na data do universo) e fecha a página.
+    act(() => result.current.update((u) => ({ ...u, name: 'Segundo nome' })))
+    window.dispatchEvent(new Event('pagehide'))
+    const gravando = repo.save.mock.calls[0][1]!
+    const [copia, marca] = repo.saveEmergency.mock.calls[0]
+    expect(copia.name).toBe('Segundo nome')
+    expect(marca!).toBeGreaterThan(gravando)
   })
 })
