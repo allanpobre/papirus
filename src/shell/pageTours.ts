@@ -358,7 +358,7 @@ export const PAGE_TOURS = {
       LIVRO_ATUAL,
       { target: '[data-tour="partes"]', title: 'As partes do Mundo', body: 'Fichas, Ligações, Mapas e a Linha do tempo (que também aparece na História). Toque para trocar de parte.', optional: true },
       { target: '.area-roll', title: 'Rolar no mundo', body: 'Sem ideia? Role um boato, um encontro, um segredo ou uma festa: o sorteio usa os lugares, povos e personagens do seu mundo, e os nomes novos saem na língua de um povo. O que gostar vira pista (Trama) ou ideia. As tabelas que você cria na Mesa entram também.', optional: true },
-      { target: '.timeline-view .quick-create', title: 'Novo evento', body: 'O nome e o ano, no calendário do seu mundo. Toque num evento para mudar o tipo (uma Era é uma faixa de tempo), a importância, quem participa e onde.' },
+      { target: '.timeline-view .quick-create, .timeline-view .quick-create-open', title: 'Novo evento', body: 'O nome e o ano, no calendário do seu mundo. Toque num evento para mudar o tipo (uma Era é uma faixa de tempo), a importância, quem participa e onde.' },
       { target: '.timeline-filters', title: 'Filtrar', body: 'Mostre só o que envolve certas fichas, só o que aconteceu num lugar (e nos lugares dentro dele) ou numa região pintada no mapa, só os eventos mais importantes, e escolha se as cenas com data e as sessões de jogo aparecem.' },
       { target: '.time-machine', title: 'Máquina do tempo', body: 'Arraste a régua (ou use − e +) para ver o mundo num ano: quem vivia e com que idade, quem mandava, o que existia. As Fichas e os Mapas passam a mostrar só o que existia nesse ano, com um aviso e o botão “Sair do ano”.', optional: true },
       { target: '.feast-strip', title: 'Festas de todo ano', body: 'As festas das culturas, na ordem do calendário do mundo. Toque numa para abrir a cultura.', optional: true },
@@ -386,7 +386,7 @@ export const PAGE_TOURS = {
     steps: [
       LIVRO_ATUAL,
       { target: '[data-tour="partes"]', title: 'A trama em duas partes', body: 'Pistas e mistérios, e Quem sabe o quê: as promessas ao leitor e o que cada um sabe. Toque para trocar de parte.', optional: true },
-      { target: '.seeds-view .quick-create', title: 'Plantar', body: 'Uma promessa ao leitor ou uma pergunta. Semente liga uma preparação a um pagamento futuro; Mistério junta pistas.' },
+      { target: '.seeds-view .quick-create, .seeds-view .quick-create-open', title: 'Plantar', body: 'Uma promessa ao leitor ou uma pergunta. Semente liga uma preparação a um pagamento futuro; Mistério junta pistas.' },
       { target: '.seeds-view .filter-chips', title: 'Mostrar', body: 'Todas, só as sementes ou só os mistérios.' },
       { target: '.board', title: 'O quadro', body: 'Colunas por estado: aberta, parcial, resolvida, abandonada. Toque num cartão para ligar as fichas envolvidas, a cena em que foi preparada, a cena em que se paga e as pistas. Para mudar o estado, arraste o cartão para outra coluna ou toque em “Mover para…”. No celular, uma lista só: os botões do alto escolhem o estado. Nenhuma precisa ser resolvida.', optional: true },
       { title: 'Lembretes no texto', body: 'Quando alguém ligado a uma trama aberta volta a uma cena, ela aparece na margem do Escrever, para você não esquecer.' },

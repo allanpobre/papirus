@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-15a',
+    when: '15 de dezembro',
+    title: 'Menos formulário no alto, no celular',
+    items: [
+      'Em Pistas e mistérios e na Linha do tempo, a lista vem primeiro: “Nova trama” e “Novo evento” viram um botão, que abre o campo na hora de criar. Sem nada ainda, o campo já aparece.',
+      'O Menu ficou mais curto: o que já está na barra de baixo aparece sem a frase de explicação.',
+    ],
+  },
+  {
     id: '2026-12-14a',
     when: '14 de dezembro',
     title: 'Mais seguro ao fechar',
