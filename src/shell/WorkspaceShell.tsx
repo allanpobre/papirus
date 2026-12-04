@@ -72,6 +72,7 @@ import { MESA_PARTS, openMesaPart } from '../views/rpg/mesaParts'
 import { CaptureDialog } from './CaptureDialog'
 import { ChangesModal } from '../views/WhatChanged'
 import { deviceKind } from '../logic/device'
+import { findCopies } from '../logic/copies'
 import { PeekDrawer } from './PeekDrawer'
 import { SearchPalette } from './SearchPalette'
 import { ReplaceHost } from '../views/write/ReplaceHost'
@@ -126,6 +127,9 @@ interface ToastItem extends ToastOptions {
   id: number
   message: string
 }
+
+/** Universos que já avisaram das cópias de conflitos antigos nesta abertura do app. */
+const copiesWarned = new Set<string>()
 
 export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose, onOpenOther, source = OWN }: Props) {
   const { universe, status, saveError, update: write, flush, repo, parked, resume, reloads } = useUniverse(library, initial, recovered)
@@ -410,6 +414,15 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
     notify: (message, tone, action) => toast(message, { tone, action }),
     showChanges: (focusId) => setChangesOpen({ focusId }),
   })
+
+  // Cópias "(versão de …)" de conflitos antigos: um aviso por universo em cada abertura do app, com o caminho para arrumar.
+  useEffect(() => {
+    if (readOnly || copiesWarned.has(initial.id)) return
+    const n = findCopies(universe).length
+    if (!n) return
+    copiesWarned.add(initial.id)
+    toast(`Há ${n === 1 ? 'uma cópia' : `${n} cópias`} “(versão de …)” de conflitos antigos neste universo.`, { action: { label: 'Arrumar', run: () => go('config', 'historico') } })
+  }, [readOnly, universe, initial.id, toast, go])
 
   const undoable = useCallback(
     (message: string, change: (u: Universe) => Universe) => {
