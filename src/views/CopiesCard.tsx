@@ -113,7 +113,7 @@ export function CopiesCard() {
         <Copy size={16} aria-hidden="true" /> Cópias de conflitos
       </h2>
       <p className="small muted">
-        Quando dois aparelhos mudavam a mesma coisa ao mesmo tempo, o app guardava a outra versão ao lado, com “(versão de …)” no nome. Hoje ele junta as mudanças sozinho; estas são de antes. Toque numa cópia para ver o que difere.
+        Quando dois aparelhos mudavam a mesma coisa ao mesmo tempo, o app guardava a outra versão ao lado, com “(versão de …)” no nome. Hoje ele junta sozinho o que mudou em campos diferentes e só guarda uma cópia quando os dois mudaram o mesmo campo (numa ficha, por exemplo); as cópias que ficaram de antes também aparecem aqui. Toque numa cópia para ver o que difere.
       </p>
       <ul className="changes-list">{copies.map((c) => <CopyRow key={c.id} c={c} />)}</ul>
       {!readOnly && same > 0 && (

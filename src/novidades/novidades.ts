@@ -17,7 +17,7 @@ export const NOVIDADES: Novidade[] = [
     when: '21 de dezembro',
     title: 'Arrume as cópias “(versão de …)”',
     items: [
-      'Quando dois aparelhos mudavam a mesma coisa, antes o app guardava a outra versão ao lado, com “(versão de …)” no nome. Hoje ele junta sozinho, mas as cópias antigas ficaram. Em Ajustes › Lixeira e histórico, o cartão “Cópias de conflitos” mostra cada uma com o que difere da original.',
+      'Quando dois aparelhos mudavam a mesma coisa, antes o app guardava a outra versão ao lado, com “(versão de …)” no nome. Hoje ele junta sozinho o que mudou em campos diferentes, mas as cópias antigas ficaram (e ainda nasce uma quando os dois mudam o mesmo campo de uma ficha). Em Ajustes › Lixeira e histórico, o cartão “Cópias de conflitos” mostra cada uma com o que difere da original.',
       'Dá para apagar a cópia (vai para a Lixeira por 30 dias), guardar o texto dela como versão da cena, ou apagar de uma vez todas as que são iguais às originais. Nada some sem você tocar.',
     ],
   },
