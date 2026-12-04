@@ -18,7 +18,7 @@ test('lixeira e histórico: apagar, recuperar e voltar como estava', async ({ pa
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: 'Lixeira e histórico' }).click()
   const lixeira = page.getByRole('region', { name: 'Lixeira' })
   await expect(lixeira).toContainText(/Kael \(e \d+ ligaç/)
-  const historico = page.getByRole('region', { name: 'Histórico de mudanças' })
+  const historico = page.getByRole('region', { name: 'O que mudou' })
   await expect(historico).toContainText('Você apagou a ficha Kael')
   await expect(historico).toContainText('Você editou a ficha')
 
@@ -27,7 +27,9 @@ test('lixeira e histórico: apagar, recuperar e voltar como estava', async ({ pa
   await expect(historico).toContainText('Você recuperou a ficha')
 
   // Voltar a como estava antes da edição do resumo.
-  await historico.getByRole('listitem').filter({ hasText: 'editou a ficha' }).getByRole('button', { name: 'Voltar a como estava' }).click()
+  const edicao = historico.getByRole('listitem').filter({ hasText: 'editou a ficha' })
+  await edicao.getByRole('button', { name: /editou a ficha/ }).click()
+  await edicao.getByRole('button', { name: 'Voltar a como estava' }).click()
   await irPara(page, 'Mundo', { exact: true })
   await page.getByRole('button', { name: /^Kael/ }).first().click()
   await expect(page.getByRole('textbox', { name: 'Resumo' })).toHaveValue(original)

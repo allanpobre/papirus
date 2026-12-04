@@ -16083,3 +16083,126 @@ body[data-nova] .fichas-view .fab svg {
     margin: auto;
   }
 }
+
+/* ---------------------------------------------------------------- O que mudou (dez/2026)
+ * A lista de mudanças (em Ajustes e na janela do aviso): quem, de que aparelho, quando; ao tocar, o que mudou.
+ * Entrou = sublinhado + fundo verde; saiu = riscado + fundo vermelho (nunca só pela cor). */
+.changes {
+  display: grid;
+  gap: 0.9rem;
+}
+.changes-day {
+  margin: 0 0 0.3rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.changes-list {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.change {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--paper);
+  font-size: 0.9rem;
+}
+.change-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.7rem;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.change-head:hover {
+  background: var(--surface-2);
+}
+.change-chev {
+  flex: none;
+  margin-top: 0.15rem;
+  transition: transform 0.15s;
+}
+.change.is-open .change-chev {
+  transform: rotate(90deg);
+}
+.change-text {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.change-detail {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.1rem 0.8rem 0.8rem 2.1rem;
+}
+.change-diff {
+  max-height: 50vh;
+  margin: 0;
+  padding: 0.6rem 0.7rem;
+  overflow: auto;
+  border-radius: var(--radius-s);
+  background: var(--surface-2);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.change-diff ins,
+.change-fields ins {
+  background: var(--ok-soft);
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+.change-diff del,
+.change-fields del {
+  background: var(--danger-soft);
+  color: var(--ink);
+  text-decoration: line-through;
+}
+.change-count {
+  margin: 0 0 0.3rem;
+}
+.change-fields {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+}
+.change-fields dt {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.change-fields dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.change-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .change-chev {
+    transition: none;
+  }
+}
+@media (max-width: 560px) {
+  .change-detail {
+    padding-left: 1.2rem;
+  }
+}
+

@@ -66,7 +66,7 @@ export function recordLabel(_kind: string, r: Record<string, unknown>): string {
 const list = (u: Universe, k: CollectionKey) => u[k] as unknown as Item[]
 
 /** Acompanha uma mudança feita aqui: o que sumiu vai para a lixeira, o resto para o histórico. */
-export function track(before: Universe, after: Universe, by: string | null, now = new Date()): Universe {
+export function track(before: Universe, after: Universe, by: string | null, now = new Date(), via?: HistoryEntry['via']): Universe {
   // Mudanças que já cuidam do histórico (recuperar, voltar, desfazer) não são contadas de novo.
   if (before === after || before.history !== after.history || before.trash !== after.trash) return after
   const at = now.toISOString()
@@ -116,34 +116,34 @@ export function track(before: Universe, after: Universe, by: string | null, now 
     }
     const item: TrashItem = { id: newId(), kind: main, label, records: removed as TrashItem['records'], deletedAt: at, by, ...(refs.length ? { refs } : {}), index }
     trash = [item, ...trash]
-    history = [entry('apagou', main, first.id, recordLabel(main, first), at, by, null), ...history]
+    history = [entry('apagou', main, first.id, recordLabel(main, first), at, by, null, via), ...history]
   }
 
   // Ao apagar, as outras fichas e cenas mudam só para tirar as referências: não é edição de ninguém.
   if (removedKinds.length) return { ...after, trash, history: trimHistory(history) }
 
   for (const [k, x] of created) {
-    history = [entry('criou', k, x.id, recordLabel(k, x), at, by, null), ...history]
+    history = [entry('criou', k, x.id, recordLabel(k, x), at, by, null, via), ...history]
   }
 
   for (const [k, x, prev] of edited) {
     const last = history.find((h) => h.recordId === x.id)
     const label = recordLabel(k, x)
-    if (last && last.by === by && (last.action === 'editou' || last.action === 'criou') && Date.parse(at) - Date.parse(last.at) < COALESCE_MS) {
+    if (last && last.by === by && last.via === via && (last.action === 'editou' || last.action === 'criou') && Date.parse(at) - Date.parse(last.at) < COALESCE_MS) {
       history = history.map((h) => (h === last ? { ...h, at, label } : h))
       continue
     }
-    history = [entry('editou', k, x.id, label, at, by, prev), ...history]
+    history = [entry('editou', k, x.id, label, at, by, prev, via), ...history]
   }
 
   return { ...after, trash, history: trimHistory(history) }
 }
 
-function entry(action: HistoryEntry['action'], kind: string, recordId: string, label: string, at: string, by: string | null, before: Item | null): HistoryEntry {
-  return { id: newId(), action, kind, recordId, label, at, since: at, by, before }
+function entry(action: HistoryEntry['action'], kind: string, recordId: string, label: string, at: string, by: string | null, before: Item | null, via?: HistoryEntry['via']): HistoryEntry {
+  return { id: newId(), action, kind, recordId, label, at, since: at, by, ...(via ? { via } : {}), before }
 }
 
-function trimHistory(history: HistoryEntry[]): HistoryEntry[] {
+export function trimHistory(history: HistoryEntry[]): HistoryEntry[] {
   return history.slice(0, HISTORY_MAX).map((h, i) => (i >= HISTORY_WITH_BEFORE && h.before ? { ...h, before: null } : h))
 }
 
@@ -203,14 +203,14 @@ function applyRefs(next: Record<string, unknown>, refs: TrashRef[], at: string) 
  * tirou (cenas de volta no livro, ficha de volta nas cenas e no mapa…). Uma cena cujo livro também está na
  * lixeira traz o livro junto; se o livro foi apagado de vez, a cena volta solta, e não some.
  */
-export function restoreTrash(u: Universe, trashId: string, by: string | null): Universe {
+export function restoreTrash(u: Universe, trashId: string, by: string | null, via?: HistoryEntry['via']): Universe {
   const item = u.trash.find((t) => t.id === trashId)
   if (!item) return u
   const stories = new Set<string>(item.records.scenes?.flatMap((s) => (typeof s.storyId === 'string' ? [s.storyId] : [])) ?? [])
   for (const storyId of stories) {
     if (u.stories.some((s) => s.id === storyId)) continue
     const holder = u.trash.find((t) => t.id !== trashId && t.records.stories?.some((s) => s.id === storyId))
-    if (holder) u = restoreTrash(u, holder.id, by)
+    if (holder) u = restoreTrash(u, holder.id, by, via)
   }
   const at = new Date().toISOString()
   const next: Record<string, unknown> = { ...u }
@@ -237,7 +237,7 @@ export function restoreTrash(u: Universe, trashId: string, by: string | null): U
   return {
     ...(next as Universe),
     trash: u.trash.filter((t) => t.id !== trashId),
-    history: trimHistory([entry('recuperou', item.kind, first?.id ?? '', item.label, at, by, null), ...u.history]),
+    history: trimHistory([entry('recuperou', item.kind, first?.id ?? '', item.label, at, by, null, via), ...u.history]),
     updatedAt: at,
   }
 }
@@ -247,7 +247,7 @@ export function removeFromTrash(u: Universe, trashId: string | 'tudo'): Universe
 }
 
 /** Volta um item para como estava antes de uma edição do histórico. */
-export function revertTo(u: Universe, historyId: string, by: string | null): Universe {
+export function revertTo(u: Universe, historyId: string, by: string | null, via?: HistoryEntry['via']): Universe {
   const h = u.history.find((x) => x.id === historyId)
   if (!h?.before || !TRACKED.includes(h.kind as CollectionKey)) return u
   const current = list(u, h.kind as CollectionKey)
@@ -257,7 +257,7 @@ export function revertTo(u: Universe, historyId: string, by: string | null): Uni
   return {
     ...u,
     [h.kind]: exists ? current.map((x) => (x.id === h.recordId ? restored : x)) : [...current, restored],
-    history: trimHistory([entry('voltou', h.kind, h.recordId, recordLabel(h.kind, h.before), at, by, current.find((x) => x.id === h.recordId) ?? null), ...u.history]),
+    history: trimHistory([entry('voltou', h.kind, h.recordId, recordLabel(h.kind, h.before), at, by, current.find((x) => x.id === h.recordId) ?? null, via), ...u.history]),
     updatedAt: at,
   }
 }

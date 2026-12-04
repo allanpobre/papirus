@@ -96,6 +96,29 @@ describe('mergeUniverse', () => {
   })
 })
 
+describe('histórico na junção', () => {
+  const h = (id: string, at: string, over: Record<string, unknown> = {}) => ({ id, action: 'editou' as const, kind: 'scenes', recordId: 'r', label: id, at, since: at, by: 'ana', before: null, ...over })
+  const base = createUniverse('Ostria')
+  const com = (history: ReturnType<typeof h>[]) => ({ ...base, history })
+
+  it('une as entradas dos dois lados, do mais novo para o mais velho, sem cópia', () => {
+    const mine = com([h('a3', '2026-01-03T00:00:00Z'), h('a1', '2026-01-01T00:00:00Z')])
+    const theirs = com([h('b2', '2026-01-02T00:00:00Z', { via: 'celular' }), h('a1', '2026-01-01T00:00:00Z')])
+    const r = mergeUniverse(com([h('a1', '2026-01-01T00:00:00Z')]), mine, theirs, 'Bia')
+    expect(r.universe.history.map((x) => x.id)).toEqual(['a3', 'b2', 'a1'])
+    expect(r.copies).toEqual([])
+  })
+  it('a mesma entrada juntada nos dois lados vale uma vez só (a mais recente), e não vira cópia', () => {
+    const velha = h('x', '2026-01-01T10:00:00Z', { label: 'antes' })
+    const mine = com([h('x', '2026-01-01T10:05:00Z', { label: 'daqui' })])
+    const theirs = com([h('x', '2026-01-01T10:09:00Z', { label: 'de lá' })])
+    const r = mergeUniverse(com([velha]), mine, theirs, 'Bia')
+    expect(r.universe.history).toHaveLength(1)
+    expect(r.universe.history[0]).toMatchObject({ label: 'de lá' })
+    expect(r.copies).toEqual([])
+  })
+})
+
 describe('clashNotice', () => {
   it('a mesma conta é "outro aparelho", e diz onde ficou o que sobrou', () => {
     expect(clashNotice({ copies: [], versions: ['A chegada'] }, 'outro aparelho')).toBe(
