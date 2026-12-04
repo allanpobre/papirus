@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-19a',
+    when: '19 de dezembro',
+    title: 'Cada parte e cada modo com a sua cor',
+    items: [
+      'Na barra de baixo (e no menu do lado), Ligações, Mapas e Tempo no Mundo, e Preparar, Personagens, Codex e Regras na Mesa, ganharam cada um a sua cor, como a Escrita já tinha. No tema Vinho e ouro, a barra também passou a ter cores (antes os ícones eram todos claros).',
+      'No alto, Escrita, Mundo e Mesa têm cada um a sua cor na letra e no ícone. Em todos os temas, as letras passam do contraste mínimo para ler.',
+    ],
+  },
+  {
     id: '2026-12-18a',
     when: '18 de dezembro',
     title: 'Entrar e sair não mexe mais no seu texto',
