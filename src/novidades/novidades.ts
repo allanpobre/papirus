@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-21a',
+    when: '21 de dezembro',
+    title: 'Arrume as cópias “(versão de …)”',
+    items: [
+      'Quando dois aparelhos mudavam a mesma coisa, antes o app guardava a outra versão ao lado, com “(versão de …)” no nome. Hoje ele junta sozinho, mas as cópias antigas ficaram. Em Ajustes › Lixeira e histórico, o cartão “Cópias de conflitos” mostra cada uma com o que difere da original.',
+      'Dá para apagar a cópia (vai para a Lixeira por 30 dias), guardar o texto dela como versão da cena, ou apagar de uma vez todas as que são iguais às originais. Nada some sem você tocar.',
+    ],
+  },
+  {
     id: '2026-12-20a',
     when: '20 de dezembro',
     title: 'O que mudou, tipo GitHub',

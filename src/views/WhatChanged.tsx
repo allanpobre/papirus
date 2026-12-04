@@ -21,7 +21,7 @@ function dayLabel(iso: string, now = new Date()): string {
 }
 
 /** O texto com as mudanças e um pouco em volta; "Mostrar o texto todo" abre o resto. */
-function DiffBox({ parts }: { parts: DiffPart[] }) {
+export function DiffBox({ parts }: { parts: DiffPart[] }) {
   const [full, setFull] = useState(false)
   const short = useMemo(() => collapseDiff(parts), [parts])
   const folded = short.some((p, i) => p.text !== parts[i]?.text)
@@ -64,6 +64,53 @@ function Diff({ parts }: { parts: DiffPart[] }) {
 
 type Item = { id: string } & Record<string, unknown>
 
+/** O que ficou diferente entre dois estados do mesmo item: as palavras do texto da cena e, campo a campo, o resto. */
+export function Comparison({ kind, before, after, empty }: { kind: string; before: Item; after: Item; empty?: string }) {
+  const text = kind === 'scenes' ? wordDiff(String(before.text ?? ''), String(after.text ?? '')) : null
+  const hasText = !!text && text.some((p) => p.type !== 'igual')
+  const { changes, others } = fieldChanges(before, after)
+  const n = text ? diffCount(text) : null
+  return (
+    <>
+      {hasText && text && (
+        <div>
+          <p className="small change-count">
+            Texto: <strong>+{n!.entrou}</strong> palavras que entraram, <strong>−{n!.saiu}</strong> que saíram
+          </p>
+          <DiffBox parts={text} />
+        </div>
+      )}
+      {changes.length > 0 && (
+        <dl className="change-fields">
+          {changes.map((c) => (
+            <div key={c.name}>
+              <dt>{c.name}</dt>
+              <dd>
+                {c.diff ? (
+                  <DiffBox parts={c.diff} />
+                ) : (
+                  <>
+                    <del>
+                      <span className="sr-only">Antes: </span>
+                      {c.before}
+                    </del>{' '}
+                    <ins>
+                      <span className="sr-only">Depois: </span>
+                      {c.after}
+                    </ins>
+                  </>
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {!hasText && !changes.length && <p className="small muted">{empty ?? `Só mudou algo que não aparece aqui${others ? ` (${others === 1 ? 'um detalhe' : `${others} detalhes`})` : ''}, como a ordem ou uma ligação.`}</p>}
+      {(hasText || changes.length > 0) && others > 0 && <p className="tiny muted">E mais {others === 1 ? 'um detalhe' : `${others} detalhes`} que não aparecem aqui.</p>}
+    </>
+  )
+}
+
 /** O que cada mudança trouxe: as palavras da cena, ou campo a campo, e as saídas (voltar, abrir, recuperar). */
 function ChangeDetail({ index, onOpen }: { index: number; onOpen?: () => void }) {
   const { universe, update, toast, go, readOnly } = useWorkspace()
@@ -82,51 +129,7 @@ function ChangeDetail({ index, onOpen }: { index: number; onOpen?: () => void })
   else if (h.action === 'apagou') body = <p className="small muted">{trashed ? 'Está na lixeira por 30 dias; dá para recuperar.' : 'Foi para a lixeira (ou já foi apagado de vez).'}</p>
   else if (!before) body = <p className="small muted">Esta mudança é antiga: o app só guarda como o item era nas mudanças mais recentes.</p>
   else if (!after) body = <p className="small muted">Este item já não está no universo.</p>
-  else {
-    const text = h.kind === 'scenes' ? wordDiff(String(before.text ?? ''), String(after.text ?? '')) : null
-    const hasText = !!text && text.some((p) => p.type !== 'igual')
-    const { changes, others } = fieldChanges(before, after)
-    const n = text ? diffCount(text) : null
-    body = (
-      <>
-        {hasText && text && (
-          <div>
-            <p className="small change-count">
-              Texto: <strong>+{n!.entrou}</strong> palavras que entraram, <strong>−{n!.saiu}</strong> que saíram
-            </p>
-            <DiffBox parts={text} />
-          </div>
-        )}
-        {changes.length > 0 && (
-          <dl className="change-fields">
-            {changes.map((c) => (
-              <div key={c.name}>
-                <dt>{c.name}</dt>
-                <dd>
-                  {c.diff ? (
-                    <DiffBox parts={c.diff} />
-                  ) : (
-                    <>
-                      <del>
-                        <span className="sr-only">Antes: </span>
-                        {c.before}
-                      </del>{' '}
-                      <ins>
-                        <span className="sr-only">Depois: </span>
-                        {c.after}
-                      </ins>
-                    </>
-                  )}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )}
-        {!hasText && !changes.length && <p className="small muted">Só mudou algo que não aparece aqui{others ? ` (${others === 1 ? 'um detalhe' : `${others} detalhes`})` : ''}, como a ordem ou uma ligação.</p>}
-        {(hasText || changes.length > 0) && others > 0 && <p className="tiny muted">E mais {others === 1 ? 'um detalhe' : `${others} detalhes`} que não aparecem aqui.</p>}
-      </>
-    )
-  }
+  else body = <Comparison kind={h.kind} before={before} after={after} />
 
   return (
     <div className="change-detail">

@@ -2,6 +2,7 @@ import { CAMPAIGN_HIDDEN, worldLevel } from '../model/kind'
 import { CLIMAS, climaOf } from '../model/climas'
 import { todayKey } from '../logic/stats'
 import { InstallButton } from '../ui/InstallButton'
+import { CopiesCard } from './CopiesCard'
 import { HistoryCard, TrashCard } from './HistoryCards'
 import { BookOpen, Camera, ChevronLeft, ChevronRight, Compass, Search, FileJson, FileUp, FolderOpen, GitBranch, HardDrive, RotateCcw, Trash2, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -479,6 +480,7 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
         </section>
         )}
 
+        {show('historico') && <CopiesCard />}
         {show('historico') && <TrashCard />}
         {show('historico') && <HistoryCard />}
 
