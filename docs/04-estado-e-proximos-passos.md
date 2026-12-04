@@ -33,7 +33,9 @@ Também desde então: **atalhos de teclado** (`?` mostra todos; Alt+1…9 áreas
 
 Lendo com cuidado, **só Linha do tempo, Pistas e Ligações ficam um ou dois acima da meta**, e nenhuma passa de 13 controles de verdade. Os repetidos em toda tela são "Buscar em tudo" e "Como usar" (2 por tela), e as três telas da História repetem as 3 partes no alto. **Não mexi em nada por causa da contagem** (a meta está quase cumprida e tirar busca ou ajuda seria decisão de produto). Candidatos, se quiser baixar mais: juntar "Buscar em tudo" e "Como usar" num só botão "⋯" no alto da tela; na Linha do tempo, esconder "Ano antes / Ir para o ano / Ano depois" atrás de "Filtros"; em Pistas, juntar os quatro estados (Aberta, Parcial, Resolvida, Abandonada) num seletor só. Rodar o script de novo depois de mexer numa tela.
 
-**Próximos pacotes da cara nova (combinados com o dono, um de cada vez):** o "O que vamos criar hoje?" saindo do alto das Fichas para o botão redondo ficou para a faxina; 3) **cara de livro** (Início como folha de rosto, fichas como retratos emoldurados três por linha, fita marcadora, botões com moldura, o "+" como lacre de cera); 4) **faxina tela por tela** (formulários atrás do botão de criar, conteúdo primeiro, a barra "Ver como o leitor" vira um olho no alto, explicações no (?), Pistas em lista no celular, mapa grande com os lugares numa gaveta, no máximo ~12 coisas para tocar por tela).
+**Campanha, Oficina e salvar (dez/2026):** numa **campanha** (sem Escrever e Publicar) os modos são só Mundo | Mesa, a História mora no Mundo no lugar do atalho "Linha do tempo" (`shell/modes.ts`: `modeOf(view, before, writing)`, `modeViews`, `markedView`, `hasWriting`), e no alto do celular o botão "Sair deste universo" leva a "Seus universos" (#339). A **Oficina** ganhou arquétipos (`oficina/arquetipos.ts`: Herói e quem o guia, Quem complica, Formatos de enredo, Motivação e falha), uma prática por lição e 18 trilhas; "Um arquétipo" é uma opção da pergunta inicial (`sectionsFor(forTable)` em `look.ts`) (#340). **Salvar:** ao fechar a página no meio de uma gravação, o `useUniverse` guarda a cópia de emergência do que ainda não terminou de gravar (#341), e a gravação e a cópia levam a **marca da última mudança** (`changeAt`, só cresce): a mais nova vence, mesmo quando a mudança (nome, ajustes) não mexe na data do universo; sem marca, vale a data, como antes (`rescueIsNewer` em `persistence/repository.ts`) (#345).
+
+**Próximos pacotes da cara nova (combinados com o dono, um de cada vez):** o "O que vamos criar hoje?" saindo do alto das Fichas para o botão redondo ficou para a faxina; 3) **cara de livro** (Início como folha de rosto, fichas como retratos emoldurados três por linha, fita marcadora, botões com moldura, o "+" como lacre de cera); 4) **faxina tela por tela** (formulários atrás do botão de criar, conteúdo primeiro, a barra "Ver como o leitor" vira um olho no alto, explicações no (?), Pistas em lista no celular, mapa grande com os lugares numa gaveta, no máximo ~12 coisas para tocar por tela; tudo isso foi feito, ver a segunda passada acima).
 
 ## Onde o app está
 
@@ -73,11 +75,13 @@ Vieram do quiz de opinião e das conversas, mais ou menos em ordem de valor:
 
 (As antigas “Achar as funções” e “Primeira vez mais curta” foram feitas: Menu em grupos, “Todas as ferramentas”, passeios e a Nova cara.)
 
-1. **Coleções em todo lugar:** elas filtram as telas e, em Publicar, o volume novo pode nascer com os livros de uma coleção. A wiki também pode ser só de uma coleção (Personalizar › O que entra; vale para o site, .md, .json e o link; entra quem aparece nos livros dela, quem aparece nos dois lados e o pano de fundo sem livro). O leitor (Ler como livro) também: com uma coleção ou série escolhida, lê só os livros dela (o leitor só conhece o que está neles e a leitura não passa para os outros); com um livro só, continua cumulativo (quem lê o terceiro já leu os dois primeiros).
+1. (Feito: **Coleções em todo lugar.** Elas filtram as telas (`collectionBookId`); em Publicar o volume novo pode nascer com os livros de uma coleção (#310); a wiki pode ser só de uma coleção, no site, .md, .json e link, com ligações e fatos só entre quem também entra (#313); e o "Ler como livro" com uma coleção ou série lê só os livros dela, sem o leitor saber dos outros, enquanto com um livro só continua cumulativo (#321).)
 2. (Feito: idiomas e nomes por cultura (`LanguageEditor`, “Sugerir nomes” no estilo de um povo, fim de nome de lugar e prefixo de família, dicionário na wiki) e linha do tempo por lugar e por região pintada no mapa.)
 3. (Feito: a wiki, em todos os formatos e pelo link, traz a árvore de cada sistema e os poderes de cada personagem, sem spoiler.)
 4. (Feito: a wiki do link já vai só até a cena escolhida em Compartilhar e na página Wiki; `settings.wiki.upToScene`.)
 5. **Retorno das personas** que ficou: nada pendente (os 9 itens da última rodada entraram).
+
+**A fila de ideias está vazia.** O que falta agora é testar de verdade, num celular (a seção seguinte lista o que nunca foi aberto fora do navegador simulado).
 
 ## O que ainda não foi testado de verdade
 
