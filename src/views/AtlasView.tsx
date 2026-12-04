@@ -1,6 +1,6 @@
 import { useTap } from '../ui/useTap'
 import { bookScope } from '../logic/bookScope'
-import { Check, Hexagon, ImagePlus, Layers, MapPin, Mountain, Minus, Plus, Route as RouteIcon, Trash2, TriangleAlert, X } from 'lucide-react'
+import { Check, Hexagon, ImagePlus, Layers, MapPin, Maximize2, Minimize2, Mountain, Minus, Plus, Route as RouteIcon, Trash2, TriangleAlert, X } from 'lucide-react'
 import { daysText, fastTravels, MODE_LABEL, modeDays, ROUTE_LABEL, routeDays, travelDays, type Mode, type Route } from '../logic/travel'
 import { ROUTE_KINDS } from '../model/schema'
 import { tensionsOf } from '../logic/power'
@@ -8,7 +8,9 @@ import { centroid, inside, regionIn, type Region } from '../logic/regions'
 import { coverLook } from '../ui/coverLook'
 import { tabListKeys } from '../ui/keys'
 import { useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useScrollPinch } from '../ui/useScrollPinch'
+import { useMediaQuery } from '../ui/useMediaQuery'
 import { rangeText, routeOn } from '../logic/route'
 import { kindLabel, kindPlural } from '../model/labels'
 import type { AtlasMap } from '../model/schema'
@@ -199,6 +201,11 @@ function MapCanvas({ map }: { map: AtlasMap }) {
   // Mapa político: escolher de quem é a região e tocar os cantos no mapa.
   // No celular, as ferramentas menos usadas ficam atrás de "Mais" (a barra não ocupa três linhas).
   const [extra, setExtra] = useState(false)
+  // Celular: "Ampliar" abre o mapa em tela cheia, já aproximado, com os lugares numa gaveta (a lista de baixo some).
+  const phone = useMediaQuery('(max-width: 760px)')
+  const [bigOn, setBigOn] = useState(false)
+  const [listOpen, setListOpen] = useState(false)
+  const big = bigOn && phone
   const [painting, setPainting] = useState<{ entityId: string | null; points: [number, number][] } | null>(null)
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null)
   const setRegions = (regions: Region[]) => update((u) => patch(u, 'maps', map.id, { regions }))
@@ -233,6 +240,33 @@ function MapCanvas({ map }: { map: AtlasMap }) {
         finishDrag()
       },
     }
+  }
+  const toggleBig = () => {
+    setSelectedPin(null)
+    setListOpen(false)
+    if (big) {
+      setBigOn(false)
+      setZoom(1)
+      return
+    }
+    // A tela cheia monta antes de medir (flushSync): o mapa começa cobrindo a área (dois dedos afastam até ver tudo) e no meio.
+    flushSync(() => setBigOn(true))
+    const sc = scrollRef.current
+    if (!sc) return
+    const cover = sc.clientHeight / (sc.clientWidth * (map.height / map.width))
+    flushSync(() => setZoom(Number.isFinite(cover) ? Math.min(3, Math.max(1, cover)) : 1))
+    const img = imgRef.current
+    if (!img) return
+    sc.scrollLeft = (img.offsetWidth - sc.clientWidth) / 2
+    sc.scrollTop = (img.offsetHeight - sc.clientHeight) / 2
+  }
+  // Escolher um lugar na gaveta leva o mapa até ele (na parte de cima, que a gaveta do lugar não cobre).
+  const focusPin = (id: string) => {
+    const sc = scrollRef.current
+    const img = imgRef.current
+    const p = map.pins.find((q) => q.id === id)
+    if (!sc || !img || !p) return
+    sc.scrollTo({ left: p.x * img.offsetWidth - sc.clientWidth / 2, top: p.y * img.offsetHeight - sc.clientHeight * 0.3, behavior: 'smooth' })
   }
   const choosePin = (id: string) => {
     if (routing) {
@@ -324,7 +358,7 @@ function MapCanvas({ map }: { map: AtlasMap }) {
   const pinEntity = pin ? byId(universe, 'entities', pin.entityId) : undefined
 
   return (
-    <div className="atlas">
+    <div className={`atlas${big ? ' is-big' : ''}`}>
       <div className={`atlas-toolbar${extra ? ' show-extra' : ''}`}>
         <label htmlFor="map-name" className="sr-only">
           Nome do mapa
@@ -364,6 +398,22 @@ function MapCanvas({ map }: { map: AtlasMap }) {
         <button type="button" className="btn btn-ghost btn-sm atlas-more" aria-expanded={extra} onClick={() => setExtra((v) => !v)}>
           {extra ? 'Menos' : 'Mais'}
         </button>
+        <button type="button" className="btn btn-ghost btn-sm atlas-big-btn" onClick={toggleBig}>
+          {big ? <Minimize2 size={15} aria-hidden="true" /> : <Maximize2 size={15} aria-hidden="true" />} {big ? 'Reduzir' : 'Ampliar'}
+        </button>
+        {big && visible.length > 0 && (
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            aria-expanded={listOpen}
+            onClick={() => {
+              setSelectedPin(null)
+              setListOpen((v) => !v)
+            }}
+          >
+            <MapPin size={15} aria-hidden="true" /> Lugares ({visible.length})
+          </button>
+        )}
         <span className="atlas-zoom atlas-extra">
           <button type="button" className="btn-icon btn-sm" aria-label="Afastar" onClick={() => setZoom((z) => Math.max(1, z / 1.25))}>
             <Minus size={15} />
@@ -587,7 +637,7 @@ function MapCanvas({ map }: { map: AtlasMap }) {
           </button>
         </div>
       )}
-      <div className="atlas-scroll" ref={scrollRef} {...bind} style={{ aspectRatio: `${map.width} / ${map.height}` }}>
+      <div className="atlas-scroll" ref={scrollRef} {...bind} style={{ aspectRatio: big ? undefined : `${map.width} / ${map.height}` }}>
         <div
           ref={imgRef}
           className={`atlas-image${zoom < 1.6 ? ' is-far' : ''}${placing !== null || moving || painting?.entityId ? ' placing' : ''}${painting?.entityId ? ' painting' : ''}${routing ? ' routing' : ''}`}
@@ -749,6 +799,38 @@ function MapCanvas({ map }: { map: AtlasMap }) {
             </li>
           ))}
         </ul>
+      )}
+
+      {big && listOpen && (
+        <aside className="place-drawer places-sheet" aria-label="Lugares do mapa">
+          <span className="place-grip" aria-hidden="true" />
+          <div className="place-head">
+            <div>
+              <h2>Lugares</h2>
+              <p className="tiny muted">Toque num nome para ver quem vive lá.</p>
+            </div>
+            <button type="button" className="btn-icon" aria-label="Fechar a lista" onClick={() => setListOpen(false)}>
+              <X size={16} />
+            </button>
+          </div>
+          <ul className="places-sheet-list">
+            {visible.map((p) => (
+              <li key={p.id}>
+                <button
+                  type="button"
+                  className="chip"
+                  onClick={() => {
+                    setListOpen(false)
+                    choosePin(p.id)
+                    focusPin(p.id)
+                  }}
+                >
+                  <MapPin size={13} aria-hidden="true" /> {p.label || entityName(universe, p.entityId) || '?'}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </aside>
       )}
 
       {pin && moving === pin.id && (

@@ -16028,3 +16028,58 @@ body[data-nova] .fichas-view .fab svg {
     overflow: visible;
   }
 }
+
+/* Mapa grande no celular ("Ampliar"): tela cheia, já aproximado, com os lugares numa gaveta em vez da lista de baixo. */
+.atlas-big-btn {
+  display: none;
+}
+@media (max-width: 760px) {
+  .atlas-big-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .atlas.is-big {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    padding: calc(0.5rem + env(safe-area-inset-top, 0px)) 0.6rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    background: var(--bg);
+  }
+  .atlas.is-big .atlas-scroll {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+  }
+  .atlas.is-big .atlas-places {
+    display: none;
+  }
+  /* Sem a barra de baixo (a tela cheia a cobre), a gaveta encosta no fim da tela. */
+  .atlas.is-big .place-drawer {
+    bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .places-sheet-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .places-sheet-list .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 40px;
+  }
+}
+@media (max-width: 760px) {
+  /* Mapa menor que a área (afastando com os dedos): fica no meio, sem encostar no alto. */
+  .atlas.is-big .atlas-scroll {
+    display: flex;
+  }
+  .atlas.is-big .atlas-image {
+    flex: none;
+    margin: auto;
+  }
+}
