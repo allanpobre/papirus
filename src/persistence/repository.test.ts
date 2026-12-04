@@ -107,6 +107,46 @@ describe('cópia de emergência', () => {
     expect(window.localStorage.getItem(`papirus:emergency:${old.id}`)).not.toBeNull()
   })
 
+  it('recupera uma mudança que não mexe na data do universo (a marca de mudança decide, não a data)', async () => {
+    const store = memoryStore()
+    const saved = createUniverse('Salvo')
+    const repo = new UniverseRepository(store, saved.id, window.localStorage)
+    await repo.save(saved, 100)
+
+    // Só o nome mudou: a data do universo é a mesma.
+    const renamed = { ...saved, name: 'Com outro nome' }
+    repo.saveEmergency(renamed, 200)
+
+    const reopened = new UniverseRepository(store, saved.id, window.localStorage)
+    expect((await reopened.load())?.name).toBe('Com outro nome')
+    expect(reopened.recoveredFromEmergency).toBe(true)
+    await reopened.save(renamed, 300)
+    expect(window.localStorage.getItem(`papirus:emergency:${saved.id}`)).toBeNull()
+  })
+
+  it('com a mesma marca é o mesmo conteúdo: vale a principal, e a emergência é descartada ao gravar', async () => {
+    const store = memoryStore()
+    const u = createUniverse('Igual')
+    const repo = new UniverseRepository(store, u.id, window.localStorage)
+    await repo.save(u, 100)
+    repo.saveEmergency(u, 100)
+    const reopened = new UniverseRepository(store, u.id, window.localStorage)
+    expect((await reopened.load())?.name).toBe('Igual')
+    expect(reopened.recoveredFromEmergency).toBe(false)
+
+    repo.saveEmergency(u, 100)
+    await repo.save(u, 100)
+    expect(window.localStorage.getItem(`papirus:emergency:${u.id}`)).toBeNull()
+  })
+
+  it('uma gravação com marca menor não descarta a emergência mais nova, mesmo com a mesma data', async () => {
+    const u = createUniverse('Antigo')
+    const repo = new UniverseRepository(memoryStore(), u.id, window.localStorage)
+    repo.saveEmergency({ ...u, name: 'Mudou depois' }, 200)
+    await repo.save(u, 100)
+    expect(window.localStorage.getItem(`papirus:emergency:${u.id}`)).not.toBeNull()
+  })
+
   it('ignora uma cópia de emergência corrompida', async () => {
     const store = memoryStore()
     const u = createUniverse('Bom')

@@ -36,6 +36,28 @@ export interface SnapshotInfo {
   words: number
 }
 
+/** A cópia de emergência lida, com a marca da última mudança que ela tem (ausente nas cópias de antes). */
+interface Rescue {
+  file: SavedFile
+  changeAt: number | undefined
+}
+
+/** A marca de mudança guardada ao lado do arquivo (o esquema descarta o que não conhece, por isso lê-se antes). */
+const stampOf = (raw: unknown): number | undefined => {
+  const at = (raw as { changeAt?: unknown } | null | undefined)?.changeAt
+  return typeof at === 'number' && Number.isFinite(at) ? at : undefined
+}
+
+/**
+ * A cópia de emergência é mais nova que o que está salvo? Com a marca dos dois lados, vale a marca (exata: o que
+ * mudou sem mexer na data do universo também conta; marcas iguais são o mesmo conteúdo). Sem marca em algum lado
+ * (cópias de antes, ou gravações de fora do editor), vale a data do universo, como sempre foi.
+ */
+function rescueIsNewer(rescue: Rescue, saved: Universe, savedAt: number | undefined): boolean {
+  if (rescue.changeAt !== undefined && savedAt !== undefined) return rescue.changeAt > savedAt
+  return rescue.file.universe.updatedAt > saved.updatedAt
+}
+
 /**
  * Lê e grava um universo. Antes de cada gravação, a versão anterior é preservada
  * em uma segunda chave, para recuperação em caso de problema.
@@ -70,15 +92,19 @@ export class UniverseRepository {
     const main = raw === undefined ? null : migrate(raw)
     const rescue = this.readEmergency()
 
-    const file =
-      rescue && (!main || rescue.universe.updatedAt > main.universe.updatedAt) ? rescue : main
-    this.recoveredFromEmergency = file !== null && file === rescue
+    const file = rescue && (!main || rescueIsNewer(rescue, main.universe, stampOf(raw))) ? rescue.file : main
+    this.recoveredFromEmergency = file !== null && file === rescue?.file
     if (!file) return null
     this.revision = Math.max(main?.revision ?? 0, file.revision)
     return file.universe
   }
 
-  async save(universe: Universe): Promise<void> {
+  /**
+   * `changeAt` é o instante da última mudança que este universo já tem (a "marca"): quem grava de dentro do
+   * editor passa a marca do que está gravando. É ela, e não a data do universo, que diz qual cópia é mais nova:
+   * há mudanças (nome, ajustes) que não mexem na data do universo.
+   */
+  async save(universe: Universe, changeAt?: number): Promise<void> {
     const previous = await this.store.get(this.k.current)
     if (previous !== undefined) {
       await this.store.set(this.k.previous, previous)
@@ -86,17 +112,17 @@ export class UniverseRepository {
       const prevRevision = (previous as { revision?: unknown }).revision
       if (typeof prevRevision === 'number' && prevRevision > this.revision) this.revision = prevRevision
     }
-    await this.store.set(this.k.current, this.toFile(universe, ++this.revision))
+    await this.store.set(this.k.current, { ...this.toFile(universe, ++this.revision), ...(changeAt === undefined ? {} : { changeAt }) })
     // Só descarta a cópia de emergência se ela não for mais nova que o que acabou de ser salvo.
     const rescue = this.readEmergency()
-    if (rescue && rescue.universe.updatedAt <= universe.updatedAt) this.clearEmergency()
+    if (rescue && !rescueIsNewer(rescue, universe, changeAt)) this.clearEmergency()
     await this.maybeAutoSnapshot(universe)
   }
 
   /** Grava de forma síncrona uma cópia de emergência. Seguro para chamar em `pagehide`. */
-  saveEmergency(universe: Universe): void {
+  saveEmergency(universe: Universe, changeAt?: number): void {
     try {
-      this.emergency?.setItem(this.k.emergency, JSON.stringify(this.toFile(universe)))
+      this.emergency?.setItem(this.k.emergency, JSON.stringify({ ...this.toFile(universe), ...(changeAt === undefined ? {} : { changeAt }) }))
     } catch {
       // Sem espaço ou sem acesso: a gravação principal ainda pode concluir.
     }
@@ -201,10 +227,12 @@ export class UniverseRepository {
     await this.createSnapshot(universe, 'Automático', true)
   }
 
-  private readEmergency(): SavedFile | null {
+  private readEmergency(): Rescue | null {
     try {
       const raw = this.emergency?.getItem(this.k.emergency)
-      return raw ? migrate(JSON.parse(raw)) : null
+      if (!raw) return null
+      const parsed: unknown = JSON.parse(raw)
+      return { file: migrate(parsed), changeAt: stampOf(parsed) }
     } catch {
       // Cópia de emergência ilegível: ignorada, nunca sobrepõe a principal.
       return null
