@@ -406,7 +406,7 @@ function MesaView() {
         createPortal(
           <div className="rail-mesa-parts" role="tablist" aria-label="Partes da Mesa" data-tour="partes" onKeyDown={tabListKeys}>
             {PARTS.map(([p, label, Icon, tabs]) => (
-              <button key={p} type="button" role="tab" className="rail-item" aria-selected={tabs.includes(tab)} tabIndex={tabs.includes(tab) ? 0 : -1} title={label} onClick={() => pickPart(p)}>
+              <button key={p} type="button" role="tab" className="rail-item" data-parte={p} aria-selected={tabs.includes(tab)} tabIndex={tabs.includes(tab) ? 0 : -1} title={label} onClick={() => pickPart(p)}>
                 <Icon size={18} aria-hidden="true" />
                 <span className="rail-label">{label}</span>
               </button>

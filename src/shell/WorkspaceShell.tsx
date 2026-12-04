@@ -1181,6 +1181,7 @@ function ModeParts({
             key={p}
             type="button"
             className="rail-item"
+            data-parte={p}
             title={label}
             onClick={() => {
               openMesaPart(p)

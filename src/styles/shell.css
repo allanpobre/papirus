@@ -674,6 +674,15 @@
 .rail-item[data-tour='nav-archivist'] svg { color: var(--area-archivist); }
 .rail-item[data-tour='nav-oficina'] svg { color: var(--area-oficina); }
 .rail-item[data-tour='nav-config'] svg { color: var(--area-config); }
+/* As partes do Mundo e da Mesa também (dez/2026): cada uma com a cor de uma área, como na Escrita.
+ * Mundo: Fichas (acima), Ligações, Mapas, Tempo. Mesa: Preparar, Personagens, Codex, Regras. */
+.rail-item[data-tour='nav-relacoes'] svg { color: var(--area-archivist); }
+.rail-item[data-tour='nav-atlas'] svg { color: var(--area-oficina); }
+.rail-item[data-tour='nav-timeline'] svg { color: var(--area-tramas); }
+.rail-item[data-parte='preparar'] svg { color: var(--area-rpg); }
+.rail-item[data-parte='grupo'] svg { color: var(--area-fichas); }
+.rail-item[data-parte='codex'] svg { color: var(--area-archivist); }
+.rail-item[data-parte='regras'] svg { color: var(--area-tramas); }
 
 .rail-badge {
   margin-left: auto;
@@ -2954,17 +2963,20 @@ body:has(.rail-phone) .live-return {
   --accent-faint: var(--frame-2);
   --ochre: var(--frame-hi);
   --ochre-soft: var(--frame-3);
-  /* Ícones das áreas na cor do texto: a moldura não é arco-íris. */
+  /* Ícones das áreas: tons claros de tinta antiga, que se leem sobre o vinho (antes eram todos da cor do texto). */
   --area-inicio: var(--frame-ink);
-  --area-escrever: var(--frame-ink);
-  --area-livro: var(--frame-ink);
-  --area-fichas: var(--frame-ink);
-  --area-tramas: var(--frame-ink);
-  --area-rpg: var(--frame-ink);
-  --area-inbox: var(--frame-ink);
-  --area-archivist: var(--frame-ink);
-  --area-oficina: var(--frame-ink);
+  --area-escrever: #8fc0cf;
+  --area-livro: #f0a66c;
+  --area-fichas: #e2a95c;
+  --area-tramas: #b9abe3;
+  --area-rpg: #f19a90;
+  --area-inbox: #e7c45c;
+  --area-archivist: #8fc0cf;
+  --area-oficina: #eb9cc6;
   --area-config: var(--frame-muted);
+  --modo-escrita: #8fc0cf;
+  --modo-mundo: #e2a95c;
+  --modo-mesa: #f19a90;
   color: var(--frame-ink);
   background: var(--frame);
   border-color: var(--frame-line);
@@ -2978,7 +2990,8 @@ body:has(.rail-phone) .live-return {
   color: var(--frame-hi-ink);
   box-shadow: none;
 }
-:root:not([data-accent]) body:is(:not([data-clima]), [data-clima='caderno']) .rail .rail-item[aria-current='page'] svg {
+:root:not([data-accent]) body:is(:not([data-clima]), [data-clima='caderno']) .rail .rail-item[aria-current='page'] svg,
+:root:not([data-accent]) body:is(:not([data-clima]), [data-clima='caderno']) .rail .rail-mesa-parts .rail-item[aria-selected='true'] svg {
   color: var(--frame-hi-ink);
 }
 
@@ -3012,12 +3025,19 @@ body:has(.rail-phone) .live-return {
   font-weight: 650;
   cursor: pointer;
 }
+/* Cada modo com a sua cor, só na letra e no ícone (dez/2026): Escrita, Mundo e Mesa se reconhecem de relance. */
+.app-mode[data-tour='modo-escrita'] { --modo-cor: var(--modo-escrita); }
+.app-mode[data-tour='modo-mundo'] { --modo-cor: var(--modo-mundo); }
+.app-mode[data-tour='modo-mesa'] { --modo-cor: var(--modo-mesa); }
+.app-mode {
+  color: var(--modo-cor, var(--muted));
+}
 .app-mode:hover {
   color: var(--ink);
 }
 .app-mode[aria-current='true'] {
   background: var(--surface);
-  color: var(--accent);
+  color: var(--modo-cor, var(--accent));
   box-shadow: var(--shadow-1);
 }
 .app-mode-label {
@@ -3136,6 +3156,10 @@ body:has(.rail-phone) .live-return {
   --accent-ink: var(--frame-hi-ink);
   --accent-soft: var(--frame-3);
   --accent-faint: var(--frame-2);
+  /* Os nomes dos modos ganham cor na fonte (tons claros, que se leem sobre o vinho). */
+  --modo-escrita: #8fc0cf;
+  --modo-mundo: #e2a95c;
+  --modo-mesa: #f19a90;
   color: var(--frame-ink);
   background: var(--frame);
   border-color: var(--frame-line);

@@ -168,6 +168,10 @@
   --area-archivist: #00838f;
   --area-oficina: #b23ab2;
   --area-config: var(--muted);
+  /* Os modos (Escrita, Mundo, Mesa) no alto: a cor da letra, que passa de 4,5:1 sobre o fundo deles. */
+  --modo-escrita: #1859ad;
+  --modo-mundo: #0e6a42;
+  --modo-mesa: #b3261e;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -191,6 +195,9 @@
     --area-inbox: #e6c04f;
     --area-archivist: #4fd1dc;
     --area-oficina: #ec8cec;
+    --modo-escrita: #7db3f5;
+    --modo-mundo: #5fd39a;
+    --modo-mesa: #f28b82;
   }
 }
 
@@ -214,6 +221,9 @@
   --area-inbox: #e6c04f;
   --area-archivist: #4fd1dc;
   --area-oficina: #ec8cec;
+  --modo-escrita: #7db3f5;
+  --modo-mundo: #5fd39a;
+  --modo-mesa: #f28b82;
 }
 
 
@@ -439,6 +449,9 @@
   --area-inbox: #7a6110;
   --area-archivist: #2c6475;
   --area-oficina: #8a3a66;
+  --modo-escrita: #245566;
+  --modo-mundo: #7a4a0e;
+  --modo-mesa: #8a2c2a;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']):not([data-accent='floresta']) {
@@ -461,6 +474,9 @@
     --area-inbox: #e7c45c;
     --area-archivist: #8fc0cf;
     --area-oficina: #eb9cc6;
+    --modo-escrita: #8fc0cf;
+    --modo-mundo: #e2a95c;
+    --modo-mesa: #f19a90;
   }
 }
 :root[data-theme='dark']:not([data-accent='floresta']) {
@@ -483,4 +499,7 @@
   --area-inbox: #e7c45c;
   --area-archivist: #8fc0cf;
   --area-oficina: #eb9cc6;
+  --modo-escrita: #8fc0cf;
+  --modo-mundo: #e2a95c;
+  --modo-mesa: #f19a90;
 }
