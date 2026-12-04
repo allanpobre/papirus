@@ -70,6 +70,8 @@ import { ALL_ITEMS, CONFIG_ITEM, DEFAULT_SHORTCUTS, NAV, TOOLS, type NavItem } f
 import { cleanModo, firstModo, fitModo, hasWriting, markedView, modeHome, modeOf, MODOS, modesShown, modeViews, type Modo } from './modes'
 import { MESA_PARTS, openMesaPart } from '../views/rpg/mesaParts'
 import { CaptureDialog } from './CaptureDialog'
+import { ChangesModal } from '../views/WhatChanged'
+import { deviceKind } from '../logic/device'
 import { PeekDrawer } from './PeekDrawer'
 import { SearchPalette } from './SearchPalette'
 import { ReplaceHost } from '../views/write/ReplaceHost'
@@ -224,6 +226,8 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
   const [toasts, setToasts] = useState<ToastItem[]>([])
   const [searchOpen, setSearchOpen] = useState(false)
   const [captureOpen, setCaptureOpen] = useState(false)
+  // "O que mudou": aberta pelo aviso (com a mudança já aberta) ou pelos Ajustes.
+  const [changesOpen, setChangesOpen] = useState<{ focusId: string | null } | null>(null)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
   // Alt+1…9: as áreas na ordem do menu (preenchida a cada desenho).
   const areaOrder = useRef<View[]>([])
@@ -327,7 +331,7 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
   useEffect(() => {
     me.current = account.user?.email ? shortName(account.user.email) : null
   }, [account.user?.email])
-  const tracked = useCallback((change: (u: Universe) => Universe) => write((u) => track(u, change(u), me.current)), [write])
+  const tracked = useCallback((change: (u: Universe) => Universe) => write((u) => track(u, change(u), me.current, undefined, deviceKind())), [write])
   const update = useMemo(() => {
     if (!readOnly) return tracked
     return () => {
@@ -403,7 +407,8 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
     sceneId: editingScene,
     entityId: nav.view === 'fichas' ? (nav.id ?? null) : null,
     applyRemote,
-    notify: (message, tone) => toast(message, { tone }),
+    notify: (message, tone, action) => toast(message, { tone, action }),
+    showChanges: (focusId) => setChangesOpen({ focusId }),
   })
 
   const undoable = useCallback(
@@ -537,6 +542,7 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
         setShareOpen(true)
       },
       openReader: () => setReaderOpen(true),
+      showChanges: (focusId = null) => setChangesOpen({ focusId }),
       openBookDesigner: (bookId?: string, focus?: 'grafica') => {
         setBookFocus(focus)
         // Sem livro escolhido: o primeiro da estante, ou um novo.
@@ -990,6 +996,7 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
           {shareOpen && <ShareDialog linkFocus={shareLink} onClose={() => setShareOpen(false)} onAccount={() => setAccountOpen(true)} />}
         </Suspense>
         {captureOpen && <CaptureDialog onClose={() => setCaptureOpen(false)} />}
+        {changesOpen && <ChangesModal focusId={changesOpen.focusId} onClose={() => setChangesOpen(null)} />}
         {shortcutsOpen && <ShortcutsDialog onClose={() => setShortcutsOpen(false)} />}
 
         <div className="toasts" aria-live="polite">

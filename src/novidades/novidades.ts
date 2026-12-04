@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-20a',
+    when: '20 de dezembro',
+    title: 'O que mudou, tipo GitHub',
+    items: [
+      'Em Ajustes › Lixeira e histórico, “O que mudou” mostra quem mudou o quê, de que aparelho (celular, tablet ou computador) e quando. Toque numa mudança para ver as palavras que entraram (sublinhadas) e as que saíram (riscadas), ou, nas fichas, o antes e o depois de cada campo. Dali você pode voltar a como estava.',
+      'Quando outro aparelho seu, ou outra pessoa, muda algo enquanto você está no universo, um aviso diz “Do seu celular: 3 itens mudaram” e o botão “Ver o que mudou” abre a lista já na primeira mudança. Também dá para abrir pelo Ctrl K.',
+    ],
+  },
+  {
     id: '2026-12-19a',
     when: '19 de dezembro',
     title: 'Cada parte e cada modo com a sua cor',

@@ -947,6 +947,8 @@ export const historyEntrySchema = z.object({
   /** Início da sequência de edições (para juntar as seguintes). */
   since: z.string(),
   by: z.string().nullable(),
+  /** Em que tipo de aparelho foi feito (a mesma conta em dois aparelhos fica distinguível). Ausente nas antigas. */
+  via: z.enum(['celular', 'tablet', 'computador']).optional().catch(undefined),
   /** Como o item estava antes (só nas entradas mais recentes, para voltar atrás). */
   before: z.looseObject({ id }).nullable().default(null),
 })

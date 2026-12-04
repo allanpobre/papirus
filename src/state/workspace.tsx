@@ -87,6 +87,8 @@ export interface Workspace {
   openShare: (link?: 'wiki') => void
   /** Abre o modo leitor (o livro com o caderno sem spoiler). */
   openReader: () => void
+  /** Abre a janela "O que mudou" (com uma mudança já aberta, se vier o id dela no histórico). */
+  showChanges: (focusId?: string | null) => void
   /** Abre a diagramação do livro (PDF para imprimir); `focus` abre direto numa parte. */
   openBookDesigner: (bookId?: string, focus?: 'grafica') => void
   /** Escrita ou campanha: decide o menu e a tela de abertura. */

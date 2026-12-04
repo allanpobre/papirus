@@ -83,6 +83,15 @@ test('compartilhar: convidar para editar, as mudanças chegam, o link só lê e 
   // O texto da Bia aparece na tela da Ana, sem recarregar.
   await expect(page.getByRole('textbox', { name: 'Texto da cena' })).toContainText('Bia chegou.', { timeout: 40_000 })
 
+  // Um aviso diz quem mudou, e "Ver o que mudou" abre a lista já nessa mudança, com as palavras que entraram.
+  await expect(page.getByText(/^bia mudou a cena/)).toBeVisible({ timeout: 20_000 })
+  await page.getByRole('button', { name: 'Ver o que mudou' }).click()
+  const mudou = page.getByRole('dialog', { name: 'O que mudou' })
+  await expect(mudou).toContainText('bia editou a cena')
+  await expect(mudou.locator('ins')).toContainText('Bia chegou.')
+  await mudou.getByRole('button', { name: 'Fechar' }).click()
+  await expect(mudou).toHaveCount(0)
+
   // Pelo link, sem conta: lê, mas não escreve.
   const reader = await newPerson(browser, fake)
   const local = new URL(link)

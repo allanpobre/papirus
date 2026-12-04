@@ -1,4 +1,5 @@
-import type { Universe } from '../model/schema'
+import { trimHistory } from '../logic/history'
+import type { HistoryEntry, Universe } from '../model/schema'
 import { newId } from '../model/universe'
 
 /** Comparação que não depende da ordem das chaves. */
@@ -51,7 +52,9 @@ export function mergeUniverse(base: Universe, mine: Universe, theirs: Universe, 
     const m = (mine as unknown as Record<string, unknown>)[key]
     const t = (theirs as unknown as Record<string, unknown>)[key]
     const b = (base as unknown as Record<string, unknown>)[key]
-    if (Array.isArray(m) && Array.isArray(t)) {
+    if (key === 'history' && Array.isArray(m) && Array.isArray(t)) {
+      out[key] = mergeHistory(m as HistoryEntry[], t as HistoryEntry[])
+    } else if (Array.isArray(m) && Array.isArray(t)) {
       const idKey = key === 'continuity' ? 'key' : 'id'
       if (!(m as Item[]).every((x) => x && typeof x === 'object' && idKey in x)) {
         out[key] = same(m, b) ? t : m
@@ -74,6 +77,23 @@ export function mergeUniverse(base: Universe, mine: Universe, theirs: Universe, 
   // Igual ao outro lado: fica a versão dele, com a mesma data (assim ninguém regrava à toa).
   const result = merged === content(theirs) ? theirs : unchanged ? mine : { ...universe, updatedAt: new Date().toISOString() }
   return { universe: result, copies, versions, changedScenes, unchanged }
+}
+
+/**
+ * O histórico dos dois lados: cada mudança uma vez (se as duas pontas juntaram a mesma, vale a mais recente), do mais novo
+ * para o mais velho. Nunca vira "cópia" (não é conteúdo do universo) e continua cabendo no limite do histórico.
+ */
+function mergeHistory(mine: HistoryEntry[], theirs: HistoryEntry[]): HistoryEntry[] {
+  const byId = new Map<string, HistoryEntry>()
+  for (const h of [...mine, ...theirs]) {
+    const have = byId.get(h.id)
+    if (!have || Date.parse(h.at) > Date.parse(have.at)) byId.set(h.id, h)
+  }
+  const all = [...byId.values()]
+  // O mais novo primeiro; na mesma hora, a ordem de antes (a lista só cresce pela frente).
+  const order = new Map([...mine, ...theirs].map((h, i) => [h.id, i]))
+  all.sort((a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0) || order.get(a.id)! - order.get(b.id)!)
+  return trimHistory(all)
 }
 
 /** Une duas listas de itens com `id`, sem repetir o mesmo `id` (vale o primeiro) nem a mesma versão (nome e texto iguais). */

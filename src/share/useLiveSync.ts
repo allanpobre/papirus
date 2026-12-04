@@ -9,6 +9,8 @@ import { newId } from '../model/universe'
 import type { Library } from '../persistence/repository'
 import type { SaveStatus } from '../persistence/useUniverse'
 import { keepCloudCopy, sameUniverse } from '../persistence/cloudCopy'
+import { arrivalNotice, newEntries } from '../logic/changes'
+import type { HistoryEntry } from '../model/schema'
 import { clashNotice, mergeUniverse, stableJson } from './merge'
 import { anonClient, type ServerConfig } from './server'
 import { fetchByLink, getShare, onShareChanged, openShared, refreshReaderCopy, saveShared, sharedStamp, shortName, type Share } from './sharing'
@@ -46,7 +48,9 @@ interface Options {
   entityId?: string | null
   /** Troca o universo aberto pelo que chegou de fora, sem passar pelo "só leitura". */
   applyRemote: (u: Universe, changedScenes: string[]) => void
-  notify: (message: string, tone?: 'info' | 'erro') => void
+  notify: (message: string, tone?: 'info' | 'erro', action?: { label: string; run: () => void }) => void
+  /** Abre o "O que mudou" já na mudança (o id dela no histórico). */
+  showChanges: (focusId: string) => void
 }
 
 const message = (err: unknown) => (err instanceof Error ? err.message : String(err))
@@ -61,17 +65,17 @@ const BASE_EVERY_MS = 3 * 60_000
  * o que chega de outra pessoa (ou aparelho) é juntado com o que se escreve aqui.
  * Também mostra quem mais está com o universo aberto.
  */
-export function useLiveSync({ lib, universe, status, source, sceneId, entityId = null, applyRemote, notify }: Options): Presence[] {
+export function useLiveSync({ lib, universe, status, source, sceneId, entityId = null, applyRemote, notify, showChanges }: Options): Presence[] {
   const account = useAccount()
   const [others, setOthers] = useState<Presence[]>([])
   const latest = useRef(universe)
-  const cb = useRef({ applyRemote, notify })
+  const cb = useRef({ applyRemote, notify, showChanges })
   const scene = useRef(sceneId)
   const entity = useRef(entityId)
   const othersRef = useRef(others)
   useEffect(() => {
     latest.current = universe
-    cb.current = { applyRemote, notify }
+    cb.current = { applyRemote, notify, showChanges }
     scene.current = sceneId
     entity.current = entityId
     othersRef.current = others
@@ -123,6 +127,27 @@ export function useLiveSync({ lib, universe, status, source, sceneId, entityId =
       if (ch?.state === 'joined') void ch.send({ type: 'broadcast', event: 'mudou', payload: {} }).catch(() => undefined)
     }
 
+    // Um aviso só para várias chegadas seguidas: o primeiro sai depois de uns segundos (para juntar o que vier
+    // junto), e os seguintes esperam o resto de 45 s. O toque em "Ver o que mudou" abre a lista na primeira delas.
+    let queued: HistoryEntry[] = []
+    let announceTimer: ReturnType<typeof setTimeout> | undefined
+    let lastAnnounce = 0
+    const announce = (entries: HistoryEntry[], from: string) => {
+      queued = [...entries, ...queued]
+      if (announceTimer) return
+      announceTimer = setTimeout(
+        () => {
+          announceTimer = undefined
+          const list = queued
+          queued = []
+          if (stopped || !list.length) return
+          lastAnnounce = Date.now()
+          cb.current.notify(arrivalNotice(list, who, from), 'info', { label: 'Ver o que mudou', run: () => cb.current.showChanges(list[list.length - 1]!.id) })
+        },
+        Math.max(3000, 45000 - (Date.now() - lastAnnounce)),
+      )
+    }
+
     /** Recebe o que mudou lá fora e junta com o que está aqui. */
     const receive = (theirs: Universe, remoteStamp: string, from: string) => {
       const mine = latest.current
@@ -136,6 +161,8 @@ export function useLiveSync({ lib, universe, status, source, sceneId, entityId =
         if (r.universe !== mine) {
           cb.current.applyRemote(r.universe, r.changedScenes)
           latest.current = r.universe
+          const arrived = newEntries(mine, r.universe)
+          if (arrived.length) announce(arrived, from)
         }
         if (r.copies.length || r.versions.length) cb.current.notify(clashNotice(r, from), 'erro')
       }
@@ -300,6 +327,7 @@ export function useLiveSync({ lib, universe, status, source, sceneId, entityId =
       offShare()
       stopped = true
       clearTimeout(timer)
+      clearTimeout(announceTimer)
       // Ao fechar: o último estado igual ao da nuvem fica como ponto em comum.
       if (initialSource.kind === 'proprio' && userId && base.current && sameTime(base.current.updatedAt, stamp.current)) void lib.repository(universeId).saveBase(base.current).catch(() => undefined)
       const ch = channel.current
