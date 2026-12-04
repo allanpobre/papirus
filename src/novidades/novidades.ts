@@ -13,6 +13,14 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-16a',
+    when: '16 de dezembro',
+    title: 'Mapa grande no celular',
+    items: [
+      'Em Mapas, o botão “Ampliar” abre o mapa em tela cheia, já aproximado. “Lugares” abre uma gaveta com todos os nomes: tocar num deles leva o mapa até o lugar. “Reduzir” volta ao mapa inteiro.',
+    ],
+  },
+  {
     id: '2026-12-15a',
     when: '15 de dezembro',
     title: 'Menos formulário no alto, no celular',
