@@ -13,8 +13,10 @@ type Item = Record<string, unknown>
 
 export interface MergeResult {
   universe: Universe
-  /** Nomes das cópias criadas quando os dois lados mexeram no mesmo registro. */
+  /** Nomes das cópias criadas quando os dois lados mexeram no mesmo campo do mesmo registro. */
   copies: string[]
+  /** Nomes das cenas cujo texto mudou dos dois lados: fica o meu, e o do outro lado vira uma versão da própria cena. */
+  versions: string[]
   /** Cenas cujo texto mudou em relação ao "meu" lado (o editor precisa recarregar). */
   changedScenes: string[]
   /** O resultado é igual ao "meu" lado (nada chegou de fora). */
@@ -41,6 +43,7 @@ function copyOf(item: Item, who: string): Item {
  */
 export function mergeUniverse(base: Universe, mine: Universe, theirs: Universe, who: string): MergeResult {
   const copies: string[] = []
+  const versions: string[] = []
   const out: Record<string, unknown> = {}
   const keys = new Set([...Object.keys(mine), ...Object.keys(theirs)])
 
@@ -54,7 +57,7 @@ export function mergeUniverse(base: Universe, mine: Universe, theirs: Universe, 
         out[key] = same(m, b) ? t : m
         continue
       }
-      out[key] = mergeList(Array.isArray(b) ? (b as Item[]) : [], m as Item[], t as Item[], idKey, key !== 'continuity', who, copies)
+      out[key] = mergeList(Array.isArray(b) ? (b as Item[]) : [], m as Item[], t as Item[], idKey, key !== 'continuity', key === 'scenes', who, copies, versions)
     } else if (key === 'dailyStart' && m && t && typeof m === 'object' && typeof t === 'object') {
       out[key] = { ...(t as object), ...(m as object) }
     } else {
@@ -70,10 +73,54 @@ export function mergeUniverse(base: Universe, mine: Universe, theirs: Universe, 
   const unchanged = merged === content(mine)
   // Igual ao outro lado: fica a versão dele, com a mesma data (assim ninguém regrava à toa).
   const result = merged === content(theirs) ? theirs : unchanged ? mine : { ...universe, updatedAt: new Date().toISOString() }
-  return { universe: result, copies, changedScenes, unchanged }
+  return { universe: result, copies, versions, changedScenes, unchanged }
 }
 
-function mergeList(base: Item[], mine: Item[], theirs: Item[], idKey: string, canCopy: boolean, who: string, copies: string[]): Item[] {
+/** Une duas listas de itens com `id`, sem repetir o mesmo `id` (vale o primeiro) nem a mesma versão (nome e texto iguais). */
+function unionById(mine: unknown[], theirs: unknown[]): unknown[] {
+  const seen = new Set<unknown>()
+  const marks = new Set<string>()
+  const out: unknown[] = []
+  for (const x of [...mine, ...theirs]) {
+    const item = x as Item
+    const mark = typeof item.name === 'string' && typeof item.text === 'string' ? `${item.name}\u0000${item.text}` : null
+    if (seen.has(item.id) || (mark && marks.has(mark))) continue
+    seen.add(item.id)
+    if (mark) marks.add(mark)
+    out.push(x)
+  }
+  return out
+}
+
+/**
+ * Junta dois itens campo a campo, a partir da base: o que só um lado mudou entra; só o mesmo campo mudado
+ * dos dois lados conflita (fica o meu). As versões e os comentários de uma cena se somam, e vale a data mais nova.
+ */
+function mergeFields(before: Item, mine: Item, theirs: Item): { item: Item; clashes: string[] } {
+  const item: Item = {}
+  const clashes: string[] = []
+  for (const k of new Set([...Object.keys(mine), ...Object.keys(theirs)])) {
+    const [m, t, b] = [mine[k], theirs[k], before[k]]
+    if (same(m, t) || same(t, b)) item[k] = m
+    else if (same(m, b)) item[k] = t
+    else if (k === 'updatedAt') item[k] = String(m) >= String(t) ? m : t
+    else if ((k === 'versions' || k === 'comments') && Array.isArray(m) && Array.isArray(t)) item[k] = unionById(m, t)
+    else {
+      item[k] = m
+      clashes.push(k)
+    }
+  }
+  return { item, clashes }
+}
+
+/** O texto do outro lado, guardado como uma versão da cena (com quem e quando). */
+function versionOfTheirs(other: Item, who: string): Item {
+  const when = new Date(String(other.updatedAt))
+  const at = Number.isNaN(when.getTime()) ? '' : ` · ${when.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} ${when.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`
+  return { id: newId(), name: `Versão de ${who}${at}`, at: Number.isNaN(when.getTime()) ? new Date().toISOString() : when.toISOString(), doc: other.doc, text: other.text }
+}
+
+function mergeList(base: Item[], mine: Item[], theirs: Item[], idKey: string, canCopy: boolean, isScenes: boolean, who: string, copies: string[], versions: string[]): Item[] {
   const b = new Map(base.map((x) => [x[idKey], x]))
   const t = new Map(theirs.map((x) => [x[idKey], x]))
   const mineIds = new Set(mine.map((x) => x[idKey]))
@@ -91,7 +138,20 @@ function mergeList(base: Item[], mine: Item[], theirs: Item[], idKey: string, ca
     if (same(m, other) || (before && same(other, before))) result.push(m)
     else if (before && same(m, before)) result.push(other)
     else {
-      result.push(m)
+      // Os dois mexeram: campo a campo, só o mesmo campo conflita.
+      const joined = before ? mergeFields(before, m, other) : null
+      if (joined && !joined.clashes.length) {
+        result.push(joined.item)
+        continue
+      }
+      const mineNow = joined ? joined.item : m
+      // Numa cena, se só o texto conflita, o do outro lado vira uma versão da própria cena (e não uma cena nova ao lado).
+      if (canCopy && isScenes && joined && joined.clashes.every((k) => k === 'doc' || k === 'text')) {
+        result.push({ ...mineNow, versions: unionById((mineNow.versions as unknown[] | undefined) ?? [], [versionOfTheirs(other, who)]) })
+        versions.push(label(other))
+        continue
+      }
+      result.push(mineNow)
       if (canCopy) {
         result.push(copyOf(other, who))
         copies.push(label(other))
@@ -106,4 +166,18 @@ function mergeList(base: Item[], mine: Item[], theirs: Item[], idKey: string, ca
     if (!before || !same(other, before)) result.push(other)
   }
   return result
+}
+
+/**
+ * A frase que conta o que ficou guardado ao lado quando os dois lados mexeram no mesmo lugar.
+ * `who` é "outro aparelho" (a mesma conta) ou o nome de quem mexeu.
+ */
+export function clashNotice(r: { copies: string[]; versions: string[] }, who: string): string {
+  const names = [...r.versions, ...r.copies]
+  const what = names.length === 1 ? `“${names[0]}”` : `${names.length} itens`
+  const head = who === 'outro aparelho' ? `Você mexeu aqui e em outro aparelho: ${what}.` : `Você e ${who} mexeram no mesmo lugar: ${what}.`
+  const text = `o texto de ${who} ficou guardado nas Versões da cena`
+  const copy = `a versão de ${who} foi guardada ao lado, com “(versão de ${who})” no nome`
+  if (r.versions.length && r.copies.length) return `${head} Nas cenas, ${text}; nos outros itens, ${copy}.`
+  return `${head} ${r.versions.length ? text[0].toUpperCase() + text.slice(1) : copy[0].toUpperCase() + copy.slice(1)}.`
 }

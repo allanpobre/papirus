@@ -9,7 +9,7 @@ import { newId } from '../model/universe'
 import type { Library } from '../persistence/repository'
 import type { SaveStatus } from '../persistence/useUniverse'
 import { keepCloudCopy, sameUniverse } from '../persistence/cloudCopy'
-import { mergeUniverse, stableJson } from './merge'
+import { clashNotice, mergeUniverse, stableJson } from './merge'
 import { anonClient, type ServerConfig } from './server'
 import { fetchByLink, getShare, onShareChanged, openShared, refreshReaderCopy, saveShared, sharedStamp, shortName, type Share } from './sharing'
 
@@ -113,7 +113,8 @@ export function useLiveSync({ lib, universe, status, source, sceneId, entityId =
       }
     }
     // Quem mudou do outro lado: se só uma pessoa está com o universo aberto, é ela.
-    const otherName = (fallback: string) => (othersRef.current.length === 1 ? othersRef.current[0].who : fallback)
+    // Se a única outra pessoa com o universo aberto é a mesma conta, é "outro aparelho" (e não o próprio e-mail).
+    const otherName = (fallback: string) => (othersRef.current.length === 1 ? (othersRef.current[0].who === who ? 'outro aparelho' : othersRef.current[0].who) : fallback)
 
     const client = (): Promise<SupabaseClient> => (initialSource.kind === 'link' ? anonClient(server) : authClient(server))
     const ping = () => {
@@ -136,12 +137,7 @@ export function useLiveSync({ lib, universe, status, source, sceneId, entityId =
           cb.current.applyRemote(r.universe, r.changedScenes)
           latest.current = r.universe
         }
-        if (r.copies.length) {
-          cb.current.notify(
-            `${from} mexeu ao mesmo tempo em ${r.copies.length === 1 ? `“${r.copies[0]}”` : `${r.copies.length} itens`}. A versão de ${from} foi guardada ao lado, com “(versão de ${from})” no nome.`,
-            'erro',
-          )
-        }
+        if (r.copies.length || r.versions.length) cb.current.notify(clashNotice(r, from), 'erro')
       }
       base.current = theirs
       stamp.current = remoteStamp
@@ -187,7 +183,7 @@ export function useLiveSync({ lib, universe, status, source, sceneId, entityId =
           return
         }
         const remote = row?.deleted ? null : (row?.updated_at ?? null)
-        const from = otherName(isOwner ? 'outra pessoa' : shortName(initialSource.kind === 'editar' ? initialSource.ownerEmail : '') || 'outra pessoa')
+        const from = otherName(isOwner ? (share.current === null ? 'outro aparelho' : 'outra pessoa') : shortName(initialSource.kind === 'editar' ? initialSource.ownerEmail : '') || 'outra pessoa')
         if (remote && !sameTime(remote, stamp.current) && !sameTime(remote, latest.current.updatedAt)) {
           const theirs = isOwner ? await download(sb, owner, universeId) : (await openShared(sb, { owner_id: owner, universe_id: universeId, role: 'editar' })).universe
           if (base.current) receive(theirs, remote, from)

@@ -278,7 +278,7 @@ export async function syncAll(sb: SupabaseClient, userId: string, lib: Library):
       }
       const base = await repo.loadBase()
       const merge = base ? mergeUniverse(base, mine, theirs, 'outro aparelho') : null
-      const overlap = base && merge ? [...merge.copies, ...looseClashes(base, mine, theirs)] : []
+      const overlap = base && merge ? [...merge.copies, ...merge.versions, ...looseClashes(base, mine, theirs)] : []
       if (merge && !overlap.length) {
         // Mexeram em lugares diferentes: junta sozinho, e os dois lados ficam com o resultado.
         const merged = merge.universe
@@ -340,15 +340,16 @@ export async function syncAll(sb: SupabaseClient, userId: string, lib: Library):
  *   fica o daqui e o da nuvem entra ao lado, com "(versão de outro aparelho)" no nome;
  * - `aqui`: fica a deste aparelho; a da nuvem vira versão guardada;
  * - `nuvem`: fica a da nuvem; a deste aparelho vira versão guardada.
- * Devolve os itens que entraram ao lado (só em `juntar`).
+ * Devolve o que ficou guardado ao lado (só em `juntar`): itens novos e cenas cujo texto virou versão.
  */
-export async function resolveConflict(sb: SupabaseClient, userId: string, lib: Library, id: string, how: 'juntar' | 'aqui' | 'nuvem'): Promise<string[]> {
+export async function resolveConflict(sb: SupabaseClient, userId: string, lib: Library, id: string, how: 'juntar' | 'aqui' | 'nuvem'): Promise<{ copies: string[]; versions: string[] }> {
   const repo = lib.repository(id)
   const theirs = await download(sb, userId, id)
   const mine = await repo.load()
   if (!mine) throw new CloudError('Não achei este universo neste aparelho.')
   const base = how === 'juntar' ? await repo.loadBase() : null
   let copies: string[] = []
+  let versions: string[] = []
   if (how === 'nuvem') {
     await addVersion(lib, id, mine, 'anterior')
     await saveLocal(lib, theirs)
@@ -360,6 +361,7 @@ export async function resolveConflict(sb: SupabaseClient, userId: string, lib: L
       const merge = mergeUniverse(base, mine, theirs, 'outro aparelho')
       keep = merge.universe
       copies = merge.copies
+      versions = merge.versions
       if (keep !== mine) await saveLocal(lib, keep)
     } else {
       // Ficar com a daqui (ou não há como juntar): a da nuvem fica guardada.
@@ -370,5 +372,5 @@ export async function resolveConflict(sb: SupabaseClient, userId: string, lib: L
   }
   await trimVersions(lib, id)
   setPending(userId, id, null)
-  return copies
+  return { copies, versions }
 }

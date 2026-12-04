@@ -244,6 +244,9 @@ test('duplas: arrumar os repetidos deixa um universo e um só na nuvem; importar
   expect([...rows.values()].filter((r) => !r.deleted).map((r) => r.id)).toEqual([u.id])
 })
 
+/** O texto de uma cena como o outro aparelho o grava na nuvem (o documento e a versão em texto puro). */
+const cenaComTexto = (titulo: string, texto: string) => ({ title: titulo, text: texto, doc: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: texto }] }] } })
+
 test('duplas: mudou dos dois lados; junta sozinho quando não se cruzam e pergunta quando é a mesma cena', async ({ page, context }) => {
   test.setTimeout(90_000)
   const rows = new Map<string, Record<string, unknown>>()
@@ -300,9 +303,20 @@ test('duplas: mudou dos dois lados; junta sozinho quando não se cruzam e pergun
   expect(inCloud().scenes.map((s) => s.title)).toContain('Cena do outro aparelho')
   await expect(page.getByText(/vers(ão|ões) guardada/)).toHaveCount(0)
 
-  // 2. A mesma cena mudou dos dois lados: nada é enviado nem recebido, e a dupla pergunta.
+  // 1b. A mesma cena, mas campos diferentes (aqui o texto, lá o nome): junta sozinho, sem perguntar nem criar cópia.
+  await writeOffline(' A lua subiu.')
+  otherDevice((u) => ({ ...u, scenes: u.scenes.map((s, i) => (i === 0 ? { ...s, title: 'A chegada (nome novo)' } : s)) }))
+  net.down = false
+  await page.reload()
+  await expect(page.getByText('Juntei o que mudou aqui e em outro aparelho em 1 universo.')).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByRole('group', { name: 'Duas versões de Ostria' })).toHaveCount(0)
+  expect(JSON.stringify(inCloud())).toContain('A lua subiu')
+  expect(inCloud().scenes.map((s) => s.title)).toContain('A chegada (nome novo)')
+  expect(inCloud().scenes.map((s) => s.title).some((t) => String(t).includes('(versão de'))).toBe(false)
+
+  // 2. O mesmo texto mudou dos dois lados: nada é enviado nem recebido, e a dupla pergunta.
   await writeOffline(' Mira também.')
-  otherDevice((u) => ({ ...u, scenes: u.scenes.map((s, i) => (i === 0 ? { ...s, title: 'A chegada, pelo outro aparelho' } : s)) }))
+  otherDevice((u) => ({ ...u, scenes: u.scenes.map((s, i) => (i === 0 ? { ...s, ...cenaComTexto('A chegada, pelo outro aparelho', 'Era noite em Ostria. Ela.') } : s)) }))
   net.down = false
   await page.reload()
   const ask = page.getByRole('group', { name: 'Duas versões de Ostria' })
@@ -321,6 +335,21 @@ test('duplas: mudou dos dois lados; junta sozinho quando não se cruzam e pergun
   await expect(page.getByRole('list', { name: 'Versões guardadas de Ostria' })).toContainText('versão anterior')
   expect(JSON.stringify(inCloud())).not.toContain('Mira também')
   expect(rows.size).toBe(1)
+
+  // 3. De novo o mesmo texto dos dois lados, e agora "Juntar as duas": fica o daqui, e o da nuvem vira uma versão da cena
+  // (em Versões), não uma cena nova ao lado.
+  await writeOffline(' Soou um sino.')
+  otherDevice((u) => ({ ...u, scenes: u.scenes.map((s, i) => (i === 0 ? { ...s, ...cenaComTexto(String(s.title), 'Era noite em Ostria. Tocou o sino.') } : s)) }))
+  net.down = false
+  await page.reload()
+  const ask3 = page.getByRole('group', { name: 'Duas versões de Ostria' })
+  await expect(ask3).toBeVisible({ timeout: 15_000 })
+  await ask3.getByRole('button', { name: /^Juntar as duas/ }).click()
+  await expect(page.getByText(/Juntei as duas versões de “Ostria”\..*ficou guardado nas Versões da cena/)).toBeVisible()
+  await expect.poll(() => JSON.stringify(inCloud()), { timeout: 15_000 }).toContain('Soou um sino')
+  const cenas = inCloud().scenes as { title: string; versions: { name: string; text: string }[] }[]
+  expect(cenas.some((c) => c.title.includes('(versão de'))).toBe(false)
+  expect(cenas[0].versions.some((v) => v.name.startsWith('Versão de outro aparelho') && v.text.includes('Tocou o sino'))).toBe(true)
 })
 
 test.describe('dupla com dois lados diferentes, no celular', () => {
@@ -376,7 +405,7 @@ test.describe('dupla com dois lados diferentes, no celular', () => {
     await page.waitForTimeout(900)
     await paraALista()
     await expect(page.getByRole('button', { name: /^Continuar escrevendo Ostria/ })).toBeVisible()
-    otherDevice((u) => ({ ...u, scenes: u.scenes.map((x, i) => (i === 0 ? { ...x, title: 'A chegada, pelo outro aparelho' } : x)) }))
+    otherDevice((u) => ({ ...u, scenes: u.scenes.map((x, i) => (i === 0 ? { ...x, ...cenaComTexto('A chegada, pelo outro aparelho', 'Era noite em Ostria. Ela.') } : x)) }))
     net.down = false
     await page.reload()
 
@@ -390,7 +419,7 @@ test.describe('dupla com dois lados diferentes, no celular', () => {
     await expect(aqui).toContainText('6 palavras')
     await expect(aqui).toContainText('1 cena mudou')
     await expect(nuvem).toContainText('Na nuvem (outro aparelho)')
-    await expect(nuvem).toContainText('4 palavras')
+    await expect(nuvem).toContainText('5 palavras')
     await expect(ask).toContainText('Mudou dos dois lados: “A chegada, pelo outro aparelho”.')
     // O que cada escolha faz, escrito no próprio botão.
     await expect(ask).toContainText('Nada foi apagado nem enviado')
@@ -424,7 +453,7 @@ test.describe('dupla com dois lados diferentes, no celular', () => {
     await expect.poll(() => JSON.stringify(inCloud()), { timeout: 15_000 }).toContain('Mira também')
     await page.getByRole('list', { name: 'Universos', exact: true }).getByText('1 versão guardada').click()
     const versoes = page.getByRole('list', { name: 'Versões guardadas de Ostria' })
-    await expect(versoes).toContainText('4 palavras')
+    await expect(versoes).toContainText('5 palavras')
     // "Ficar com esta versão" diz o que vai acontecer antes de fazer.
     await versoes.getByRole('button', { name: 'Ficar com esta versão' }).click()
     await expect(page.getByText('Trocar o universo por esta versão? O que está no universo agora fica guardado como versão.')).toBeVisible()
