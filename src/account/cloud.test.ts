@@ -179,7 +179,7 @@ describe('universos na nuvem', () => {
     expect((await a.repository(u.id).load())?.scenes[0].synopsis).toBe('a daqui')
     expect((cloud.get(u.id)!.data as { universe: Universe }).universe.scenes[0].synopsis).toBe('a de lá')
 
-    expect(await resolveConflict(sb, 'ana', a, u.id, 'juntar')).toEqual(['A chegada'])
+    expect(await resolveConflict(sb, 'ana', a, u.id, 'juntar')).toEqual({ copies: ['A chegada'], versions: [] })
     const here = (await a.repository(u.id).load())!
     expect(here.scenes.map((s) => [s.title, s.synopsis])).toEqual([
       ['A chegada', 'a daqui'],

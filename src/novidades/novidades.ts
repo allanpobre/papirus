@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-18a',
+    when: '18 de dezembro',
+    title: 'Entrar e sair não mexe mais no seu texto',
+    items: [
+      'Abrir uma cena e sair, sem escrever nada, não grava mais nada. Antes isso podia fazer dois aparelhos “discordarem” sozinhos e criar itens “(versão de …)” à toa.',
+      'Quando dois aparelhos mexem na mesma cena em campos diferentes (um na sinopse, outro nas notas), as duas mudanças entram juntas, sem cópia.',
+      'Se os dois mudaram o próprio texto, fica o seu e o do outro lado vira uma versão da cena (em Versões), em vez de uma cena nova ao lado. O aviso diz onde ficou, e diz “outro aparelho” quando é a sua própria conta.',
+    ],
+  },
+  {
     id: '2026-12-17a',
     when: '17 de dezembro',
     title: 'Mudança pequena também fica guardada',

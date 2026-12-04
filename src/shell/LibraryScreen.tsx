@@ -51,6 +51,7 @@ const AccountDialog = lazy(() => import('../account/AccountDialog').then((m) => 
 import { cleanName, families } from '../persistence/cloudCopy'
 import { authClient, useAccount } from '../account/auth'
 import { pendingConflicts, removeFromCloud, resolveConflict, syncedMap, type Diff } from '../account/cloud'
+import { clashNotice } from '../share/merge'
 import { syncLibrary, useCloudStatus } from '../account/useCloud'
 import { addVersion, baseName, keepVersion, repeatHints, replaceWith, trimVersions, versionLabel } from '../persistence/versions'
 import { recall, remember } from '../state/prefs'
@@ -603,10 +604,10 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
     setError(null)
     const name = cleanName(e.name) || 'Sem nome'
     try {
-      const copies = await resolveConflict(await authClient(account.server), account.user.id, library, e.id, how)
+      const kept = await resolveConflict(await authClient(account.server), account.user.id, library, e.id, how)
       setNotice(
         how === 'juntar'
-          ? `Juntei as duas versões de “${name}”.${copies.length ? ` Onde o mesmo item mudou dos dois lados (${copies.length === 1 ? `“${copies[0]}”` : `${copies.length} itens`}), o da nuvem entrou ao lado, com “(versão de outro aparelho)” no nome.` : ''}`
+          ? `Juntei as duas versões de “${name}”.${kept.copies.length + kept.versions.length ? ` ${clashNotice(kept, 'outro aparelho')}` : ''}`
           : how === 'aqui'
             ? `“${name}” ficou com a versão deste aparelho. A da nuvem está guardada como versão.`
             : `“${name}” ficou com a versão da nuvem. A deste aparelho está guardada como versão.`,

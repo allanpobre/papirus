@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ostriaUniverse as sampleUniverse } from '../model/sampleOstria'
 import { addScene, createUniverse, patch, removeScene, updateScene } from '../model/universe'
-import { mergeUniverse } from './merge'
+import { clashNotice, mergeUniverse } from './merge'
 import { readerCopy } from './readerCopy'
 
 describe('mergeUniverse', () => {
@@ -26,6 +26,54 @@ describe('mergeUniverse', () => {
     expect(r.copies).toEqual(['Dela'])
   })
 
+  const texto = (t: string) => ({ type: 'doc' as const, content: [{ type: 'paragraph', content: [{ type: 'text', text: t }] }] })
+
+  it('mesma cena, campos diferentes: junta campo a campo, sem cópia', () => {
+    const mine = updateScene(withTwo, scene.id, { synopsis: 'minha sinopse' })
+    const theirs = updateScene(withTwo, scene.id, { notes: 'nota dela', doc: texto('Kael chegou.'), text: 'Kael chegou.' })
+    const r = mergeUniverse(withTwo, mine, theirs, 'Bia')
+    expect(r.universe.scenes).toHaveLength(2)
+    const s = r.universe.scenes[0]
+    expect([s.synopsis, s.notes, s.text]).toEqual(['minha sinopse', 'nota dela', 'Kael chegou.'])
+    expect(r.copies).toEqual([])
+    expect(r.versions).toEqual([])
+  })
+
+  it('o mesmo texto mudou dos dois lados: fica o meu e o dela vira versão da cena, não cena nova', () => {
+    const mine = updateScene(withTwo, scene.id, { doc: texto('Do meu jeito.'), text: 'Do meu jeito.' })
+    const theirs = updateScene(withTwo, scene.id, { doc: texto('Do jeito dela.'), text: 'Do jeito dela.', synopsis: 'sinopse dela' })
+    const r = mergeUniverse(withTwo, mine, theirs, 'Bia')
+    expect(r.universe.scenes).toHaveLength(2)
+    const s = r.universe.scenes[0]
+    expect(s.text).toBe('Do meu jeito.')
+    expect(s.synopsis).toBe('sinopse dela')
+    expect(s.versions).toHaveLength(1)
+    expect(s.versions[0].text).toBe('Do jeito dela.')
+    expect(s.versions[0].name).toMatch(/^Versão de Bia/)
+    expect(r.versions).toEqual(['Cena 1'])
+    expect(r.copies).toEqual([])
+    // O meu texto não mudou: o editor aberto não precisa recarregar.
+    expect(r.changedScenes).not.toContain(scene.id)
+  })
+
+  it('as versões e os comentários das duas pontas se somam, sem repetir', () => {
+    const v = (id: string, name: string) => ({ id, name, at: '2026-01-01T00:00:00.000Z', doc: texto(name), text: name })
+    const mine = updateScene(withTwo, scene.id, { versions: [v('v1', 'A'), v('v2', 'B')] })
+    const theirs = updateScene(withTwo, scene.id, { versions: [v('v1', 'A'), v('v3', 'C')] })
+    const r = mergeUniverse(withTwo, mine, theirs, 'Bia')
+    expect(r.universe.scenes[0].versions.map((x) => x.id)).toEqual(['v1', 'v2', 'v3'])
+    expect(r.copies).toEqual([])
+  })
+
+  it('sinopse mudada dos dois lados continua virando cópia (não há onde guardar o outro)', () => {
+    const mine = updateScene(withTwo, scene.id, { synopsis: 'minha' })
+    const theirs = updateScene(withTwo, scene.id, { synopsis: 'dela' })
+    const r = mergeUniverse(withTwo, mine, theirs, 'Bia')
+    expect(r.universe.scenes.map((x) => x.synopsis)).toEqual(['minha', 'dela', ''])
+    expect(r.copies).toEqual(['Cena 1'])
+    expect(r.versions).toEqual([])
+  })
+
   it('apagado de um lado só some se o outro não mexeu', () => {
     const theirs = removeScene(withTwo, second.id)
     expect(mergeUniverse(withTwo, withTwo, theirs, 'Bia').universe.scenes).toHaveLength(1)
@@ -45,6 +93,16 @@ describe('mergeUniverse', () => {
     const [mine] = addScene(withTwo, null, 'Minha nova')
     const [theirs] = addScene(withTwo, null, 'Nova dela')
     expect(mergeUniverse(withTwo, mine, theirs, 'Bia').universe.scenes.map((s) => s.title)).toEqual(['Cena 1', 'Cena 2', 'Minha nova', 'Nova dela'])
+  })
+})
+
+describe('clashNotice', () => {
+  it('a mesma conta é "outro aparelho", e diz onde ficou o que sobrou', () => {
+    expect(clashNotice({ copies: [], versions: ['A chegada'] }, 'outro aparelho')).toBe(
+      'Você mexeu aqui e em outro aparelho: “A chegada”. O texto de outro aparelho ficou guardado nas Versões da cena.',
+    )
+    expect(clashNotice({ copies: ['Kael', 'Lia'], versions: [] }, 'Bia')).toContain('Você e Bia mexeram no mesmo lugar: 2 itens.')
+    expect(clashNotice({ copies: ['Kael'], versions: ['A chegada'] }, 'Bia')).toContain('nos outros itens')
   })
 })
 

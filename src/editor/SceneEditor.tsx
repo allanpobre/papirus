@@ -111,7 +111,10 @@ export function SceneEditor({ doc, onChange, onCursorParagraph, matcher, actions
         return true
       },
     },
-    onUpdate: ({ editor }) => {
+    onUpdate: ({ editor, transaction }) => {
+      // Só o que muda o texto vale: o editor também avisa "update" ao ligar o modo editável, sem mexer em nada,
+      // e isso gravava a cena (e a versão do dia) só de abri-la.
+      if (!transaction.docChanged) return
       cb.current.onChange(editor.getJSON() as SceneDoc, editor.getText({ blockSeparator: '\n\n' }))
     },
     onSelectionUpdate: ({ editor }) => {
@@ -142,7 +145,7 @@ export function SceneEditor({ doc, onChange, onCursorParagraph, matcher, actions
   }, [editor, matcher])
 
   useEffect(() => {
-    if (!editor.isDestroyed) editor.setEditable(editable)
+    if (!editor.isDestroyed) editor.setEditable(editable, false)
   }, [editor, editable])
 
   useEffect(() => {
