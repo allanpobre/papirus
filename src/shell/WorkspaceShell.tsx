@@ -1404,7 +1404,8 @@ function PhoneNav({
                       key={item.view}
                       icon={item.icon}
                       title={item.view === 'inbox' && inboxCount > 0 ? `${item.label} (${inboxCount})` : item.label}
-                      hint={TOOL_HINTS[item.view]}
+                      // Quem já está na barra de baixo vai sem a frase: o Menu fica mais curto.
+                      hint={bar?.views.includes(item.view) ? undefined : TOOL_HINTS[item.view]}
                       pressed={current === item.view}
                       onClick={() => choose(item.view)}
                     />

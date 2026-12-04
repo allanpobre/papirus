@@ -1,4 +1,4 @@
-import { openPart } from './areas.ts'
+import { irPara, openPart } from './areas.ts'
 import { expect, test } from './fixtures.ts'
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
@@ -68,4 +68,30 @@ test('a janela da trama no celular: tipo e estado lado a lado, nada passa da lar
   await janela.getByRole('textbox', { name: 'Nova pista' }).fill('A sombra na janela da torre')
   await janela.getByRole('button', { name: 'Pista', exact: true }).click()
   await expect(pistas).toHaveCount(6)
+})
+
+test('no celular, criar trama e criar evento ficam atrás do "+", e o Menu não repete a frase do que a barra já mostra', async ({ page }) => {
+  await page.goto('/app/?exemplo=ostria')
+  // Pistas: a lista vem primeiro; "Nova trama" abre o formulário, que fecha ao criar.
+  await openPart(page, 'Pistas e mistérios')
+  await expect(page.getByRole('textbox', { name: 'Nova trama' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Nova trama' }).click()
+  await page.getByRole('textbox', { name: 'Nova trama' }).fill('A chave que some')
+  await page.getByRole('button', { name: 'Criar', exact: true }).click()
+  await expect(page.getByRole('textbox', { name: 'Nova trama' })).toHaveCount(0)
+  await expect(page.locator('.seed-card', { hasText: 'A chave que some' }).first()).toBeAttached()
+
+  // Linha do tempo: o mesmo.
+  await openPart(page, 'Linha do tempo')
+  await expect(page.getByRole('textbox', { name: 'Novo evento', exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Novo evento' }).click()
+  await expect(page.getByRole('textbox', { name: 'Novo evento', exact: true })).toBeFocused()
+  await page.getByRole('button', { name: 'Fechar' }).click()
+  await expect(page.getByRole('textbox', { name: 'Novo evento', exact: true })).toHaveCount(0)
+
+  // Menu: quem já está na barra de baixo vai sem a frase; o resto continua com ela.
+  await irPara(page, 'Menu')
+  const menu = page.getByRole('group', { name: 'Todas as áreas' })
+  await expect(menu.getByRole('button', { name: /^Publicar/ })).not.toContainText('Montar o livro')
+  await expect(menu.getByRole('button', { name: /^Ajustes/ })).toContainText('Este universo')
 })

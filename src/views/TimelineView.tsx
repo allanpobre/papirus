@@ -1,5 +1,5 @@
 import { bookScope, eventBelongs } from '../logic/bookScope'
-import { CalendarRange, Dices, Feather, Plus, Trash2, SlidersHorizontal } from 'lucide-react'
+import { CalendarRange, Dices, Feather, Plus, Trash2, SlidersHorizontal, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { ageIn, ageLabel } from '../logic/age'
 import { formatDate } from '../logic/calendar'
@@ -12,6 +12,7 @@ import { CanonBadge, CanonSelect, Empty, Field, Select, YearInput } from '../ui/
 import { ConfirmButton } from '../ui/ConfirmButton'
 import { EntityMultiPicker, EntityPicker } from '../ui/EntityPicker'
 import { Modal } from '../ui/Modal'
+import { useMediaQuery } from '../ui/useMediaQuery'
 import { AreaHead } from './AreaModes'
 import { TimeMachine } from './TimeMachine'
 import { SuggestedDates } from './SuggestedDates'
@@ -94,6 +95,7 @@ export default function TimelineView() {
       return next
     })
     setNewTitle('')
+    setAdding(false)
     setEditing(id)
   }
 
@@ -107,8 +109,12 @@ export default function TimelineView() {
   const editingEvent = editing ? byId(universe, 'events', editing) : undefined
   // No celular os filtros ficam atrás de um botão (com quantos estão ligados).
   const [filtersOpen, setFiltersOpen] = useState(false)
+  const [adding, setAdding] = useState(false)
   // Sem nenhum evento nem cena com data, não há o que filtrar.
   const nothingYet = universe.events.length === 0 && !universe.scenes.some((s) => s.date)
+  // No celular o formulário de novo evento fica atrás de um "+" (a linha do tempo vem primeiro); sem nada ainda, ele já aparece.
+  const phone = useMediaQuery('(max-width: 760px)')
+  const formOpen = !phone || adding || nothingYet
   const activeFilters = (filterIds.length ? 1 : 0) + (placeId ? 1 : 0) + (region ? 1 : 0) + (minImportance > 1 ? 1 : 0) + (showScenes ? 0 : 1)
 
   return (
@@ -116,16 +122,28 @@ export default function TimelineView() {
       <AreaHead current="timeline" tour="timeline" />
       <SuggestedDates />
       <header className="view-head view-head-wide area-tools">
+        {!formOpen && (
+          <button type="button" className="btn btn-primary btn-sm quick-create-open" aria-expanded="false" onClick={() => setAdding(true)}>
+            <Plus size={16} aria-hidden="true" /> Novo evento
+          </button>
+        )}
+        {formOpen && (
         <form className="quick-create" onSubmit={create}>
           <label htmlFor="novo-evento" className="sr-only">
             Novo evento
           </label>
-          <input id="novo-evento" className="input" placeholder="Novo evento…" value={newTitle} onChange={(e) => setNewTitle(e.target.value)} />
+          <input id="novo-evento" className="input" placeholder="Novo evento…" value={newTitle} onChange={(e) => setNewTitle(e.target.value)} autoFocus={phone && adding} />
           <YearInput label="Ano do novo evento" value={newYear} onChange={setNewYear} />
           <button type="submit" className="btn btn-primary" aria-label="Criar evento" title="Criar evento" disabled={!newTitle.trim() || newYear === null}>
             <Plus size={16} /> <span className="btn-text-wide">Evento</span>
           </button>
+          {phone && adding && !nothingYet && (
+            <button type="button" className="btn btn-ghost" aria-label="Fechar" onClick={() => setAdding(false)}>
+              <X size={16} />
+            </button>
+          )}
         </form>
+        )}
         {!nothingYet && <button type="button" className="btn btn-sm filters-toggle" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((v) => !v)}>
           <SlidersHorizontal size={14} aria-hidden="true" /> Filtros{activeFilters > 0 && <span className="chip-count"> {activeFilters}</span>}
         </button>}

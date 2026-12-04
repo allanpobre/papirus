@@ -8,6 +8,7 @@ import { Empty, Field, Select } from '../ui/bits'
 import { ConfirmButton } from '../ui/ConfirmButton'
 import { EntityMultiPicker } from '../ui/EntityPicker'
 import { Modal } from '../ui/Modal'
+import { useMediaQuery } from '../ui/useMediaQuery'
 import { AreaHead } from './AreaModes'
 
 export default function SeedsView() {
@@ -15,6 +16,10 @@ export default function SeedsView() {
   const [kind, setKind] = useState<'todas' | Seed['kind']>('todas')
   const [title, setTitle] = useState('')
   const [newKind, setNewKind] = useState<Seed['kind']>('semente')
+  // No celular o formulário de nova trama fica atrás de um "+" (a lista vem primeiro); sem nenhuma trama, ele já aparece.
+  const phone = useMediaQuery('(max-width: 760px)')
+  const [adding, setAdding] = useState(false)
+  const formOpen = !phone || adding || universe.seeds.length === 0
   const [open, setOpen] = useState<string | null>(nav.view === 'tramas' ? (nav.id ?? null) : null)
 
   // Com um livro escolhido no alto: as tramas que passam por ele (plantadas, com pista ou pagas nele)
@@ -44,6 +49,12 @@ export default function SeedsView() {
     <div className="view seeds-view">
       <AreaHead current="tramas" tour="tramas" />
       <header className="view-head view-head-wide area-tools">
+        {!formOpen && (
+          <button type="button" className="btn btn-primary btn-sm quick-create-open" aria-expanded="false" onClick={() => setAdding(true)}>
+            <Plus size={16} aria-hidden="true" /> Nova trama
+          </button>
+        )}
+        {formOpen && (
         <form
           className="quick-create"
           onSubmit={(e) => {
@@ -51,12 +62,13 @@ export default function SeedsView() {
             if (!title.trim()) return
             update((u) => insert(u, 'seeds', draftSeed(title.trim(), newKind))[0])
             setTitle('')
+            setAdding(false)
           }}
         >
           <label htmlFor="nova-trama" className="sr-only">
             Nova trama
           </label>
-          <input id="nova-trama" className="input" placeholder="Uma promessa ao leitor, uma pergunta…" value={title} onChange={(e) => setTitle(e.target.value)} />
+          <input id="nova-trama" className="input" placeholder="Uma promessa ao leitor, uma pergunta…" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus={phone && adding} />
           <Select
             label="Tipo"
             value={newKind}
@@ -69,7 +81,13 @@ export default function SeedsView() {
           <button type="submit" className="btn btn-primary" aria-label="Criar">
             <Plus size={16} />
           </button>
+          {phone && adding && universe.seeds.length > 0 && (
+            <button type="button" className="btn btn-ghost" aria-label="Fechar" onClick={() => setAdding(false)}>
+              <X size={16} />
+            </button>
+          )}
         </form>
+        )}
       </header>
       {universe.seeds.length === 0 && (
         <p className="muted small view-lede">
