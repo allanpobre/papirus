@@ -522,7 +522,8 @@ body,
 /* Princípios */
 .lp-principle-list {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Quatro princípios: quatro lado a lado na tela larga, dois a dois na média. */
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
   gap: 1.2rem;
   margin-top: 1rem;
 }
