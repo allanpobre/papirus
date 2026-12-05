@@ -170,6 +170,7 @@ const explain = (message: string): string => {
   if (/Invalid login credentials/i.test(message)) return 'E-mail ou senha não conferem.'
   if (/Email not confirmed/i.test(message)) return 'Confirme o e-mail primeiro: abra o link que chegou na sua caixa de entrada.'
   if (/already registered|already been registered/i.test(message)) return 'Já existe uma conta com este e-mail. Use "Entrar".'
+  if (/Token has expired or is invalid|otp_expired/i.test(message)) return 'Código errado ou vencido. Confira os números ou peça outro e-mail.'
   if (/Password should be at least/i.test(message)) return 'A senha precisa ter pelo menos 6 caracteres.'
   if (/Signups not allowed for otp/i.test(message)) return 'Não há conta com este e-mail. Para começar, use "Criar conta".'
   const wait = /only request this after (\d+) seconds?/i.exec(message)
@@ -206,6 +207,24 @@ export const sendMagicLink = (server: ServerConfig, email: string) => run(server
 
 /** Manda de novo o e-mail de confirmar a conta (não chegou, venceu). */
 export const resendConfirmation = (server: ServerConfig, email: string) => run(server, (sb) => sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: back() } }))
+
+/** Para que serve o código: o mesmo que o tipo do e-mail (entrar sem senha, confirmar a conta, trocar a senha). */
+export type CodeKind = 'email' | 'signup' | 'recovery'
+
+/**
+ * Entra com o código de números que veio no e-mail (no lugar de abrir o link). Serve quando o link abre onde não
+ * deve: no iPhone, o link cai no Safari e a conta não passa ao app da tela inicial; o código se digita no app.
+ * O e-mail só traz o código se o modelo do Supabase tiver `{{ .Token }}` (supabase/emails.md).
+ */
+export async function verifyCode(server: ServerConfig, email: string, code: string, kind: CodeKind) {
+  const token = code.replace(/\s/g, '')
+  if (!/^\d{6,10}$/.test(token)) throw new AuthError('O código tem só números (são 6, no e-mail). Confira e tente de novo.')
+  const data = await run(server, (sb) => sb.auth.verifyOtp({ email, token, type: kind }))
+  const u = data.session?.user ?? data.user
+  if (!data.session || !u) throw new AuthError('Código errado ou vencido. Confira os números ou peça outro e-mail.')
+  // Trocar a senha: a conta fica aberta e o app pede a senha nova (como no link "Esqueci a senha").
+  emit({ user: { id: u.id, email: u.email }, loading: false, recovering: kind === 'recovery', welcome: null })
+}
 
 export const sendPasswordReset = (server: ServerConfig, email: string) => run(server, (sb) => sb.auth.resetPasswordForEmail(email, { redirectTo: back() }))
 

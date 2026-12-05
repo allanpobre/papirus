@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-23a',
+    when: '23 de dezembro',
+    title: 'Entrar com o código do e-mail',
+    items: [
+      'Ao pedir “Entrar sem senha”, “Esqueci a senha” ou criar uma conta, a janela agora tem o campo “Código do e-mail”. Se o e-mail trouxer um código de 6 números, é só digitar ali: dá para entrar sem abrir o link.',
+      'Isso resolve o iPhone: o link do e-mail abre no Safari e a conta não chegava ao app da tela inicial; com o código, você digita no próprio app. O código vale uma vez só e por pouco tempo.',
+      'O código só vem no e-mail depois que o dono do projeto troca os modelos de e-mail no Supabase (os textos prontos, em português, estão em supabase/emails.md). Até lá, o link continua funcionando como sempre.',
+    ],
+  },
+  {
     id: '2026-12-22a',
     when: '22 de dezembro',
     title: 'Entrar e criar conta, de cara nova',

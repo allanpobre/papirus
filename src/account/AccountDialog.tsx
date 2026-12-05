@@ -9,7 +9,8 @@ import { SocialDialog } from '../social/SocialDialog'
 import { Field } from '../ui/bits'
 import { Modal } from '../ui/Modal'
 import { ServerFields } from '../views/ServerCard'
-import { accountServer, authClient, resendConfirmation, sendMagicLink, sendPasswordReset, signIn, signUp, useAccount } from './auth'
+import { accountServer, authClient, resendConfirmation, sendMagicLink, sendPasswordReset, signIn, signUp, useAccount, verifyCode, type CodeKind } from './auth'
+import type { ServerConfig } from '../share/server'
 import { installedAdvice } from './linkAdvice'
 
 export type AccountMode = 'entrar' | 'criar' | 'link'
@@ -19,6 +20,64 @@ const HEAD: Record<AccountMode, [string, string]> = {
   entrar: ['Que bom te ver', 'Entre para ver seus universos em todos os seus aparelhos.'],
   criar: ['Crie sua conta', 'É grátis e leva meio minuto.'],
   link: ['Entrar sem senha', 'Mandamos um link para o seu e-mail. Abra-o no aparelho em que quer entrar.'],
+}
+
+/** Cada tipo de e-mail tem o seu botão: o que acontece depois de digitar o código. */
+const CODE_BUTTON: Record<CodeKind, string> = { email: 'Entrar com o código', signup: 'Confirmar a conta', recovery: 'Continuar com o código' }
+
+/**
+ * Digitar o código do e-mail, no lugar de abrir o link (que no iPhone cai no Safari, e não no app da tela inicial).
+ * Só serve se o e-mail trouxe o código (modelos em supabase/emails.md): por isso o texto fala "se trouxe".
+ */
+function CodeBox({ server, email, kind, onRecovered }: { server: ServerConfig; email: string; kind: CodeKind; onRecovered: () => void }) {
+  const [code, setCode] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const submit = async () => {
+    setBusy(true)
+    setError(null)
+    try {
+      await verifyCode(server, email, code, kind)
+      // Trocar a senha: a janela da senha nova abre sozinha; esta fecha para não ficar uma por baixo da outra.
+      if (kind === 'recovery') onRecovered()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+      setBusy(false)
+    }
+  }
+  return (
+    <form
+      className="auth-code"
+      onSubmit={(e) => {
+        e.preventDefault()
+        void submit()
+      }}
+    >
+      <Field label="Código do e-mail" hint="Se o e-mail trouxe um código de 6 números, digite aqui: dá para entrar sem abrir o link.">
+        {(id) => (
+          <input
+            id={id}
+            className="input auth-input auth-code-input"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={12}
+            placeholder="000000"
+            value={code}
+            aria-invalid={!!error}
+            onChange={(e) => setCode(e.target.value)}
+          />
+        )}
+      </Field>
+      {error && (
+        <p className="notice notice-error small" role="alert">
+          {error}
+        </p>
+      )}
+      <button type="submit" className="btn auth-alt" disabled={busy || !code.trim()}>
+        {busy ? 'Aguarde…' : CODE_BUTTON[kind]}
+      </button>
+    </form>
+  )
 }
 
 /** Entrar ou criar conta; com conta, abre o perfil, os amigos e a sincronização. */
@@ -48,6 +107,8 @@ export function AccountDialog({
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [checkEmail, setCheckEmail] = useState<string | null>(null)
+  /** Mandamos um e-mail com código (entrar sem senha, esqueci a senha): para quem, e para quê. */
+  const [codeFor, setCodeFor] = useState<{ email: string; kind: CodeKind } | null>(null)
   // Pelas preferências, não pela conta: aberta por ?entrar, a janela nasce antes de a conta ligar o servidor.
   const [showServer, setShowServer] = useState(() => !server && !accountServer(prefs))
   const [localCount, setLocalCount] = useState(0)
@@ -93,6 +154,7 @@ export function AccountDialog({
     setMode(m)
     setError(null)
     setNotice(null)
+    setCodeFor(null)
   }
 
   const typed = email.trim()
@@ -104,6 +166,7 @@ export function AccountDialog({
         await signIn(server, typed, password)
       } else if (mode === 'link') {
         await sendMagicLink(server, typed)
+        setCodeFor({ email: typed, kind: 'email' })
         setNotice(`Enviamos um link para ${typed}. Abra-o no aparelho em que quer entrar; ele vale uma vez só e por pouco tempo. Não chegou? Olhe o spam.${installedAdvice()}`)
       } else {
         if (password.length < 6) throw new Error('A senha precisa ter pelo menos 6 caracteres.')
@@ -130,6 +193,7 @@ export function AccountDialog({
     }
     void act(async () => {
       await sendPasswordReset(server, typed)
+      setCodeFor({ email: typed, kind: 'recovery' })
       setNotice(`Se existir uma conta com ${typed}, chegou um e-mail. Abra o link e o Papirus pede a senha nova. Não chegou? Olhe o spam.${installedAdvice()}`)
     })
   }
@@ -148,6 +212,7 @@ export function AccountDialog({
           <p className="auth-sub">
             Mandamos um link para <strong>{checkEmail}</strong>. Abra-o neste aparelho para confirmar a conta.{installedAdvice()}
           </p>
+          {server && <CodeBox server={server} email={checkEmail} kind="signup" onRecovered={onClose} />}
           <button
             type="button"
             className="btn btn-primary auth-submit"
@@ -300,6 +365,7 @@ export function AccountDialog({
                 {notice}
               </p>
             )}
+            {codeFor && server && <CodeBox key={`${codeFor.kind}|${codeFor.email}`} server={server} email={codeFor.email} kind={codeFor.kind} onRecovered={onClose} />}
             {goesAlong && <p className="auth-note">{goesAlong}</p>}
 
             {mode !== 'criar' && (

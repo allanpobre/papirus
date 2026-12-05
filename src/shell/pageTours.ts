@@ -532,6 +532,7 @@ export const PAGE_TOURS = {
     steps: [
       { target: '.auth-seal', title: 'A conta é opcional', body: 'Sem conta, tudo fica neste aparelho. Com conta, os universos vão para todos os seus aparelhos e você ganha um perfil para amigos verem a sua estante.' },
       { target: '.auth-form', title: 'E-mail e senha', body: 'O olho ao lado da senha mostra o que você digitou. Para criar conta basta o e-mail e uma senha; o @ sai do e-mail e dá para trocar depois, em Sua conta.', optional: true },
+      { target: '.auth-code', title: 'Código do e-mail', body: 'Pediu o link por e-mail? Se ele trouxe um código de 6 números, digite aqui e entre sem abrir o link. É o jeito certo no iPhone com o app na tela inicial, onde o link abre no Safari.', optional: true },
       { target: '.auth-switch', title: 'Entrar ou criar', body: 'Já tem conta? Entre. Senão, toque em “Criar conta”. Sem senha? “Entrar sem senha” manda um link para o seu e-mail.', optional: true },
     ],
   },
