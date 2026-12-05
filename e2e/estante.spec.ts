@@ -49,7 +49,7 @@ test('estante: ler ali mesmo, reagir a um capítulo, e capítulo novo chega aos 
   await page.getByRole('textbox', { name: 'Título' }).fill('A Maré')
   await page.getByRole('button', { name: 'Criar livro' }).click()
   // Com capa: ela sobe para a pasta de imagens e o texto da estante leva só a referência.
-  await page.locator('[data-tour="livro-acoes"]').getByRole('button', { name: 'Diagramar', exact: true }).click()
+  await page.getByRole('list', { name: 'Antes de publicar' }).getByRole('button', { name: 'Diagramar', exact: true }).click()
   const designer = page.getByRole('dialog', { name: 'Diagramar o livro' })
   await designer.getByLabel('Imagem da capa').setInputFiles({
     name: 'capa.png',

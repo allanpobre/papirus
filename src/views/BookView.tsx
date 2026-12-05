@@ -1,6 +1,6 @@
-import { BookOpen, BookOpenText, Check, Copy, FileDown, FileText, FileType, Globe, Palette, Plus, Printer, Ruler, Trash2, Upload } from 'lucide-react'
+import { BookOpen, BookOpenText, Check, ChevronRight, Copy, FileDown, FileText, FileType, Globe, Palette, Plus, Printer, Ruler, Trash2, Upload } from 'lucide-react'
 import { ReviewDialog } from '../book/ReviewDialog'
-import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useId, useMemo, useReducer, useRef, useState } from 'react'
 import { BOOK_FONTS } from '../export/bookFonts'
 import { BODY_FONT_KEY, PAGE_SIZES, bookTitle } from '../export/bookDesign'
 import { reviewStep, textStep, type StepState } from '../export/bookPath'
@@ -9,13 +9,11 @@ import { addBook, removeBook, shelf, storiesOutsideBooks } from '../export/shelf
 import { reviewBook, reviewIfDone } from '../logic/review'
 import type { BookRecord } from '../model/schema'
 import { bookIdsOf, collectionStoryIds } from '../model/universe'
-import { useAccount } from '../account/auth'
 import { useWorkspace } from '../state/workspace'
 import { ConfirmButton } from '../ui/ConfirmButton'
 import { MoreMenu } from '../ui/MoreMenu'
 import { ShelfPublish } from '../social/ShelfPublish'
 import { SocialDialog } from '../social/SocialDialog'
-import { VISIBILITY_LABEL } from '../social/social'
 import { useShelfStatus } from '../social/useShelfSync'
 import { BookImport } from './BookImport'
 import { BookReadersDialog } from './BookReaders'
@@ -31,8 +29,9 @@ const STYLE_LABEL = { classico: 'clássico', moderno: 'moderno', minimalista: 'm
 /**
  * A estante: os livros deste universo (volumes de uma série, contos, edições).
  * Cada livro tem capa, histórias e diagramação próprias; dá para copiar o estilo de outro.
- * O livro escolhido mostra o caminho do manuscrito ao livro: texto, revisar, leitores,
- * diagramar e baixar, cada passo com o que achou e um atalho para resolver.
+ * No alto, uma tira com os livros (com mais de um); embaixo, o livro escolhido: a capa ao
+ * lado do título, o "Baixar o livro" e, em linhas curtas, o que olhar antes de publicar
+ * (texto, revisar, leitores, diagramar), cada linha levando aonde resolver.
  */
 export default function BookView() {
   const { universe, update, openBookDesigner, readOnly, toast, source, prefs, bookId } = useWorkspace()
@@ -61,6 +60,11 @@ export default function BookView() {
   // “Com os livros de…”: o volume nasce com as histórias de uma coleção (as de dentro também).
   const [fromCollection, setFromCollection] = useState('')
   const hasText = universe.scenes.some((s) => s.text.trim())
+  // O "Importar" mora no "⋯" do livro: a caixa abre no alto da tela, então ela rola até lá.
+  const importRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (importing) importRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
+  }, [importing])
 
   const create = () => {
     let id = ''
@@ -85,9 +89,6 @@ export default function BookView() {
         actions={
           !readOnly && (
             <span className="book-head-actions">
-              <button type="button" className="btn btn-sm btn-ghost" aria-expanded={importing} onClick={() => setImporting(!importing)}>
-                <Upload size={15} /> Importar
-              </button>
               <button
                 type="button"
                 className="btn btn-sm"
@@ -104,7 +105,7 @@ export default function BookView() {
       />
 
       {importing && (
-        <section className="book-new" aria-label="Importar um texto">
+        <section className="book-new" aria-label="Importar um texto" ref={importRef}>
           <p className="muted small">Traga um texto de .docx, .md ou .txt. Vira uma história nova, dividida em cenas; depois, ela pode entrar num livro. Nada vira ficha sozinho.</p>
           <BookImport onDone={() => setImporting(false)} />
         </section>
@@ -173,6 +174,7 @@ export default function BookView() {
         <div className="shelf" role="listbox" aria-label="Estante">
           {books.map((b) => (
             <button key={b.id} type="button" role="option" aria-selected={b.id === selected?.id} className="shelf-book" onClick={() => setSelectedId({ id: b.id, forBook: bookId })}>
+              {b.id === selected?.id && <Check size={14} className="shelf-check" aria-hidden="true" />}
               <Cover book={b} title={bookTitle(universe, b)} small />
               <span className="shelf-title">{bookTitle(universe, b)}</span>
             </button>
@@ -187,6 +189,7 @@ export default function BookView() {
             book={selected}
             books={books}
             hasText={hasText}
+            onImport={() => setImporting(true)}
             onReview={() => setReviewing(selected.id)}
             onReaders={() => setReadersOf(selected.id)}
             onNextVolume={() => {
@@ -213,6 +216,11 @@ export default function BookView() {
               {!readOnly && (
                 <button type="button" className="btn btn-primary btn-lg" disabled={!hasText} onClick={() => openBookDesigner()}>
                   <Plus size={18} /> Criar o livro
+                </button>
+              )}
+              {!readOnly && (
+                <button type="button" className="btn btn-ghost" aria-expanded={importing} onClick={() => setImporting(!importing)}>
+                  <Upload size={16} /> Importar um texto
                 </button>
               )}
             </div>
@@ -255,16 +263,16 @@ interface HeroProps {
   book: BookRecord
   books: BookRecord[]
   hasText: boolean
+  onImport: () => void
   onReview: () => void
   onReaders: () => void
   onNextVolume: () => void
   onRemoved: () => void
 }
 
-/** O livro escolhido: capa, botões e o caminho até o livro pronto. */
-function BookHero({ book, books, hasText, onReview, onReaders, onNextVolume, onRemoved }: HeroProps) {
-  const { universe, update, openBookDesigner, openReader, readOnly, source, go } = useWorkspace()
-  const { user } = useAccount()
+/** O livro escolhido: a capa ao lado do título, o "Baixar o livro" e o que olhar antes de publicar. */
+function BookHero({ book, books, hasText, onImport, onReview, onReaders, onNextVolume, onRemoved }: HeroProps) {
+  const { universe, update, openBookDesigner, openReader, readOnly, go } = useWorkspace()
   const title = bookTitle(universe, book)
   const author = book.author.trim()
   // A conferência do texto olha o livro inteiro (pesa num livro grande): a tela aparece primeiro e o resultado chega logo depois.
@@ -288,6 +296,7 @@ function BookHero({ book, books, hasText, onReview, onReaders, onNextVolume, onR
   const [flipping, setFlipping] = useState(false)
   const said = readersSummary(readers)
   const chapters = text.chapters > 0
+  const uid = useId()
   const download = async (format: 'epub' | 'docx' | 'md') => {
     if (format === 'epub') return void import('../book/epubDownload').then((m) => m.downloadEpub(universe, book))
     const { bookFromDesign, bookToDocx, bookToMarkdown, downloadBytes } = await import('../export/exportBook')
@@ -295,16 +304,16 @@ function BookHero({ book, books, hasText, onReview, onReaders, onNextVolume, onR
     if (format === 'docx') downloadBytes(fileNameFor(title, 'docx'), bookToDocx(out), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')
     else downloadText(fileNameFor(title, 'md'), bookToMarkdown(out))
   }
-  // O menu "Baixar" (no alto e no último passo): todos os formatos, sempre a partir do livro.
-  const baixar = (small: boolean) => (
+  // "Baixar o livro" é o botão principal: todos os formatos, sempre a partir do livro.
+  const baixar = (
     <MoreMenu
       label={`Baixar “${title}”`}
       button={
         <>
-          <FileDown size={small ? 14 : 16} aria-hidden="true" /> Baixar
+          <FileDown size={16} aria-hidden="true" /> Baixar o livro
         </>
       }
-      buttonClass={small ? 'btn btn-sm btn-ghost' : 'btn'}
+      buttonClass="btn btn-primary"
     >
       {(close) => (
         <>
@@ -397,56 +406,19 @@ function BookHero({ book, books, hasText, onReview, onReaders, onNextVolume, onR
       )}
     </MoreMenu>
   )
-  const steps: { id: string; title: string; state: StepState; detail: string; action: React.ReactNode }[] = [
-    {
-      id: 'texto',
-      title: 'O texto',
-      ...text,
-      action: (
-        <button type="button" className="btn btn-sm btn-ghost" onClick={() => go('organizar')}>
-          Ver na Estrutura
-        </button>
-      ),
-    },
-    {
-      id: 'revisar',
-      title: 'Revisar',
-      state: review.state,
-      detail: review.detail,
-      action: (
-        <button type="button" className="btn btn-sm btn-ghost" disabled={!chapters} onClick={onReview}>
-          Revisar
-        </button>
-      ),
-    },
-    {
-      id: 'leitores',
-      title: 'Leitores',
-      state: said.open ? 'olhar' : 'neutro',
-      detail: said.detail,
-      action: (
-        <button type="button" className="btn btn-sm btn-ghost" onClick={onReaders}>
-          Ver
-        </button>
-      ),
-    },
+  // Antes de publicar: cada linha diz o que achou e, num toque, leva aonde resolver (sem botão repetido).
+  const steps: { id: string; title: string; state: StepState; detail: string; open?: () => void; disabled?: boolean }[] = [
+    { id: 'texto', title: 'O texto', state: text.state, detail: text.detail, open: () => go('organizar') },
+    { id: 'revisar', title: 'Revisar', state: review.state, detail: review.detail, open: onReview, disabled: !chapters },
+    { id: 'leitores', title: 'Leitores', state: said.open ? 'olhar' : 'neutro', detail: said.detail, open: onReaders },
     {
       id: 'diagramar',
       title: 'Diagramar',
       state: book.cover ? 'ok' : 'neutro',
-      detail: `${PAGE_SIZES[book.pageSize].label.replace(/ \(.*/, '')} · ${BOOK_FONTS[BODY_FONT_KEY[book.bodyFont]].label} · capítulos em estilo ${STYLE_LABEL[book.chapterStyle]}${book.cover ? '' : ' · sem capa ainda'}`,
-      action: !readOnly && (
-        <button type="button" className="btn btn-sm btn-ghost" disabled={!chapters} onClick={() => openBookDesigner(book.id)}>
-          Diagramar
-        </button>
-      ),
-    },
-    {
-      id: 'baixar',
-      title: 'Baixar e publicar',
-      state: 'neutro',
-      detail: `PDF para imprimir, e-book, Word ou texto${user && source.kind === 'proprio' ? ` · no seu perfil: ${VISIBILITY_LABEL[book.shelfVisibility].toLowerCase()}` : ''}`,
-      action: baixar(true),
+      detail: `${book.cover ? '' : 'Sem capa ainda · '}${PAGE_SIZES[book.pageSize].label.replace(/ \(.*/, '')} · ${BOOK_FONTS[BODY_FONT_KEY[book.bodyFont]].label} · estilo ${STYLE_LABEL[book.chapterStyle]}`,
+      open: readOnly ? undefined : () => openBookDesigner(book.id),
+      // Como a capa: um livro novo, ainda sem histórias, escolhe as histórias justamente na diagramação.
+      disabled: !hasText,
     },
   ]
   return (
@@ -463,22 +435,19 @@ function BookHero({ book, books, hasText, onReview, onReaders, onNextVolume, onR
       )}
       <Book3D book={book} title={title} disabled={readOnly || !hasText} onOpen={() => openBookDesigner(book.id)} />
       <div className="book-hero-info">
-        <p className="eyebrow">{books.length > 1 ? `Livro ${books.indexOf(book) + 1} de ${books.length}` : 'Seu livro'}</p>
-        <h2>{title}</h2>
-        {author && <p className="book-hero-author">{author}</p>}
+        <div className="book-hero-id">
+          <p className="eyebrow">{books.length > 1 ? `Livro ${books.indexOf(book) + 1} de ${books.length}` : 'Seu livro'}</p>
+          <h2>{title}</h2>
+          {author && <p className="book-hero-author">{author}</p>}
+        </div>
         <div className="book-hero-actions" data-tour="livro-acoes">
-          {!readOnly && (
-            <button type="button" className="btn btn-primary" disabled={!hasText} title="Diagramar: escolher capa, letras e estilo, vendo as páginas como vão sair" onClick={() => openBookDesigner(book.id)}>
-              <Palette size={16} /> Diagramar
-            </button>
-          )}
+          {baixar}
           <button type="button" className="btn" disabled={!chapters} title="Ler: o texto como o leitor vê, capítulo por capítulo, sem nada secreto" onClick={openReader}>
             <BookOpen size={16} /> Ler
           </button>
           <button type="button" className="btn" disabled={!chapters} title="Folhear: o livro diagramado, com as páginas virando" onClick={() => setFlipping(true)}>
             <BookOpenText size={16} /> Folhear
           </button>
-          {baixar(false)}
           {!readOnly && (
             <MoreMenu label={`Mais de “${title}”`}>
               {(close) => (
@@ -492,6 +461,19 @@ function BookHero({ book, books, hasText, onReview, onReaders, onNextVolume, onR
                     }}
                   >
                     <Copy size={16} /> Próximo volume, com o mesmo estilo
+                  </button>
+                  <button
+                    type="button"
+                    className="more-menu-item"
+                    onClick={() => {
+                      close()
+                      onImport()
+                    }}
+                  >
+                    <Upload size={16} />{' '}
+                    <span>
+                      Importar um texto<small className="more-menu-hint">.docx, .md ou .txt vira uma história nova</small>
+                    </span>
                   </button>
                   <ConfirmButton
                     className="more-menu-item more-menu-danger"
@@ -511,20 +493,39 @@ function BookHero({ book, books, hasText, onReview, onReaders, onNextVolume, onR
             </MoreMenu>
           )}
         </div>
-        <ol className="book-path" aria-label="Do manuscrito ao livro" data-tour="livro-caminho">
-          {steps.map((st, i) => (
-            <li key={st.id} className={`book-step is-${st.state}`}>
-              <span className="book-step-dot" aria-hidden="true">
-                {st.state === 'ok' ? <Check size={13} /> : i + 1}
-              </span>
-              <span className="book-step-text">
-                <strong>{st.title}</strong>
-                <span>{st.detail}</span>
-              </span>
-              <span className="book-step-action">{st.action}</span>
-            </li>
-          ))}
-        </ol>
+        <div className="book-path-wrap" data-tour="livro-caminho">
+          <h3 className="book-path-title" id={`${uid}-path`}>
+            Antes de publicar
+          </h3>
+          <ol className="book-path" aria-labelledby={`${uid}-path`}>
+            {steps.map((st, i) => {
+              const inner = (
+                <>
+                  {/* O estado não fica só na cor: ✓ pronto, ! vale olhar, número é só informação. */}
+                  <span className="book-step-dot" aria-hidden="true">
+                    {st.state === 'ok' ? <Check size={13} /> : st.state === 'olhar' ? '!' : i + 1}
+                  </span>
+                  <span className="book-step-text">
+                    <strong id={`${uid}-${st.id}`}>{st.title}</strong>
+                    <span id={`${uid}-${st.id}-d`}>{st.detail}</span>
+                  </span>
+                  {st.open && <ChevronRight size={16} className="book-step-go" aria-hidden="true" />}
+                </>
+              )
+              return (
+                <li key={st.id} className={`book-step is-${st.state}`}>
+                  {st.open ? (
+                    <button type="button" className="book-step-row" disabled={st.disabled} aria-labelledby={`${uid}-${st.id}`} aria-describedby={`${uid}-${st.id}-d`} onClick={st.open}>
+                      {inner}
+                    </button>
+                  ) : (
+                    <div className="book-step-row">{inner}</div>
+                  )}
+                </li>
+              )
+            })}
+          </ol>
+        </div>
       </div>
     </section>
   )
@@ -591,12 +592,14 @@ function Book3D({ book, title, disabled, onOpen }: { book: BookRecord; title: st
 }
 
 function Cover({ book, title, small }: { book: BookRecord; title: string; small?: boolean }) {
-  if (book.cover) return <img src={book.cover} alt={`Capa de ${title}`} className={small ? 'shelf-cover' : undefined} />
+  // Na tira da estante o título já está ao lado: a capa pequena não repete o nome.
+  if (book.cover) return <img src={book.cover} alt={small ? '' : `Capa de ${title}`} className={small ? 'shelf-cover' : undefined} />
+  if (small) return <span className="book-hero-placeholder shelf-cover" aria-hidden="true" />
   return (
-    <span className={`book-hero-placeholder${small ? ' shelf-cover' : ''}`}>
+    <span className="book-hero-placeholder">
       <span className="book-hero-placeholder-title">{title}</span>
-      {!small && book.author.trim() && <span className="book-hero-placeholder-author">{book.author}</span>}
-      {!small && <span className="book-hero-placeholder-hint">Sua capa aqui</span>}
+      {book.author.trim() && <span className="book-hero-placeholder-author">{book.author}</span>}
+      <span className="book-hero-placeholder-hint">Sua capa aqui</span>
     </span>
   )
 }

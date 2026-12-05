@@ -44,7 +44,7 @@ test('diagramar o livro: modelo, capa do autor, prévia paginada com sumário', 
   await designer.getByRole('button', { name: 'Fechar' }).click()
   await irPara(page, 'Publicar', { exact: true })
   await expect(page.getByRole('img', { name: /^Capa de / })).toBeVisible()
-  await page.locator('[data-tour="livro-acoes"]').getByRole('button', { name: 'Diagramar', exact: true }).click()
+  await page.getByRole('list', { name: 'Antes de publicar' }).getByRole('button', { name: 'Diagramar', exact: true }).click()
   await expect(designer.getByRole('img', { name: 'Capa escolhida' })).toBeVisible()
   await designer.locator('summary', { hasText: /^Capítulos$/ }).click()
   await expect(designer.getByRole('radio', { name: 'Capítulo Um' })).toHaveAttribute('aria-checked', 'true')
@@ -55,6 +55,8 @@ test('estante: segundo volume com o mesmo estilo do primeiro', async ({ page }) 
   await page.goto('/app/?exemplo=ostria')
   await irPara(page, 'Publicar', { exact: true })
   await expect(page.getByRole('heading', { name: 'Seu primeiro livro' })).toBeVisible()
+  // Com a estante vazia, o "Importar um texto" fica à vista, ao lado do "Criar o livro".
+  await expect(page.getByRole('button', { name: 'Importar um texto' })).toBeVisible()
   await page.getByRole('button', { name: 'Criar o livro' }).click()
   const designer = page.getByRole('dialog', { name: 'Diagramar o livro' })
   await designer.getByRole('button', { name: /^Fantasia/ }).click()
@@ -68,7 +70,7 @@ test('estante: segundo volume com o mesmo estilo do primeiro', async ({ page }) 
   await page.getByRole('button', { name: 'Criar livro' }).click()
   const estante = page.getByRole('listbox', { name: 'Estante' })
   await expect(estante.getByRole('option')).toHaveCount(2)
-  await expect(page.getByRole('region', { name: 'Livro Livro II — A Torre' })).toContainText('capítulos em estilo ornamentado')
+  await expect(page.getByRole('region', { name: 'Livro Livro II — A Torre' })).toContainText('estilo ornamentado')
 
   // E-book com a cara do livro, pelo "Baixar".
   const download = page.waitForEvent('download')
@@ -103,7 +105,7 @@ test('revisar antes de publicar: aponta e corrige a tipografia com desfazer', as
   await page.getByRole('button', { name: 'Criar o livro' }).click()
   await page.getByRole('dialog', { name: 'Diagramar o livro' }).getByRole('button', { name: 'Fechar' }).click()
   // O caminho diz o que o Papirus arruma sozinho.
-  const path = page.getByRole('list', { name: 'Do manuscrito ao livro' })
+  const path = page.getByRole('list', { name: 'Antes de publicar' })
   await expect(path).toContainText('Reticências: o Papirus arruma sozinho')
   await path.getByRole('button', { name: 'Revisar' }).click()
   const review = page.getByRole('dialog', { name: /^Revisar/ })
@@ -136,9 +138,9 @@ test('o caminho do livro: passos, um Baixar só, leitores, capa para gráfica e 
   await page.goto('/app/?exemplo=alienista')
   await irPara(page, 'Publicar', { exact: true })
 
-  // Cinco passos, cada um com o que achou.
-  const path = page.getByRole('list', { name: 'Do manuscrito ao livro' })
-  await expect(path.getByRole('listitem')).toHaveCount(5)
+  // Quatro linhas, cada uma com o que achou (o Baixar é o botão principal, não um passo).
+  const path = page.getByRole('list', { name: 'Antes de publicar' })
+  await expect(path.getByRole('listitem')).toHaveCount(4)
   await expect(path).toContainText('13 capítulos')
   await expect(path).toContainText('cenas para olhar')
   // As explicações ficam só com a estante vazia; o cartão de exportar repetido saiu.
@@ -146,7 +148,7 @@ test('o caminho do livro: passos, um Baixar só, leitores, capa para gráfica e 
   await expect(page.getByRole('combobox', { name: 'História' })).toHaveCount(0)
 
   // Leitores: no exemplo, não há (fica só neste aparelho).
-  await path.getByRole('button', { name: 'Ver', exact: true }).click()
+  await path.getByRole('button', { name: 'Leitores', exact: true }).click()
   await expect(page.getByRole('dialog', { name: /^O que os leitores disseram/ })).toContainText('No exemplo, não há leitores')
   await page.keyboard.press('Escape')
 
@@ -176,7 +178,7 @@ test('o caminho do livro: passos, um Baixar só, leitores, capa para gráfica e 
   await page.getByRole('textbox', { name: 'Título' }).fill('Papéis avulsos')
   await page.getByRole('button', { name: 'Criar livro' }).click()
   await page.getByRole('listbox', { name: 'Estante' }).getByRole('option', { name: /O Alienista/ }).click()
-  await page.locator('[data-tour="livro-acoes"]').getByRole('button', { name: 'Diagramar', exact: true }).click()
+  await page.getByRole('list', { name: 'Antes de publicar' }).getByRole('button', { name: 'Diagramar', exact: true }).click()
   await designer.locator('summary', { hasText: /^Também de$/ }).click()
   await expect(designer.getByText('Papéis avulsos', { exact: true })).toBeVisible()
   const preview = page.frameLocator('iframe[title="Prévia do livro"]')
@@ -185,9 +187,11 @@ test('o caminho do livro: passos, um Baixar só, leitores, capa para gráfica e 
 })
 
 test('importar pelo Livro: o texto vira uma história nova', async ({ page }) => {
-  await page.goto('/app/?exemplo=ostria')
+  await page.goto('/app/?exemplo=alienista')
   await irPara(page, 'Publicar', { exact: true })
-  await page.getByRole('button', { name: 'Importar' }).click()
+  // O "Importar" mora no "⋯" do livro (a estante vazia também tem o botão).
+  await page.getByRole('button', { name: /^Mais de / }).click()
+  await page.getByRole('button', { name: /^Importar um texto/ }).click()
   await page.getByLabel('Arquivo do livro').setInputFiles({ name: 'sal.md', mimeType: 'text/markdown', buffer: Buffer.from('# O Sal\n\n## Chegada\n\nKael desceu.\n') })
   await expect(page.getByText('“O Sal” importado em 1 cena.')).toBeVisible()
   await expect(page.getByRole('region', { name: 'Importar um texto' })).toHaveCount(0)
