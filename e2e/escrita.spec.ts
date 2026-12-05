@@ -615,3 +615,17 @@ test('Escrever: os ícones da barra do editor têm nome ao passar o mouse', asyn
   await expect(barra.getByRole('button', { name: 'Texto da página' })).toHaveAttribute('title', 'Texto da página')
   await expect(barra.getByRole('button', { name: /margem/i })).toHaveAttribute('title', /nomes, perguntas e cartão/)
 })
+
+test('cena nova: tocar no texto logo de cara não manda o que se digita para o título', async ({ page }) => {
+  await page.goto('/app/?exemplo=ostria')
+  await irPara(page, /^Escrever/)
+  await page.getByRole('navigation', { name: 'Depois desta cena' }).getByRole('button', { name: 'Nova cena depois desta' }).click()
+  // Sem esperar o título pegar o foco: a pessoa já foi direto ao texto.
+  const campo = page.getByRole('textbox', { name: 'Texto da cena' })
+  await campo.click()
+  await page.keyboard.type('Começou a chover.')
+  await page.waitForTimeout(2300)
+  await expect(campo).toContainText('Começou a chover.')
+  await expect(page.getByRole('textbox', { name: 'Título da cena' })).toHaveValue('')
+  await expect(campo).toBeFocused()
+})
