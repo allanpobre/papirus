@@ -26,7 +26,17 @@ Com o app **já aberto**, um link que só muda o `#` (acontece no Android quando
 
 "Entre de novo" quer dizer: **Entrar** com a senha, ou "Entrar sem senha" para receber outro link, desta vez abrindo-o por onde se quer entrar.
 
+## O código do e-mail (o jeito certo no iPhone)
+
+Cada um dos três e-mails pode trazer, além do link, **um código de 6 números** (`{{ .Token }}` no modelo do Supabase; os textos prontos, em português, estão em `supabase/emails.md`). Depois de pedir o e-mail, a janela de entrar mostra o campo **"Código do e-mail"** (`CodeBox` em `AccountDialog.tsx`): a pessoa digita os números **no próprio app** e entra, sem depender de onde o link abre. Por baixo, `verifyCode` (`auth.ts`) chama `verifyOtp` com o tipo `email` (entrar sem senha), `signup` (confirmar a conta) ou `recovery` (esqueci a senha; depois do código o app pede a senha nova, como no link). O campo usa `autocomplete="one-time-code"`, então o iPhone sugere o código que acabou de chegar.
+
+- **Só funciona se o e-mail trouxer o código.** Sem trocar os modelos, o campo aparece mas não há o que digitar; o texto dele diz "se o e-mail trouxe um código". O link segue funcionando como antes. O app não tem como saber qual modelo o servidor usa.
+- O código vale uma vez só e pelo tempo de "Email OTP Expiration" do Supabase (3600 s por padrão).
+- Erro (errado, vencido, já usado) aparece como "Código errado ou vencido".
+
 ## O que foi testado (e2e, no servidor de mentira)
+
+- O código do e-mail (`e2e/entrar-com-codigo.spec.ts`): entrar sem senha (letras avisam sem ir ao servidor, errado é recusado, certo entra, o mesmo código não vale duas vezes), esqueci a senha (o código leva à senha nova, que passa a valer) e criar conta com confirmação (o código confirma e entra).
 
 - Entrar sem senha, esqueci a senha (a senha antiga deixa de valer, a nova entra em outro aparelho) e link vencido (já existiam).
 - Com o app aberto, o link só troca o `#`: entra sem recarregar e o endereço volta limpo.
@@ -41,8 +51,11 @@ Com o app **já aberto**, um link que só muda o `#` (acontece no Android quando
 - Se o **Android** realmente entrega o link do Gmail (ou de outro programa de e-mail) ao app instalado, ou abre no navegador: depende do aparelho, do programa de e-mail e da opção "abrir links compatíveis" do Chrome.
 - Se o app instalado do Android realmente compartilha o armazenamento com o navegador (é o comportamento do Chrome, mas aqui só foi simulado com dois contextos no mesmo perfil).
 - O armazenamento separado do **iPhone** (app da tela inicial × Safari).
+- O **código** num e-mail de verdade (depende de o dono trocar os modelos no Supabase) e a sugestão do código pelo teclado do iPhone (`one-time-code`).
 - O e-mail de verdade (o servidor de mentira escreve o link num registro; o texto do e-mail e o remetente são do Supabase do projeto).
 
 ## Ideia que ficou na fila
 
 Deixar **colar o link do e-mail** na janela de entrar, para quem usa o app instalado no iPhone: hoje o link só funciona abrindo o endereço. Foi deixada de lado porque o link do e-mail passa antes pelo servidor (`…/auth/v1/verify`) antes de voltar com as chaves, e colá-lo no app exigiria validar o código direto, o que não deu para conferir sem um servidor de verdade.
+
+**Resolvida pelo código do e-mail** (seção acima): digitar o código no app faz o que colar o link faria, sem depender de como o servidor monta o link.

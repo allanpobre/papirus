@@ -37,7 +37,8 @@ export function createFakeSupabase() {
   const OWNER: Record<string, string> = { papirus_universes: 'user_id', papirus_profiles: 'user_id', papirus_friendships: 'requester', papirus_shelf: 'owner', papirus_shelf_reactions: 'user_id', papirus_shelf_comments: 'author', papirus_challenges: 'owner', papirus_challenge_members: 'user_id', papirus_challenge_days: 'user_id', papirus_shelf_text: 'owner', papirus_chapter_reactions: 'user_id', papirus_activity: 'actor', papirus_treinos: 'user_id', papirus_follows: 'follower', papirus_blocks: 'blocker', papirus_reading: 'user_id', papirus_reports: 'reporter', papirus_open_worlds: 'owner', papirus_au_requests: 'requester' }
   // Contas: as de sempre e as criadas no teste (com o que foi preenchido ao criar).
   const accounts: { id: string; email: string; password: string; meta: Record<string, unknown> }[] = Object.values(PEOPLE).map((p) => ({ ...p, password: PASSWORD, meta: {} }))
-  const mail: { kind: 'magiclink' | 'recovery' | 'signup'; email: string; redirectTo: string }[] = []
+  const mail: { kind: 'magiclink' | 'recovery' | 'signup'; email: string; redirectTo: string; /** Os números que vêm no e-mail (vale uma vez). */ code: string; used?: boolean }[] = []
+  const newCode = () => String(100000 + Math.floor(Math.random() * 900000))
   /** O link que chegaria no e-mail (como o Supabase devolve: as chaves no #). */
   const linkFor = (m: (typeof mail)[number]) => {
     const a = accounts.find((x) => x.email === m.email)!
@@ -200,7 +201,7 @@ export function createFakeSupabase() {
         accounts.push(a)
         // Servidor que pede para confirmar o e-mail: cria a conta, manda o link e não entra ainda.
         if (confirmarEmail) {
-          mail.push({ kind: 'signup', email: body.email, redirectTo: new URL(url).searchParams.get('redirect_to') ?? '' })
+          mail.push({ kind: 'signup', email: body.email, redirectTo: new URL(url).searchParams.get('redirect_to') ?? '', code: newCode() })
           return route.fulfill({ headers: cors, json: session(a).user })
         }
         return route.fulfill({ headers: cors, json: session(a) })
@@ -215,7 +216,7 @@ export function createFakeSupabase() {
       // "Mandar de novo" o e-mail de confirmar a conta.
       if (url.includes('/resend')) {
         const body = route.request().postDataJSON() as { email: string }
-        mail.push({ kind: 'signup', email: body.email, redirectTo: new URL(url).searchParams.get('redirect_to') ?? '' })
+        mail.push({ kind: 'signup', email: body.email, redirectTo: new URL(url).searchParams.get('redirect_to') ?? '', code: newCode() })
         return route.fulfill({ headers: cors, json: {} })
       }
       // Os e-mails que o servidor "manda" (entrar sem senha e trocar a senha) ficam em `mail`.
@@ -224,8 +225,18 @@ export function createFakeSupabase() {
         const kind = url.includes('/otp') ? 'magiclink' : 'recovery'
         if (kind === 'magiclink' && body.create_user === false && !accounts.some((a) => a.email === body.email))
           return route.fulfill({ status: 422, headers: cors, json: { code: 422, error_code: 'otp_disabled', msg: 'Signups not allowed for otp' } })
-        mail.push({ kind, email: body.email, redirectTo: new URL(url).searchParams.get('redirect_to') ?? '' })
+        mail.push({ kind, email: body.email, redirectTo: new URL(url).searchParams.get('redirect_to') ?? '', code: newCode() })
         return route.fulfill({ headers: cors, json: {} })
+      }
+      // Entrar com o código do e-mail: vale o do último e-mail daquele tipo, uma vez só.
+      if (url.includes('/verify')) {
+        const body = route.request().postDataJSON() as { email: string; token: string; type: 'email' | 'signup' | 'recovery' }
+        const kind = body.type === 'email' ? 'magiclink' : body.type
+        const m = [...mail].reverse().find((x) => x.email === body.email && x.kind === kind)
+        const a = accounts.find((x) => x.email === body.email)
+        if (!m || !a || m.used || m.code !== body.token) return route.fulfill({ status: 403, headers: cors, json: { code: 403, error_code: 'otp_expired', msg: 'Token has expired or is invalid' } })
+        m.used = true
+        return route.fulfill({ headers: cors, json: session(a) })
       }
       if (url.includes('/user') && route.request().method() === 'PUT') {
         const me = userOf(route)

@@ -3293,6 +3293,27 @@ body:has(.rail-phone) .live-return {
   min-height: 48px;
   font-size: 1rem;
 }
+/* O código do e-mail: números grandes e espaçados, para conferir de relance. */
+.auth-code {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.85rem;
+  border: 1px dashed color-mix(in srgb, var(--accent) 40%, var(--line));
+  border-radius: var(--radius);
+}
+.auth-code-input {
+  text-align: center;
+  font-size: 1.35rem;
+  letter-spacing: 0.4em;
+  font-variant-numeric: tabular-nums;
+}
+.auth-code-input::placeholder {
+  letter-spacing: 0.4em;
+  opacity: 0.35;
+}
 .auth-password {
   position: relative;
   display: block;
