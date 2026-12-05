@@ -4,6 +4,7 @@ import { irPara } from './areas.ts'
 // O Safari do iPhone apaga o que um site guardou depois de 7 dias sem uso (se não estiver instalado). No iPhone
 // sem instalar e sem conta, o app agora avisa uma vez, no Início, com as saídas.
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
+const DESKTOP = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, userAgent: IPHONE })
 
 test('no iPhone sem instalar: avisa uma vez no Início, só quando já há o que perder', async ({ page, context }) => {
@@ -36,11 +37,15 @@ test('no iPhone sem instalar: avisa uma vez no Início, só quando já há o que
 })
 
 test('no computador (ou instalado) não aparece', async ({ browser }) => {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+  // Um computador de verdade: sem isto, o contexto herda o iPhone do test.use acima e o aviso aparece (o teste só
+  // passava quando conferia antes de o aviso chegar na tela).
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false, userAgent: DESKTOP })
   await ctx.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true })))
   const page = await ctx.newPage()
   await page.goto('/app/?exemplo=ostria')
   await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+  // O aviso chega um instante depois do título: espera um pouco antes de dizer que ele não veio.
+  await page.waitForTimeout(1500)
   await expect(page.getByRole('note').filter({ hasText: 'o Safari pode apagar' })).toHaveCount(0)
   await ctx.close()
 })
