@@ -438,6 +438,10 @@ export function Landing() {
               <span>O Papirus sugere e pergunta. Contradições podem ser propositais: mistério, magia ou mentira de personagem.</span>
             </blockquote>
             <blockquote>
+              <p>Seu texto não some.</p>
+              <span>Cada frase fica guardada na hora, até se a aba fechar no meio dela. Sem internet, continue: quando ela volta, tudo sobe. Em dois aparelhos ao mesmo tempo, junta os dois.</span>
+            </blockquote>
+            <blockquote>
               <p>Seus dados são seus.</p>
               <span>Tudo fica no seu navegador. Baixe o backup, salve numa pasta do computador ou, se quiser, numa conta para usar em vários aparelhos.</span>
             </blockquote>

@@ -103,7 +103,12 @@ Vieram do quiz de opinião e das conversas, mais ou menos em ordem de valor:
 
 **Plano depois da pesquisa dos concorrentes (dez/2026; guardado, um pacote de cada vez, na ordem):** as queixas que mais derrubam os outros apps são perder texto, "coisa demais" e a interface que muda o tempo todo. Já é argumento, não trabalho: o jogador entra na mesa sem conta, e o "Perguntar ao mundo" usa a chave da própria pessoa.
 
-7. **"Seu texto não some"** (o primeiro). Testes que imitam as falhas dos outros: escrever sem internet e voltar, fechar a aba logo depois de digitar, dois aparelhos ao mesmo tempo, o Oz inteiro aberto no celular; corrigir o que aparecer. Lembrete gentil de backup para quem não tem conta (hoje a data do último backup só aparece em Ajustes). Na apresentação: "Seu texto não some".
+7. (Feito: **"Seu texto não some"**. `e2e/texto-nao-some.spec.ts` imita as falhas dos outros apps, e nenhuma perdeu texto:
+   - fechar a aba logo depois de digitar (e recarregar na hora);
+   - escrever sem internet com conta: fica no aparelho, sobrevive a recarregar e sobe quando a internet volta;
+   - dois aparelhos ao mesmo tempo, cada um numa cena e depois na mesma cena: as duas frases ficam;
+   - o Oz inteiro no celular.
+   O lembrete de backup já existia (7 dias sem backup, com "Baixar toda semana sozinho"). A apresentação ganhou o princípio "Seu texto não some". Medido na versão de produção: cada tecla leva ~10 ms no computador e ~50 ms num celular 4× mais lento, igual num universo vazio e no Oz inteiro; o custo é redesenhar a tela de escrever a cada tecla, não o tamanho do universo. Fica na fila, sem pressa: com 6× mais lento passa de ~90 ms.)
 8. **"A primeira hora no Simples":** uma rodada das personas só com gente nova no celular, contando o que aparece na primeira hora; depois esconder no Simples o que sobra e deixar óbvio o primeiro caminho (criar, escrever, ver a ficha nascer).
 9. **"Mudou de lugar":** quando algo muda de lugar, o lugar antigo mostra por algumas semanas uma dica que leva ao novo (ex.: "O Importar agora fica no ⋯"). Fica como regra para as próximas mudanças.
 10. **A apresentação com os diferenciais:** abrir com o que os outros erram (o texto não some, o celular de verdade, a mesa sem conta, o livro com prévia, tudo em português).
