@@ -13,6 +13,17 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-24a',
+    when: '24 de dezembro',
+    title: 'Publicar, mais simples',
+    items: [
+      'A tela de Publicar ficou mais curta, principalmente no celular: a capa pequena fica ao lado do título e o botão principal é “Baixar o livro”, com todos os formatos (PDF, e-book, Word, texto, capa para gráfica e a wiki).',
+      'Com mais de um livro, a estante virou uma tira com a capinha e o nome de cada um; o escolhido tem a borda e o ✓.',
+      '“Antes de publicar” mostra quatro linhas: o texto, revisar, leitores e diagramar. Cada uma diz o que achou (✓ pronto, ! vale olhar) e, num toque, leva aonde resolver. Para diagramar, toque na linha “Diagramar” ou na capa.',
+      '“Importar um texto” agora fica no “⋯” do livro (e à vista quando a estante está vazia).',
+    ],
+  },
+  {
     id: '2026-12-23a',
     when: '23 de dezembro',
     title: 'Entrar com o código do e-mail',
