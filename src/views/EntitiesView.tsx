@@ -50,7 +50,7 @@ import { MapGlimpse } from './MapGlimpse'
 import { AppearanceList } from './AppearanceList'
 import { EntityRevealField } from './RevealControl'
 import { PhasesEditor } from './PhasesView'
-import { ReferencesEditor, RefsStrip } from './ReferencesView'
+import { ReferencesEditor } from './ReferencesView'
 import { CharacterPowersEditor, PowerTreeEditor } from './PowersView'
 import { canHavePowers } from '../logic/powers'
 import { derivedHint, onlyName } from '../logic/derivedFields'
@@ -900,7 +900,7 @@ function EntityDetail({ entity: e, modeSwitch }: { entity: Entity; modeSwitch: R
 
       <div className="entity-body">
         <div className="entity-main">
-          {show('referencias') && <RefsStrip entity={e} />}
+          {/* A faixa de referências fica na leitura (aba Visão); aqui o “Referências” embaixo já mostra e edita tudo. */}
           {asking && (
             <KindQuestions
               entity={e}

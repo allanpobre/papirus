@@ -16488,3 +16488,27 @@ a.ref-figure-btn {
 .refs-read .refs-quick {
   margin: 0 0 0.75rem;
 }
+
+/* Fichas no computador, sem ficha aberta: a galeria ocupa a tela e o resumo do mundo fica numa coluna estreita ao lado.
+   Abrindo uma ficha, volta a lista estreita e a ficha grande. */
+@media (min-width: 861px) {
+  .fichas-view:not(.has-detail):not(.is-table) {
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+  }
+  .fichas-view:not(.has-detail):not(.is-table) .world-overview {
+    gap: 1rem;
+    padding: 1.1rem 1rem;
+  }
+  /* Com a ficha aberta, a lista é estreita: três retratos menores por linha, sem o resumo. */
+  body[data-nova] .fichas-view.has-detail .entity-list.is-cards {
+    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+    gap: 0.9rem 0.5rem;
+  }
+  body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-row-summary {
+    display: none;
+  }
+}
+/* O resumo da carta fica do tamanho da carta (sem isto, uma frase longa empurrava a lista para o lado). */
+body[data-nova] .entity-list.is-cards .entity-row > :not(.entity-card-face) {
+  max-width: 100%;
+}
