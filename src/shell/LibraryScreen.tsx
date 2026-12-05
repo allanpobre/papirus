@@ -48,6 +48,7 @@ const OficinaPage = lazy(() => import('../oficina/OficinaPage').then((m) => ({ d
 const SocialDialog = lazy(() => import('../social/SocialDialog').then((m) => ({ default: m.SocialDialog })))
 const ProfilePage = lazy(() => import('../social/ProfilePage').then((m) => ({ default: m.ProfilePage })))
 const AccountDialog = lazy(() => import('../account/AccountDialog').then((m) => ({ default: m.AccountDialog })))
+type AccountMode = import('../account/AccountDialog').AccountMode
 import { cleanName, families } from '../persistence/cloudCopy'
 import { authClient, useAccount } from '../account/auth'
 import { pendingConflicts, removeFromCloud, resolveConflict, syncedMap, type Diff } from '../account/cloud'
@@ -112,7 +113,18 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
   // Nenhum sistema vem marcado (feedback das personas, Rafa): sem escolher, a mesa começa no Narrativo, sem números.
   const [rpgSystem, setRpgSystem] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const [accountOpen, setAccountOpen] = useState(false)
+  // A janela de entrar, e em que jeito abre. `?entrar` e `?criar` (a apresentação, o convite) já abrem nela.
+  const [accountOpen, setAccountOpen] = useState<false | AccountMode>(() => {
+    const q = new URLSearchParams(location.search)
+    return q.has('criar') ? 'criar' : q.has('entrar') ? 'entrar' : false
+  })
+  useEffect(() => {
+    const q = new URLSearchParams(location.search)
+    if (!q.has('criar') && !q.has('entrar')) return
+    q.delete('criar')
+    q.delete('entrar')
+    history.replaceState(history.state, '', location.pathname + (q.size ? `?${q}` : '') + location.hash)
+  }, [])
   const [oficinaOpen, setOficinaOpen] = useState<GuideId | null>(null)
   const [socialTab, setSocialTab] = useState<SocialTab | null>(null)
   const [greeting] = useState(() => {
@@ -530,14 +542,14 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
         <ProfilePage
           handle={profileHandle}
           publicUrl={p.publicUrl}
-          onAccount={() => setAccountOpen(true)}
-          accountButton={<AccountButton onClick={() => setAccountOpen(true)} />}
+          onAccount={() => setAccountOpen('entrar')}
+          accountButton={<AccountButton onClick={() => setAccountOpen('entrar')} />}
           onLeave={() => {
             history.replaceState(null, '', location.pathname)
             setProfileHandle(undefined)
           }}
         />
-        {accountOpen && <AccountDialog library={library} prefs={p} setPref={setPref} onClose={() => setAccountOpen(false)} onSynced={onChanged} />}
+        {accountOpen && <AccountDialog library={library} prefs={p} setPref={setPref} initialMode={accountOpen} onClose={() => setAccountOpen(false)} onSynced={onChanged} />}
         </Suspense>
       </>
     )
@@ -1004,7 +1016,7 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
       ) : (
         <>
           <p className="small muted">Com uma conta (opcional), você ganha um perfil, adiciona amigos, lê o que eles põem na estante e entra nos desafios. Seus livros só aparecem lá se você escolher.</p>
-          <button type="button" className="btn btn-sm" onClick={() => setAccountOpen(true)}>
+          <button type="button" className="btn btn-sm" onClick={() => setAccountOpen('entrar')}>
             <UserRound size={15} /> Criar conta ou entrar
           </button>
         </>
@@ -1058,7 +1070,7 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
           </button>
         ))}
       <Suspense fallback={null}>
-        <TreinoCard compact onAccount={() => setAccountOpen(true)} />
+        <TreinoCard compact onAccount={() => setAccountOpen('entrar')} />
       </Suspense>
       {writing.length === 0 && sampleCard}
       {socialCard}
@@ -1146,7 +1158,7 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
   // A Comunidade: novidades, o que está lendo, pessoas, seus livros e desafios (o mesmo da janela "Sua conta").
   const comunidade = (
     <Suspense fallback={null}>
-      <SocialDialog inline publicUrl={p.publicUrl} library={library} onSynced={onChanged} onClose={() => setPref('sector', 'escrita')} onAccount={() => setAccountOpen(true)} onOpenUniverse={(id) => onOpen(id)} />
+      <SocialDialog inline publicUrl={p.publicUrl} library={library} onSynced={onChanged} onClose={() => setPref('sector', 'escrita')} onAccount={() => setAccountOpen('entrar')} onOpenUniverse={(id) => onOpen(id)} />
     </Suspense>
   )
 
@@ -1165,7 +1177,7 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
           <button type="button" className="btn-icon" aria-label={dark ? 'Usar tema claro' : 'Usar tema escuro'} onClick={() => setPref('theme', dark ? 'claro' : 'escuro')}>
             {dark ? <Sun size={18} /> : <Moon size={18} />}
           </button>
-          <AccountButton onClick={() => setAccountOpen(true)} />
+          <AccountButton onClick={() => setAccountOpen('entrar')} />
         </div>
       </header>
       <nav className="hub-tabs" aria-label="Setores">
@@ -1187,6 +1199,21 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
         <div key={sector} className="hub-sector">
           {sector === 'rpg' ? rpg : sector === 'oficina' ? oficina : sector === 'comunidade' ? comunidade : escrita}
         </div>
+        {!first && sector === 'escrita' && !account.user && account.server && !p.contaConvite && entries.some((e) => !e.sample && !e.cloudCopyOf) && (
+          <aside className="account-invite" aria-labelledby="convite-conta">
+            <Cloud size={20} aria-hidden="true" className="account-invite-icon" />
+            <span className="account-invite-text">
+              <strong id="convite-conta">Seus universos em todos os aparelhos</strong>
+              <span>Crie uma conta grátis: o que está aqui vai junto, e nada é apagado.</span>
+            </span>
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => setAccountOpen('criar')}>
+              Criar conta
+            </button>
+            <button type="button" className="btn-icon account-invite-close" aria-label="Fechar o convite da conta" onClick={() => setPref('contaConvite', 'fechado')}>
+              <X size={16} aria-hidden="true" />
+            </button>
+          </aside>
+        )}
         {first && sector === 'escrita' && (
           <p className="landing-note small">
             <ShieldCheck size={15} aria-hidden="true" /> Sem cadastro: tudo fica neste navegador. Com uma conta (opcional), seus universos aparecem em todos os seus aparelhos.{' '}
@@ -1214,7 +1241,7 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
         />
       )}
       <Suspense fallback={null}>
-        {accountOpen && <AccountDialog library={library} prefs={p} setPref={setPref} onClose={() => setAccountOpen(false)} onSynced={onChanged} />}
+        {accountOpen && <AccountDialog library={library} prefs={p} setPref={setPref} initialMode={accountOpen} onClose={() => setAccountOpen(false)} onSynced={onChanged} />}
       {socialTab && account.user && (
         <SocialDialog
           initialTab={socialTab}

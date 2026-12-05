@@ -19,10 +19,14 @@ interface Props {
   about?: string
   /** Ao fechar, o foco volta para onde estava (padrão). Em janelas abertas de dentro do texto, no celular, é melhor não voltar: o teclado abriria de novo. */
   restoreFocus?: boolean
+  /** Sem título à vista (ele continua para quem ouve a tela): a própria janela desenha o alto, como a de entrar. */
+  bare?: boolean
+  /** Classe a mais na janela (ex.: `modal-auth`, que ocupa a tela toda no celular). */
+  className?: string
 }
 
 /** Janela dentro do app. Esc, clique fora ou o "voltar" do aparelho fecham; o foco volta para onde estava. */
-export function Modal({ title, onClose, children, footer, size = 'md', side = false, help, about, restoreFocus = true }: Props) {
+export function Modal({ title, onClose, children, footer, size = 'md', side = false, help, about, restoreFocus = true, bare = false, className }: Props) {
   const titleId = useId()
   const aboutId = useId()
   const [aboutOpen, setAboutOpen] = useState(false)
@@ -63,14 +67,14 @@ export function Modal({ title, onClose, children, footer, size = 'md', side = fa
 
   return (
     <div
-      className={side ? 'overlay overlay-side' : 'overlay'}
+      className={`${side ? 'overlay overlay-side' : 'overlay'}${className ? ` overlay-${className}` : ''}`}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
     >
       <div
         ref={ref}
-        className={`modal modal-${size}${side ? ' modal-side' : ''}`}
+        className={`modal modal-${size}${side ? ' modal-side' : ''}${bare ? ' modal-bare' : ''}${className ? ` ${className}` : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -84,7 +88,9 @@ export function Modal({ title, onClose, children, footer, size = 'md', side = fa
         }}
       >
         <header className="modal-header">
-          <h2 id={titleId}>{title}</h2>
+          <h2 id={titleId} className={bare ? 'sr-only' : undefined}>
+            {title}
+          </h2>
           {help && <PageHelp tour={help} className="modal-help" />}
           {!help && about && (
             <button

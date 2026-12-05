@@ -204,6 +204,9 @@ export async function signUp(server: ServerConfig, email: string, password: stri
 // Só entra quem já tem conta: um e-mail com erro de digitação não vira conta nova sem perfil.
 export const sendMagicLink = (server: ServerConfig, email: string) => run(server, (sb) => sb.auth.signInWithOtp({ email, options: { emailRedirectTo: back(), shouldCreateUser: false } }))
 
+/** Manda de novo o e-mail de confirmar a conta (não chegou, venceu). */
+export const resendConfirmation = (server: ServerConfig, email: string) => run(server, (sb) => sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: back() } }))
+
 export const sendPasswordReset = (server: ServerConfig, email: string) => run(server, (sb) => sb.auth.resetPasswordForEmail(email, { redirectTo: back() }))
 
 /** A senha nova, depois do link "Esqueci a senha" (ou trocando com a conta aberta). */

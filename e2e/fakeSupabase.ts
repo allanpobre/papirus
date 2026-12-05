@@ -212,6 +212,12 @@ export function createFakeSupabase() {
         return route.fulfill({ headers: cors, json: session(person) })
       }
       if (url.includes('/logout')) return route.fulfill({ status: 204, headers: cors, body: '' })
+      // "Mandar de novo" o e-mail de confirmar a conta.
+      if (url.includes('/resend')) {
+        const body = route.request().postDataJSON() as { email: string }
+        mail.push({ kind: 'signup', email: body.email, redirectTo: new URL(url).searchParams.get('redirect_to') ?? '' })
+        return route.fulfill({ headers: cors, json: {} })
+      }
       // Os e-mails que o servidor "manda" (entrar sem senha e trocar a senha) ficam em `mail`.
       if (url.includes('/otp') || url.includes('/recover')) {
         const body = route.request().postDataJSON() as { email: string; create_user?: boolean }

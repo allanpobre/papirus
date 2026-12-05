@@ -122,6 +122,10 @@ export function Landing() {
           <button type="button" className="btn-icon" aria-label={theme === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'} onClick={toggleTheme}>
             {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
           </button>
+          {/* Quem já tem conta entra direto (abre o app já na janela de entrar). */}
+          <a className="btn btn-ghost btn-sm lp-signin" href={`${APP}?entrar`}>
+            Entrar
+          </a>
           <a className="btn btn-primary btn-sm" href={APP}>
             Abrir o Papirus
           </a>

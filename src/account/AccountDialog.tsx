@@ -1,17 +1,25 @@
-import { ArrowLeft, CloudOff, Eye, EyeOff, LogIn, Mail, MailCheck, UserPlus } from 'lucide-react'
-import { useState } from 'react'
+import { BookOpen, Cloud, CloudOff, Eye, EyeOff, LogIn, Mail, MailCheck, UserPlus, Users } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import type { Library } from '../persistence/repository'
 import type { Prefs } from '../state/prefs'
 import { BrandMark } from '../shell/Brand'
-import { cleanHandle, isHandle, saveProfile, suggestHandle } from '../social/social'
+import { BUILD_SERVER } from '../share/server'
+import { saveProfile, suggestHandle } from '../social/social'
 import { SocialDialog } from '../social/SocialDialog'
 import { Field } from '../ui/bits'
 import { Modal } from '../ui/Modal'
 import { ServerFields } from '../views/ServerCard'
-import { authClient, sendMagicLink, sendPasswordReset, signIn, signUp, useAccount } from './auth'
+import { accountServer, authClient, resendConfirmation, sendMagicLink, sendPasswordReset, signIn, signUp, useAccount } from './auth'
 import { installedAdvice } from './linkAdvice'
 
-type Mode = 'entrar' | 'criar' | 'link'
+export type AccountMode = 'entrar' | 'criar' | 'link'
+
+/** O alto de cada jeito de entrar: título e uma frase. */
+const HEAD: Record<AccountMode, [string, string]> = {
+  entrar: ['Que bom te ver', 'Entre para ver seus universos em todos os seus aparelhos.'],
+  criar: ['Crie sua conta', 'É grátis e leva meio minuto.'],
+  link: ['Entrar sem senha', 'Mandamos um link para o seu e-mail. Abra-o no aparelho em que quer entrar.'],
+}
 
 /** Entrar ou criar conta; com conta, abre o perfil, os amigos e a sincronização. */
 export function AccountDialog({
@@ -20,28 +28,42 @@ export function AccountDialog({
   setPref,
   onClose,
   onSynced,
+  initialMode = 'entrar',
 }: {
   library: Library | null
   prefs: Prefs
   setPref: <K extends keyof Prefs>(k: K, v: Prefs[K]) => void
   onClose: () => void
   onSynced?: () => void
+  /** Abrir já em "Criar conta" (o cartão da tela inicial, o link da apresentação). */
+  initialMode?: AccountMode
 }) {
   const { user, server, loading } = useAccount()
-  const [mode, setMode] = useState<Mode>('entrar')
-  const [step, setStep] = useState<1 | 2>(1)
+  const [mode, setMode] = useState<AccountMode>(initialMode)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [confirm, setConfirm] = useState('')
   const [show, setShow] = useState(false)
-  const [handle, setHandle] = useState('')
   const [name, setName] = useState('')
-  const [bio, setBio] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [checkEmail, setCheckEmail] = useState<string | null>(null)
-  const [showServer, setShowServer] = useState(!server)
+  // Pelas preferências, não pela conta: aberta por ?entrar, a janela nasce antes de a conta ligar o servidor.
+  const [showServer, setShowServer] = useState(() => !server && !accountServer(prefs))
+  const [localCount, setLocalCount] = useState(0)
+  const emailRef = useRef<HTMLInputElement>(null)
+
+  // Quantos universos deste aparelho vão junto para a conta (os exemplos ficam só aqui).
+  useEffect(() => {
+    let off = false
+    void library
+      ?.list()
+      .then((list) => !off && setLocalCount(list.filter((e) => !e.sample && !e.cloudCopyOf).length))
+      .catch(() => undefined)
+    return () => {
+      off = true
+    }
+  }, [library])
 
   if (user && server)
     return (
@@ -67,35 +89,29 @@ export function AccountDialog({
     }
   }
 
-  const switchMode = (m: Mode) => {
+  const switchMode = (m: AccountMode) => {
     setMode(m)
-    setStep(1)
     setError(null)
     setNotice(null)
   }
 
-  const mismatch = mode === 'criar' && confirm.length > 0 && confirm !== password
-  const cleanedHandle = cleanHandle(handle)
+  const typed = email.trim()
 
   const submit = () =>
     act(async () => {
       if (!server) return
       if (mode === 'entrar') {
-        await signIn(server, email.trim(), password)
+        await signIn(server, typed, password)
       } else if (mode === 'link') {
-        await sendMagicLink(server, email.trim())
-        setNotice(`Enviamos um link para ${email.trim()}. Abra-o no aparelho em que quer entrar; ele vale uma vez só e por pouco tempo. Não chegou? Olhe o spam.${installedAdvice()}`)
-      } else if (step === 1) {
-        if (password.length < 6) throw new Error('A senha precisa ter pelo menos 6 caracteres.')
-        if (password !== confirm) throw new Error('As duas senhas não são iguais.')
-        if (!handle) setHandle(suggestHandle(email.trim()))
-        setStep(2)
+        await sendMagicLink(server, typed)
+        setNotice(`Enviamos um link para ${typed}. Abra-o no aparelho em que quer entrar; ele vale uma vez só e por pouco tempo. Não chegou? Olhe o spam.${installedAdvice()}`)
       } else {
-        if (!isHandle(cleanedHandle)) throw new Error('O @ precisa ter de 3 a 24 caracteres: letras minúsculas, números, "." ou "_".')
-        const profile = { handle: cleanedHandle, name: name.trim(), bio: bio.trim() }
-        const needsConfirm = await signUp(server, email.trim(), password, profile)
+        if (password.length < 6) throw new Error('A senha precisa ter pelo menos 6 caracteres.')
+        // O @ nasce do e-mail (dá para trocar depois em Sua conta); o nome, se a pessoa escreveu.
+        const profile = { handle: suggestHandle(typed), name: name.trim(), bio: '' }
+        const needsConfirm = await signUp(server, typed, password, profile)
         if (needsConfirm) {
-          setCheckEmail(email.trim())
+          setCheckEmail(typed)
           return
         }
         // Entrou direto: o perfil já nasce agora (sem o script social, fica para depois).
@@ -104,46 +120,100 @@ export function AccountDialog({
       }
     })
 
+  const forgot = () => {
+    if (!server) return
+    if (!typed) {
+      setNotice(null)
+      setError('Escreva seu e-mail acima e toque de novo em “Esqueci a senha”.')
+      emailRef.current?.focus()
+      return
+    }
+    void act(async () => {
+      await sendPasswordReset(server, typed)
+      setNotice(`Se existir uma conta com ${typed}, chegou um e-mail. Abra o link e o Papirus pede a senha nova. Não chegou? Olhe o spam.${installedAdvice()}`)
+    })
+  }
+
+  // O servidor das contas só aparece para quem usa um servidor próprio (o do app não precisa de explicação).
+  const customServer = !!server && !(BUILD_SERVER && BUILD_SERVER.url === server.url && BUILD_SERVER.anonKey === server.anonKey)
+
   if (checkEmail) {
     return (
-      <Modal about="Entrar é opcional. Sem conta, tudo fica neste aparelho. Com conta, seus universos aparecem em todos os seus aparelhos, e você ganha perfil, amigos e desafios." title="Entrar no Papirus" size="sm" onClose={onClose}>
-        <div className="account account-done">
-          <MailCheck size={36} aria-hidden="true" className="account-done-icon" />
-          <h3>Confira seu e-mail</h3>
-          <p className="small">
-            Mandamos um link para <strong>{checkEmail}</strong>. Abra-o neste aparelho para confirmar a conta. Seu perfil (@{cleanedHandle}) fica pronto quando você entrar.{installedAdvice()}
+      <Modal title="Entrar no Papirus" bare className="modal-auth" size="sm" onClose={onClose}>
+        <div className="auth">
+          <div className="auth-seal" aria-hidden="true">
+            <MailCheck size={28} />
+          </div>
+          <h3 className="auth-title">Confira seu e-mail</h3>
+          <p className="auth-sub">
+            Mandamos um link para <strong>{checkEmail}</strong>. Abra-o neste aparelho para confirmar a conta.{installedAdvice()}
           </p>
           <button
             type="button"
-            className="btn btn-ghost btn-sm"
+            className="btn btn-primary auth-submit"
             onClick={() => {
               setCheckEmail(null)
               switchMode('entrar')
             }}
           >
-            Já confirmei: entrar
+            <LogIn size={16} aria-hidden="true" /> Já confirmei: entrar
           </button>
+          <button
+            type="button"
+            className="btn auth-alt"
+            disabled={busy}
+            onClick={() =>
+              server &&
+              void act(async () => {
+                await resendConfirmation(server, checkEmail)
+                setNotice(`Mandamos de novo para ${checkEmail}. Não chegou? Olhe o spam.`)
+              })
+            }
+          >
+            <Mail size={16} aria-hidden="true" /> Mandar o e-mail de novo
+          </button>
+          <button
+            type="button"
+            className="link-btn small auth-center"
+            onClick={() => {
+              setCheckEmail(null)
+              switchMode('criar')
+            }}
+          >
+            Usar outro e-mail
+          </button>
+          {error && (
+            <p className="notice notice-error small" role="alert">
+              {error}
+            </p>
+          )}
+          {notice && (
+            <p className="notice small" role="status">
+              {notice}
+            </p>
+          )}
         </div>
       </Modal>
     )
   }
 
-  const passwordToggle = (
-    <button type="button" className="btn-icon account-eye" aria-label={show ? 'Esconder o que digitei' : 'Ver o que digitei'} aria-pressed={show} onClick={() => setShow((v) => !v)}>
-      {show ? <EyeOff size={16} /> : <Eye size={16} />}
-    </button>
-  )
+  const [title, sub] = HEAD[mode]
+  const goesAlong =
+    mode !== 'link' && localCount > 0
+      ? `${localCount === 1 ? 'O universo deste aparelho vai junto' : `Os ${localCount} universos deste aparelho vão junto`} para a sua conta. Nada é apagado daqui.`
+      : null
 
   return (
-    <Modal title="Entrar no Papirus" size="sm" onClose={onClose} help="entrar">
-      <div className="account">
-        <div className="account-hero">
-          <BrandMark size={34} />
-          <p className="small">A conta é opcional. Com ela, seus universos vão para todos os seus aparelhos, e você ganha um perfil para amigos verem sua estante.</p>
+    <Modal title="Entrar no Papirus" bare className="modal-auth" size="sm" onClose={onClose} help="entrar">
+      <div className="auth">
+        <div className="auth-seal" aria-hidden="true">
+          <BrandMark size={30} />
         </div>
+        <h3 className="auth-title">{title}</h3>
+        <p className="auth-sub">{sub}</p>
 
         {!server || showServer ? (
-          <>
+          <div className="auth-server">
             {!server && (
               <p className="notice small">
                 <CloudOff size={14} aria-hidden="true" /> Falta configurar o servidor das contas.
@@ -155,147 +225,71 @@ export function AccountDialog({
                 Pronto
               </button>
             )}
-          </>
+          </div>
         ) : (
           <>
-            {mode !== 'link' && (
-              <div className="segmented account-tabs" role="tablist" aria-label="Como entrar">
-                {(
-                  [
-                    ['entrar', 'Entrar'],
-                    ['criar', 'Criar conta'],
-                  ] as const
-                ).map(([m, label]) => (
-                  <button key={m} type="button" role="tab" aria-selected={mode === m} aria-checked={mode === m} onClick={() => switchMode(m)}>
-                    {label}
-                  </button>
-                ))}
-              </div>
-            )}
-
             {mode === 'criar' && (
-              <ol className="account-steps" aria-label="Passos">
-                <li aria-current={step === 1 ? 'step' : undefined}>Acesso</li>
-                <li aria-current={step === 2 ? 'step' : undefined}>Seu perfil</li>
-              </ol>
+              <ul className="auth-perks">
+                <li>
+                  <Cloud size={16} aria-hidden="true" /> Seus universos em todos os seus aparelhos
+                </li>
+                <li>
+                  <BookOpen size={16} aria-hidden="true" /> Uma estante para amigos lerem seus livros
+                </li>
+                <li>
+                  <Users size={16} aria-hidden="true" /> Amigos, desafios de escrita e comentários
+                </li>
+              </ul>
             )}
 
             <form
-              className="account-form"
+              className="auth-form"
               onSubmit={(e) => {
                 e.preventDefault()
                 void submit()
               }}
             >
-              {mode === 'link' && (
-                <p className="small">
-                  <strong>Entrar sem senha.</strong> Mandamos um link para o seu e-mail; ao abrir, você entra no aparelho onde abriu.
-                </p>
-              )}
-
-              {(mode !== 'criar' || step === 1) && (
-                <>
-                  <Field label="E-mail">
-                    {(id) => <input id={id} className="input" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />}
-                  </Field>
-                  {mode !== 'link' && (
-                    <Field label="Senha" hint={mode === 'criar' ? 'Pelo menos 6 caracteres.' : undefined}>
-                      {(id) => (
-                        <span className="account-password">
-                          <input
-                            id={id}
-                            className="input"
-                            type={show ? 'text' : 'password'}
-                            autoComplete={mode === 'criar' ? 'new-password' : 'current-password'}
-                            required
-                            minLength={6}
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                          />
-                          {passwordToggle}
-                        </span>
-                      )}
-                    </Field>
+              <Field label="E-mail">
+                {(id) => <input ref={emailRef} id={id} className="input auth-input" type="email" autoComplete="email" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} />}
+              </Field>
+              {mode !== 'link' && (
+                <Field label="Senha" hint={mode === 'criar' ? 'Pelo menos 6 caracteres.' : undefined}>
+                  {(id) => (
+                    <span className="auth-password">
+                      <input
+                        id={id}
+                        className="input auth-input"
+                        type={show ? 'text' : 'password'}
+                        autoComplete={mode === 'criar' ? 'new-password' : 'current-password'}
+                        required
+                        minLength={6}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                      />
+                      <button type="button" className="btn-icon auth-eye" aria-label={show ? 'Esconder o que digitei' : 'Ver o que digitei'} aria-pressed={show} onClick={() => setShow((v) => !v)}>
+                        {show ? <EyeOff size={17} /> : <Eye size={17} />}
+                      </button>
+                    </span>
                   )}
-                  {mode === 'criar' && (
-                    <Field label="Repita a senha" hint={mismatch ? 'As duas senhas não são iguais.' : undefined}>
-                      {(id) => (
-                        <input
-                          id={id}
-                          className="input"
-                          type={show ? 'text' : 'password'}
-                          autoComplete="new-password"
-                          required
-                          aria-invalid={mismatch}
-                          value={confirm}
-                          onChange={(e) => setConfirm(e.target.value)}
-                        />
-                      )}
-                    </Field>
-                  )}
-                </>
+                </Field>
               )}
-
-              {mode === 'criar' && step === 2 && (
-                <>
-                  <p className="small">Como as pessoas vão te ver no Papirus. Só o @ é obrigatório; foto e o resto dá para mudar depois.</p>
-                  <Field label="@ (como te acham)" hint={isHandle(cleanedHandle) ? `Fica @${cleanedHandle}.` : 'De 3 a 24 caracteres: letras minúsculas, números, "." ou "_".'}>
-                    {(id) => (
-                      <span className="social-handle-input">
-                        <span aria-hidden="true">@</span>
-                        <input id={id} className="input" value={handle} maxLength={30} autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-invalid={!isHandle(cleanedHandle)} onChange={(e) => setHandle(e.target.value)} />
-                      </span>
-                    )}
-                  </Field>
-                  <Field label="Nome">{(id) => <input id={id} className="input" value={name} maxLength={80} placeholder="Como quer aparecer" onChange={(e) => setName(e.target.value)} />}</Field>
-                  <Field label="Sobre você">
-                    {(id) => <textarea id={id} className="input" rows={3} value={bio} maxLength={600} placeholder="O que você escreve, o que joga, o que lê…" onChange={(e) => setBio(e.target.value)} />}
-                  </Field>
-                </>
-              )}
-
-              <div className="account-actions">
-                {mode === 'criar' && step === 2 && (
-                  <button type="button" className="btn btn-ghost" onClick={() => setStep(1)}>
-                    <ArrowLeft size={16} /> Voltar
-                  </button>
-                )}
-                <button type="submit" className="btn btn-primary account-submit" disabled={busy || loading || mismatch}>
-                  {mode === 'link' ? <Mail size={16} /> : mode === 'entrar' ? <LogIn size={16} /> : step === 2 ? <UserPlus size={16} /> : null}
-                  {busy ? 'Aguarde…' : mode === 'entrar' ? 'Entrar' : mode === 'link' ? 'Mandar o link' : step === 1 ? 'Continuar' : 'Criar conta'}
-                </button>
-              </div>
-            </form>
-
-            <div className="account-links">
               {mode === 'entrar' && (
-                <button
-                  type="button"
-                  className="link-btn small"
-                  disabled={!email.trim()}
-                  title={email.trim() ? undefined : 'Escreva o e-mail primeiro'}
-                  onClick={() =>
-                    void act(async () => {
-                      await sendPasswordReset(server, email.trim())
-                      setNotice(`Se existir uma conta com ${email.trim()}, chegou um e-mail. Abra o link e o Papirus pede a senha nova. Não chegou? Olhe o spam.${installedAdvice()}`)
-                    })
-                  }
-                >
+                <button type="button" className="link-btn small auth-forgot" onClick={forgot}>
                   Esqueci a senha
                 </button>
               )}
-              {mode === 'link' ? (
-                <button type="button" className="link-btn small" onClick={() => switchMode('entrar')}>
-                  Entrar com senha
-                </button>
-              ) : (
-                mode === 'entrar' && (
-                  <button type="button" className="link-btn small" onClick={() => switchMode('link')}>
-                    Entrar sem senha (link por e-mail)
-                  </button>
-                )
+              {mode === 'criar' && (
+                <Field label="Seu nome (se quiser)" hint="Como aparece para os amigos. O @ sai do e-mail; dá para trocar depois.">
+                  {(id) => <input id={id} className="input auth-input" autoComplete="name" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />}
+                </Field>
               )}
-            </div>
+
+              <button type="submit" className="btn btn-primary auth-submit" disabled={busy || loading}>
+                {mode === 'link' ? <Mail size={17} aria-hidden="true" /> : mode === 'entrar' ? <LogIn size={17} aria-hidden="true" /> : <UserPlus size={17} aria-hidden="true" />}
+                {busy ? 'Aguarde…' : mode === 'entrar' ? 'Entrar' : mode === 'link' ? 'Mandar o link' : 'Criar conta'}
+              </button>
+            </form>
+
             {error && (
               <p className="notice notice-error small" role="alert">
                 {error}
@@ -306,13 +300,57 @@ export function AccountDialog({
                 {notice}
               </p>
             )}
-            <button type="button" className="link-btn tiny account-server-link" onClick={() => setShowServer(true)}>
-              Servidor: {new URL(server.url).host}
-            </button>
+            {goesAlong && <p className="auth-note">{goesAlong}</p>}
+
+            {mode !== 'criar' && (
+              <>
+                <p className="auth-or">
+                  <span>ou</span>
+                </p>
+                {mode === 'entrar' ? (
+                  <button type="button" className="btn auth-alt" onClick={() => switchMode('link')}>
+                    <Mail size={16} aria-hidden="true" /> Entrar sem senha (link por e-mail)
+                  </button>
+                ) : (
+                  <button type="button" className="btn auth-alt" onClick={() => switchMode('entrar')}>
+                    <LogIn size={16} aria-hidden="true" /> Entrar com senha
+                  </button>
+                )}
+              </>
+            )}
+
+            <p className="auth-switch">
+              {mode === 'criar' ? (
+                <>
+                  Já tem conta?{' '}
+                  <button type="button" className="link-btn" onClick={() => switchMode('entrar')}>
+                    Entrar
+                  </button>
+                </>
+              ) : (
+                <>
+                  Ainda não tem conta?{' '}
+                  <button type="button" className="link-btn" onClick={() => switchMode('criar')}>
+                    Criar conta
+                  </button>
+                </>
+              )}
+            </p>
           </>
+        )}
+
+        <p className="auth-optional">
+          A conta é opcional: sem ela, tudo continua funcionando neste aparelho.{' '}
+          <button type="button" className="link-btn" onClick={onClose}>
+            Continuar sem conta
+          </button>
+        </p>
+        {server && customServer && !showServer && (
+          <button type="button" className="link-btn tiny auth-server-link" onClick={() => setShowServer(true)}>
+            Servidor: {new URL(server.url).host}
+          </button>
         )}
       </div>
     </Modal>
   )
 }
-

@@ -36,6 +36,8 @@ export interface Prefs {
   onboarded: boolean
   /** Primeira vez mais curta: partes que esperam o uso no primeiro universo (sem valor: nunca ligou). */
   firstSteps?: FirstSteps
+  /** O convite "Seus universos em todos os aparelhos" da tela inicial foi fechado. */
+  contaConvite?: 'fechado'
   /** Último backup baixado e "lembrar depois", por universo (ISO). */
   backups: Record<string, { last?: string; snoozeUntil?: string }>
   /** Servidor do Codex ao vivo (Supabase). Vazio = usa o da publicação, se houver. */
@@ -146,6 +148,7 @@ function read(): Prefs {
     delete (saved as { novaCara?: boolean }).novaCara
     // As nove cores de antes viraram três temas (03/12/2026).
     if ('accent' in saved) saved.accent = cleanAccent(saved.accent)
+    if ('contaConvite' in saved && saved.contaConvite !== 'fechado') delete saved.contaConvite
     return { ...DEFAULT_PREFS, ...saved, continuity: { ...DEFAULT_PREFS.continuity, ...saved.continuity } }
   } catch {
     return DEFAULT_PREFS
