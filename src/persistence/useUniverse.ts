@@ -24,7 +24,7 @@ export function useUniverse(library: Library, initial: Universe, recovered: bool
   // fechar a página interrompe a gravação, e o "dirty" já foi limpo quando ela começou.
   const saved = useRef<Universe | null>(recovered ? null : initial)
   // A marca da última mudança (cresce sempre): vai junto na gravação e na cópia de emergência, que a comparam para
-  // saber qual é a mais nova. A data do universo não serve: há mudanças que não mexem nela (nome, ajustes).
+  // saber qual é a mais nova. A data do universo não serve: a arrumação ao abrir não mexe nela, e a de outro aparelho é a de lá.
   // Uma cópia recuperada ganha a marca de agora (abaixo), que passa a de qualquer cópia de emergência de antes.
   const changeAt = useRef(0)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -66,10 +66,18 @@ export function useUniverse(library: Library, initial: Universe, recovered: bool
   }, [library, repo])
 
   const update = useCallback(
-    (change: (u: Universe) => Universe) => {
+    (change: (u: Universe) => Universe, opts?: { keepDate?: boolean }) => {
       if (parkedRef.current) return
-      const next = change(latest.current)
+      let next = change(latest.current)
       if (next === latest.current) return
+      // A nuvem e os outros aparelhos decidem o que enviar pela data do universo: toda mudança precisa mexer nela.
+      // Antes, o que não passava por uma cena ou ficha (nome, descrição, ajustes, coleções…) mantinha a data, não
+      // subia, e a conta dizia "Sincronizado". A data também nunca volta: desfazer ou voltar uma versão traz a data
+      // de antes, e a nuvem acharia a dela mais nova. Só fica a data que já vem mais nova (a junção com outro aparelho).
+      // `keepDate`: arrumação que o app faz sozinho ao abrir (a meta do dia, a lixeira velha). Não é mudança da pessoa:
+      // mexer na data faria dois aparelhos abertos no mesmo dia parecerem em conflito.
+      if (!opts?.keepDate && !(Date.parse(next.updatedAt) > Date.parse(latest.current.updatedAt)))
+        next = { ...next, updatedAt: laterThan(latest.current.updatedAt) }
       latest.current = next
       changeAt.current = Math.max(Date.now(), changeAt.current + 1)
       setUniverseState(next)
@@ -158,9 +166,18 @@ export function useUniverse(library: Library, initial: Universe, recovered: bool
     setParked(false)
     claim()
   }, [claim])
-  const guarded = useCallback((change: (u: Universe) => Universe) => (parkedRef.current ? undefined : update(change)), [update])
+  const guarded = useCallback(
+    (change: (u: Universe) => Universe, opts?: { keepDate?: boolean }) => (parkedRef.current ? undefined : update(change, opts)),
+    [update],
+  )
 
   return { universe, status, saveError, update: guarded, flush, repo, parked, resume, reloads }
+}
+
+/** Agora, e sempre depois de `prev` (mesmo com o relógio atrasado): a data nova nunca empata nem volta. */
+export function laterThan(prev: string): string {
+  const before = Date.parse(prev)
+  return new Date(Number.isNaN(before) ? Date.now() : Math.max(Date.now(), before + 1)).toISOString()
 }
 
 /** O navegador recusou por falta de espaço (cada navegador diz de um jeito). */

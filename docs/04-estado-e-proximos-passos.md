@@ -43,6 +43,8 @@ Lendo com cuidado, **só Linha do tempo, Pistas e Ligações ficam um ou dois ac
 
 **Publicar mais curto (dez/2026):** no celular, a primeira tela era só capa (a estante e a mesma capa grande de novo) e as ações repetiam (Diagramar e Baixar eram botão e passo). Agora: estante em tira de capinhas com o nome (só com mais de um livro), a capa pequena ao lado do título, "Baixar o livro" como botão principal (com Ler, Folhear e o "⋯") e "Antes de publicar" com quatro linhas tocáveis (texto, revisar, leitores, diagramar; ✓ pronto, ! vale olhar). "Importar um texto" foi para o "⋯" do livro (e fica à vista com a estante vazia). Tudo em `views/BookView.tsx`; CSS no bloco "Livro: o caminho" de `views.css`.
 
+**A nuvem dizia "Sincronizado" sem ter enviado (dez/2026):** a nuvem e o outro aparelho decidem o que enviar pela data do universo (`updatedAt`), mas só as mudanças em cena e ficha (`patch`/`remove` em `model/universe.ts`) mexiam nela. O nome, a descrição, os ajustes, as coleções, quase toda a Mesa (combate, sessões, escudo), as Ideias e as listas ficavam só no aparelho, e a conta dizia "Sincronizado". Agora toda mudança mexe na data, num lugar só (`update` em `persistence/useUniverse.ts`, com `laterThan`): a data nova nunca empata nem volta, mesmo com o relógio atrasado ou ao desfazer (que traz a data de antes); só fica a data que já vem mais nova (a junção com outro aparelho). A arrumação que o app faz sozinho ao abrir (a meta do dia, a lixeira velha) usa `{ keepDate: true }`, para dois aparelhos abertos no mesmo dia não parecerem em conflito. Novidade "Tudo vai para a nuvem". O e2e `nuvem-tudo-sobe.spec.ts` falhava sem a correção. **Limite:** o que já tinha ficado preso num aparelho só sobe na próxima mudança daquele universo, naquele aparelho.
+
 **Próximos pacotes da cara nova (combinados com o dono, um de cada vez):** o "O que vamos criar hoje?" saindo do alto das Fichas para o botão redondo ficou para a faxina; 3) **cara de livro** (Início como folha de rosto, fichas como retratos emoldurados três por linha, fita marcadora, botões com moldura, o "+" como lacre de cera); 4) **faxina tela por tela** (formulários atrás do botão de criar, conteúdo primeiro, a barra "Ver como o leitor" vira um olho no alto, explicações no (?), Pistas em lista no celular, mapa grande com os lugares numa gaveta, no máximo ~12 coisas para tocar por tela; tudo isso foi feito, ver a segunda passada acima).
 
 ## Onde o app está
@@ -91,7 +93,15 @@ Vieram do quiz de opinião e das conversas, mais ou menos em ordem de valor:
 
 6. (Feito: **digitar logo depois do título numa cena nova**: era o laço que devolve o foco ao título; ver acima.)
 
-Fora isso a fila está vazia. O que falta agora é testar de verdade, num celular (a seção seguinte lista o que nunca foi aberto fora do navegador simulado).
+**Plano depois da pesquisa dos concorrentes (dez/2026; guardado, um pacote de cada vez, na ordem):** as queixas que mais derrubam os outros apps são perder texto, "coisa demais" e a interface que muda o tempo todo. Já é argumento, não trabalho: o jogador entra na mesa sem conta, e o "Perguntar ao mundo" usa a chave da própria pessoa.
+
+7. **"Seu texto não some"** (o primeiro). Testes que imitam as falhas dos outros: escrever sem internet e voltar, fechar a aba logo depois de digitar, dois aparelhos ao mesmo tempo, o Oz inteiro aberto no celular; corrigir o que aparecer. Lembrete gentil de backup para quem não tem conta (hoje a data do último backup só aparece em Ajustes). Na apresentação: "Seu texto não some".
+8. **"A primeira hora no Simples":** uma rodada das personas só com gente nova no celular, contando o que aparece na primeira hora; depois esconder no Simples o que sobra e deixar óbvio o primeiro caminho (criar, escrever, ver a ficha nascer).
+9. **"Mudou de lugar":** quando algo muda de lugar, o lugar antigo mostra por algumas semanas uma dica que leva ao novo (ex.: "O Importar agora fica no ⋯"). Fica como regra para as próximas mudanças.
+10. **A apresentação com os diferenciais:** abrir com o que os outros erram (o texto não some, o celular de verdade, a mesa sem conta, o livro com prévia, tudo em português).
+11. **RPG nacional (Tormenta20, Ordem Paranormal):** só têm fichas de fãs dentro do Roll20 e do Foundry. **Depende do dono** decidir sobre as licenças; o caminho seguro é só o modelo de ficha (atributos e perícias), sem copiar texto de regra.
+
+**Decisões do dono (sem código):** preço, se um dia houver (pela pesquisa: nunca cobrar pela privacidade nem pela exportação, avisar antes de renovar, cobrar em reais e, se der, ter compra única); e o teste num celular de verdade, que continua sendo o que mais falta (a seção seguinte lista o que nunca foi aberto fora do navegador simulado).
 
 ## O que ainda não foi testado de verdade
 
@@ -116,6 +126,7 @@ Fora isso a fila está vazia. O que falta agora é testar de verdade, num celula
 - As **cores por parte** e por modo num celular de verdade e nos 6 temas a olho (o e2e mede só o contraste das letras, não se as cores se distinguem).
 - **Entrar e criar conta** com o servidor de verdade: o e-mail com o código (depende dos modelos de `supabase/emails.md`), o "Continuar com o Google" (depende de `supabase/google.md`) e os dois no iPhone com o app na tela inicial (se o Google volta para o app ou cai no Safari). Tudo só rodou no servidor de mentira.
 - O aviso "Do seu celular" e a lista "O que mudou" com muita mudança (centenas de entradas): só testados com poucas.
+- **Toda mudança sobe para a nuvem** (nome, ajustes, Mesa, Ideias…): só testado com o servidor de mentira e o nome e a descrição na tela (`nuvem-tudo-sobe.spec.ts`); não num computador e num celular de verdade, nem com a Mesa ao vivo.
 
 ## Cuidados que valem lembrar
 

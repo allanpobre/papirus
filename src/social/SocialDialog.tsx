@@ -459,7 +459,7 @@ function AccountPanel({ library, onSynced, onClose }: { library: Library | null;
           : cloud.state === 'erro'
             ? `Não sincronizou: ${cloud.error}`
             : cloud.at
-              ? `Sincronizado às ${timeFmt.format(new Date(cloud.at))}${cloud.report?.conflicts ? `. ${cloud.report.conflicts} universo(s) mudaram nos dois lugares: a versão da nuvem ficou como cópia.` : '.'}`
+              ? `Sincronizado às ${timeFmt.format(new Date(cloud.at))}${cloud.report?.conflicts ? `. ${cloud.report.conflicts === 1 ? '1 universo mudou' : `${cloud.report.conflicts} universos mudaram`} no mesmo lugar nos dois aparelhos e ${cloud.report.conflicts === 1 ? 'ficou' : 'ficaram'} sem sincronizar: escolha na lista de universos qual fica.` : '.'}`
               : 'Ainda não sincronizou nesta visita.'}
       </p>
       {library && (

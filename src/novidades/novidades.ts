@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-24b',
+    when: '24 de dezembro',
+    title: 'Tudo vai para a nuvem',
+    items: [
+      'Com a conta, algumas mudanças ficavam só no aparelho mesmo com o aviso “Sincronizado”: o nome e a descrição do universo, os ajustes, as coleções, quase tudo da Mesa, as Ideias e as listas. Agora toda mudança vai para a nuvem e chega aos seus outros aparelhos.',
+      'Se algo ainda não chegou ao outro aparelho, abra o universo no aparelho que tem a versão certa e mude qualquer coisa nele: aí tudo o que ficou para trás sobe junto.',
+    ],
+  },
+  {
     id: '2026-12-24a',
     when: '24 de dezembro',
     title: 'Publicar, mais simples',

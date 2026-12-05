@@ -237,19 +237,17 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
   const areaOrder = useRef<View[]>([])
   const toastSeq = useRef(0)
 
-  // Registra o total de palavras no início do dia, para a meta diária.
+  // Registra o total de palavras no início do dia, para a meta diária. Sem mexer na data: não é mudança da pessoa.
   useEffect(() => {
-    if (!readOnly) write((u) => purgeTrash(withDailyStart(u)))
+    if (!readOnly) write((u) => purgeTrash(withDailyStart(u)), { keepDate: true })
   }, [write, readOnly])
 
-  // Repetir uma nova tentativa de salvar se a anterior falhou.
+  // Repetir uma nova tentativa de salvar se a anterior falhou (sem inventar mudança: a data não muda).
   useEffect(() => {
     if (status !== 'erro') return
-    const t = setTimeout(() => {
-      write((u) => ({ ...u }))
-    }, 5000)
+    const t = setTimeout(() => void flush(), 5000)
     return () => clearTimeout(t)
-  }, [status, write])
+  }, [status, flush])
 
   // O mais novo do universo e do livro escolhido, para o `go` saber sem mudar a cada letra digitada.
   const latest = useRef({ universe, bookId })
