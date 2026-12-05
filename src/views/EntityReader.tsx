@@ -701,7 +701,7 @@ export function EntityReader({ entity: base, order, modeSwitch, onEdit }: { enti
         {known.known && <MembershipChips entity={e} at={{ index, reader, scenes }} />}
       </div>
 
-      {tools && <RefsStrip entity={base} />}
+      {tools && activeTab === 'visao' && <RefsStrip entity={base} />}
 
       {editHead && tools && (
         <div className="block-editor reader-head-editor" role="group" aria-label="Editando: o básico">

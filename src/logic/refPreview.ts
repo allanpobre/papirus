@@ -51,3 +51,42 @@ export function siteOf(url: string): string {
   const u = parse(url)
   return u ? u.hostname.replace(/^www\./, '') : url.trim()
 }
+
+/** Sites de vídeo e música que viram figura (com nome próprio no cartão e no "Ver no…"). */
+export type RefProvider = 'YouTube' | 'Vimeo' | 'Spotify' | 'SoundCloud'
+
+/** De qual site de vídeo ou música é o link. */
+export function providerOf(url: string): RefProvider | null {
+  const u = parse(url)
+  if (!u) return null
+  if (youtubeId(url)) return 'YouTube'
+  const host = u.hostname.replace(/^(www|m)\./, '')
+  if (host === 'open.spotify.com' && /^\/(intl-[a-z-]+\/)?(track|album|playlist|episode|show|artist)\/[A-Za-z0-9]+/.test(u.pathname)) return 'Spotify'
+  if ((host === 'vimeo.com' || host === 'player.vimeo.com') && /\/\d+/.test(u.pathname)) return 'Vimeo'
+  if (host === 'soundcloud.com' && u.pathname.split('/').filter(Boolean).length >= 2) return 'SoundCloud'
+  return null
+}
+
+/** Música ou podcast (o selo da figura é uma nota, não o "tocar" de vídeo). */
+export const isAudio = (p: RefProvider | null) => p === 'Spotify' || p === 'SoundCloud'
+
+/**
+ * Onde perguntar a capa e o nome (oEmbed). Só os sites que deixam o navegador perguntar (Spotify, Vimeo,
+ * SoundCloud); o Pinterest responde, mas não deixa o navegador ler. O YouTube não precisa: a capa sai do endereço.
+ */
+export function oembedEndpoint(url: string): string | null {
+  const p = providerOf(url)
+  const u = encodeURIComponent(url.trim())
+  if (p === 'Spotify') return `https://open.spotify.com/oembed?url=${u}`
+  if (p === 'Vimeo') return `https://vimeo.com/api/oembed.json?url=${u}`
+  if (p === 'SoundCloud') return `https://soundcloud.com/oembed?format=json&url=${u}`
+  return null
+}
+
+/** A capa (só https) e o nome que o site devolveu; nada se a resposta não serve. */
+export function parseOembed(data: unknown): { thumb: string; title: string } | null {
+  const d = data as { thumbnail_url?: unknown; title?: unknown } | null
+  const thumb = typeof d?.thumbnail_url === 'string' ? d.thumbnail_url.trim() : ''
+  if (!/^https:\/\//i.test(thumb)) return null
+  return { thumb, title: typeof d?.title === 'string' ? d.title.trim().slice(0, 200) : '' }
+}

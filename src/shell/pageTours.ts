@@ -289,7 +289,7 @@ export const PAGE_TOURS = {
       {
         target: '.refs-strip',
         title: 'Referências',
-        body: 'O que inspira esta ficha, sempre à vista e só para você: toque no + e cole um link, uma frase, o nome de um personagem de outra obra ou uma imagem. O endereço de uma imagem ou de um vídeo do YouTube vira figura. Tocar numa abre em grande, com o que você pegou dela.',
+        body: 'O que inspira esta ficha, à vista na aba Visão e só para você: toque no + e cole um link, uma frase, o nome de um personagem de outra obra ou uma imagem. O endereço de uma imagem, de um vídeo (YouTube, Vimeo) ou de uma música (Spotify, SoundCloud) vira figura, com a capa e o nome. Tocar numa abre em grande, com o que você pegou dela.',
         optional: true,
       },
       {
@@ -307,7 +307,7 @@ export const PAGE_TOURS = {
       {
         target: '.refs-read',
         title: 'Referências',
-        body: 'O mural do que inspirou a ficha, em colunas como num Pinterest: imagens inteiras, vídeos, links, trechos e personagens de outras obras, com o que você pegou de cada um. Toque numa figura para ver em grande. Só você vê: não vai para a wiki, o leitor nem o link.',
+        body: 'O mural do que inspirou a ficha, em colunas como num Pinterest: imagens inteiras, vídeos, músicas, links, trechos e personagens de outras obras, com o que você pegou de cada um. Toque numa figura para ver em grande; “Nova referência” acrescenta outra. Só você vê: não vai para a wiki, o leitor nem o link.',
         optional: true,
       },
       {

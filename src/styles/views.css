@@ -16456,3 +16456,35 @@ a.ref-figure-btn {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+
+/* Referências: capa de música (Spotify, SoundCloud) com a nota no canto, e o "+" do mural. */
+.ref-play.is-audio {
+  place-items: end start;
+  padding: 0.4rem;
+}
+.ref-play.is-audio svg {
+  width: 2.1rem;
+  height: 2.1rem;
+  padding: 0.5rem;
+  fill: none;
+}
+.ref-tile .ref-play.is-audio {
+  padding: 0.25rem;
+}
+.ref-tile .ref-play.is-audio svg {
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 0.35rem;
+}
+.refs-read-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+}
+.refs-read-add {
+  font-family: var(--font-ui, inherit);
+}
+.refs-read .refs-quick {
+  margin: 0 0 0.75rem;
+}

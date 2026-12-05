@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-24e',
+    when: '24 de dezembro',
+    title: 'Capa das músicas nas Referências',
+    items: [
+      'Um link do Spotify, do SoundCloud ou do Vimeo nas Referências agora mostra a capa e o nome da música ou do vídeo, em vez do endereço.',
+      'Nada aparece duas vezes: a faixa de referências fica só na aba Visão, e a aba Referências mostra só o mural, com o seu próprio “Nova referência”.',
+    ],
+  },
+  {
     id: '2026-12-24d',
     when: '24 de dezembro',
     title: 'Comunidade para quem chega',

@@ -83,3 +83,42 @@ test('cara de mural: endereço de imagem e vídeo do YouTube viram figura, e o v
   await expect(janela.getByRole('link', { name: 'Ver o vídeo no YouTube' })).toHaveAttribute('target', '_blank')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
+
+test('música do Spotify ganha capa e nome; na aba Referências fica só o mural, com o "+" dele', async ({ page }) => {
+  // O app pergunta a capa ao Spotify; no teste, o "Spotify" responde daqui.
+  const musica = 'https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT?si=abc'
+  await page.route('https://open.spotify.com/oembed**', (r) =>
+    r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ title: 'Canção do Porto', thumbnail_url: 'https://capas.spotifycdn.com/porto' }) }),
+  )
+  await page.route('https://capas.spotifycdn.com/**', (r) => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="100%" height="100%" fill="#1db954"/></svg>' }))
+  await page.goto('/app/?exemplo=ostria')
+  await openPart(page, 'Fichas')
+  await page.getByRole('region', { name: 'Lista de fichas' }).getByRole('button', { name: /^Kael/ }).first().click()
+  await fichaModo(page, 'Ler')
+
+  const faixa = page.getByRole('region', { name: 'Referências desta ficha' })
+  await faixa.getByRole('button', { name: 'Nova referência' }).click()
+  await faixa.getByRole('textbox', { name: 'Colar uma referência' }).fill(musica)
+  await faixa.getByRole('textbox', { name: 'Colar uma referência' }).press('Enter')
+  await expect(faixa.getByRole('button', { name: 'Abrir referência: Canção do Porto' }).locator('img.ref-tile-img')).toBeVisible()
+
+  // Na aba Referências: a faixa do alto some (nada em dobro) e o mural mostra a capa, o nome e "Spotify".
+  await abaFicha(page, 'Referências')
+  await expect(page.getByRole('region', { name: 'Referências desta ficha' })).toHaveCount(0)
+  const mural = page.getByRole('region', { name: 'Referências', exact: true })
+  await expect(mural.locator('img.ref-image')).toHaveCount(1)
+  await expect(mural.locator('.ref-title')).toHaveText('Canção do Porto')
+  await expect(mural.getByRole('link', { name: 'Spotify' })).toHaveAttribute('href', musica)
+
+  // O mural tem o "+" dele.
+  await mural.getByRole('button', { name: 'Nova referência' }).click()
+  await mural.getByRole('textbox', { name: 'Colar uma referência' }).fill('Arya Stark')
+  await mural.getByRole('textbox', { name: 'Colar uma referência' }).press('Enter')
+  await expect(mural.locator('.ref-card.is-obra')).toContainText('Arya Stark')
+
+  // Aberta em grande: "Ouvir no Spotify".
+  await mural.getByRole('button', { name: 'Abrir referência: Canção do Porto' }).click()
+  const janela = page.getByRole('dialog', { name: 'Canção do Porto' })
+  await expect(janela.getByRole('link', { name: 'Ouvir no Spotify' })).toHaveAttribute('href', musica)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+})

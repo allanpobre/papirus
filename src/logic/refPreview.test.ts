@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { previewOf, siteOf, youtubeId } from './refPreview'
+import { isAudio, oembedEndpoint, parseOembed, previewOf, providerOf, siteOf, youtubeId } from './refPreview'
 
 describe('figura das referências', () => {
   it('endereço de imagem vira a própria imagem', () => {
@@ -31,5 +31,28 @@ describe('figura das referências', () => {
   it('o site do link, curto', () => {
     expect(siteOf('https://www.example.com/porto-de-inverno')).toBe('example.com')
     expect(siteOf('sem endereço')).toBe('sem endereço')
+  })
+})
+
+describe('capa de música e vídeo (oEmbed)', () => {
+  it('reconhece Spotify, Vimeo e SoundCloud, e diz onde perguntar a capa', () => {
+    expect(providerOf('https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT?si=x')).toBe('Spotify')
+    expect(providerOf('https://open.spotify.com/intl-pt/album/1A2GTWGtFfWp7KSQTwWOyo')).toBe('Spotify')
+    expect(oembedEndpoint('https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT')).toBe('https://open.spotify.com/oembed?url=https%3A%2F%2Fopen.spotify.com%2Ftrack%2F4cOdK2wGLETKBW3PvgPWqT')
+    expect(providerOf('https://vimeo.com/76979871')).toBe('Vimeo')
+    expect(providerOf('https://soundcloud.com/forss/flickermood')).toBe('SoundCloud')
+    expect(providerOf('https://youtu.be/dQw4w9WgXcQ')).toBe('YouTube')
+    expect(oembedEndpoint('https://youtu.be/dQw4w9WgXcQ')).toBeNull()
+    expect(providerOf('https://open.spotify.com/')).toBeNull()
+    expect(oembedEndpoint('https://www.pinterest.com/pin/123/')).toBeNull()
+    expect(isAudio('Spotify')).toBe(true)
+    expect(isAudio('Vimeo')).toBe(false)
+  })
+
+  it('da resposta, só a capa em https e o nome', () => {
+    expect(parseOembed({ title: 'Never Gonna Give You Up', thumbnail_url: 'https://image-cdn-fa.spotifycdn.com/image/ab67' })).toEqual({ thumb: 'https://image-cdn-fa.spotifycdn.com/image/ab67', title: 'Never Gonna Give You Up' })
+    expect(parseOembed({ title: 'x', thumbnail_url: 'javascript:alert(1)' })).toBeNull()
+    expect(parseOembed({ title: 'x' })).toBeNull()
+    expect(parseOembed(null)).toBeNull()
   })
 })
