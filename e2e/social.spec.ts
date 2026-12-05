@@ -149,7 +149,7 @@ test('social: perfil, pedido de amizade, estante para amigos e para todo mundo',
   await expect.poll(() => fake.tables.papirus_shelf.length).toBe(0)
 })
 
-test('criar conta: senha repetida e, depois, o perfil já pronto', async ({ page }) => {
+test('criar conta: um passo só (e-mail, senha e o nome, se quiser), e o perfil já pronto', async ({ page }) => {
   const fake = createFakeSupabase()
   await fake.attach(page.context())
   await page.goto('/app/')
@@ -158,31 +158,23 @@ test('criar conta: senha repetida e, depois, o perfil já pronto', async ({ page
   await dialog.getByRole('textbox', { name: 'Endereço do projeto' }).fill(SERVER)
   await dialog.getByRole('textbox', { name: 'Chave pública (anon key)' }).fill('eyJ.chave-de-teste')
   await dialog.getByRole('button', { name: 'Pronto' }).click()
-  await dialog.getByRole('tab', { name: 'Criar conta' }).click()
-  await expect(dialog.getByRole('listitem').filter({ hasText: 'Acesso' })).toHaveAttribute('aria-current', 'step')
+  await dialog.getByRole('button', { name: 'Criar conta' }).click()
+  await expect(dialog.getByRole('heading', { name: 'Crie sua conta' })).toBeVisible()
+  // Sem "repita a senha" nem passo de perfil: o olho mostra o que foi digitado, e o @ sai do e-mail.
+  await expect(dialog.getByLabel('Repita a senha')).toHaveCount(0)
 
   await dialog.getByRole('textbox', { name: 'E-mail' }).fill('Dani.Souza@exemplo.com')
   await dialog.getByLabel('Senha', { exact: true }).fill('segredo123')
-  await dialog.getByLabel('Repita a senha').fill('segredo12')
-  await expect(dialog.getByText('As duas senhas não são iguais.')).toBeVisible()
-  await expect(dialog.getByRole('button', { name: 'Continuar' })).toBeDisabled()
   await dialog.getByRole('button', { name: 'Ver o que digitei' }).click()
   await expect(dialog.getByLabel('Senha', { exact: true })).toHaveAttribute('type', 'text')
-  await dialog.getByLabel('Repita a senha').fill('segredo123')
-  await dialog.getByRole('button', { name: 'Continuar' }).click()
-
-  // Passo 2: o perfil.
-  await expect(dialog.getByRole('listitem').filter({ hasText: 'Seu perfil' })).toHaveAttribute('aria-current', 'step')
-  await expect(dialog.getByRole('textbox', { name: '@ (como te acham)' })).toHaveValue('dani.souza')
-  await dialog.getByRole('textbox', { name: 'Nome', exact: true }).fill('Dani Souza')
-  await dialog.getByRole('textbox', { name: 'Sobre você' }).fill('Escrevo fantasia e mestro aos sábados.')
+  await dialog.getByRole('textbox', { name: 'Seu nome (se quiser)' }).fill('Dani Souza')
   await dialog.getByRole('button', { name: 'Criar conta' }).click()
 
   // Entra direto, com o perfil criado.
   const hub = page.getByRole('dialog', { name: 'Sua conta' })
   await expect(hub).toContainText('Dani Souza')
   await expect(hub).toContainText('@dani.souza')
-  expect(fake.tables.papirus_profiles.map((p) => `${p.handle}|${p.name}|${p.bio}`)).toEqual(['dani.souza|Dani Souza|Escrevo fantasia e mestro aos sábados.'])
+  expect(fake.tables.papirus_profiles.map((p) => `${p.handle}|${p.name}|${p.bio}`)).toEqual(['dani.souza|Dani Souza|'])
   await hub.getByRole('button', { name: 'Fechar' }).click()
   await expect(page.getByRole('button', { name: 'Conta: dani.souza@exemplo.com' })).toContainText('@dani.souza')
 })

@@ -145,16 +145,18 @@ test('app instalado: ao pedir o link do e-mail, o recado de que ele pode abrir n
   await expect(dialog.getByRole('status')).toContainText(AVISO_APP)
   // Confirmar a conta nova (o servidor pede o e-mail antes de entrar).
   fake.setConfirmarEmail(true)
-  await dialog.getByRole('tab', { name: 'Criar conta' }).click()
+  await dialog.getByRole('button', { name: 'Criar conta' }).click()
   await dialog.getByRole('textbox', { name: 'E-mail' }).fill('dani@exemplo.com')
   await dialog.getByLabel('Senha', { exact: true }).fill('segredo123')
-  await dialog.getByLabel('Repita a senha').fill('segredo123')
-  await dialog.getByRole('button', { name: 'Continuar' }).click()
   await dialog.getByRole('button', { name: 'Criar conta' }).click()
   await expect(dialog).toContainText('Confira seu e-mail')
   await expect(dialog).toContainText('Abra-o neste aparelho para confirmar a conta.')
   await expect(dialog).toContainText(AVISO_APP)
   expect(fake.mail.map((m) => m.kind)).toEqual(['magiclink', 'recovery', 'signup'])
+  // Não chegou: "Mandar o e-mail de novo".
+  await dialog.getByRole('button', { name: 'Mandar o e-mail de novo' }).click()
+  await expect(dialog.getByRole('status')).toContainText('Mandamos de novo para dani@exemplo.com')
+  expect(fake.mail.map((m) => `${m.kind}|${m.email}`).at(-1)).toBe('signup|dani@exemplo.com')
 
   // Fora do app instalado (aba do navegador), o recado não aparece.
   const aba = await context.newPage()

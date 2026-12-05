@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-22a',
+    when: '22 de dezembro',
+    title: 'Entrar e criar conta, de cara nova',
+    items: [
+      'A janela de entrar ficou mais simples e bonita: no celular ela ocupa a tela toda, e “Entrar” e “Crie sua conta” trocam com um toque. Para criar conta basta o e-mail, a senha e, se quiser, o seu nome: o perfil já fica pronto, sem segundo passo.',
+      'Esqueceu a senha? O botão fica logo abaixo dela. Não chegou o e-mail de confirmação? Dá para mandar de novo dali mesmo. E a janela diz que os universos deste aparelho vão junto para a conta, sem nada ser apagado.',
+      'Na tela inicial, um convite discreto aparece quando você já tem um universo e ainda não tem conta. Tocar no X fecha de vez.',
+    ],
+  },
+  {
     id: '2026-12-21a',
     when: '21 de dezembro',
     title: 'Arrume as cópias “(versão de …)”',
