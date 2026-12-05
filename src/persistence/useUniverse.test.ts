@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { createUniverse } from '../model/universe'
 import type { Library } from './repository'
-import { useUniverse } from './useUniverse'
+import { laterThan, useUniverse } from './useUniverse'
 
 /** Um armazenamento de mentira: a gravação só termina quando o teste manda. */
 function fakeLibrary() {
@@ -61,5 +61,34 @@ describe('salvar o universo aberto', () => {
     const [copia, marca] = repo.saveEmergency.mock.calls[0]
     expect(copia.name).toBe('Segundo nome')
     expect(marca!).toBeGreaterThan(gravando)
+  })
+
+  it('toda mudança mexe na data do universo, mesmo a que não passa por cena ou ficha (a nuvem compara a data)', () => {
+    const { library } = fakeLibrary()
+    const inicial = { ...createUniverse('Meu mundo'), updatedAt: '2026-12-01T10:00:00.000Z' }
+    const { result } = renderHook(() => useUniverse(library, inicial, false))
+    act(() => result.current.update((u) => ({ ...u, name: 'Outro nome' })))
+    const depoisDoNome = result.current.universe.updatedAt
+    expect(Date.parse(depoisDoNome)).toBeGreaterThan(Date.parse(inicial.updatedAt))
+    act(() => result.current.update((u) => ({ ...u, settings: { ...u.settings, cover: 'capa' } })))
+    expect(Date.parse(result.current.universe.updatedAt)).toBeGreaterThan(Date.parse(depoisDoNome))
+    // O que já traz uma data mais nova (a junção com outro aparelho) fica com ela.
+    const deLa = new Date(Date.now() + 3_600_000).toISOString()
+    act(() => result.current.update((u) => ({ ...u, name: 'De lá', updatedAt: deLa })))
+    expect(result.current.universe.updatedAt).toBe(deLa)
+    // Desfazer traz a data de antes: ela não volta (a nuvem acharia a dela mais nova e passaria por cima).
+    act(() => result.current.update((u) => ({ ...u, name: 'Outro nome', updatedAt: depoisDoNome })))
+    expect(Date.parse(result.current.universe.updatedAt)).toBeGreaterThan(Date.parse(deLa))
+    // A arrumação que o app faz sozinho ao abrir (a meta do dia) grava, mas não mexe na data.
+    const antes = result.current.universe.updatedAt
+    act(() => result.current.update((u) => ({ ...u, dailyStart: { ...u.dailyStart, '2026-12-03': 10 } }), { keepDate: true }))
+    expect(result.current.universe.dailyStart['2026-12-03']).toBe(10)
+    expect(result.current.universe.updatedAt).toBe(antes)
+  })
+
+  it('a data nova nunca empata nem volta, mesmo com o relógio do aparelho atrasado', () => {
+    const futuro = new Date(Date.now() + 60_000).toISOString()
+    expect(Date.parse(laterThan(futuro))).toBe(Date.parse(futuro) + 1)
+    expect(Date.parse(laterThan('2020-01-01T00:00:00.000Z'))).toBeGreaterThan(Date.parse('2026-01-01T00:00:00.000Z'))
   })
 })
