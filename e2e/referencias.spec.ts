@@ -50,3 +50,36 @@ test('o mural de referências: imagem, link e trecho, com o que se pegou; o leit
   await page.getByRole('group', { name: 'Ponto da história' }).getByText('Ver como o leitor').click()
   await expect(page.getByRole('region', { name: 'Referências', exact: true })).toHaveCount(0)
 })
+
+test('cara de mural: endereço de imagem e vídeo do YouTube viram figura, e o vídeo abre no YouTube', async ({ page }) => {
+  // As figuras vêm direto do site; no teste, o site responde com uma imagem feita aqui.
+  const figura = (cor: string) => `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="420"><rect width="100%" height="100%" fill="${cor}"/></svg>`
+  await page.route('https://imagens.exemplo.com/**', (r) => r.fulfill({ contentType: 'image/svg+xml', body: figura('#5b7c8a') }))
+  await page.route('https://i.ytimg.com/**', (r) => r.fulfill({ contentType: 'image/svg+xml', body: figura('#333') }))
+  await page.goto('/app/?exemplo=ostria')
+  await openPart(page, 'Fichas')
+  await page.getByRole('region', { name: 'Lista de fichas' }).getByRole('button', { name: /^Kael/ }).first().click()
+  await fichaModo(page, 'Ler')
+
+  // Colados na faixa do alto: viram figura ali mesmo.
+  const faixa = page.getByRole('region', { name: 'Referências desta ficha' })
+  await faixa.getByRole('button', { name: 'Nova referência' }).click()
+  const campo = faixa.getByRole('textbox', { name: 'Colar uma referência' })
+  for (const t of ['https://imagens.exemplo.com/porto.jpg', 'https://youtu.be/dQw4w9WgXcQ', 'https://example.com/pagina']) {
+    await campo.fill(t)
+    await campo.press('Enter')
+  }
+  await expect(faixa.locator('img.ref-tile-img')).toHaveCount(2)
+  await expect(faixa.getByRole('button', { name: 'Abrir referência: example.com' })).toBeVisible()
+
+  // No mural: a figura inteira, o site embaixo; o vídeo abre em grande com o caminho para o YouTube.
+  await abaFicha(page, 'Referências')
+  const mural = page.getByRole('region', { name: 'Referências', exact: true })
+  await expect(mural.locator('img.ref-image')).toHaveCount(2)
+  await expect(mural.getByRole('link', { name: 'YouTube' })).toHaveAttribute('href', 'https://youtu.be/dQw4w9WgXcQ')
+  await mural.getByRole('button', { name: 'Abrir referência: Vídeo do YouTube' }).click()
+  const janela = page.getByRole('dialog', { name: 'Vídeo do YouTube' })
+  await expect(janela.getByRole('link', { name: 'Ver no YouTube' })).toHaveAttribute('href', 'https://youtu.be/dQw4w9WgXcQ')
+  await expect(janela.getByRole('link', { name: 'Ver o vídeo no YouTube' })).toHaveAttribute('target', '_blank')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+})

@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-24c',
+    when: '24 de dezembro',
+    title: 'Referências com cara de mural',
+    items: [
+      'As Referências da ficha viraram um mural em colunas, como num Pinterest: as imagens aparecem inteiras, sem corte, e os trechos ganham cartão próprio.',
+      'Cole o endereço de uma imagem ou de um vídeo do YouTube: ele vira figura na faixa e no mural (o vídeo com o botão de tocar). Toque numa figura para ver em grande.',
+    ],
+  },
+  {
     id: '2026-12-24b',
     when: '24 de dezembro',
     title: 'Tudo vai para a nuvem',

@@ -1,7 +1,8 @@
-import { BookMarked, ExternalLink, Image as ImageIcon, Link2, Lock, Plus, Quote, Trash2 } from 'lucide-react'
-import { useState, type ClipboardEvent, type DragEvent } from 'react'
+import { BookMarked, ExternalLink, Image as ImageIcon, Link2, Lock, Play, Plus, Quote, Trash2 } from 'lucide-react'
+import { useState, type ClipboardEvent, type DragEvent, type ReactNode } from 'react'
 import { ImageButtons, Picture } from '../images/Picture'
 import { useImagePicker } from '../images/useImagePicker'
+import { previewOf, siteOf } from '../logic/refPreview'
 import type { Entity } from '../model/schema'
 import { newId, patch } from '../model/universe'
 import { useWorkspace } from '../state/workspace'
@@ -10,6 +11,7 @@ import { Modal } from '../ui/Modal'
 /*
  * Referências (como um mural do Pinterest, do Milanote ou do PureRef): o que inspirou a ficha. Cada uma diz o
  * que se pegou dela e o que ela não é. São só do autor: não vão para a wiki, o leitor nem o link de leitura.
+ * Cara de mural: imagens inteiras em colunas, e um endereço de imagem ou de vídeo do YouTube vira figura.
  */
 
 type Reference = NonNullable<Entity['refs']>[number]
@@ -22,9 +24,50 @@ const KIND_LABEL: Record<Reference['kind'], string> = { imagem: 'Imagem', link: 
 /** Só endereços da web viram link (nada de "javascript:"). */
 const safeUrl = (url: string) => (/^https?:\/\//i.test(url.trim()) ? url.trim() : null)
 
-/** Ler (só o autor): o mural. */
+/** A referência tem figura: imagem guardada, endereço de imagem ou vídeo do YouTube. */
+const hasFigure = (r: Reference) => (r.kind === 'imagem' && !!r.image) || (r.kind === 'link' && !!previewOf(r.url))
+
+/** O que é a figura de um link: "Vídeo do YouTube", "Imagem" (ou nada, se o link não tem figura). */
+const figureKind = (r: Reference) => {
+  const p = r.kind === 'link' ? previewOf(r.url) : null
+  return p ? (p.kind === 'video' ? 'Vídeo do YouTube' : 'Imagem') : null
+}
+
+/** Como a referência se chama (para o leitor de tela e o título da janela). */
+const refLabel = (r: Reference) => r.title || r.text.slice(0, 30) || figureKind(r) || (r.url ? siteOf(r.url) : '') || KIND_LABEL[r.kind]
+
+/** O site do link, como aparece embaixo da figura ("YouTube", "example.com"). */
+const siteLabel = (r: Reference) => (figureKind(r) === 'Vídeo do YouTube' ? 'YouTube' : previewOf(r.url) ? siteOf(r.url) : r.url.replace(/^https?:\/\//, '').slice(0, 40))
+
+/**
+ * A figura da referência. A de um endereço vem direto do site (sem mandar de onde veio); se não carregar (sem
+ * internet, endereço que mudou), fica o `fallback`. `wrap` põe a figura dentro de um botão ou link.
+ */
+function RefFigure({ r, className, wrap = (n) => n, fallback = null }: { r: Reference; className: string; wrap?: (img: ReactNode) => ReactNode; fallback?: ReactNode }) {
+  const [failed, setFailed] = useState<string | null>(null)
+  if (r.kind === 'imagem' && r.image) return <>{wrap(<Picture value={r.image} alt={r.title || 'Referência'} className={className} />)}</>
+  const p = r.kind === 'link' ? previewOf(r.url) : null
+  if (!p || failed === p.src) return <>{fallback}</>
+  return (
+    <>
+      {wrap(
+        <span className={`ref-figure${p.kind === 'video' ? ' is-video' : ''}`}>
+          <img src={p.src} alt={r.title || (p.kind === 'video' ? 'Vídeo do YouTube' : 'Imagem')} className={className} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(p.src)} />
+          {p.kind === 'video' && (
+            <span className="ref-play" aria-hidden="true">
+              <Play size={18} />
+            </span>
+          )}
+        </span>,
+      )}
+    </>
+  )
+}
+
+/** Ler (só o autor): o mural, em colunas como num Pinterest. Tocar numa figura abre a referência em grande. */
 export function ReferencesReader({ entity }: { entity: Entity }) {
   const refs = entity.refs ?? []
+  const [openId, setOpenId] = useState<string | null>(null)
   if (!refs.length) return null
   return (
     <section className="refs-read" aria-label="Referências">
@@ -32,32 +75,113 @@ export function ReferencesReader({ entity }: { entity: Entity }) {
         Referências <span className="refs-private muted small"><Lock size={12} aria-hidden="true" /> só você vê</span>
       </h2>
       <ul className="refs-wall">
-        {refs.map((r) => (
-          <li key={r.id} className={`ref-card is-${r.kind}`}>
-            {r.kind === 'imagem' && r.image && <Picture value={r.image} alt={r.title || 'Referência'} className="ref-image" />}
-            {r.title && <strong className="ref-title">{r.title}</strong>}
-            {r.kind === 'link' && (safeUrl(r.url) ? (
-              <a className="ref-link small" href={safeUrl(r.url)!} target="_blank" rel="noopener noreferrer">
-                <ExternalLink size={12} aria-hidden="true" /> {r.url.replace(/^https?:\/\//, '').slice(0, 40)}
-              </a>
-            ) : r.url ? (
-              <span className="small muted">{r.url}</span>
-            ) : null)}
-            {r.text && (r.kind === 'trecho' ? <blockquote className="ref-quote">{r.text}</blockquote> : <p className="small">{r.text}</p>)}
-            {r.took.length > 0 && (
-              <p className="ref-took">
-                {r.took.map((t) => (
-                  <span key={t} className="chip chip-sm">
-                    {t}
-                  </span>
-                ))}
-              </p>
-            )}
-            {r.notThis && <p className="ref-not small muted">Não é: {r.notThis}</p>}
-          </li>
-        ))}
+        {refs.map((r) => {
+          const url = r.kind === 'link' ? safeUrl(r.url) : null
+          return (
+            <li key={r.id} className={`ref-card is-${r.kind}${hasFigure(r) ? ' has-figure' : ''}`}>
+              <RefFigure
+                r={r}
+                className="ref-image"
+                wrap={(img) => (
+                  <button type="button" className="ref-figure-btn" aria-label={`Abrir referência: ${refLabel(r)}`} onClick={() => setOpenId(r.id)}>
+                    {img}
+                  </button>
+                )}
+              />
+              <div className="ref-card-body">
+                {r.title && <strong className="ref-title">{r.title}</strong>}
+                {r.kind === 'link' &&
+                  (url ? (
+                    <a className="ref-link small" href={url} target="_blank" rel="noopener noreferrer">
+                      <ExternalLink size={12} aria-hidden="true" /> {siteLabel(r)}
+                    </a>
+                  ) : r.url ? (
+                    <span className="small muted">{r.url}</span>
+                  ) : null)}
+                {r.text && (r.kind === 'trecho' ? <blockquote className="ref-quote">{r.text}</blockquote> : <p className="small">{r.text}</p>)}
+                {r.took.length > 0 && (
+                  <p className="ref-took">
+                    {r.took.map((t) => (
+                      <span key={t} className="chip chip-sm">
+                        {t}
+                      </span>
+                    ))}
+                  </p>
+                )}
+                {r.notThis && <p className="ref-not small muted">Não é: {r.notThis}</p>}
+              </div>
+            </li>
+          )
+        })}
       </ul>
+      {openId && <RefDialog entity={entity} id={openId} onClose={() => setOpenId(null)} />}
     </section>
+  )
+}
+
+/** Uma referência em grande: a figura inteira, o link, o trecho, o que se pegou dela (dá para mudar) e "Tirar". */
+function RefDialog({ entity: e, id, onClose }: { entity: Entity; id: string; onClose: () => void }) {
+  const { update, readOnly } = useWorkspace()
+  const r = (e.refs ?? []).find((x) => x.id === id)
+  if (!r) return null
+  const save = (next: Reference[]) => update((u) => patch(u, 'entities', e.id, { refs: next.length ? next : undefined }))
+  const url = r.kind === 'link' ? safeUrl(r.url) : null
+  const video = r.kind === 'link' && previewOf(r.url)?.kind === 'video'
+  return (
+    <Modal about="Uma referência guardada: imagem, link ou nota que inspira esta ficha. Só você vê." title={r.title || figureKind(r) || KIND_LABEL[r.kind]} onClose={onClose}>
+      <div className={`ref-card ref-open is-${r.kind}`}>
+        <RefFigure
+          r={r}
+          className="ref-image"
+          wrap={(img) =>
+            video && url ? (
+              <a className="ref-figure-btn" href={url} target="_blank" rel="noopener noreferrer" aria-label="Ver o vídeo no YouTube">
+                {img}
+              </a>
+            ) : (
+              img
+            )
+          }
+        />
+        {url && (
+          <a className="ref-link" href={url} target="_blank" rel="noopener noreferrer">
+            <ExternalLink size={14} aria-hidden="true" /> {video ? 'Ver no YouTube' : previewOf(r.url) ? siteOf(r.url) : r.url.replace(/^https?:\/\//, '')}
+          </a>
+        )}
+        {r.text && (r.kind === 'trecho' ? <blockquote className="ref-quote">{r.text}</blockquote> : <p>{r.text}</p>)}
+        {!readOnly && (
+          <div className="ref-took-edit" role="group" aria-label="O que peguei daqui">
+            {TOOK.map((t) => {
+              const on = r.took.includes(t)
+              return (
+                <button
+                  key={t}
+                  type="button"
+                  className="chip chip-sm"
+                  aria-pressed={on}
+                  onClick={() => save((e.refs ?? []).map((x) => (x.id === r.id ? { ...x, took: on ? x.took.filter((y) => y !== t) : [...x.took, t] } : x)))}
+                >
+                  {t}
+                </button>
+              )
+            })}
+          </div>
+        )}
+        {r.notThis && <p className="ref-not small muted">Não é: {r.notThis}</p>}
+        {!readOnly && (
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm ref-remove"
+            onClick={() => {
+              save((e.refs ?? []).filter((x) => x.id !== r.id))
+              onClose()
+            }}
+          >
+            <Trash2 size={14} aria-hidden="true" /> Tirar
+          </button>
+        )}
+      </div>
+    </Modal>
   )
 }
 
@@ -85,7 +209,8 @@ export function ReferencesEditor({ entity: e }: { entity: Entity }) {
             </>
           )}
           <input className="input input-sm" aria-label="Título da referência" placeholder={r.kind === 'obra' ? 'Quem ou o quê (ex.: Arya Stark)' : 'Título (opcional)'} value={r.title} onChange={(ev) => change(r.id, { title: ev.target.value })} />
-          {r.kind === 'link' && <input className="input input-sm" type="url" aria-label="Endereço" placeholder="https://…" value={r.url} onChange={(ev) => change(r.id, { url: ev.target.value })} />}
+          {r.kind === 'link' && <input className="input input-sm" type="url" aria-label="Endereço" placeholder="https://… (de imagem ou do YouTube, vira figura)" value={r.url} onChange={(ev) => change(r.id, { url: ev.target.value })} />}
+          {r.kind === 'link' && <RefFigure r={r} className="ref-image" />}
           {(r.kind === 'trecho' || r.kind === 'obra') && (
             <textarea
               className="input textarea"
@@ -156,7 +281,7 @@ export function RefsStrip({ entity: e }: { entity: Entity }) {
   const refs = e.refs ?? []
   const [adding, setAdding] = useState(false)
   const [text, setText] = useState('')
-  const [open, setOpen] = useState<Reference | null>(null)
+  const [openId, setOpenId] = useState<string | null>(null)
   const save = (next: Reference[]) => update((u) => patch(u, 'entities', e.id, { refs: next.length ? next : undefined }))
   const blank = (): Reference => ({ id: newId(), kind: 'trecho', title: '', image: null, url: '', text: '', took: [], notThis: '' })
   const picker = useImagePicker('cena', (ref) => save([...(e.refs ?? []), { ...blank(), kind: 'imagem', image: ref }]), (m) => toast(m, { tone: 'erro' }))
@@ -196,15 +321,17 @@ export function RefsStrip({ entity: e }: { entity: Entity }) {
           const Icon = KIND_ICON[r.kind]
           return (
             <li key={r.id}>
-              <button type="button" className={`ref-tile is-${r.kind}`} onClick={() => setOpen(r)} aria-label={`Abrir referência: ${r.title || r.text.slice(0, 30) || r.url || KIND_LABEL[r.kind]}`}>
-                {r.kind === 'imagem' && r.image ? (
-                  <Picture value={r.image} alt="" className="ref-tile-img" />
-                ) : (
-                  <>
-                    <Icon size={14} aria-hidden="true" />
-                    <span className="ref-tile-text">{r.title || r.text || r.url.replace(/^https?:\/\//, '') || KIND_LABEL[r.kind]}</span>
-                  </>
-                )}
+              <button type="button" className={`ref-tile is-${r.kind}${hasFigure(r) ? ' is-figure' : ''}`} onClick={() => setOpenId(r.id)} aria-label={`Abrir referência: ${refLabel(r)}`}>
+                <RefFigure
+                  r={r}
+                  className="ref-tile-img"
+                  fallback={
+                    <span className="ref-tile-fallback">
+                      <Icon size={14} aria-hidden="true" />
+                      <span className="ref-tile-text">{r.title || r.text || (r.url ? siteOf(r.url) : '') || KIND_LABEL[r.kind]}</span>
+                    </span>
+                  }
+                />
               </button>
             </li>
           )
@@ -245,55 +372,7 @@ export function RefsStrip({ entity: e }: { entity: Entity }) {
           </div>
         </div>
       )}
-      {open && (
-        <Modal about="Uma referência guardada: imagem, link ou nota que inspira esta ficha. Só você vê." title={open.title || KIND_LABEL[open.kind]} onClose={() => setOpen(null)}>
-          <div className={`ref-card ref-open is-${open.kind}`}>
-            {open.kind === 'imagem' && open.image && <Picture value={open.image} alt={open.title || 'Referência'} className="ref-image" />}
-            {open.kind === 'link' && safeUrl(open.url) && (
-              <a className="ref-link" href={safeUrl(open.url)!} target="_blank" rel="noopener noreferrer">
-                <ExternalLink size={14} aria-hidden="true" /> {open.url.replace(/^https?:\/\//, '')}
-              </a>
-            )}
-            {open.text && (open.kind === 'trecho' ? <blockquote className="ref-quote">{open.text}</blockquote> : <p>{open.text}</p>)}
-            {!readOnly && (
-              <div className="ref-took-edit" role="group" aria-label="O que peguei daqui">
-                {TOOK.map((t) => {
-                  const cur = (e.refs ?? []).find((x) => x.id === open.id) ?? open
-                  const on = cur.took.includes(t)
-                  return (
-                    <button
-                      key={t}
-                      type="button"
-                      className="chip chip-sm"
-                      aria-pressed={on}
-                      onClick={() => {
-                        const took = on ? cur.took.filter((x) => x !== t) : [...cur.took, t]
-                        save((e.refs ?? []).map((x) => (x.id === open.id ? { ...x, took } : x)))
-                        setOpen({ ...cur, took })
-                      }}
-                    >
-                      {t}
-                    </button>
-                  )
-                })}
-              </div>
-            )}
-            {open.notThis && <p className="ref-not small muted">Não é: {open.notThis}</p>}
-            {!readOnly && (
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm ref-remove"
-                onClick={() => {
-                  save((e.refs ?? []).filter((x) => x.id !== open.id))
-                  setOpen(null)
-                }}
-              >
-                <Trash2 size={14} aria-hidden="true" /> Tirar
-              </button>
-            )}
-          </div>
-        </Modal>
-      )}
+      {openId && <RefDialog entity={e} id={openId} onClose={() => setOpenId(null)} />}
     </section>
   )
 }
