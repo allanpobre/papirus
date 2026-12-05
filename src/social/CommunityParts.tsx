@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { BookOpen, Ban, Sparkles, Trophy, UserMinus, UserPlus } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { BookOpen, Ban, Sparkles, UserMinus, UserPlus } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { ConfirmButton } from '../ui/ConfirmButton'
 import {
   auRequests,
@@ -194,7 +194,7 @@ export function PersonExtras({ person, myId, client, blocked = false, onChanged 
 }
 
 /** Lendo: onde parou em cada livro, com os capítulos novos. */
-export function ReadingTab({ myId, client, onRead }: { myId: string; client: Client; onRead: (owner: Profile | null, bookId: string) => void }) {
+export function ReadingTab({ myId, client, onRead, discover }: { myId: string; client: Client; onRead: (owner: Profile | null, bookId: string) => void; /** Sem leitura ainda: o que dá para começar a ler. */ discover?: ReactNode }) {
   const [list, setList] = useState<ContinueReading[] | null>(null)
   const [missing, setMissing] = useState(false)
   useEffect(() => {
@@ -217,7 +217,12 @@ export function ReadingTab({ myId, client, onRead }: { myId: string; client: Cli
   if (missing) return <p className="muted small">Para guardar onde você parou em cada livro, quem cuida do servidor precisa rodar o script supabase/comunidade.sql.</p>
   if (!list) return <p className="muted small">Carregando…</p>
   if (!list.length)
-    return <p className="muted small">Nada ainda. Quando você ler um livro da estante de alguém, ele aparece aqui com o capítulo em que parou e os capítulos novos que saírem. Funciona em qualquer aparelho em que você entrar.</p>
+    return (
+      <>
+        <p className="muted small">Nada ainda. Quando você ler um livro da estante de alguém, ele aparece aqui com o capítulo em que parou e os capítulos novos que saírem. Funciona em qualquer aparelho em que você entrar.</p>
+        {discover}
+      </>
+    )
   return (
     <ul className="reading-list" aria-label="Continuar lendo">
       {list.map((r) => (
@@ -241,7 +246,7 @@ export function ReadingTab({ myId, client, onRead }: { myId: string; client: Cli
   )
 }
 
-/** Seus livros na estante: até onde as pessoas leram cada um (sem dizer quem). */
+/** Seus leitores: os seus livros na estante e até onde as pessoas leram cada um (sem dizer quem). */
 export function MyBooksTab({ myId, client }: { myId: string; client: Client }) {
   const [books, setBooks] = useState<ShelfRow[] | null>(null)
   const [stats, setStats] = useState<Map<string, number[]>>(new Map())
@@ -268,7 +273,12 @@ export function MyBooksTab({ myId, client }: { myId: string; client: Client }) {
     }
   }, [client, myId])
   if (!books) return <p className="muted small">Carregando…</p>
-  if (!books.length) return <p className="muted small">Nenhum livro na estante. Em Publicar, “Pôr na estante” mostra o livro para amigos ou para todo mundo.</p>
+  if (!books.length)
+    return (
+      <p className="muted small">
+        Nenhum livro seu na estante ainda. Para mostrar um: abra o universo, vá em Publicar e, em “Quem vê no seu perfil”, escolha “Amigos” ou “Todo mundo”. Aqui você vê até onde as pessoas leram cada um (só números, nunca quem).
+      </p>
+    )
   return (
     <div className="mybooks">
       {missing && <p className="muted small">Para ver até onde leram, quem cuida do servidor precisa rodar o script supabase/comunidade.sql.</p>}
@@ -343,7 +353,7 @@ export function PeopleLists({ myId, client, onOpen }: { myId: string; client: Cl
         </p>
       )}
       <h4 className="section-label">Seguindo ({lists.following.length})</h4>
-      {lists.following.length ? <ul className="social-list">{lists.following.map((p) => row(p))}</ul> : <p className="muted small">Você não segue ninguém. No perfil de alguém, “Seguir” traz os capítulos novos dos livros públicos para as Novidades, sem precisar ser amigo.</p>}
+      {lists.following.length ? <ul className="social-list">{lists.following.map((p) => row(p))}</ul> : <p className="muted small">Você não segue ninguém. No perfil de alguém, “Seguir” traz os capítulos novos dos livros públicos para a Atividade, sem precisar ser amigo.</p>}
       <h4 className="section-label">Seguidores ({lists.followers.length})</h4>
       {lists.followers.length ? (
         <ul className="social-list">
@@ -379,16 +389,31 @@ export function PeopleLists({ myId, client, onOpen }: { myId: string; client: Cl
 }
 
 /**
- * A primeira visita não fica vazia: livros que estão abertos para ler (estante pública) e o atalho
- * para os desafios da semana. Sem livros no servidor, só o atalho.
+ * Para quem chega (com ou sem conta), a Comunidade não fica vazia: os livros abertos para ler e quem escreve
+ * aqui. Lê só o que o servidor já deixa ler a qualquer um (a estante pública e o perfil de quem tem livro nela).
+ * `show` escolhe a parte (Lendo mostra os livros; Pessoas, quem escreve). Sem nada aberto, mostra `empty`.
  */
-export function OpenBooksStart({ myId, client, onRead, onChallenges }: { myId: string; client: Client; onRead: (owner: Profile, bookId: string) => void; onChallenges: () => void }) {
+export function Discover({
+  myId,
+  client,
+  show = 'tudo',
+  onRead,
+  onPerson,
+  empty = null,
+}: {
+  myId: string | null
+  client: Client
+  show?: 'tudo' | 'livros' | 'pessoas'
+  onRead: (owner: Profile, bookId: string) => void
+  onPerson: (p: Profile) => void
+  empty?: ReactNode
+}) {
   const [list, setList] = useState<OpenBook[] | null>(null)
   useEffect(() => {
     let off = false
     void (async () => {
       try {
-        const rows = await openBooks(await client(), myId)
+        const rows = await openBooks(await client(), myId, 12)
         if (!off) setList(rows)
       } catch {
         if (!off) setList([])
@@ -398,13 +423,22 @@ export function OpenBooksStart({ myId, client, onRead, onChallenges }: { myId: s
       off = true
     }
   }, [client, myId])
+  if (!list) return <p className="muted small">Carregando…</p>
+  if (!list.length) return <>{empty}</>
+  // Quem escreve: os donos dos livros abertos, do mais recente, com quantos livros cada um tem aberto.
+  const writers = new Map<string, { person: Profile; books: number }>()
+  for (const r of list) {
+    const w = writers.get(r.owner.user_id)
+    if (w) w.books++
+    else writers.set(r.owner.user_id, { person: r.owner, books: 1 })
+  }
   return (
-    <div className="open-books-start">
-      {list && list.length > 0 && (
+    <div className="discover">
+      {show !== 'pessoas' && (
         <section aria-label="Livros abertos para ler">
           <h3 className="small">Livros abertos para ler</h3>
           <ul className="reading-list">
-            {list.map((r) => (
+            {list.slice(0, 6).map((r) => (
               <li key={`${r.book.owner}/${r.book.id}`} className="reading-item">
                 <span className="reading-cover" aria-hidden="true">
                   {r.book.cover ? <img src={r.book.cover} alt="" /> : <BookOpen size={20} />}
@@ -424,9 +458,27 @@ export function OpenBooksStart({ myId, client, onRead, onChallenges }: { myId: s
           </ul>
         </section>
       )}
-      <button type="button" className="btn btn-sm open-books-challenges" onClick={onChallenges}>
-        <Trophy size={16} aria-hidden="true" /> Ver os desafios da semana
-      </button>
+      {show !== 'livros' && (
+        <section aria-label="Quem escreve aqui">
+          <h3 className="small">Quem escreve aqui</h3>
+          <ul className="social-list discover-people">
+            {[...writers.values()].slice(0, 6).map(({ person, books }) => (
+              <li key={person.user_id} className="social-row discover-person">
+                <Avatar p={person} size={36} />
+                <span className="discover-person-text">
+                  <strong className="small">{name(person)}</strong>
+                  <span className="tiny muted">
+                    @{person.handle} · {books === 1 ? '1 livro aberto' : `${books} livros abertos`}
+                  </span>
+                </span>
+                <button type="button" className="btn btn-sm" aria-label={`Ver o perfil de ${name(person)}`} onClick={() => onPerson(person)}>
+                  Ver perfil
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   )
 }

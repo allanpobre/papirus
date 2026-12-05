@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-24d',
+    when: '24 de dezembro',
+    title: 'Comunidade para quem chega',
+    items: [
+      'A Comunidade já mostra os livros abertos para ler e quem escreve aqui, mesmo sem conta: dá para ler e ver os perfis antes de entrar. Com conta, as abas vazias (Atividade, Lendo, Pessoas) mostram o mesmo, em vez de só um aviso.',
+      'A aba Perfil mostra você como os outros veem: foto, nome, quem segue e a estante, com “Editar perfil”.',
+      'Nomes mais claros: o que era “Novidades” na Comunidade agora é “Atividade” (para não confundir com as novidades do app), e “Seus livros” virou “Seus leitores”: até onde leram os seus livros, só números.',
+    ],
+  },
+  {
     id: '2026-12-24c',
     when: '24 de dezembro',
     title: 'Referências com cara de mural',

@@ -312,7 +312,7 @@ export function ShareDialog({ onClose, onAccount, linkFocus }: { onClose: () => 
                   await allowAU(r.requester_email, true)
                   await answerAU(client, r, 'aceito')
                   setMembers(await listMembers(client, user.id, universe.id))
-                  setNotice(`Pronto: ${r.requester_email} pode ver “${universe.name}” e criar um AU. Ela recebe o aviso nas Novidades.`)
+                  setNotice(`Pronto: ${r.requester_email} pode ver “${universe.name}” e criar um AU. Ela recebe o aviso na Atividade, na Comunidade.`)
                 })
               }
               onDecline={(r) => void act(async () => answerAU(await sb(), r, 'recusado'))}

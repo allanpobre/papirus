@@ -100,7 +100,7 @@ test('Comunidade: seguir, continuar lendo, capítulo novo, até onde leram, denu
   // Ana vê até onde leram (sem saber quem) e, depois, bloqueia a Bia.
   await page.getByTitle('Trocar de universo').first().click()
   await openCommunity(page)
-  await tab(page, 'Seus livros').click()
+  await tab(page, 'Seus leitores').click()
   await expect(community(page).getByRole('region', { name: 'Leitura de A Maré' })).toContainText('1 pessoa começou a ler')
   await tab(page, 'Pessoas').click()
   await community(page).getByRole('button', { name: /^Bia/ }).first().click()
@@ -155,10 +155,10 @@ test('Comunidade: o autor abre o mundo a pedidos de AU, a pessoa pede pelo perfi
   await expect(share.getByRole('combobox', { name: `O que ${PEOPLE.bia.email} pode fazer` })).toHaveValue('au')
   expect(fake.tables.papirus_au_requests.map((r) => r.status)).toEqual(['aceito'])
 
-  // A Bia fica sabendo nas Novidades.
+  // A Bia fica sabendo na Atividade.
   await bia.reload()
   await openCommunity(bia)
-  await expect(community(bia).getByRole('list', { name: 'Novidades' })).toContainText('aceitou seu pedido de AU de “Ostria”')
+  await expect(community(bia).getByRole('list', { name: 'Atividade' })).toContainText('aceitou seu pedido de AU de “Ostria”')
 })
 
 /*
@@ -196,7 +196,7 @@ test.describe('Comunidade no celular: vazios e casos chatos', () => {
     await expect(community(ana)).toContainText('Nada de novo nos últimos 30 dias')
     const vazios: [string, RegExp][] = [
       ['Lendo', /Nada ainda\. Quando você ler um livro da estante de alguém/],
-      ['Seus livros', /Nenhum livro na estante\. Em Publicar/],
+      ['Seus leitores', /Nenhum livro seu na estante ainda\. Para mostrar um: abra o universo, vá em Publicar/],
       ['Desafios', /Nenhum desafio ainda\. Crie um e chame os amigos/],
     ]
     for (const [nome, texto] of vazios) {
@@ -217,7 +217,7 @@ test.describe('Comunidade no celular: vazios e casos chatos', () => {
     await expect(community(ana).getByRole('alert')).toContainText('Não achei ninguém com @zeca. Confira se o @ está certo.')
     expect(await semRolagemLateral(ana)).toBe(true)
     // As seis abas cabem no celular (a faixa rola de lado, sem esconder nenhuma).
-    for (const nome of ['Novidades', 'Lendo', 'Pessoas', 'Seus livros', 'Desafios', 'Perfil']) await expect(tab(ana, nome)).toBeVisible()
+    for (const nome of ['Atividade', 'Lendo', 'Pessoas', 'Seus leitores', 'Desafios', 'Perfil']) await expect(tab(ana, nome)).toBeVisible()
   })
 
   test('pessoa bloqueada: quem bloqueou vê o aviso e o desbloquear; quem foi bloqueada não consegue seguir nem pedir amizade', async ({ browser }) => {
@@ -318,7 +318,7 @@ test.describe('Comunidade no celular: vazios e casos chatos', () => {
     expect(fake.tables.papirus_reports).toHaveLength(1)
   })
 
-  test('pedido de AU recusado: a pessoa vê que não foi aceito, nas Novidades e no perfil, sem poder insistir', async ({ page, browser }) => {
+  test('pedido de AU recusado: a pessoa vê que não foi aceito, na Atividade e no perfil, sem poder insistir', async ({ page, browser }) => {
     const fake = createFakeSupabase()
     seedProfiles(fake)
     await fake.attach(page.context())
@@ -354,10 +354,10 @@ test.describe('Comunidade no celular: vazios e casos chatos', () => {
     await expect.poll(() => fake.tables.papirus_au_requests.map((r) => r.status)).toEqual(['recusado'])
     await expect(share.getByRole('list', { name: 'Pedidos esperando resposta' })).toHaveCount(0)
 
-    // A Bia: nas Novidades e no perfil, sem botão para pedir de novo.
+    // A Bia: na Atividade e no perfil, sem botão para pedir de novo.
     await bia.reload()
     await openCommunity(bia)
-    await expect(community(bia).getByRole('list', { name: 'Novidades' })).toContainText('não aceitou seu pedido de AU de “Ostria”')
+    await expect(community(bia).getByRole('list', { name: 'Atividade' })).toContainText('não aceitou seu pedido de AU de “Ostria”')
     await tab(bia, 'Pessoas').click()
     await community(bia).getByRole('textbox', { name: '@ da pessoa' }).fill('ana')
     await community(bia).getByRole('button', { name: 'Procurar' }).click()
@@ -380,8 +380,8 @@ test.describe('Comunidade no celular: vazios e casos chatos', () => {
 
     await tab(bia, 'Lendo').click()
     await expect(community(bia)).toContainText('Para guardar onde você parou em cada livro, quem cuida do servidor precisa rodar o script')
-    await tab(bia, 'Seus livros').click()
-    await expect(community(bia)).toContainText('Nenhum livro na estante')
+    await tab(bia, 'Seus leitores').click()
+    await expect(community(bia)).toContainText('Nenhum livro seu na estante ainda')
 
     // Pessoas: o básico (amigos) funciona; seguir, seguidores e bloqueados não aparecem.
     await tab(bia, 'Pessoas').click()
@@ -423,4 +423,58 @@ test('Comunidade na primeira visita: livros abertos para ler e os desafios da se
   await community(bia).getByRole('button', { name: /Voltar/ }).first().click()
   await community(bia).getByRole('button', { name: 'Ver os desafios da semana' }).click()
   await expect(tab(bia, 'Desafios')).toHaveAttribute('aria-selected', 'true')
+})
+
+/** A Ana tem "A Maré" aberta para todo mundo na estante. */
+function seedOpenBook(fake: Fake) {
+  fake.tables.papirus_shelf.push({ owner: PEOPLE.ana.id, id: 'mare', title: 'A Maré', author: 'Ana', blurb: 'Uma ilha que some na maré alta.', cover: null, chapters: 3, words: 900, universe_name: 'Ostria', visibility: 'publico', read_link: null, updated_at: new Date().toISOString() })
+}
+
+test('quem chega sem conta: a Comunidade mostra o convite, o que ler e quem escreve, e abre o perfil', async ({ browser }) => {
+  const fake = createFakeSupabase()
+  seedProfiles(fake)
+  seedOpenBook(fake)
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+  // O servidor já vem configurado (como no app publicado), mas ninguém entrou.
+  await context.addInitScript((server) => localStorage.getItem('papirus:prefs') || localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, server: { url: server, anonKey: 'eyJ.chave-de-teste' } })), SERVER)
+  await fake.attach(context)
+  const page = await context.newPage()
+  await page.goto('/app/')
+  await openCommunity(page)
+  await expect(community(page)).toContainText('Entre para seguir quem você gosta')
+  await expect(community(page).getByRole('button', { name: 'Entrar ou criar conta' })).toBeVisible()
+  await expect(community(page).getByRole('region', { name: 'Livros abertos para ler' })).toContainText('Ana · 3 capítulos')
+  const escreve = community(page).getByRole('region', { name: 'Quem escreve aqui' })
+  await expect(escreve).toContainText('@ana · 1 livro aberto')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  await escreve.getByRole('button', { name: 'Ver o perfil de Ana' }).click()
+  await expect(community(page).getByRole('list', { name: 'Estante de @ana' })).toContainText('A Maré')
+  await context.close()
+})
+
+test('o Perfil é o perfil de verdade, com “Editar perfil”; em Pessoas, sem amigos, aparece quem escreve aqui', async ({ browser }) => {
+  const fake = createFakeSupabase()
+  seedProfiles(fake)
+  seedOpenBook(fake)
+  const bia = await newPerson(browser, fake, true)
+  await bia.goto('/app/')
+  await signIn(bia, PEOPLE.bia.email)
+  await openCommunity(bia)
+
+  await tab(bia, 'Perfil').click()
+  await expect(community(bia).getByRole('heading', { name: 'Bia' })).toBeVisible()
+  await expect(community(bia).getByRole('textbox', { name: 'Nome' })).toHaveCount(0)
+  await community(bia).getByRole('button', { name: 'Editar perfil' }).click()
+  await community(bia).getByRole('textbox', { name: 'Nome' }).fill('Bia Lima')
+  await community(bia).getByRole('button', { name: 'Salvar perfil' }).click()
+  await expect(community(bia).getByRole('heading', { name: 'Bia Lima' })).toBeVisible()
+  await expect(community(bia).getByRole('button', { name: 'Editar perfil' })).toBeVisible()
+  expect(fake.tables.papirus_profiles.find((p) => p.user_id === PEOPLE.bia.id)?.name).toBe('Bia Lima')
+
+  await tab(bia, 'Pessoas').click()
+  const escreve = community(bia).getByRole('region', { name: 'Quem escreve aqui' })
+  await expect(escreve).toContainText('Ana')
+  await tab(bia, 'Lendo').click()
+  await expect(community(bia).getByRole('region', { name: 'Livros abertos para ler' })).toContainText('A Maré')
+  expect(await bia.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })

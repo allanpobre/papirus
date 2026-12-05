@@ -544,7 +544,7 @@ export const PAGE_TOURS = {
       {
         target: '.social-tabs',
         title: 'As seções',
-        body: 'Novidades (o que os amigos fizeram), Perfil (nome, foto, o seu link e se os amigos sabem quando você bate a meta), Amigos (procure pelo @ e aceite pedidos), Desafios (entre amigos) e Conta (sincronização dos universos e sair).',
+        body: 'Atividade (o que os amigos fizeram), Perfil (como os outros te veem, com “Editar perfil”, o seu link e se os amigos sabem quando você bate a meta), Amigos (procure pelo @ e aceite pedidos), Desafios (entre amigos) e Conta (sincronização dos universos e sair).',
       },
       { title: 'Seus livros', body: 'Só aparecem no seu perfil se você escolher, livro por livro, em Publicar: só você, amigos ou todo mundo.' },
     ],
@@ -745,7 +745,7 @@ export const PAGE_TOURS = {
       { target: '.start-card, .library-new', title: 'Novo universo', body: 'Dê um nome e comece. Dá para começar em branco ou com um modelo de gênero.' },
       { target: '.sample-card', title: 'O exemplo', body: 'Um mundo já montado, para ver tudo funcionando. Fica só neste aparelho; mexa à vontade.', optional: true },
       { target: '.library-alt', title: 'Instalar e importar', body: 'Instale o Papirus como app, traga um backup (.json) ou abra uma pasta do computador.', optional: true },
-      { target: '.hub-social', title: 'Com os amigos', body: 'Novidades, amigos, desafios e o seu perfil. Precisa de uma conta, que é opcional.', optional: true },
+      { target: '.hub-social', title: 'Com os amigos', body: 'Atividade, amigos, desafios e o seu perfil. Precisa de uma conta, que é opcional.', optional: true },
       { target: '[data-tour="conta"]', title: 'Conta', body: 'Sem conta, tudo fica neste navegador. Com conta, os universos aparecem em todos os seus aparelhos.', optional: true },
     ],
   },
@@ -762,7 +762,8 @@ export const PAGE_TOURS = {
   'hub-comunidade': {
     title: 'Comunidade',
     steps: [
-      { target: '.social-tabs', title: 'A Comunidade', body: 'Novidades (pedidos, comentários, capítulos novos de quem você segue e de amigos), Lendo (onde você parou em cada livro), Pessoas (amigos, quem você segue, seguidores e bloqueados), Seus livros (até onde leram), Desafios e o seu Perfil.' },
+      { target: '.social-tabs', title: 'A Comunidade', body: 'Atividade (pedidos, comentários, capítulos novos de quem você segue e de amigos), Lendo (onde você parou em cada livro), Pessoas (amigos, quem você segue, seguidores e bloqueados), Seus leitores (até onde leram os seus livros, só números), Desafios e o seu Perfil (como os outros te veem, com “Editar perfil”).' },
+      { title: 'Para começar', body: 'Sem nada ainda, a Comunidade mostra os livros abertos para ler e quem escreve aqui. Sem conta também: dá para ler e ver os perfis antes de entrar.' },
       { title: 'Seguir e ser amigo', body: 'Amizade é dos dois lados e abre os livros “Amigos”. Seguir é de um lado só: traz os capítulos novos dos livros públicos de quem você segue, sem pedir nada.' },
       { title: 'Você no controle', body: 'No perfil de alguém dá para bloquear; nos comentários, denunciar (vai para quem cuida do servidor) e, nos seus livros, apagar. Quem foi bloqueado não comenta, não reage, não segue e não pede amizade nem AU.' },
       { title: 'Pedidos de AU', body: 'No Compartilhar de um universo, ligue “Aceitar pedidos de AU pelo meu perfil”: o mundo aparece no seu perfil, as pessoas pedem e você aceita ou não.' },
