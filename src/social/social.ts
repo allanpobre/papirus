@@ -310,7 +310,14 @@ export interface ProfileDraft {
 export function draftFromMetadata(meta: unknown): ProfileDraft | null {
   const m = (meta ?? {}) as Record<string, unknown>
   const handle = typeof m.handle === 'string' ? cleanHandle(m.handle) : ''
-  if (!isHandle(handle)) return null
+  if (!isHandle(handle)) {
+    // Quem entrou com o Google não escolheu @: o @ sai do e-mail e o nome vem do Google (dá para trocar em Sua conta).
+    // Só vale para o Google (contas de e-mail sem @ continuam indo ao formulário do perfil).
+    const google = typeof m.iss === 'string' && m.iss.includes('accounts.google.com')
+    if (!google || typeof m.email !== 'string') return null
+    const name = typeof m.full_name === 'string' ? m.full_name : typeof m.name === 'string' ? m.name : ''
+    return { handle: suggestHandle(m.email), name, bio: '' }
+  }
   return { handle, name: typeof m.name === 'string' ? m.name : '', bio: typeof m.bio === 'string' ? m.bio : '' }
 }
 

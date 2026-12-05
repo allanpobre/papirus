@@ -20,12 +20,14 @@ export function AuthLinkNotice() {
     return () => clearTimeout(t)
   }, [welcome, advice])
   if (recovering && user && server) return <NewPassword email={user.email ?? ''} />
-  if (linkProblem)
+  if (linkProblem) {
+    // O Google volta pelo mesmo caminho do link do e-mail, mas não tem “pedir outro” nem spam.
+    const fromGoogle = /Google/.test(linkProblem)
     return (
-      <Modal title="O link não funcionou" size="sm" onClose={dismissLinkNotice}>
+      <Modal title={fromGoogle ? 'O login com o Google não funcionou' : 'O link não funcionou'} size="sm" onClose={dismissLinkNotice}>
         <div className="account">
           <p className="small">{linkProblem}</p>
-          <p className="small muted">Para pedir outro: Entrar › “Esqueci a senha” ou “Entrar sem senha”. Se o e-mail não chegar, olhe o spam.</p>
+          {!fromGoogle && <p className="small muted">Para pedir outro: Entrar › “Esqueci a senha” ou “Entrar sem senha”. Se o e-mail não chegar, olhe o spam.</p>}
           {/já foi usado/.test(linkProblem) && <p className="small muted">{SPENT_LINK_HELP}</p>}
           <div className="account-actions">
             <button type="button" className="btn btn-primary" onClick={dismissLinkNotice}>
@@ -35,6 +37,7 @@ export function AuthLinkNotice() {
         </div>
       </Modal>
     )
+  }
   if (welcome)
     return (
       <div className="global-error auth-welcome" role="status">

@@ -139,6 +139,8 @@ export function createFakeSupabase() {
 
   let offline = false
   let confirmarEmail = false
+  /** Quem entra pelo botão do Google (o servidor só tem o Google ligado se houver alguém aqui). */
+  let google: { email: string; name: string } | null = null
   let semComunidade = false
 
   async function attach(context: BrowserContext) {
@@ -194,6 +196,20 @@ export function createFakeSupabase() {
     await context.route(`${SERVER}/auth/v1/**`, async (route) => {
       const url = route.request().url()
       if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
+      // O que o servidor tem ligado (o botão “Continuar com o Google” só aparece com o Google ligado).
+      if (url.includes('/settings')) return route.fulfill({ headers: cors, json: { external: { email: true, google: !!google }, disable_signup: false, mailer_autoconfirm: !confirmarEmail } })
+      // O Google: o servidor “manda” para o Google e volta para o app com as chaves no # (sem `type`, como no de verdade).
+      if (url.includes('/authorize')) {
+        const redirectTo = new URL(url).searchParams.get('redirect_to') ?? ''
+        if (!google) return route.fulfill({ status: 400, headers: cors, json: { msg: 'Unsupported provider: provider is not enabled' } })
+        let a = accounts.find((x) => x.email === google!.email)
+        if (!a) {
+          a = { id: crypto.randomUUID(), email: google.email, password: '', meta: { iss: 'https://accounts.google.com', email: google.email, full_name: google.name, name: google.name, avatar_url: 'https://lh3.googleusercontent.com/a/x' } }
+          accounts.push(a)
+        }
+        const s = session(a)
+        return route.fulfill({ status: 302, headers: { ...cors, location: `${redirectTo}#access_token=${s.access_token}&expires_at=${s.expires_at}&expires_in=3600&provider_token=g&provider_refresh_token=gr&refresh_token=r&token_type=bearer` } })
+      }
       if (url.includes('/signup')) {
         const body = route.request().postDataJSON() as { email: string; password: string; data?: Record<string, unknown> }
         if (accounts.some((a) => a.email === body.email)) return route.fulfill({ status: 422, headers: cors, json: { code: 422, error_code: 'user_already_exists', msg: 'User already registered' } })
@@ -500,5 +516,5 @@ export function createFakeSupabase() {
     })
   }
 
-  return { tables, images, attach, mail, linkFor, setOffline: (v: boolean) => (offline = v), setSemComunidade: (v: boolean) => (semComunidade = v), setConfirmarEmail: (v: boolean) => (confirmarEmail = v) }
+  return { tables, images, attach, mail, linkFor, setOffline: (v: boolean) => (offline = v), setSemComunidade: (v: boolean) => (semComunidade = v), setConfirmarEmail: (v: boolean) => (confirmarEmail = v), setGoogle: (who: { email: string; name: string } | null) => (google = who) }
 }
