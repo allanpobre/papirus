@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-24f',
+    when: '24 de dezembro',
+    title: 'Fichas no computador',
+    items: [
+      'No computador, as fichas ocupam a tela: vários retratos por linha, e o resumo do mundo numa coluna ao lado. Abrindo uma ficha, a lista fica estreita, com três retratos por linha.',
+      'Um resumo longo numa carta não empurra mais a lista para o lado.',
+    ],
+  },
+  {
     id: '2026-12-24e',
     when: '24 de dezembro',
     title: 'Capa das músicas nas Referências',
