@@ -1,7 +1,7 @@
 import { Avatar } from './Avatar'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { leavePage } from '../shell/backStack'
-import { ArrowLeft, BookOpen, Camera, Check, Cloud, Copy, LogIn, LogOut, RefreshCw, Search, Trash2, UserMinus, UserPlus, Users, X } from 'lucide-react'
+import { ArrowLeft, BookOpen, Camera, Check, Cloud, Copy, LogIn, LogOut, Pencil, RefreshCw, Search, Trash2, Trophy, UserMinus, UserPlus, Users, X } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { authClient, signOut, useAccount } from '../account/auth'
 import { syncLibrary, useCloudStatus } from '../account/useCloud'
@@ -10,7 +10,7 @@ import { anonClient } from '../share/server'
 import { ConfirmButton } from '../ui/ConfirmButton'
 import { Modal } from '../ui/Modal'
 import { ChallengesTab } from './ChallengesTab'
-import { MyBooksTab, OpenBooksStart, PeopleLists, PersonExtras, ReadingTab } from './CommunityParts'
+import { Discover, MyBooksTab, PeopleLists, PersonExtras, ReadingTab } from './CommunityParts'
 import { myBlocks } from './community'
 import type { PageTourId } from '../shell/pageTours'
 import { OwnerShelf } from './ShelfBook'
@@ -73,8 +73,11 @@ export function SocialDialog({ onClose, onAccount, initialHandle, publicUrl = ''
   const [notices, setNotices] = useState<Notice[] | null>(null)
   const [seenAt] = useState(() => (user ? noticesSeenAt(user.id) : ''))
   const [focusBook, setFocusBook] = useState<string | undefined>()
+  // A aba Perfil mostra o perfil como os outros veem; "Editar perfil" abre o formulário (trocar de aba fecha).
+  const [editingProfile, setEditingProfile] = useState(false)
   const setTab = (t: SocialTab) => {
     setTabState(t)
+    setEditingProfile(false)
     if (t === 'avisos' && user) markNoticesSeen(user.id)
   }
   useEffect(() => {
@@ -157,7 +160,7 @@ export function SocialDialog({ onClose, onAccount, initialHandle, publicUrl = ''
 
   if (!server) {
     return (
-      <Frame inline={inline} title="Perfil e amigos" size="sm" onClose={onClose}>
+      <Frame inline={inline} title={inline ? 'Comunidade' : 'Perfil e amigos'} size="sm" onClose={onClose}>
         <p className="small">Perfis e amigos precisam de um servidor. Configure em Ajustes → Servidor.</p>
       </Frame>
     )
@@ -202,21 +205,39 @@ export function SocialDialog({ onClose, onAccount, initialHandle, publicUrl = ''
 
   if (!user) {
     return (
-      <Frame inline={inline} title="Perfil e amigos" size="sm" onClose={onClose}>
+      <Frame inline={inline} title={inline ? 'Comunidade' : 'Perfil e amigos'} size={inline ? 'lg' : 'sm'} onClose={onClose}>
         <div className="social">
           {error && <p className="notice notice-error small" role="alert">{error}</p>}
-          <p className="small">Com uma conta, você tem um perfil com @, adiciona amigos e vê a estante deles. Os seus livros só aparecem lá se você escolher, um por um.</p>
-          {onAccount && (
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => {
-                onClose()
-                onAccount()
+          <div className="community-invite">
+            <p className="small">
+              {inline
+                ? 'Entre para seguir quem você gosta, continuar lendo de qualquer aparelho e mostrar os seus livros. Os seus livros só aparecem se você escolher, um por um.'
+                : 'Com uma conta, você tem um perfil com @, adiciona amigos e vê a estante deles. Os seus livros só aparecem lá se você escolher, um por um.'}
+            </p>
+            {onAccount && (
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  onClose()
+                  onAccount()
+                }}
+              >
+                <LogIn size={15} /> Entrar ou criar conta
+              </button>
+            )}
+          </div>
+          {/* Sem conta, a Comunidade já mostra o que ler e quem escreve (a estante pública). */}
+          {inline && (
+            <Discover
+              myId={null}
+              client={client}
+              onRead={(owner, bookId) => {
+                setFocusBook(bookId)
+                setViewing(owner)
               }}
-            >
-              <LogIn size={15} /> Entrar ou criar conta
-            </button>
+              onPerson={setViewing}
+            />
           )}
         </div>
       </Frame>
@@ -227,15 +248,15 @@ export function SocialDialog({ onClose, onAccount, initialHandle, publicUrl = ''
   const newNotices = notices ? unseenCount(notices, seenAt) : 0
   const tabs: [SocialTab, string][] = inline
     ? [
-        ['avisos', 'Novidades'],
+        ['avisos', 'Atividade'],
         ['lendo', 'Lendo'],
         ['amigos', 'Pessoas'],
-        ['livros', 'Seus livros'],
+        ['livros', 'Seus leitores'],
         ['desafios', 'Desafios'],
         ['perfil', 'Perfil'],
       ]
     : [
-        ['avisos', 'Novidades'],
+        ['avisos', 'Atividade'],
         ['perfil', 'Perfil'],
         ['amigos', 'Amigos'],
         ['desafios', 'Desafios'],
@@ -287,6 +308,18 @@ export function SocialDialog({ onClose, onAccount, initialHandle, publicUrl = ''
               setFocusBook(bookId)
               setViewing(owner)
             }}
+            discover={
+              <Discover
+                myId={user.id}
+                client={client}
+                show="livros"
+                onRead={(owner, bookId) => {
+                  setFocusBook(bookId)
+                  setViewing(owner)
+                }}
+                onPerson={setViewing}
+              />
+            }
           />
         ) : tab === 'livros' && me ? (
           <MyBooksTab myId={user.id} client={client} />
@@ -305,15 +338,20 @@ export function SocialDialog({ onClose, onAccount, initialHandle, publicUrl = ''
             }}
           />
             {notices && !notices.length && (
-              <OpenBooksStart
-                myId={user.id}
-                client={client}
-                onRead={(owner, bookId) => {
-                  setFocusBook(bookId)
-                  setViewing(owner)
-                }}
-                onChallenges={() => setTab('desafios')}
-              />
+              <div className="open-books-start">
+                <Discover
+                  myId={user.id}
+                  client={client}
+                  onRead={(owner, bookId) => {
+                    setFocusBook(bookId)
+                    setViewing(owner)
+                  }}
+                  onPerson={setViewing}
+                />
+                <button type="button" className="btn btn-sm open-books-challenges" onClick={() => setTab('desafios')}>
+                  <Trophy size={16} aria-hidden="true" /> Ver os desafios da semana
+                </button>
+              </div>
             )}
           </>
         ) : loadedFor !== (userId ?? '') ? (
@@ -330,17 +368,46 @@ export function SocialDialog({ onClose, onAccount, initialHandle, publicUrl = ''
               onSave={(p) => void act(async (sb) => void (await saveProfile(sb, user.id, p)))}
             />
           </>
+        ) : tab === 'perfil' && editingProfile ? (
+          <>
+            <ProfileForm
+              key={me.handle + me.name + me.bio + (me.avatar?.length ?? 0)}
+              initial={me}
+              busy={busy}
+              submitLabel="Salvar perfil"
+              onSave={(p) =>
+                void act(async (sb) => {
+                  await saveProfile(sb, user.id, p)
+                  setEditingProfile(false)
+                })
+              }
+            />
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditingProfile(false)}>
+              Cancelar
+            </button>
+          </>
         ) : tab === 'perfil' ? (
           <>
-            <ProfileForm key={me.handle + me.name + me.bio + (me.avatar?.length ?? 0)} initial={me} busy={busy} submitLabel="Salvar perfil" onSave={(p) => void act(async (sb) => void (await saveProfile(sb, user.id, p)))} />
+            {/* O perfil como os outros veem (foto, nome, quem segue, a estante), com o Editar no lugar do "Você". */}
+            <PersonView
+              person={me}
+              isMe
+              relation={undefined}
+              signedIn
+              busy={busy}
+              client={client}
+              onAdd={() => undefined}
+              onAccept={() => undefined}
+              onRemove={() => undefined}
+              myId={user.id}
+              onEdit={() => setEditingProfile(true)}
+              onChanged={() => setNonce((n) => n + 1)}
+            />
             <div className="social-row">
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setViewing(me)}>
-                <BookOpen size={15} /> Ver como os outros veem
-              </button>
               <CopyLink url={profileLink(publicUrl, me.handle)} />
             </div>
             <p className="muted tiny">
-              Seus livros entram na estante pela página Livro de cada universo: “Só eu”, “Amigos” ou “Todo mundo”. O link do perfil sem conta só mostra o que for “Todo mundo”.
+              Seus livros entram na estante em Publicar, em cada universo: “Só eu”, “Amigos” ou “Todo mundo”. O link do perfil sem conta só mostra o que for “Todo mundo”.
             </p>
             {shareProgress && (
               <label className="toggle small">
@@ -370,6 +437,18 @@ export function SocialDialog({ onClose, onAccount, initialHandle, publicUrl = ''
           />
         )}
         {tab === 'amigos' && me && <PeopleLists key={nonce} myId={user.id} client={client} onOpen={setViewing} />}
+        {tab === 'amigos' && me && !friends.some((f) => f.status === 'aceita') && (
+          <Discover
+            myId={user.id}
+            client={client}
+            show="pessoas"
+            onRead={(owner, bookId) => {
+              setFocusBook(bookId)
+              setViewing(owner)
+            }}
+            onPerson={setViewing}
+          />
+        )}
       </div>
     </Frame>
   )
@@ -403,7 +482,7 @@ function NoticeList({ notices, seenAt, onOpen }: { notices: Notice[] | null; see
   if (!notices) return <p className="muted small">Carregando…</p>
   if (!notices.length) return <p className="muted small">Nada de novo nos últimos 30 dias. Aqui aparecem os pedidos de amizade, o que dizem dos seus livros (comentários, “quero ler”, reações) e o que os amigos andam fazendo: livros e capítulos novos, metas batidas.</p>
   return (
-    <ul className="social-list social-notices" aria-label="Novidades">
+    <ul className="social-list social-notices" aria-label="Atividade">
       {notices.map((n, i) => {
         const fresh = n.kind === 'pedido' || n.kind === 'pedido-au' || n.at > seenAt
         return (
@@ -720,9 +799,12 @@ function PersonView({
   myId,
   focusBook,
   onChanged,
+  onEdit,
 }: {
   person: Profile
   myId: string | null
+  /** O próprio perfil: "Editar perfil" no lugar do "Você". */
+  onEdit?: () => void
   focusBook?: string
   isMe: boolean
   relation: FriendEntry | undefined
@@ -766,7 +848,11 @@ function PersonView({
           {person.bio && <p className="small social-bio">{person.bio}</p>}
         </div>
         <div className="social-profile-actions">
-          {isMe ? (
+          {isMe && onEdit ? (
+            <button type="button" className="btn btn-sm" onClick={onEdit}>
+              <Pencil size={15} aria-hidden="true" /> Editar perfil
+            </button>
+          ) : isMe ? (
             <span className="share-tag">Você</span>
           ) : !signedIn ? (
             onAccount && (
@@ -822,7 +908,7 @@ function PersonView({
         onAccount={onAccount}
         empty={
           isMe
-            ? 'Nenhum livro à mostra. Na página Livro de um universo, escolha “Amigos” ou “Todo mundo”.'
+            ? 'Nenhum livro à mostra. Em Publicar, num universo, escolha “Amigos” ou “Todo mundo” em “Quem vê no seu perfil”.'
             : blocked
               ? 'Você bloqueou esta pessoa. Desbloqueie para ver o que ela abre para você.'
               : relation?.status === 'aceita'

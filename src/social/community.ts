@@ -227,18 +227,15 @@ export interface OpenBook {
 
 /**
  * Os livros que estão na estante pública (de qualquer pessoa), do mais novo para o mais antigo,
- * sem os meus e sem os de quem eu bloqueei. Usa só o que o servidor já deixa ler (“estante pública”).
+ * sem os meus e sem os de quem eu bloqueei. Usa só o que o servidor já deixa ler (“estante pública”),
+ * também sem conta (`me` null): quem chega na Comunidade já vê o que ler.
  */
-export async function openBooks(sb: SupabaseClient, me: string, max = 8): Promise<OpenBook[]> {
-  const { data, error } = await sb
-    .from('papirus_shelf')
-    .select('owner,id,title,author,blurb,cover,chapters,updated_at')
-    .eq('visibility', 'publico')
-    .neq('owner', me)
-    .order('updated_at', { ascending: false })
-    .limit(40)
+export async function openBooks(sb: SupabaseClient, me: string | null, max = 8): Promise<OpenBook[]> {
+  let query = sb.from('papirus_shelf').select('owner,id,title,author,blurb,cover,chapters,updated_at').eq('visibility', 'publico')
+  if (me) query = query.neq('owner', me)
+  const { data, error } = await query.order('updated_at', { ascending: false }).limit(40)
   if (error) return []
-  const blocked = await blockedIds(sb, me)
+  const blocked = me ? await blockedIds(sb, me) : new Set<string>()
   const rows = ((data ?? []) as OpenBook['book'][]).filter((b) => b.owner !== me && !blocked.has(b.owner) && b.chapters > 0)
   rows.sort((a, b) => b.updated_at.localeCompare(a.updated_at))
   const people = await profilesByIds(sb, [...new Set(rows.map((r) => r.owner))])

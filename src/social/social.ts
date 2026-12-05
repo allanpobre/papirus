@@ -523,7 +523,7 @@ export async function loadNotices(sb: SupabaseClient, myId: string): Promise<Not
       out.push({ kind: 'capitulo-novo', at: news.at, who, book: { owner: b.owner, id: b.id, title: b.title }, text: news.added === 1 ? '1 capítulo novo' : `${news.added} capítulos novos` })
   }
   saveChaptersSeen(myId, next)
-  // Quem eu bloqueei some das Novidades.
+  // Quem eu bloqueei some da Atividade.
   return out.filter((n) => !blockedSet.has(n.who.user_id)).sort((a, b) => b.at.localeCompare(a.at))
 }
 

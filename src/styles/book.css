@@ -1202,3 +1202,45 @@
   flex: none;
   white-space: nowrap;
 }
+
+/* Comunidade para quem chega: o convite (sem conta), os livros abertos para ler e quem escreve aqui. */
+.community-invite {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+.community-invite p {
+  margin: 0;
+}
+.community-invite .btn {
+  justify-self: start;
+}
+.discover {
+  display: grid;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+.discover h3 {
+  margin: 0 0 6px;
+}
+.discover-person {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.discover-person-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.discover-person-text > * {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.open-books-start .discover {
+  margin-top: 0;
+}

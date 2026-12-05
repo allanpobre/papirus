@@ -123,8 +123,8 @@ test('estante: ler ali mesmo, reagir a um capítulo, e capítulo novo chega aos 
   await expect(page.getByRole('region', { name: 'Reações dos leitores' })).toContainText('🔥 1')
   await page.getByRole('button', { name: 'Ver meu perfil' }).click()
   const anaSocial = page.getByRole('dialog', { name: 'Sua conta' })
-  await anaSocial.getByRole('tab', { name: /Novidades/ }).click()
-  await expect(anaSocial.getByRole('list', { name: 'Novidades' })).toContainText('reagiu 🔥 a um capítulo de “A Maré”')
+  await anaSocial.getByRole('tab', { name: /Atividade/ }).click()
+  await expect(anaSocial.getByRole('list', { name: 'Atividade' })).toContainText('reagiu 🔥 a um capítulo de “A Maré”')
   await anaSocial.getByRole('button', { name: 'Fechar' }).click()
 
   // Ana escreve uma cena nova: os amigos ficam sabendo do capítulo novo.
@@ -139,8 +139,8 @@ test('estante: ler ali mesmo, reagir a um capítulo, e capítulo novo chega aos 
 
   await bia.getByRole('button', { name: /Conta|Ver meu perfil/ }).first().click()
   const biaSocial = bia.getByRole('dialog', { name: 'Sua conta' })
-  await biaSocial.getByRole('tab', { name: /Novidades/ }).click()
-  await expect(biaSocial.getByRole('list', { name: 'Novidades' })).toContainText('publicou 1 capítulo novo de “A Maré”')
+  await biaSocial.getByRole('tab', { name: /Atividade/ }).click()
+  await expect(biaSocial.getByRole('list', { name: 'Atividade' })).toContainText('publicou 1 capítulo novo de “A Maré”')
 })
 
 test('estante com dois volumes: publicar, atualizar e tirar da estante age só no volume escolhido', async ({ page }) => {

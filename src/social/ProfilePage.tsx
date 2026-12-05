@@ -153,7 +153,7 @@ export function ProfilePage({ handle, publicUrl, onAccount, onLeave, accountButt
                 client={client}
                 refreshKey={relation?.status}
                 onAccount={onAccount}
-                empty={isMe ? 'Nenhum livro à mostra. Na página Livro de um universo, escolha “Amigos” ou “Todo mundo”.' : 'Nenhum livro aberto para você por enquanto.'}
+                empty={isMe ? 'Nenhum livro à mostra. Em Publicar, num universo, escolha “Amigos” ou “Todo mundo” em “Quem vê no seu perfil”.' : 'Nenhum livro aberto para você por enquanto.'}
               />
             </section>
 

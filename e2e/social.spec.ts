@@ -32,7 +32,8 @@ async function createProfile(dialog: ReturnType<Page['getByRole']>, handle: stri
   await dialog.getByRole('textbox', { name: 'Nome' }).fill(name)
   await dialog.getByRole('button', { name: 'Criar perfil' }).click()
   await expect(dialog.getByRole('tab', { name: 'Perfil' })).toBeVisible()
-  await expect(dialog.getByRole('button', { name: 'Salvar perfil' })).toBeVisible()
+  // O perfil aparece como os outros veem, com o Editar.
+  await expect(dialog.getByRole('button', { name: 'Editar perfil' })).toBeVisible()
 }
 
 test('social: perfil, pedido de amizade, estante para amigos e para todo mundo', async ({ page, browser }) => {
@@ -113,8 +114,8 @@ test('social: perfil, pedido de amizade, estante para amigos e para todo mundo',
 
   // Ana vê os avisos, abre o comentário no livro dela e apaga.
   await page.getByRole('button', { name: 'Ver meu perfil' }).click()
-  await anaSocial.getByRole('tab', { name: /Novidades/ }).click()
-  const avisos = anaSocial.getByRole('list', { name: 'Novidades' })
+  await anaSocial.getByRole('tab', { name: /Atividade/ }).click()
+  const avisos = anaSocial.getByRole('list', { name: 'Atividade' })
   await expect(avisos).toContainText('comentou em “A Maré”')
   await expect(avisos).toContainText('quer ler “A Maré”')
   await avisos.getByRole('button', { name: /comentou/ }).click()
