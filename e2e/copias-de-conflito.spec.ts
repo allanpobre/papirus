@@ -11,8 +11,7 @@ async function novaCena(page: Page, titulo: string, texto?: string) {
   await campoTitulo.fill(titulo)
   await expect(campoTitulo).toHaveValue(titulo)
   if (texto) {
-    // Clicar no texto antes de ~0,7 s depois do título faz o que se digita sumir (visto na cena nova; vai para a fila).
-    await page.waitForTimeout(800)
+    // Logo depois do título, sem esperar: o que se digita no texto fica no texto.
     const campo = page.getByRole('textbox', { name: 'Texto da cena' })
     await campo.click()
     await expect(campo).toBeFocused()

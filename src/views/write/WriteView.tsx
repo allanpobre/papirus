@@ -299,14 +299,26 @@ export default function WriteView() {
     // Depois do editor (que leva o cursor ao fim do texto ao abrir a cena), o título fica selecionado para trocar.
     // Espera o título da cena nova aparecer (numa máquina lenta, um tempo fixo não bastava) e, se o editor levar o
     // cursor depois, devolve ao título: até ~2 s, e para assim que a pessoa mexer em outra coisa.
+    // A pessoa tocou ou digitou: para na hora. Sem isso, quem tocasse no texto ainda dentro desse tempo teria o foco
+    // puxado de volta para o título, e o que digitasse iria parar lá (por cima do título selecionado).
     const id = created.id
     let tries = 0
+    let stopped = false
+    const stop = () => {
+      stopped = true
+      document.removeEventListener('pointerdown', stop, true)
+      document.removeEventListener('keydown', stop, true)
+    }
+    document.addEventListener('pointerdown', stop, true)
+    document.addEventListener('keydown', stop, true)
     const grab = () => {
+      if (stopped) return
       const el = document.querySelector<HTMLTextAreaElement>(`#scene-title[data-scene="${id}"]`)
-      if (el && document.activeElement === el) return
-      if (el && document.activeElement && document.activeElement !== document.body && !document.activeElement.closest('.ProseMirror') && tries > 0) return
+      if (el && document.activeElement === el) return stop()
+      if (el && document.activeElement && document.activeElement !== document.body && !document.activeElement.closest('.ProseMirror') && tries > 0) return stop()
       if (el) el.select()
       if (++tries < 20) setTimeout(grab, 100)
+      else stop()
     }
     setTimeout(grab, 60)
   }
