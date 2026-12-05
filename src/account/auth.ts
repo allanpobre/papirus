@@ -70,10 +70,15 @@ export interface AuthLink {
 
 const LINK_KEYS = ['access_token', 'refresh_token', 'expires_in', 'expires_at', 'token_type', 'type', 'provider_token', 'provider_refresh_token', 'error', 'error_code', 'error_description', 'sb']
 
-const linkProblem = (code: string, description: string) =>
-  /otp_expired|expired|invalid/i.test(`${code} ${description}`)
+const linkProblem = (code: string, description: string) => {
+  const text = `${code} ${description}`
+  // O login com o Google volta pelo mesmo caminho do link do e-mail; os erros dele vêm antes, para não virarem “link vencido”.
+  if (/access_denied/i.test(text) && !/otp_expired/i.test(text)) return 'Você cancelou o login com o Google, ou o Google não deixou entrar. Tente de novo, ou entre com e-mail e senha.'
+  if (/external|oauth|provider|redirect_uri/i.test(text)) return `O login com o Google não funcionou (${description || code}). Tente de novo, ou entre com e-mail e senha.`
+  return /otp_expired|expired|invalid/i.test(text)
     ? 'Este link venceu ou já foi usado. Cada link vale uma vez só e por pouco tempo: peça outro.'
     : `O link do e-mail não funcionou (${description || code}). Peça outro.`
+}
 
 /** Lê o retorno de um link de e-mail no endereço (no # ou no ?). Sem retorno, null. */
 export function readAuthLink(href: string): AuthLink | null {
@@ -171,6 +176,7 @@ const explain = (message: string): string => {
   if (/Email not confirmed/i.test(message)) return 'Confirme o e-mail primeiro: abra o link que chegou na sua caixa de entrada.'
   if (/already registered|already been registered/i.test(message)) return 'Já existe uma conta com este e-mail. Use "Entrar".'
   if (/Token has expired or is invalid|otp_expired/i.test(message)) return 'Código errado ou vencido. Confira os números ou peça outro e-mail.'
+  if (/provider is not enabled|Unsupported provider/i.test(message)) return 'O login com o Google não está ligado neste servidor. Entre com e-mail e senha.'
   if (/Password should be at least/i.test(message)) return 'A senha precisa ter pelo menos 6 caracteres.'
   if (/Signups not allowed for otp/i.test(message)) return 'Não há conta com este e-mail. Para começar, use "Criar conta".'
   const wait = /only request this after (\d+) seconds?/i.exec(message)
@@ -225,6 +231,35 @@ export async function verifyCode(server: ServerConfig, email: string, code: stri
   // Trocar a senha: a conta fica aberta e o app pede a senha nova (como no link "Esqueci a senha").
   emit({ user: { id: u.id, email: u.email }, loading: false, recovering: kind === 'recovery', welcome: null })
 }
+
+const googleCache = new Map<string, Promise<boolean>>()
+
+/**
+ * O Google está ligado neste servidor? O Supabase diz em /auth/v1/settings (aberto, só com a chave pública).
+ * O botão só aparece se estiver: sem o Google ligado no painel, não há botão que não leva a lugar nenhum.
+ * Falha de rede: sem botão (e tenta de novo na próxima vez).
+ */
+export function googleEnabled(server: ServerConfig): Promise<boolean> {
+  const key = `${server.url}|${server.anonKey}`
+  const known = googleCache.get(key)
+  if (known) return known
+  const asked = (async () => {
+    try {
+      const res = await fetch(`${server.url.trim().replace(/\/+$/, '')}/auth/v1/settings`, { headers: { apikey: server.anonKey.trim() } })
+      if (!res.ok) throw new Error(String(res.status))
+      const body = (await res.json()) as { external?: { google?: boolean } }
+      return body.external?.google === true
+    } catch {
+      googleCache.delete(key)
+      return false
+    }
+  })()
+  googleCache.set(key, asked)
+  return asked
+}
+
+/** Vai para o Google e volta para esta página, que lê o retorno como o do link do e-mail (captureAuthLink). */
+export const signInWithGoogle = (server: ServerConfig) => run(server, (sb) => sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: back() } }))
 
 export const sendPasswordReset = (server: ServerConfig, email: string) => run(server, (sb) => sb.auth.resetPasswordForEmail(email, { redirectTo: back() }))
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { addBook, updateBook } from '../export/shelf'
 import { ostriaUniverse as sampleUniverse } from '../model/sampleOstria'
-import { cleanHandle, isHandle, profileLink, shelfRowOf, suggestHandle } from './social'
+import { cleanHandle, draftFromMetadata, isHandle, profileLink, shelfRowOf, suggestHandle } from './social'
 
 describe('social', () => {
   it('limpa o @ como a pessoa digitou', () => {
@@ -25,6 +25,23 @@ describe('social', () => {
 
   it('link do perfil aponta para o app', () => {
     expect(profileLink('https://allanpobre.github.io/papirus/', 'ana')).toBe('https://allanpobre.github.io/papirus/app/?perfil=ana')
+  })
+})
+
+describe('perfil a partir da conta', () => {
+  it('usa o @ e o nome escolhidos ao criar a conta', () => {
+    expect(draftFromMetadata({ handle: 'Dani.Souza', name: 'Dani', bio: 'oi' })).toEqual({ handle: 'dani.souza', name: 'Dani', bio: 'oi' })
+  })
+
+  it('quem entrou com o Google ganha o @ do e-mail e o nome do Google', () => {
+    const google = { iss: 'https://accounts.google.com', email: 'Ana.Ribeiro@gmail.com', full_name: 'Ana Ribeiro', avatar_url: 'https://x/y.png' }
+    expect(draftFromMetadata(google)).toEqual({ handle: 'ana.ribeiro', name: 'Ana Ribeiro', bio: '' })
+    expect(draftFromMetadata({ iss: 'https://accounts.google.com', email: 'bia@gmail.com', name: 'Bia' })).toEqual({ handle: 'bia', name: 'Bia', bio: '' })
+  })
+
+  it('conta de e-mail sem @ não ganha perfil sozinha (vai ao formulário)', () => {
+    expect(draftFromMetadata({ email: 'caio@exemplo.com', email_verified: true, sub: 'x' })).toBeNull()
+    expect(draftFromMetadata(null)).toBeNull()
   })
 })
 
