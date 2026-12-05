@@ -16318,3 +16318,141 @@ body[data-nova] .fichas-view .fab svg {
   }
 }
 
+
+/* ---------------------------------------------------------------- Referências com cara de mural (Pinterest) */
+/* O mural em colunas: a imagem inteira (sem corte), o texto embaixo. Faixa no alto com a figura na altura da fila. */
+.refs-wall {
+  display: block;
+  columns: 2 9.5rem;
+  column-gap: 0.6rem;
+}
+.refs-wall > li,
+.reader-text .refs-wall li + li {
+  break-inside: avoid;
+  margin: 0 0 0.6rem;
+}
+.ref-card-body {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.ref-card.has-figure {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.ref-card.has-figure .ref-card-body {
+  padding: 0.5rem 0.6rem 0.6rem;
+}
+.ref-card.has-figure .ref-card-body:empty {
+  display: none;
+}
+.refs-wall .ref-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 30rem;
+  border-radius: 0;
+}
+.refs-wall .ref-card.is-trecho {
+  background: var(--accent-faint);
+}
+.refs-wall .ref-card.is-trecho .ref-quote {
+  padding: 0;
+  border-left: 0;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.refs-wall .ref-card.is-trecho .ref-quote::before {
+  content: '“';
+  display: block;
+  height: 1.1rem;
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  font-style: normal;
+  line-height: 1;
+}
+.refs-wall .ref-card.is-obra .ref-title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+}
+.ref-figure-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: zoom-in;
+}
+a.ref-figure-btn {
+  cursor: pointer;
+}
+.ref-figure {
+  position: relative;
+  display: block;
+}
+.ref-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.ref-play svg {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0.75rem;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  fill: currentColor;
+}
+.ref-tile,
+.ref-tile-add {
+  width: 96px;
+  height: 96px;
+}
+.ref-tile.is-figure {
+  display: block;
+  width: auto;
+  min-width: 64px;
+  max-width: 176px;
+  padding: 0;
+}
+.ref-tile.is-figure .ref-figure {
+  height: 100%;
+}
+.ref-tile.is-figure .ref-tile-img {
+  width: auto;
+  max-width: 176px;
+  height: 100%;
+  object-fit: cover;
+}
+.ref-tile .ref-play svg {
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0.5rem;
+}
+.ref-tile-fallback {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  height: 100%;
+}
+.ref-tile.is-figure .ref-tile-fallback {
+  width: 96px;
+  padding: 0.45rem;
+}
+.refs-wall .ref-link {
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+.ref-card.has-figure .ref-link {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
