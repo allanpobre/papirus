@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-24h',
+    when: '24 de dezembro',
+    title: 'Digitar mais leve',
+    items: [
+      'Em capítulos longos, num celular mais simples, cada letra aparece mais rápido: o resto da tela (contagem, “Salvo”, margem) se arruma sem segurar a tecla.',
+      'Acabou a travadinha depois de uma pausa na escrita, quando o Papirus relia o livro inteiro: agora ele relê só a cena que mudou.',
+      'Tocar num botão da barra (negrito, separador…) e continuar digitando na hora não perde mais as primeiras letras.',
+    ],
+  },
+  {
     id: '2026-12-24g',
     when: '24 de dezembro',
     title: 'Para quem chega: começar no Simples',

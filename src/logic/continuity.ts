@@ -1,7 +1,7 @@
 import { inheritedFields } from '../model/lists'
 import { formatYear } from '../model/labels'
 import type { ContinuityAnswer, Universe } from '../model/schema'
-import { byId, entityName, manuscriptOrder } from '../model/universe'
+import { byId, entityName, manuscriptOrder, namesOf } from '../model/universe'
 import { daysInYear } from './calendar'
 import { MentionMatcher } from './detection'
 import { unmarkReveals } from './reveals'
@@ -208,6 +208,23 @@ function colorsIn(folded: string): { attr: string; color: string; at: number }[]
   return out
 }
 
+/** As cores de olhos e cabelo de cada cena, guardadas pela cena (e pelos nomes das pessoas): só a cena que mudou é lida de novo. */
+const describedCache = new WeakMap<Scenes[number], { names: string; found: { entityId: string; attr: string; color: string }[] }>()
+function describedIn(s: Scenes[number], names: string, matcher: MentionMatcher) {
+  const got = describedCache.get(s)
+  if (got?.names === names) return got.found
+  const found: { entityId: string; attr: string; color: string }[] = []
+  // Frase a frase: a cor vale para a pessoa citada na mesma frase (só quando há uma). Frase sem "olho" nem "cabel"
+  // não tem o que achar: pula antes de procurar os nomes (o mais caro).
+  for (const sentence of fold(s.text).split(/(?<=[.!?…])\s+/)) {
+    if (!sentence.includes('olho') && !sentence.includes('cabel')) continue
+    const ids = [...new Set(matcher.find(sentence).map((m) => m.entityId))]
+    if (ids.length === 1) for (const c of colorsIn(sentence)) found.push({ entityId: ids[0], attr: c.attr, color: c.color })
+  }
+  describedCache.set(s, { names, found })
+  return found
+}
+
 function descriptionQuestions(universe: Universe, scenes: Scenes): Question[] {
   const people = universe.entities.filter((e) => e.kind === 'personagem')
   if (!people.length) return []
@@ -229,14 +246,8 @@ function descriptionQuestions(universe: Universe, scenes: Scenes): Question[] {
       if (color) note(e.id, attr[1], color, null, 'na ficha')
     }
   }
-  for (const s of scenes) {
-    const folded = fold(s.text)
-    // Frase a frase: a cor vale para a pessoa citada na mesma frase (só quando há uma).
-    for (const sentence of folded.split(/(?<=[.!?…])\s+/)) {
-      const ids = [...new Set(matcher.find(sentence).map((m) => m.entityId))]
-      if (ids.length === 1) for (const c of colorsIn(sentence)) note(ids[0], c.attr, c.color, s.id, `em “${s.title || 'Sem título'}”`)
-    }
-  }
+  const names = people.map((e) => `${e.id}:${namesOf(e).join('|')}`).join(';')
+  for (const s of scenes) for (const c of describedIn(s, names, matcher)) note(c.entityId, c.attr, c.color, s.id, `em “${s.title || 'Sem título'}”`)
   const out: Question[] = []
   for (const [k, colors] of seen) {
     if (colors.size < 2) continue
@@ -311,6 +322,31 @@ function near(a: string, b: string, max: number): boolean {
   return prev[b.length] <= max
 }
 
+interface SceneWords {
+  /** Palavras (4+ letras) que aparecem em minúscula. */
+  lower: Set<string>
+  /** Palavras com maiúscula: quantas vezes, e como aparecem da primeira vez. */
+  upper: Map<string, { n: number; form: string }>
+}
+/** As palavras de cada cena, guardadas pela própria cena: depois de digitar, só a cena que mudou é lida de novo. */
+const sceneWordsCache = new WeakMap<Scenes[number], SceneWords>()
+function wordsOf(s: Scenes[number]): SceneWords {
+  const got = sceneWordsCache.get(s)
+  if (got) return got
+  const lower = new Set<string>()
+  for (const m of s.text.matchAll(/(?<![\p{L}])\p{Ll}[\p{L}]{3,}/gu)) lower.add(fold(m[0]))
+  const upper = new Map<string, { n: number; form: string }>()
+  for (const m of s.text.matchAll(/(?<![\p{L}])\p{Lu}[\p{L}]{3,}/gu)) {
+    const k = fold(m[0])
+    const c = upper.get(k)
+    if (c) c.n++
+    else upper.set(k, { n: 1, form: m[0] })
+  }
+  const words = { lower, upper }
+  sceneWordsCache.set(s, words)
+  return words
+}
+
 function nameQuestions(universe: Universe, scenes: Scenes): Question[] {
   // Palavras dos nomes (4+ letras), e quantas vezes cada palavra com maiúscula aparece no texto.
   const nameWords = new Map<string, string>()
@@ -324,13 +360,13 @@ function nameQuestions(universe: Universe, scenes: Scenes): Question[] {
   const counts = new Map<string, { n: number; form: string; sceneId: string }>()
   // Palavras que aparecem em minúscula são palavras comuns ("cada", "casa"), não nomes.
   const lower = new Set<string>()
-  for (const s of scenes) for (const m of s.text.matchAll(/(?<![\p{L}])\p{Ll}[\p{L}]{3,}/gu)) lower.add(fold(m[0]))
   for (const s of scenes) {
-    for (const m of s.text.matchAll(/(?<![\p{L}])\p{Lu}[\p{L}]{3,}/gu)) {
-      const k = fold(m[0])
+    const w = wordsOf(s)
+    for (const k of w.lower) lower.add(k)
+    for (const [k, u] of w.upper) {
       const c = counts.get(k)
-      if (c) c.n++
-      else counts.set(k, { n: 1, form: m[0], sceneId: s.id })
+      if (c) c.n += u.n
+      else counts.set(k, { n: u.n, form: u.form, sceneId: s.id })
     }
   }
   const out: Question[] = []

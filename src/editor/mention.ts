@@ -1,5 +1,6 @@
 import { Extension, Mark, mergeAttributes } from '@tiptap/core'
-import { Plugin, PluginKey, type EditorState } from '@tiptap/pm/state'
+import { Plugin, PluginKey } from '@tiptap/pm/state'
+import type { Mapping } from '@tiptap/pm/transform'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import type { Node as PMNode } from '@tiptap/pm/model'
 import { MentionMatcher } from '../logic/detection'
@@ -58,7 +59,7 @@ export const Mention = Mark.create({
   },
 })
 
-interface DetectionState {
+export interface DetectionState {
   matcher: MentionMatcher | null
   decorations: DecorationSet
 }
@@ -89,11 +90,11 @@ export const Detection = Extension.create({
         key: detectionKey,
         state: {
           init: (): DetectionState => ({ matcher: null, decorations: DecorationSet.empty }),
-          apply(tr, value, _old, state) {
+          apply(tr, value, old, state) {
             const meta = tr.getMeta(detectionKey) as MentionMatcher | null | undefined
-            if (meta !== undefined) return { matcher: meta, decorations: decorate(state, meta) }
+            if (meta !== undefined) return { matcher: meta, decorations: decorateDoc(state.doc, meta) }
             if (!tr.docChanged) return value
-            return { matcher: value.matcher, decorations: decorate(state, value.matcher) }
+            return { matcher: value.matcher, decorations: redecorate(old.doc, state.doc, tr.mapping, value) }
           },
         },
         props: {
@@ -104,23 +105,50 @@ export const Detection = Extension.create({
   },
 })
 
-function decorate(state: EditorState, matcher: MentionMatcher | null): DecorationSet {
+/** Os destaques do documento inteiro (ao abrir a cena ou quando os nomes das fichas mudam). */
+export function decorateDoc(doc: PMNode, matcher: MentionMatcher | null): DecorationSet {
   if (!matcher || matcher.isEmpty) return DecorationSet.empty
   const decorations: Decoration[] = []
-  state.doc.descendants((node, pos) => {
+  doc.descendants((node, pos) => {
     if (!node.isTextblock) return true
-    const { text, positions } = blockText(node, pos + 1)
-    for (const m of matcher.find(text)) {
-      decorations.push(
-        Decoration.inline(positions[m.from], positions[m.to - 1] + 1, {
-          class: 'detected',
-          'data-entity': m.entityId,
-        }),
-      )
-    }
+    decorations.push(...blockDecorations(node, pos, matcher))
     return false
   })
-  return DecorationSet.create(state.doc, decorations)
+  return DecorationSet.create(doc, decorations)
+}
+
+function blockDecorations(node: PMNode, pos: number, matcher: MentionMatcher): Decoration[] {
+  const { text, positions } = blockText(node, pos + 1)
+  return matcher.find(text).map((m) =>
+    Decoration.inline(positions[m.from], positions[m.to - 1] + 1, {
+      class: 'detected',
+      'data-entity': m.entityId,
+    }),
+  )
+}
+
+/**
+ * A cada tecla, só os parágrafos que mudaram são lidos de novo; o resto dos destaques só anda junto com o texto.
+ * Antes, o capítulo inteiro era relido a cada letra (num capítulo longo, no celular, pesava em cada tecla).
+ */
+export function redecorate(before: PMNode, doc: PMNode, mapping: Mapping, value: DetectionState): DecorationSet {
+  const matcher = value.matcher
+  if (!matcher || matcher.isEmpty) return DecorationSet.empty
+  const start = before.content.findDiffStart(doc.content)
+  if (start === null) return value.decorations.map(mapping, doc)
+  const end = before.content.findDiffEnd(doc.content)
+  // O trecho mudado no texto novo (com folga quando o começo e o fim se cruzam, como ao repetir uma letra).
+  const from = Math.max(0, Math.min(start, end?.b ?? start))
+  const to = Math.min(doc.content.size, Math.max(start, end?.b ?? start, from + 1))
+  let set = value.decorations.map(mapping, doc)
+  const fresh: Decoration[] = []
+  doc.nodesBetween(from, to, (node, pos) => {
+    if (!node.isTextblock) return true
+    set = set.remove(set.find(pos, pos + node.nodeSize))
+    fresh.push(...blockDecorations(node, pos, matcher))
+    return false
+  })
+  return set.add(doc, fresh)
 }
 
 /** Texto de um bloco e a posição no documento de cada caractere. */

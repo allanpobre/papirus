@@ -21,7 +21,7 @@ import {
   SlidersHorizontal,
   Trash2,
 } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { SceneEditor, type SelectionInfo } from '../../editor/SceneEditor'
 import { ageIn, ageLabel } from '../../logic/age'
 import { SprintButton } from './Sprint'
@@ -31,7 +31,7 @@ import { continuityQuestions, isOpen } from '../../logic/continuity'
 import { findCandidates, MentionMatcher } from '../../logic/detection'
 import { dayToMonth, formatDate, monthToDay, type Months } from '../../logic/calendar'
 import { isDialogue } from '../../logic/doc'
-import { fold } from '../../logic/text'
+import { fold, num } from '../../logic/text'
 import { wordsToday } from '../../logic/stats'
 import { worldLevel } from '../../model/kind'
 import { KIND_LABEL, SCENE_STATUS_LABEL } from '../../model/labels'
@@ -193,13 +193,24 @@ export default function WriteView() {
   // Enquanto a cena está aberta, o editor é quem tem o texto. Se o texto mudar por fora
   // (trocar no livro todo, desfazer), o editor recomeça com o texto novo.
   const known = useRef<{ id: string; rev: number; doc: Scene['doc'] } | null>(null)
+  // O que o editor já mandou e a tela ainda não desenhou (o redesenho espera a tecla; ver onChange). Um desses que
+  // chega atrasado não é mudança de fora: o editor já está à frente dele.
+  const inFlight = useRef<Scene['doc'][]>([])
   const rev = scene ? (ws.remoteRev[scene.id] ?? 0) : 0
   const sceneDoc = scene?.doc
   useEffect(() => {
     if (!scene || !sceneDoc) return
     const k = known.current
     if (!k || k.id !== scene.id || k.rev !== rev) {
+      // Outra cena, ou o texto mudou por fora: o que estava a caminho não vale mais. (Na primeira vez, vale: as
+      // primeiras letras podem ter saído antes de a tela terminar de abrir.)
+      if (k) inFlight.current = []
       known.current = { id: scene.id, rev, doc: sceneDoc }
+      return
+    }
+    const sent = inFlight.current.indexOf(sceneDoc)
+    if (sent >= 0) {
+      inFlight.current.splice(0, sent + 1)
       return
     }
     if (k.doc === sceneDoc) return
@@ -340,8 +351,12 @@ export default function WriteView() {
     (doc: Scene['doc'], text: string) => {
       // Antes da primeira mudança do dia, a cena guarda como estava (Versões → "Guardada sozinha").
       if (!openSceneId) return
+      if (!known.current || known.current.id === openSceneId) inFlight.current.push(doc)
       if (known.current?.id === openSceneId) known.current = { ...known.current, doc }
-      update((u) => updateScene(autoVersion(u, openSceneId), openSceneId, { doc, text }))
+      // A tela (contagem, "Salvo", margem) se redesenha sem segurar a tecla: o texto já está no editor, e a gravação
+      // pega a mudança na hora (o universo mais novo fica guardado antes do redesenho, inclusive para a cópia de
+      // emergência ao fechar). Num celular fraco, redesenhar tudo a cada letra atrasava a própria letra.
+      startTransition(() => update((u) => updateScene(autoVersion(u, openSceneId), openSceneId, { doc, text })))
     },
     [openSceneId, update],
   )
@@ -848,14 +863,14 @@ export default function WriteView() {
         <footer className="write-foot">
           {/* No celular, o rodapé cabe numa linha: o complemento de cada rótulo fica só para o leitor de tela. */}
           <span>
-            {words.toLocaleString('pt-BR')} palavras<span className="foot-long"> na cena</span>
+            {num(words)} palavras<span className="foot-long"> na cena</span>
           </span>
           <span className="write-goal">
-            Hoje: {today.toLocaleString('pt-BR')}
+            Hoje: {num(today)}
             {goal > 0 && (
               <>
                 {' '}
-                / {goal.toLocaleString('pt-BR')}
+                / {num(goal)}
                 <span className="goal-bar" aria-hidden="true">
                   <span style={{ width: `${Math.min(100, (today / goal) * 100)}%` }} />
                 </span>
