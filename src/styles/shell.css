@@ -3480,3 +3480,28 @@ body:has(.rail-phone) .live-return {
     grid-column: 3;
   }
 }
+
+/* "Mudou de lugar": a dica no lugar antigo, por algumas semanas (ui/MovedHint.tsx). */
+.moved-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.5rem;
+  margin: 0 0 0.75rem;
+  padding: 0.45rem 0.4rem 0.45rem 0.7rem;
+  border: 1px dashed var(--accent);
+  border-radius: var(--radius-m, 8px);
+  background: var(--accent-faint);
+  color: var(--ink);
+}
+.moved-hint > svg {
+  flex: 0 0 auto;
+  color: var(--accent);
+}
+.moved-hint-text {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.moved-hint-close {
+  margin-left: auto;
+}

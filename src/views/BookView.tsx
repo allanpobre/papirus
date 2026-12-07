@@ -20,6 +20,7 @@ import { BookReadersDialog } from './BookReaders'
 import { readersSummary, useBookReaders } from './readersData'
 import { ViewTop } from '../ui/ViewTop'
 import { Modal } from '../ui/Modal'
+import { MovedHint } from '../ui/MovedHint'
 import { WikiCard } from './WikiCard'
 
 const BookFlip = lazy(() => import('../book/BookFlip'))
@@ -103,6 +104,13 @@ export default function BookView() {
           )
         }
       />
+
+      {/* O "Importar" ficava aqui no alto; agora mora no "⋯" do livro (com a estante vazia, fica à vista). */}
+      {!readOnly && books.length > 0 && !importing && (
+        <MovedHint id="importar" action={{ label: 'Importar agora', run: () => setImporting(true) }}>
+          O “Importar” agora fica no “⋯” do livro, ao lado de “Baixar o livro”.
+        </MovedHint>
+      )}
 
       {importing && (
         <section className="book-new" aria-label="Importar um texto" ref={importRef}>

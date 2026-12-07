@@ -999,7 +999,7 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
           </button>
           <div className="hub-social-grid">
             <button type="button" className="hub-social-btn" onClick={() => setSocialTab('avisos')}>
-              <Bell size={18} aria-hidden="true" /> Novidades
+              <Bell size={18} aria-hidden="true" /> Atividade
               {notices > 0 && <span className="rail-badge">{notices}</span>}
             </button>
             <button type="button" className="hub-social-btn" onClick={() => setSocialTab('amigos')}>

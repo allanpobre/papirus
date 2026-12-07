@@ -1,0 +1,25 @@
+import { recall } from '../state/prefs'
+import { knewBefore } from './novidades'
+
+/*
+ * "Mudou de lugar": quando algo muda de lugar (ou de nome), o lugar antigo mostra por algumas semanas uma dica que
+ * leva ao novo. Só para quem já usava o app antes da mudança (quem chegou depois nunca viu o lugar antigo), até a
+ * data de fim ou até a pessoa fechar. Regra para as próximas mudanças: uma entrada aqui e um <MovedHint> (`ui/MovedHint.tsx`) no lugar
+ * antigo; depois da data, apagar os dois.
+ */
+export const MOVED = {
+  /** Publicar (#356): o "Importar" do alto foi para o "⋯" do livro. */
+  importar: { since: '2026-12-24a', until: '2027-01-31' },
+  /** Comunidade (#359): "Novidades" virou "Atividade" e "Seus livros" virou "Seus leitores". */
+  'comunidade-nomes': { since: '2026-12-24d', until: '2027-01-31' },
+} as const
+
+export type MovedId = keyof typeof MOVED
+
+/** A dica ainda vale para esta pessoa? (Exportada para os testes e para quem precise saber antes de desenhar.) */
+export function movedHintOn(id: MovedId, now = Date.now()): boolean {
+  const m = MOVED[id]
+  if (now > Date.parse(`${m.until}T23:59:59`)) return false
+  if (recall(`mudou:${id}`) === 'visto') return false
+  return knewBefore(m.since)
+}

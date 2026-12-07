@@ -72,6 +72,7 @@ App (PWA) de escrita, mundo (worldbuilding) e RPG de mesa. React + TypeScript + 
 
 - Segredos (`canon: 'secreto'`, trechos `[segredo]`) nunca saem em wiki, leitor ou compartilhar (`share/readerCopy.ts`).
 - Campo novo no esquema: opcional, para não quebrar universos antigos; enums com `.catch(undefined)`, para um valor desconhecido (de outra versão) não derrubar o universo.
+- **Mudou de lugar ou de nome** (botão, aba, seção): entrada em `novidades/moved.ts` (`since` = id da Novidade da mudança, `until` ≈ 6–8 semanas) e `<MovedHint id>` no lugar antigo, levando ao novo. Só quem já usava antes vê; apagar as vencidas.
 - **Ao tirar algo que fica guardado** (setor, passeio, área do menu, tipo): limpar o valor antigo ao ler as preferências (`prefs.ts`) e não quebrar se ele aparecer. Já aconteceu: o setor "Mundos" guardado derrubava o app.
 - `<input type="file">`: copiar `Array.from(files)` antes de limpar `value` (limpar esvazia a lista).
 - Celular é prioridade: conferir em 360–390 px de largura. A faixa de partes do Mundo é apertada (no celular "Linha do tempo" vira "Tempo").
