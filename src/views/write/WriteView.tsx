@@ -33,6 +33,7 @@ import { dayToMonth, formatDate, monthToDay, type Months } from '../../logic/cal
 import { isDialogue } from '../../logic/doc'
 import { fold } from '../../logic/text'
 import { wordsToday } from '../../logic/stats'
+import { worldLevel } from '../../model/kind'
 import { KIND_LABEL, SCENE_STATUS_LABEL } from '../../model/labels'
 import { ENTITY_KINDS, SCENE_STATUSES, type Scene, type SceneStatus } from '../../model/schema'
 import {
@@ -374,9 +375,11 @@ export default function WriteView() {
     }
   }
 
+  // No Simples, a seleção fica sem "Fato" e "Muda ou revela" (a Trama e as versões da ficha ficam de fora).
+  const simple = worldLevel(universe) === 'simples'
   const actions = {
     link: (sel: SelectionInfo) => sel.text && setDialog({ kind: 'link', sel }),
-    capture: (sel: SelectionInfo) => sel.text && setDialog({ kind: 'fact', initial: guessFact(sel) }),
+    capture: simple ? undefined : (sel: SelectionInfo) => sel.text && setDialog({ kind: 'fact', initial: guessFact(sel) }),
     createEntity: (sel: SelectionInfo) => sel.text && setDialog({ kind: 'entity', sel }),
     keep: (sel: SelectionInfo) => {
       if (!sel.text) return
@@ -385,7 +388,7 @@ export default function WriteView() {
     },
     openEntity: (id: string) => peek(id),
     comment: (sel: SelectionInfo) => sel.text && setDialog({ kind: 'comment', sel }),
-    change: (sel: SelectionInfo) => sel.text && setDialog({ kind: 'change', sel }),
+    change: simple ? undefined : (sel: SelectionInfo) => sel.text && setDialog({ kind: 'change', sel }),
     openComment: (id: string) => {
       setFocusedComment(id)
       if (narrow) setNarrowMargin(true)

@@ -627,7 +627,8 @@ export function EntityReader({ entity: base, order, modeSwitch, onEdit }: { enti
       {dominoOpen && <DominoDialog entity={e} onClose={() => setDominoOpen(false)} />}
       <TogetherHere entityId={e.id} />
       {ruler.show && <StoryPointBar />}
-      {tools && <VersionsBar entity={base} current={view ? versionId : null} onPick={(v) => setPicked(v ? { id: base.id, v } : null)} />}
+      {/* No Simples, a faixa das versões só aparece se a ficha já tiver alguma (o "Nova versão" é do Completo). */}
+      {tools && (!simple || (base.phases?.length ?? 0) > 0) && <VersionsBar entity={base} current={view ? versionId : null} onPick={(v) => setPicked(v ? { id: base.id, v } : null)} />}
       {view && <VersionBanner entity={base} view={view} onBack={() => setPicked(null)} />}
 
       <section className="hero" aria-label={`Retrato de ${e.name || 'Sem nome'}`}>

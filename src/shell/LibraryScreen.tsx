@@ -328,8 +328,12 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
     if (!p.onboarded) setPref('onboarded', true)
     const fallback = kind === 'campanha' ? 'Nova campanha' : 'Novo universo'
     // O primeiro universo de quem nunca usou: as partes aparecem conforme o uso (a "primeira vez mais curta").
-    if (p.firstSteps === undefined && entries.length === 0) setPref('firstSteps', { active: true, revealed: [] })
-    onCreated(applyTemplate(createUniverse(name.trim() || fallback), kind === 'campanha' ? 'rpg' : template, { system: rpgSystem || 'narrativo' }))
+    const firstTime = p.firstSteps === undefined && entries.length === 0
+    if (firstTime) setPref('firstSteps', { active: true, revealed: [] })
+    const created = applyTemplate(createUniverse(name.trim() || fallback), kind === 'campanha' ? 'rpg' : template, { system: rpgSystem || 'narrativo' })
+    // E, se for de escrita, começa no Simples: o essencial à vista; "Mostrar tudo" fica nos Primeiros passos do Início.
+    // (A campanha fica no Completo: a Trama, com as pistas, é parte da mesa.)
+    onCreated(firstTime && kind === 'escrita' ? { ...created, settings: { ...created.settings, worldLevel: 'simples' } } : created)
     setName('')
   }
 

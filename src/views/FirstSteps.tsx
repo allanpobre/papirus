@@ -1,5 +1,6 @@
 import { CheckCircle2, Circle, Compass, X } from 'lucide-react'
 import { useState } from 'react'
+import { worldLevel } from '../model/kind'
 import { isSample } from '../model/sample'
 import { recall, remember } from '../state/prefs'
 import { useWorkspace } from '../state/workspace'
@@ -17,7 +18,7 @@ interface FirstStep {
  * riscadas quando estão feitas. No lugar da janela do tour na primeira abertura.
  */
 export function FirstSteps({ onScene }: { onScene: () => void }) {
-  const { universe, go, readOnly, kind, startTour } = useWorkspace()
+  const { universe, go, readOnly, kind, startTour, update, toast } = useWorkspace()
   const key = `primeiros-passos:${universe.id}`
   const [closed, setClosed] = useState(() => recall(key) === 'fechado')
   if (readOnly || closed || isSample(universe)) return null
@@ -115,6 +116,21 @@ export function FirstSteps({ onScene }: { onScene: () => void }) {
           </li>
         ))}
       </ol>
+      {kind !== 'campanha' && worldLevel(universe) === 'simples' && (
+        <p className="muted small first-steps-level">
+          No Simples: só o essencial à vista.{' '}
+          <button
+            type="button"
+            className="link-btn"
+            onClick={() => {
+              update((u) => ({ ...u, settings: { ...u.settings, worldLevel: 'completo' } }))
+              toast('Tudo à vista. Para voltar ao Simples: Ajustes › Universo.')
+            }}
+          >
+            Mostrar tudo
+          </button>
+        </p>
+      )}
       <button type="button" className="btn btn-ghost btn-sm" onClick={startTour}>
         <Compass size={15} /> Fazer o tour
       </button>

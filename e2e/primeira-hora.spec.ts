@@ -1,0 +1,113 @@
+import { expect, test, type Page } from './fixtures.ts'
+import { fichaModo } from './areas.ts'
+
+/*
+ * A primeira hora, no celular: o primeiro universo de escrita de quem chega começa no Simples. A seleção no texto
+ * fica sem "Fato" e "Muda ou revela"; a ficha, sem "Nova versão"; a História (a Trama) fica fora da barra.
+ * "Mostrar tudo", nos Primeiros passos, volta ao Completo.
+ */
+test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+
+/** Tira o "já usava" que os outros testes ganham (como na primeira vez de verdade). */
+async function genteNova(page: Page) {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('gente-nova')) return
+    sessionStorage.setItem('gente-nova', '1')
+    const prefs = JSON.parse(localStorage.getItem('papirus:prefs') ?? '{}')
+    delete prefs.firstSteps
+    localStorage.setItem('papirus:prefs', JSON.stringify(prefs))
+    localStorage.setItem('papirus:escrita-modo', 'pagina')
+    localStorage.removeItem('papirus:ficha-vista')
+  })
+}
+
+const barra = (page: Page) => page.getByRole('navigation', { name: 'Áreas' })
+
+async function selecionar(page: Page, palavra: string) {
+  await page.evaluate((w) => {
+    const ed = document.querySelector('[contenteditable=true]')!
+    const walker = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT)
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const i = n.textContent!.indexOf(w)
+      if (i < 0) continue
+      const r = document.createRange()
+      r.setStart(n, i)
+      r.setEnd(n, i + w.length)
+      getSelection()!.removeAllRanges()
+      getSelection()!.addRange(r)
+      break
+    }
+    document.dispatchEvent(new Event('selectionchange'))
+  }, palavra)
+}
+
+test('quem chega começa no Simples: o essencial à vista, e "Mostrar tudo" traz o resto', async ({ page }) => {
+  await genteNova(page)
+  await page.goto('/app/')
+  await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Coroa de Sal')
+  await page.getByRole('button', { name: 'Criar universo' }).click()
+
+  const passos = page.getByRole('region', { name: 'Primeiros passos' })
+  await expect(passos).toContainText('No Simples: só o essencial à vista.')
+  await expect(barra(page).getByRole('button', { name: 'História' })).toHaveCount(0)
+
+  // Escrever e transformar um nome em ficha: a seleção mostra só o essencial.
+  await page.getByRole('button', { name: 'Começar a escrever' }).click()
+  await page.getByRole('textbox', { name: 'Texto da cena' }).click()
+  await page.keyboard.type('Ilsa olhou o porto. Doran sorriu no cais.')
+  await selecionar(page, 'Doran')
+  const selecao = page.getByRole('toolbar', { name: 'Ações da seleção' })
+  await expect(selecao.getByRole('button', { name: 'Ficha' })).toBeVisible()
+  await expect(selecao.getByRole('button', { name: 'Segredo' })).toBeVisible()
+  await expect(selecao.getByRole('button', { name: 'Fato' })).toHaveCount(0)
+  await expect(selecao.getByRole('button', { name: 'Muda ou revela' })).toHaveCount(0)
+  await selecao.getByRole('button', { name: 'Ficha' }).click()
+  await page.getByRole('dialog', { name: 'Nova ficha' }).getByRole('button', { name: 'Criar ficha' }).click()
+  await page.getByRole('button', { name: 'Abrir', exact: true }).click()
+
+  // A ficha abre para ler, sem o "Nova versão".
+  await expect(page.getByRole('article', { name: /^Ler a ficha/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Nova versão/ })).toHaveCount(0)
+
+  // "Mostrar tudo" nos Primeiros passos: a História volta à barra, e a escolha fica.
+  await barra(page).getByRole('button', { name: 'Menu', exact: true }).click()
+  await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /^Início/ }).click()
+  await passos.getByRole('button', { name: 'Mostrar tudo' }).click()
+  await expect(page.getByText('Tudo à vista. Para voltar ao Simples: Ajustes › Universo.')).toBeVisible()
+  await expect(passos).not.toContainText('No Simples')
+  // (A barra de baixo segue o modo: volta à Escrita, que veio do Mundo.)
+  await page.getByRole('navigation', { name: 'Modos' }).getByRole('button', { name: 'Escrita' }).click()
+  await expect(barra(page).getByRole('button', { name: 'História' })).toBeVisible()
+  await page.reload()
+  await expect(barra(page).getByRole('button', { name: 'História' })).toBeVisible()
+})
+
+test('no Simples, o formulário da ficha fica sem Fatos e sem "o que sabe" (são da Trama)', async ({ page }) => {
+  await genteNova(page)
+  await page.goto('/app/')
+  await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Coroa de Sal')
+  await page.getByRole('button', { name: 'Criar universo' }).click()
+  await page.getByRole('button', { name: 'Mundo', exact: true }).first().click()
+  await page.getByRole('button', { name: 'Nova ficha' }).first().click()
+  const nova = page.getByRole('dialog', { name: 'Nova ficha' })
+  await nova.getByRole('textbox', { name: 'Nome' }).fill('Doran')
+  await nova.getByRole('button', { name: 'Criar e abrir' }).click()
+  // O nascimento da ficha (papel e retrato) e, depois, o formulário.
+  await page.getByRole('article', { name: 'Criar Doran' }).getByRole('button', { name: 'Pronto' }).click()
+  await fichaModo(page, 'Editar')
+  await expect(page.getByRole('heading', { name: 'Ligações' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Fatos' })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'O que Doran sabe' })).toHaveCount(0)
+  // "Mostrar tudo nesta ficha" traz os dois.
+  await page.getByRole('button', { name: /Mostrar tudo nesta ficha/ }).click()
+  await expect(page.getByRole('heading', { name: 'Fatos' })).toBeVisible()
+})
+
+test('quem já usava cria no Completo, como antes', async ({ page }) => {
+  // Já usava (os testes começam assim): nada muda.
+  await page.goto('/app/')
+  await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Segundo')
+  await page.getByRole('button', { name: 'Criar universo' }).click()
+  await expect(barra(page).getByRole('button', { name: 'História' })).toBeVisible()
+  await expect(page.getByText('No Simples: só o essencial à vista.')).toHaveCount(0)
+})

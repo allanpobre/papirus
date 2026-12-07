@@ -37,6 +37,8 @@ test('a escritora vai do zero ao livro e à wiki', async ({ page }) => {
   await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Maré Alta')
   await tap(page.getByRole('button', { name: 'Criar universo' }))
   await expect(nav(page, 'Escrever')).toBeVisible()
+  // Quem chega começa no Simples; esta jornada vai até a Língua de um povo, que é do Completo.
+  await tap(page.getByRole('region', { name: 'Primeiros passos' }).getByRole('button', { name: 'Mostrar tudo' }))
   mark('1 universo')
 
   // 2. Escreve 3 cenas.
