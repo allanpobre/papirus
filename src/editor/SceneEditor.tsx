@@ -23,16 +23,16 @@ export interface SelectionInfo {
 export interface SceneEditorActions {
   /** Ligar a seleção a uma ficha. */
   link: (sel: SelectionInfo) => void
-  /** Capturar um fato a partir da seleção. */
-  capture: (sel: SelectionInfo) => void
+  /** Capturar um fato a partir da seleção (sem ela, o botão some: no Simples, os fatos ficam de fora). */
+  capture?: (sel: SelectionInfo) => void
   /** Criar ficha com o texto selecionado. */
   createEntity: (sel: SelectionInfo) => void
   /** Guardar o trecho em Ideias. */
   keep: (sel: SelectionInfo) => void
   /** Comentar o trecho (nota do autor). */
   comment: (sel: SelectionInfo) => void
-  /** "Isto muda alguém?" ou "isto revela algo?" (cria a fase ou marca a revelação). */
-  change: (sel: SelectionInfo) => void
+  /** "Isto muda alguém?" ou "isto revela algo?" (cria a fase ou marca a revelação; sem ela, o botão some). */
+  change?: (sel: SelectionInfo) => void
   /** Clique num trecho comentado. */
   openComment: (commentId: string) => void
   /** Ctrl/⌘ + clique num nome. */
@@ -250,15 +250,19 @@ export function SceneEditor({ doc, onChange, onCursorParagraph, matcher, actions
               <Link2 size={15} /> Vincular
             </button>
           )}
-          <button type="button" className="bubble-btn" onClick={() => actions.capture(selection())}>
-            <Sparkles size={15} /> Fato
-          </button>
+          {actions.capture && (
+            <button type="button" className="bubble-btn" onClick={() => actions.capture?.(selection())}>
+              <Sparkles size={15} /> Fato
+            </button>
+          )}
           <button type="button" className="bubble-btn" onClick={() => actions.createEntity(selection())}>
             <UserPlus size={15} /> Ficha
           </button>
-          <button type="button" className="bubble-btn" title="Isto muda alguém ou revela algo?" onClick={() => actions.change(selection())}>
-            <Milestone size={15} /> Muda ou revela
-          </button>
+          {actions.change && (
+            <button type="button" className="bubble-btn" title="Isto muda alguém ou revela algo?" onClick={() => actions.change?.(selection())}>
+              <Milestone size={15} /> Muda ou revela
+            </button>
+          )}
           <button type="button" className="bubble-btn" title="Só você vê: o leitor, a wiki e o livro não levam" onClick={() => markSecret(editor)}>
             <Lock size={15} /> Segredo
           </button>

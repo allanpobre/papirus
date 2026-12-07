@@ -957,7 +957,8 @@ function EntityDetail({ entity: e, modeSwitch }: { entity: Entity; modeSwitch: R
 
           {show('tempo') && universe.scenes.length > 0 && <ArcCard entity={e} />}
 
-          {show('ligacoes') && (
+          {/* Fatos e "o que sabe" são da Trama, que o Simples deixa de fora ("Mostrar tudo nesta ficha" traz). */}
+          {show('ligacoes') && !simple && (
             <>
               <FactsEditor entity={e} />
               <KnowledgeSection entity={e} entries={knows} />

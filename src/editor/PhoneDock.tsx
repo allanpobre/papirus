@@ -119,9 +119,11 @@ export function PhoneDock({
         </>
       ) : (
         <>
-          <DockButton label="Fato" onClick={() => actions.capture(selection())} wide>
-            <Sparkles size={16} /> Fato
-          </DockButton>
+          {actions.capture && (
+            <DockButton label="Fato" onClick={() => actions.capture?.(selection())} wide>
+              <Sparkles size={16} /> Fato
+            </DockButton>
+          )}
           <DockButton label="Ficha" onClick={() => actions.createEntity(selection())} wide>
             <UserPlus size={16} /> Ficha
           </DockButton>
@@ -134,9 +136,11 @@ export function PhoneDock({
               <Link2 size={16} /> Vincular
             </DockButton>
           )}
-          <DockButton label="Muda ou revela" onClick={() => actions.change(selection())} wide>
-            <Milestone size={16} /> Muda ou revela
-          </DockButton>
+          {actions.change && (
+            <DockButton label="Muda ou revela" onClick={() => actions.change?.(selection())} wide>
+              <Milestone size={16} /> Muda ou revela
+            </DockButton>
+          )}
           <DockButton label="Segredo" onClick={() => markSecret(editor)} wide>
             <Lock size={16} /> Segredo
           </DockButton>

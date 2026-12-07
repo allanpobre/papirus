@@ -16512,3 +16512,8 @@ a.ref-figure-btn {
 body[data-nova] .entity-list.is-cards .entity-row > :not(.entity-card-face) {
   max-width: 100%;
 }
+
+/* Primeiros passos no Simples: a linha com o "Mostrar tudo" (views/FirstSteps.tsx). */
+.first-steps-level {
+  margin: 0.25rem 0 0.5rem;
+}

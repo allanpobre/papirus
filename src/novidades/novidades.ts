@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-24g',
+    when: '24 de dezembro',
+    title: 'Para quem chega: começar no Simples',
+    items: [
+      'O primeiro universo de escrita de quem chega começa no Simples: o essencial à vista. Nos Primeiros passos do Início, “Mostrar tudo” traz o resto (e Ajustes › Universo troca quando quiser).',
+      'No Simples, a seleção no texto fica sem “Fato” e “Muda ou revela”, e a ficha fica sem “Nova versão”, sem Fatos e sem “o que sabe”. Nada é apagado: “Mostrar tudo nesta ficha” traz de volta.',
+      'Quem já usava não vê nada mudar, e as campanhas continuam no Completo.',
+    ],
+  },
+  {
     id: '2026-12-24f',
     when: '24 de dezembro',
     title: 'Fichas no computador',
