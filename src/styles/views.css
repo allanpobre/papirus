@@ -16517,3 +16517,71 @@ body[data-nova] .entity-list.is-cards .entity-row > :not(.entity-card-face) {
 .first-steps-level {
   margin: 0.25rem 0 0.5rem;
 }
+
+/* Referências: editar na janela grande, abrir um cartão sem figura e o Mural do universo (views/ReferencesView.tsx). */
+.ref-edit-fields {
+  display: grid;
+  gap: 0.55rem;
+}
+.ref-edit-field {
+  display: grid;
+  gap: 0.2rem;
+}
+.ref-open-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.refs-wall .ref-card {
+  position: relative;
+}
+.ref-card.is-openable {
+  cursor: pointer;
+}
+.ref-card.is-openable .ref-card-body {
+  padding-right: 1.6rem;
+}
+.ref-card-open {
+  position: absolute;
+  top: 0.2rem;
+  right: 0.2rem;
+  color: var(--muted);
+}
+.refs-mural-count {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0 0 0.6rem;
+}
+.refs-mural-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.8rem;
+}
+.refs-mural-filter .chip[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.refs-mural-group + .refs-mural-group {
+  margin-top: 1rem;
+}
+.refs-mural-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin: 0 0 0.45rem;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+}
+.modal.refs-mural .refs-wall {
+  columns: 2 11rem;
+}
+@media (max-width: 760px) {
+  .area-mural.btn {
+    padding-inline: 0.4rem;
+  }
+}
