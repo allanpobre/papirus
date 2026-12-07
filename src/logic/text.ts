@@ -55,3 +55,7 @@ export function snippet(text: string, from: number, to: number, radius = 60): st
   const end = Math.min(text.length, to + radius)
   return (start > 0 ? '…' : '') + text.slice(start, end).replace(/\s+/g, ' ').trim() + (end < text.length ? '…' : '')
 }
+
+const PT_NUMBER = new Intl.NumberFormat('pt-BR')
+/** Número em português ("12.345"), com um formatador só: `toLocaleString` cria um a cada chamada (pesa em cada tecla). */
+export const num = (n: number) => PT_NUMBER.format(n)

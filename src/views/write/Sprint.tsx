@@ -3,6 +3,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { playKey, unlockAudio } from '../../editor/keySounds'
 import { useWorkspace } from '../../state/workspace'
 import { newSprint, setSprint as set, sprintGain, sprintNow, subscribeSprint as subscribe } from './sprintClock'
+import { num } from '../../logic/text'
 
 const OPTIONS = [10, 15, 25] as const
 const mmss = (ms: number) => {
@@ -27,14 +28,14 @@ export function SprintButton() {
   useEffect(() => {
     if (!mine || now < mine.endsAt) return
     set(null)
-    toast(`Sprint de ${mine.minutes} min: ${gained === 1 ? '1 palavra' : `${gained.toLocaleString('pt-BR')} palavras`}.${gained >= mine.minutes * 20 ? ' Belo ritmo!' : ''}`)
+    toast(`Sprint de ${mine.minutes} min: ${gained === 1 ? '1 palavra' : `${num(gained)} palavras`}.${gained >= mine.minutes * 20 ? ' Belo ritmo!' : ''}`)
     if (prefs.keySound !== 'nenhum') playKey(prefs.keySound, 'enter')
   }, [mine, now, gained, toast, prefs.keySound])
 
   if (mine) {
     return (
       <span className="sprint is-running" role="timer" aria-label={`Sprint: faltam ${mmss(mine.endsAt - now)}, ${gained} palavras`}>
-        <Timer size={14} aria-hidden="true" /> {mmss(mine.endsAt - now)} · +{gained.toLocaleString('pt-BR')}
+        <Timer size={14} aria-hidden="true" /> {mmss(mine.endsAt - now)} · +{num(gained)}
         <button type="button" className="btn-icon btn-xs" aria-label="Parar o sprint" title="Parar o sprint" onClick={() => set(null)}>
           <X size={12} />
         </button>

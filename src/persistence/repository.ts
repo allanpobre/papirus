@@ -479,7 +479,20 @@ export function countWords(universe: Universe): number {
   return n
 }
 
+/** Os textos longos contados por último: a mesma cena é contada por várias partes da tela a cada redesenho. */
+const counted = new Map<string, number>()
+
 export function wordCount(text: string): number {
+  if (text.length < 2000) return countNow(text)
+  const hit = counted.get(text)
+  if (hit !== undefined) return hit
+  const n = countNow(text)
+  counted.set(text, n)
+  if (counted.size > 24) counted.delete(counted.keys().next().value as string)
+  return n
+}
+
+function countNow(text: string): number {
   const m = text.match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu)
   return m ? m.length : 0
 }

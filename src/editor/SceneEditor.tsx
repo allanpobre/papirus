@@ -195,7 +195,9 @@ export function SceneEditor({ doc, onChange, onCursorParagraph, matcher, actions
     <div className="scene-editor">
       {imageField}
       {showToolbar && !touch && (
-        <div className="format-bar" role="toolbar" aria-label="Formatação">
+        // Tocar num botão não tira o foco do texto: o editor só o pega de volta no quadro seguinte, e as letras
+        // digitadas nesse meio-tempo iam para o botão (sumiam). Como no balão da seleção.
+        <div className="format-bar" role="toolbar" aria-label="Formatação" onMouseDown={(e) => e.preventDefault()}>
           <button type="button" className="btn-icon" aria-pressed={active.bold} title="Negrito (Ctrl+B)" aria-label="Negrito" onClick={() => editor.chain().focus().toggleBold().run()}>
             <Bold size={16} />
           </button>
