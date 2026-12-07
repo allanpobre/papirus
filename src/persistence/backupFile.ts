@@ -1,6 +1,7 @@
 import { embeddedImages } from '../images/backup'
 import { migrate } from '../model/migrations'
-import type { SavedFile, Universe } from '../model/schema'
+import type { Universe } from '../model/schema'
+import type { StoredFile } from '../model/stored'
 import { recall, remember } from '../state/prefs'
 import type { SnapshotInfo, UniverseRepository } from './repository'
 
@@ -12,11 +13,11 @@ import type { SnapshotInfo, UniverseRepository } from './repository'
 
 interface BackupVersion {
   info: SnapshotInfo
-  file: SavedFile
+  file: StoredFile
 }
 
 /** O backup completo, pronto para virar JSON. */
-export async function backupOf(repo: UniverseRepository, universe: Universe): Promise<SavedFile & Record<string, unknown>> {
+export async function backupOf(repo: UniverseRepository, universe: Universe): Promise<StoredFile & Record<string, unknown>> {
   const file = repo.toFile(universe)
   const versions: BackupVersion[] = []
   for (const info of (await repo.listSnapshots().catch(() => [])).filter((s) => !s.auto)) {
@@ -28,10 +29,13 @@ export async function backupOf(repo: UniverseRepository, universe: Universe): Pr
   }
   const images = await embeddedImages([universe, ...versions.map((v) => v.file.universe)]).catch(() => ({}))
   const book = recall(`livro:${universe.id}`)
+  // As versões que as cenas guardaram sozinhas moram fora do universo: vão no backup ao lado dele.
+  const autoVersions = await repo.readAutoVersions().catch(() => ({}))
   return {
     ...file,
     ...(Object.keys(images).length ? { images } : {}),
     ...(versions.length ? { versions } : {}),
+    ...(Object.keys(autoVersions).length ? { autoVersions } : {}),
     ...(book ? { device: { book } } : {}),
   }
 }
@@ -41,8 +45,9 @@ export async function backupOf(repo: UniverseRepository, universe: Universe): Pr
  * e o livro escolhido volta para este aparelho. Devolve quantas versões entraram.
  */
 export async function restoreBackupExtras(repo: UniverseRepository, raw: unknown, universeId: string): Promise<number> {
-  const data = (raw ?? {}) as { versions?: unknown; device?: { book?: unknown } }
+  const data = (raw ?? {}) as { versions?: unknown; autoVersions?: unknown; device?: { book?: unknown } }
   let n = 0
+  if (data.autoVersions) await repo.importAutoVersions(data.autoVersions).catch(() => false)
   if (Array.isArray(data.versions))
     for (const v of data.versions as BackupVersion[]) {
       try {

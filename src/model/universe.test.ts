@@ -147,18 +147,18 @@ describe('ordem do manuscrito', () => {
 })
 
 describe('versão automática do dia', () => {
-  it('guarda uma vez por dia, antes da primeira mudança, e só as 14 últimas', async () => {
-    const { autoVersion, AUTO_VERSION_PREFIX } = await import('./universe')
-    let u = createUniverse('T')
-    let s
-    ;[u, s] = addScene(u, null, 'Um')
-    u = updateScene(u, s.id, { text: 'texto de ontem' })
-    u = autoVersion(u, s.id, new Date('2026-10-01T10:00:00'))
-    u = autoVersion(u, s.id, new Date('2026-10-01T18:00:00'))
-    expect(u.scenes[0].versions).toHaveLength(1)
-    expect(u.scenes[0].versions[0].text).toBe('texto de ontem')
-    for (let d = 2; d <= 20; d++) u = autoVersion(u, s.id, new Date(`2026-10-${String(d).padStart(2, '0')}T10:00:00`))
-    expect(u.scenes[0].versions.filter((v) => v.name.startsWith(AUTO_VERSION_PREFIX))).toHaveLength(14)
+  it('guarda uma vez por dia, antes da primeira mudança, e só as 14 últimas (numa lista fora do universo)', async () => {
+    const { withAutoVersion, AUTO_VERSION_PREFIX } = await import('./universe')
+    const doc = { type: 'doc' as const, content: [{ type: 'paragraph', content: [{ type: 'text', text: 'texto de ontem' }] }] }
+    const scene = { doc, text: 'texto de ontem' }
+    let list = withAutoVersion([], scene, new Date('2026-10-01T10:00:00')) ?? []
+    expect(withAutoVersion(list, scene, new Date('2026-10-01T18:00:00'))).toBeNull()
+    expect(list).toHaveLength(1)
+    expect(list[0].doc).toEqual(doc)
+    expect(list[0].name.startsWith(AUTO_VERSION_PREFIX)).toBe(true)
+    for (let d = 2; d <= 20; d++) list = withAutoVersion(list, scene, new Date(`2026-10-${String(d).padStart(2, '0')}T10:00:00`)) ?? list
+    expect(list).toHaveLength(14)
+    expect(withAutoVersion([], { doc, text: '  ' })).toBeNull()
   })
 })
 

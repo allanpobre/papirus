@@ -39,7 +39,6 @@ import { ENTITY_KINDS, SCENE_STATUSES, type Scene, type SceneStatus } from '../.
 import {
   addScene,
   addSceneAfter,
-  autoVersion,
   byId,
   draftEntity,
   draftInbox,
@@ -73,6 +72,7 @@ import { ManuscriptTree } from './ManuscriptTree'
 import { ReadingMode } from './ReadingMode'
 import { ReviewDialog } from './ReviewDialog'
 import { VersionsDialog } from './VersionsDialog'
+import { useSceneVersions } from './sceneVersions'
 import { PageHelp } from '../../ui/PageTour'
 import { SceneReview } from './SceneReview'
 import { NextNote } from '../NextNote'
@@ -95,6 +95,9 @@ type Dialog =
   | { kind: 'comment'; sel: SelectionInfo }
   | { kind: 'change'; sel: SelectionInfo }
   | null
+
+/** As cenas que já guardaram como estavam hoje, nesta sessão (evita ler o aparelho a cada letra). */
+const keptToday = new Set<string>()
 
 export default function WriteView() {
   const ws = useWorkspace()
@@ -347,18 +350,30 @@ export default function WriteView() {
   }
 
   const openSceneId = scene?.id
+  const { repo } = ws
   const onChange = useCallback(
     (doc: Scene['doc'], text: string) => {
-      // Antes da primeira mudança do dia, a cena guarda como estava (Versões → "Guardada sozinha").
       if (!openSceneId) return
       if (!known.current || known.current.id === openSceneId) inFlight.current.push(doc)
       if (known.current?.id === openSceneId) known.current = { ...known.current, doc }
+      // Antes da primeira mudança do dia, a cena guarda como estava (Versões → "Guardada sozinha"), neste aparelho.
+      const day = `${repo.universeId}|${openSceneId}|${new Date().toLocaleDateString('pt-BR')}`
       // A tela (contagem, "Salvo", margem) se redesenha sem segurar a tecla: o texto já está no editor, e a gravação
       // pega a mudança na hora (o universo mais novo fica guardado antes do redesenho, inclusive para a cópia de
       // emergência ao fechar). Num celular fraco, redesenhar tudo a cada letra atrasava a própria letra.
-      startTransition(() => update((u) => updateScene(autoVersion(u, openSceneId), openSceneId, { doc, text })))
+      startTransition(() =>
+        update((u) => {
+          // Cena ainda vazia não tem o que guardar: tenta de novo na próxima letra.
+          const before = keptToday.has(day) ? undefined : byId(u, 'scenes', openSceneId)
+          if (before?.text.trim()) {
+            keptToday.add(day)
+            void repo.keepAutoVersion(openSceneId, before).catch(() => keptToday.delete(day))
+          }
+          return updateScene(u, openSceneId, { doc, text })
+        }),
+      )
     },
-    [openSceneId, update],
+    [openSceneId, update, repo],
   )
 
   const guessFact = (sel: SelectionInfo): Partial<FactDraft> => {
@@ -879,18 +894,7 @@ export default function WriteView() {
           </span>
           {!ws.readOnly && <SprintButton />}
           {/* As versões da cena (uma por dia, guardadas sozinhas) à mão, como o histórico do Docs (auditoria 26, Lia). */}
-          {scene.versions.length > 0 && (
-            <button
-              type="button"
-              className="link-btn write-versions"
-              aria-label={`Versões desta cena (${scene.versions.length})`}
-              title="Versões desta cena: uma por dia, guardadas sozinhas"
-              onClick={() => setDialog({ kind: 'versions' })}
-            >
-              <History size={14} aria-hidden="true" /> {scene.versions.length}
-              <span className="foot-long">{scene.versions.length === 1 ? ' versão' : ' versões'}</span>
-            </button>
-          )}
+          <VersionsButton scene={scene} onOpen={() => setDialog({ kind: 'versions' })} />
           {/* Os nomes que o Papirus percebeu no texto, à vista enquanto se escreve: um toque abre a lista. */}
           {!ws.readOnly && candidates > 0 && (
             <button type="button" className="link-btn write-waiting write-names" onClick={() => setDialog({ kind: 'review' })}>
@@ -997,6 +1001,18 @@ export default function WriteView() {
         />
       )}
     </div>
+  )
+}
+
+/** As versões da cena (as dela e as guardadas sozinhas neste aparelho) à mão, como o histórico do Docs. */
+function VersionsButton({ scene, onOpen }: { scene: Scene; onOpen: () => void }) {
+  const n = useSceneVersions(scene).versions.length
+  if (!n) return null
+  return (
+    <button type="button" className="link-btn write-versions" aria-label={`Versões desta cena (${n})`} title="Versões desta cena: uma por dia, guardadas sozinhas" onClick={onOpen}>
+      <History size={14} aria-hidden="true" /> {n}
+      <span className="foot-long">{n === 1 ? ' versão' : ' versões'}</span>
+    </button>
   )
 }
 

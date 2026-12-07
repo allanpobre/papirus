@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { migrate } from '../model/migrations'
-import { CURRENT_SCHEMA_VERSION, type Universe } from '../model/schema'
+import type { Universe } from '../model/schema'
+import { storedFile } from '../model/stored'
 import { countWords } from '../persistence/repository'
 import { anonClient, BUILD_SERVER, DEFAULT_PUBLIC_URL, newShareKey, type ServerConfig } from './server'
 import { readerCopy } from './readerCopy'
@@ -177,7 +178,7 @@ export async function saveShared(sb: SupabaseClient, ownerId: string, universe: 
       .update({
         name: universe.name,
         words: countWords(universe),
-        data: { schemaVersion: CURRENT_SCHEMA_VERSION, revision: 0, universe },
+        data: storedFile(universe),
         updated_at: universe.updatedAt,
       })
       .eq('user_id', ownerId)
@@ -194,7 +195,7 @@ export async function refreshReaderCopy(sb: SupabaseClient, share: Pick<Share, '
     await sb.rpc('papirus_share_data', {
       o: share.owner_id,
       u: share.universe_id,
-      d: { schemaVersion: CURRENT_SCHEMA_VERSION, revision: 0, universe: readerCopy(universe, share.show_secrets) },
+      d: storedFile(readerCopy(universe, share.show_secrets)),
       n: universe.name,
     }),
   )

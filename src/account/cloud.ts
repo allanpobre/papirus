@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { migrate } from '../model/migrations'
-import { CURRENT_SCHEMA_VERSION, type Universe } from '../model/schema'
+import type { Universe } from '../model/schema'
+import { storedFile } from '../model/stored'
 import { countWords, type Library } from '../persistence/repository'
 import { keepCloudCopy, sameUniverse } from '../persistence/cloudCopy'
 import { addVersion, trimVersions } from '../persistence/versions'
@@ -154,7 +155,7 @@ export async function upload(sb: SupabaseClient, userId: string, universe: Unive
         id: universe.id,
         name: universe.name,
         words: countWords(universe),
-        data: { schemaVersion: CURRENT_SCHEMA_VERSION, revision: 0, universe },
+        data: storedFile(universe),
         updated_at: universe.updatedAt,
         deleted: false,
       },
@@ -172,7 +173,7 @@ export async function uploadIfUnchanged(sb: SupabaseClient, userId: string, univ
       .update({
         name: universe.name,
         words: countWords(universe),
-        data: { schemaVersion: CURRENT_SCHEMA_VERSION, revision: 0, universe },
+        data: storedFile(universe),
         updated_at: universe.updatedAt,
         deleted: false,
       })

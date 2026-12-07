@@ -44,11 +44,19 @@ async function entrar(page: Page) {
   await conta.getByRole('button', { name: 'Fechar' }).click()
 }
 
+/** O texto de um documento de cena (a nuvem guarda só o documento; o texto puro sai dele ao abrir). */
+function textoDoDoc(n: unknown): string {
+  const node = n as { text?: unknown; content?: unknown[] } | null
+  if (!node || typeof node !== 'object') return ''
+  if (typeof node.text === 'string') return node.text
+  return (node.content ?? []).map(textoDoDoc).join('')
+}
+
 /** O texto que a nuvem tem de um universo (todas as cenas juntas). */
 function naNuvem(fake: Fake, nome: string): string {
   const row = fake.tables.papirus_universes.find((r) => r.name === nome)
-  const u = (row?.data as { universe?: { scenes?: { text: string }[] } } | undefined)?.universe
-  return (u?.scenes ?? []).map((s) => s.text).join('\n')
+  const u = (row?.data as { universe?: { scenes?: { doc: unknown }[] } } | undefined)?.universe
+  return (u?.scenes ?? []).map((s) => textoDoDoc(s.doc)).join('\n')
 }
 
 test('fechar a aba logo depois de digitar (e recarregar na hora) não perde a última frase', async ({ context }) => {

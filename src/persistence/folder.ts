@@ -1,6 +1,7 @@
 import { IMAGE_EXTS, imageFileName, imagesChanged, saveFolderImage, storedBlob } from '../images/backup'
 import { imageIdsIn } from '../images/ref'
-import type { SavedFile, Universe } from '../model/schema'
+import type { Universe } from '../model/schema'
+import type { StoredFile } from '../model/stored'
 import { BACKUP_FILE, MANIFEST, universeToFiles } from './folderFiles'
 import type { KeyValueStore } from './storage'
 
@@ -94,7 +95,7 @@ async function readText(root: DirHandle, path: string): Promise<string | null> {
  * Escreve o universo na pasta. Arquivos que o próprio Papirus escreveu antes e
  * não existem mais (cena renomeada, ficha apagada) são removidos; nada mais é tocado.
  */
-export async function writeUniverseToFolder(root: DirHandle, universe: Universe, file: SavedFile): Promise<number> {
+export async function writeUniverseToFolder(root: DirHandle, universe: Universe, file: StoredFile): Promise<number> {
   const files = universeToFiles(universe, file)
   const previous: string[] = JSON.parse((await readText(root, MANIFEST)) ?? '[]')
   for (const f of files) await writeText(root, f.path, f.content)

@@ -1,7 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { bookTitle, storiesOf } from '../export/bookDesign'
 import { migrate } from '../model/migrations'
-import { CURRENT_SCHEMA_VERSION, type BookRecord, type Universe } from '../model/schema'
+import type { BookRecord, Universe } from '../model/schema'
+import { storedFile, type StoredFile } from '../model/stored'
 import { readerCopy } from '../share/readerCopy'
 import { uploadImage } from '../images/cloud'
 import { idToRef, isImageRef, refToId } from '../images/ref'
@@ -19,12 +20,12 @@ export function shelfTextOf(
   book: BookRecord,
   /** A capa e a contracapa já na pasta de imagens ("img:…"): quem lê baixa na hora de folhear. */
   covers: { cover: string | null; backCover: string | null } = { cover: null, backCover: null },
-): { schemaVersion: number; revision: number; universe: Universe } | null {
+): StoredFile | null {
   const r = readerCopy(universe, false)
   const stories = storiesOf(r, book)
   const keep = new Set(stories.map((s) => s.id))
   const scenes = book.storyIds.length ? r.scenes.filter((s) => s.storyId !== null && keep.has(s.storyId)) : r.scenes
-  let copy: Universe = {
+  const copy: Universe = {
     ...r,
     name: bookTitle(universe, book),
     stories,
@@ -41,9 +42,11 @@ export function shelfTextOf(
     books: [{ ...book, cover: isImageRef(covers.cover) ? covers.cover : null, backCover: isImageRef(covers.backCover) ? covers.backCover : null }],
     dailyStart: {},
   }
-  if (JSON.stringify(copy).length > MAX_BYTES) copy = { ...copy, maps: [] }
-  if (JSON.stringify(copy).length > MAX_BYTES) return null
-  return { schemaVersion: CURRENT_SCHEMA_VERSION, revision: 0, universe: copy }
+  // Gravado sem o texto puro das cenas (sai do documento ao abrir), como tudo o que sobe.
+  let file = storedFile(copy)
+  if (JSON.stringify(file).length > MAX_BYTES) file = storedFile({ ...copy, maps: [] })
+  if (JSON.stringify(file).length > MAX_BYTES) return null
+  return file
 }
 
 /** Livros desta pessoa que dá para ler na estante (servidor sem a tabela: nenhum). */

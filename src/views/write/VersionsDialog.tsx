@@ -2,18 +2,24 @@ import { History, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { compareSceneVersions, splitDiff, type CompareTarget, type DiffPart } from '../../logic/diff'
 import type { Scene } from '../../model/schema'
-import { patch, restoreSceneVersion, saveSceneVersion } from '../../model/universe'
+import { isAutoVersion, patch, restoreSceneVersion, saveSceneVersion } from '../../model/universe'
 import { useWorkspace } from '../../state/workspace'
 import { ConfirmButton } from '../../ui/ConfirmButton'
 import { Modal } from '../../ui/Modal'
+import { useSceneVersions } from './sceneVersions'
 
 const dateFmt = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 
 /** Versões guardadas de uma cena: guardar, comparar com o texto atual e voltar. */
-export function VersionsDialog({ scene, onClose, onRestored }: { scene: Scene; onClose: () => void; onRestored: () => void }) {
-  const { update, toast } = useWorkspace()
+export function VersionsDialog({ scene: own, onClose, onRestored }: { scene: Scene; onClose: () => void; onRestored: () => void }) {
+  const { update, toast, repo } = useWorkspace()
+  // As versões dela e as guardadas sozinhas neste aparelho, juntas, numa lista só.
+  const { versions, isLocal } = useSceneVersions(own)
+  const scene = useMemo(() => ({ ...own, versions }), [own, versions])
   const [name, setName] = useState('')
-  const [selected, setSelected] = useState<string | null>(scene.versions[0]?.id ?? null)
+  const [picked, setSelected] = useState<string | null>(null)
+  // Sem escolha, a mais nova (as guardadas sozinhas chegam um instante depois de abrir).
+  const selected = picked ?? versions[0]?.id ?? null
   const version = scene.versions.find((v) => v.id === selected)
   // Compara a versão escolhida com o texto atual (padrão) ou com outra versão; juntos ou lado a lado (no celular, um embaixo do outro).
   const [against, setAgainst] = useState<CompareTarget>('atual')
@@ -53,7 +59,11 @@ export function VersionsDialog({ scene, onClose, onRestored }: { scene: Scene; o
               <li key={v.id}>
                 <button type="button" className="version-row" aria-current={v.id === selected ? 'true' : undefined} onClick={() => setSelected(v.id)}>
                   <span className="version-name">{v.name}</span>
-                  <span className="muted tiny">{dateFmt.format(new Date(v.at))}</span>
+                  <span className="muted tiny">
+                    {dateFmt.format(new Date(v.at))}
+                    {/* As guardadas sozinhas ficam só neste aparelho (e no backup): cada envio para a nuvem pesa bem menos. */}
+                    {isLocal(v.id) && ' · neste aparelho'}
+                  </span>
                 </button>
               </li>
             ))}
@@ -71,7 +81,7 @@ export function VersionsDialog({ scene, onClose, onRestored }: { scene: Scene; o
                     question="Voltar para esta versão? O texto atual vira uma versão."
                     confirmLabel="Voltar"
                     onConfirm={() => {
-                      update((u) => restoreSceneVersion(u, scene.id, version.id))
+                      update((u) => restoreSceneVersion(u, scene.id, version.id, version))
                       onRestored()
                       toast(`A cena voltou para “${version.name}”`)
                       onClose()
@@ -85,7 +95,8 @@ export function VersionsDialog({ scene, onClose, onRestored }: { scene: Scene; o
                     question="Apagar?"
                     confirmLabel="Apagar"
                     onConfirm={() => {
-                      update((u) => patch(u, 'scenes', scene.id, { versions: scene.versions.filter((x) => x.id !== version.id) }))
+                      if (isAutoVersion(version)) void repo.dropAutoVersion(scene.id, version.id)
+                      if (!isLocal(version.id)) update((u) => patch(u, 'scenes', scene.id, { versions: own.versions.filter((x) => x.id !== version.id) }))
                       setSelected(null)
                     }}
                   >

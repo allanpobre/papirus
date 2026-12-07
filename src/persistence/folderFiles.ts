@@ -2,7 +2,8 @@ import { sceneToMarkdown } from '../export/markdown'
 import { fileNameFor } from '../export/download'
 import { codexMarkdown } from '../logic/codex'
 import { CANON_LABEL, EDITORIAL_LABEL, formatYear, kindLabel, kindPlural } from '../model/labels'
-import type { SavedFile, Universe } from '../model/schema'
+import type { Universe } from '../model/schema'
+import type { StoredFile } from '../model/stored'
 import { entityName, scenesOf } from '../model/universe'
 
 export interface FolderFile {
@@ -23,7 +24,7 @@ const num = (n: number) => String(n).padStart(2, '0')
  * cada cena em Markdown e cada ficha num arquivo próprio. Funciona com Dropbox,
  * Google Drive, Git ou qualquer pasta comum.
  */
-export function universeToFiles(universe: Universe, file: SavedFile): FolderFile[] {
+export function universeToFiles(universe: Universe, file: StoredFile): FolderFile[] {
   const files: FolderFile[] = []
   const suffix = universe.settings.calendarSuffix
 

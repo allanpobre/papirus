@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { IDBFactory } from 'fake-indexeddb'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { addScene, createUniverse, updateScene } from '../model/universe'
+import { docFromParagraphs } from '../model/doc'
+import { addScene, AUTO_VERSION_PREFIX, createUniverse, saveSceneVersion, updateScene } from '../model/universe'
 import { countWords, Library, UniverseRepository, wordCount } from './repository'
 import { localStorageStore, memoryStore, openIndexedDbStore, type KeyValueStore } from './storage'
 
@@ -23,10 +24,52 @@ describe.each(stores)('UniverseRepository com %s', (_name, open) => {
   it('salva e carrega o universo com os mesmos IDs e conteúdo', async () => {
     const store = await open()
     const [u, scene] = addScene(createUniverse('Mundo'), null, 'Abertura')
-    const universe = updateScene(u, scene.id, { text: 'Era noite.' })
+    const universe = updateScene(u, scene.id, { doc: docFromParagraphs(['Era noite.']), text: 'Era noite.' })
 
     await new UniverseRepository(store, universe.id).save(universe)
     expect(await new UniverseRepository(store, universe.id).load()).toEqual(universe)
+  })
+
+  it('grava sem o texto puro (que volta do documento ao abrir) e sem as versões guardadas sozinhas, que ficam à parte', async () => {
+    const store = await open()
+    let [u, scene] = addScene(createUniverse('Mundo'), null, 'Abertura')
+    u = updateScene(u, scene.id, { doc: docFromParagraphs(['Era noite.']), text: 'Era noite.' })
+    u = saveSceneVersion(u, scene.id, 'Minha versão')
+    // Como vinha antes (de um arquivo velho, da nuvem ou de um backup): a versão do dia dentro da cena.
+    const auto = { id: 'a1', name: `${AUTO_VERSION_PREFIX} em 01/10/2026`, at: '2026-10-01T10:00:00.000Z', doc: docFromParagraphs(['Era.']), text: 'Era.' }
+    const old = { ...u, scenes: u.scenes.map((s) => ({ ...s, versions: [...s.versions, auto] })) }
+    const repo = new UniverseRepository(store, u.id)
+    await repo.save(old)
+    const raw = (await store.get(`universe:${u.id}:current`)) as { schemaVersion: number; universe: { scenes: Record<string, unknown>[] } }
+    expect(raw.schemaVersion).toBe(3)
+    expect('text' in raw.universe.scenes[0]).toBe(false)
+    expect((raw.universe.scenes[0].versions as { name: string }[]).map((v) => v.name)).toEqual(['Minha versão'])
+    // A guardada sozinha foi para o aparelho, com o texto de volta ao ler.
+    expect(await repo.autoVersionsOf(scene.id)).toEqual([auto])
+    const loaded = await new UniverseRepository(store, u.id).load()
+    expect(loaded).toEqual(u)
+    // A do dia: uma só, e só se a cena tem texto.
+    expect(await repo.keepAutoVersion(scene.id, loaded!.scenes[0], new Date('2026-10-02T09:00:00'))).toBe(true)
+    expect(await repo.keepAutoVersion(scene.id, loaded!.scenes[0], new Date('2026-10-02T18:00:00'))).toBe(false)
+    expect((await repo.autoVersionsOf(scene.id)).map((v) => v.text)).toEqual(['Era noite.', 'Era.'])
+    expect(await repo.dropAutoVersion(scene.id, 'a1')).toBe(true)
+    expect(await repo.autoVersionsOf(scene.id)).toHaveLength(1)
+  })
+
+  it('um universo de antes, com as versões do dia dentro, abre sem elas e elas passam para o aparelho', async () => {
+    const store = await open()
+    let [u, scene] = addScene(createUniverse('Mundo'), null, 'Abertura')
+    u = updateScene(u, scene.id, { doc: docFromParagraphs(['Era noite.']), text: 'Era noite.' })
+    const auto = { id: 'a1', name: `${AUTO_VERSION_PREFIX} em 01/10/2026`, at: '2026-10-01T10:00:00.000Z', doc: docFromParagraphs(['Era.']), text: 'Era.' }
+    const gone = { id: 'g1', name: `${AUTO_VERSION_PREFIX} em 01/10/2026`, at: '2026-10-01T10:00:00.000Z', doc: docFromParagraphs(['x']) }
+    await store.set(`universe:${u.id}:current`, { schemaVersion: 2, revision: 3, universe: { ...u, scenes: u.scenes.map((s) => ({ ...s, versions: [auto] })) } })
+    await store.set(`universe:${u.id}:autos`, { 'cena-apagada': [gone] })
+    const repo = new UniverseRepository(store, u.id)
+    expect(await repo.load()).toEqual(u)
+    expect(await repo.autoVersionsOf(scene.id)).toEqual([auto])
+    expect(await repo.readAutoVersions()).not.toHaveProperty('cena-apagada')
+    await repo.destroy()
+    expect(await store.get(`universe:${u.id}:autos`)).toBeUndefined()
   })
 
   it('incrementa a revisão e guarda a versão anterior', async () => {

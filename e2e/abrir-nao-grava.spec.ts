@@ -16,8 +16,13 @@ const guardado = (page: Page) =>
             const c = cursor.result
             if (!c) return resolve(saida)
             if (String(c.key).endsWith(':current')) {
-              const u = (c.value as { universe: { updatedAt: string; scenes: { id: string; updatedAt: string; versions: unknown[]; text: string }[] } }).universe
-              saida[String(c.key)] = { updatedAt: u.updatedAt, cenas: u.scenes.map((s) => ({ id: s.id, updatedAt: s.updatedAt, versoes: s.versions.length, texto: s.text })) }
+              const u = (c.value as { universe: { updatedAt: string; scenes: { id: string; updatedAt: string; versions: unknown[]; doc: unknown }[] } }).universe
+              saida[String(c.key)] = { updatedAt: u.updatedAt, cenas: u.scenes.map((s) => ({ id: s.id, updatedAt: s.updatedAt, versoes: s.versions.length, texto: JSON.stringify(s.doc) })) }
+            }
+            // As versões "Guardada sozinha" moram à parte, no aparelho: também não podem aparecer só por abrir.
+            if (String(c.key).endsWith(':autos')) {
+              const todas = Object.values(c.value as Record<string, unknown[]>).flat()
+              saida[String(c.key)] = { updatedAt: '', cenas: todas.map((v) => ({ id: String((v as { id: string }).id), updatedAt: '', versoes: 1, texto: '' })) }
             }
             c.continue()
           }

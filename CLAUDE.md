@@ -71,6 +71,7 @@ App (PWA) de escrita, mundo (worldbuilding) e RPG de mesa. React + TypeScript + 
 
 ## Cuidados
 
+- **O que se grava é `storedFile`** (`model/stored.ts`, formato 3): sem o texto puro da cena (`scene.text` só existe na memória; `migrate` tira do documento ao abrir) e sem as versões "Guardada sozinha", que moram no aparelho (`repo.keepAutoVersion`/`autoVersionsOf`) e vão no backup. Gravar ou enviar um universo: sempre por `storedFile`/`repo.toFile`, nunca o objeto da memória.
 - Segredos (`canon: 'secreto'`, trechos `[segredo]`) nunca saem em wiki, leitor ou compartilhar (`share/readerCopy.ts`).
 - Campo novo no esquema: opcional, para não quebrar universos antigos; enums com `.catch(undefined)`, para um valor desconhecido (de outra versão) não derrubar o universo.
 - **Mudou de lugar ou de nome** (botão, aba, seção): entrada em `novidades/moved.ts` (`since` = id da Novidade da mudança, `until` ≈ 6–8 semanas) e `<MovedHint id>` no lugar antigo, levando ao novo. Só quem já usava antes vê; apagar as vencidas.

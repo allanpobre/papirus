@@ -1,4 +1,5 @@
 import { cachedBy, identityCache } from './memo'
+import { AUTO_VERSION_PREFIX, AUTO_VERSIONS_KEPT, type SceneVersion, type StoredVersion } from './stored'
 import type {
   AtlasMap,
   CollectionKey,
@@ -455,29 +456,24 @@ export function saveSceneVersion(universe: Universe, sceneId: string, name: stri
   return patch(universe, 'scenes', sceneId, { versions: [version, ...scene.versions] })
 }
 
-export const AUTO_VERSION_PREFIX = 'Guardada sozinha'
-const AUTO_VERSIONS_KEPT = 14
+export { AUTO_VERSION_PREFIX, isAutoVersion } from './stored'
 
 /**
  * Na primeira mudança do dia numa cena, guarda como ela estava (uma versão por dia, as 14 últimas).
- * Assim dá para ver como a cena era ontem sem ter lembrado de guardar.
+ * Assim dá para ver como a cena era ontem sem ter lembrado de guardar. Recebe e devolve a lista dessas versões
+ * (que mora no aparelho, fora do universo); `null` quando não há o que guardar.
  */
-export function autoVersion(universe: Universe, sceneId: string, today = new Date()): Universe {
-  const scene = byId(universe, 'scenes', sceneId)
-  if (!scene || !scene.text.trim()) return universe
-  const day = today.toLocaleDateString('pt-BR')
-  const name = `${AUTO_VERSION_PREFIX} em ${day}`
-  if (scene.versions.some((v) => v.name === name)) return universe
-  const autos = scene.versions.filter((v) => v.name.startsWith(AUTO_VERSION_PREFIX))
-  const drop = new Set(autos.slice(AUTO_VERSIONS_KEPT - 1).map((v) => v.id))
-  const version = { id: newId(), name, at: today.toISOString(), doc: scene.doc, text: scene.text }
-  return patch(universe, 'scenes', sceneId, { versions: [version, ...scene.versions.filter((v) => !drop.has(v.id))] })
+export function withAutoVersion(list: StoredVersion[], scene: Pick<Scene, 'doc' | 'text'>, today = new Date()): StoredVersion[] | null {
+  if (!scene.text.trim()) return null
+  const name = `${AUTO_VERSION_PREFIX} em ${today.toLocaleDateString('pt-BR')}`
+  if (list.some((v) => v.name === name)) return null
+  return [{ id: newId(), name, at: today.toISOString(), doc: scene.doc }, ...list].slice(0, AUTO_VERSIONS_KEPT)
 }
 
-/** Troca o texto da cena por uma versão, guardando antes o texto atual. */
-export function restoreSceneVersion(universe: Universe, sceneId: string, versionId: string): Universe {
+/** Troca o texto da cena por uma versão (dela ou uma guardada sozinha, passada inteira), guardando antes o texto atual. */
+export function restoreSceneVersion(universe: Universe, sceneId: string, versionId: string, given?: SceneVersion): Universe {
   const scene = byId(universe, 'scenes', sceneId)
-  const version = scene?.versions.find((v) => v.id === versionId)
+  const version = given ?? scene?.versions.find((v) => v.id === versionId)
   if (!scene || !version) return universe
   const saved = saveSceneVersion(universe, sceneId, `Antes de voltar para “${version.name}”`)
   return patch(saved, 'scenes', sceneId, { doc: version.doc, text: version.text })
