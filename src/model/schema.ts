@@ -468,6 +468,11 @@ export const gameSystemSchema = z.object({
   conditions: z.array(z.string()),
   /** Campos de texto da ficha: classe, origem, trilha… */
   fields: z.array(z.string()),
+  /**
+   * Graus de treino das perícias ("Treinado" +5, "Veterano" +10…): na ficha, escolher um grau põe o número dele na
+   * perícia. "Sem treino" (0) vem sempre. Opcional: sistemas antigos e sem graus continuam só com o número.
+   */
+  skillGrades: z.array(z.object({ name: z.string(), bonus: z.number() })).optional(),
   /** Partes da mesa que este sistema usa. */
   features: z.object({
     initiative: z.boolean(),

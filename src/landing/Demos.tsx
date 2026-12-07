@@ -940,7 +940,7 @@ export function StepScreen({ n }: { n: 1 | 2 | 3 }) {
 }
 
 const NEWS = [
-  { who: 'Ana', text: 'pôs “A Queda de Valkaria” na estante.', when: 'agora' },
+  { who: 'Ana', text: 'pôs “A Queda da Torre de Sal” na estante.', when: 'agora' },
   { who: 'Bruno', text: 'bateu a meta do dia: 1.200 palavras.', when: 'há 2 horas' },
   { who: 'Carla', text: 'reagiu 🔥 a um capítulo de “As Cinzas de Ostria”.', when: 'ontem' },
 ]

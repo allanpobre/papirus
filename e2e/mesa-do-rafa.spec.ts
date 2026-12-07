@@ -17,10 +17,10 @@ test.describe('no computador', () => {
     const sistemas = page.getByRole('radiogroup', { name: 'Sistema' })
     const nome = page.getByRole('textbox', { name: 'Nome da campanha' })
     expect((await sistemas.boundingBox())!.y).toBeLessThan((await nome.boundingBox())!.y)
-    await sistemas.getByRole('radio', { name: /D&D 5e/ }).click()
+    await sistemas.getByRole('radio', { name: /d20 com modificador/ }).click()
     await nome.fill('Sombras de Varn')
     await page.getByRole('button', { name: 'Criar campanha' }).click()
-    await expect(page.getByText(/D&D 5e/).first()).toBeVisible()
+    await expect(page.getByText(/d20 com modificador/).first()).toBeVisible()
 
     // O NPC (que já nasce no Mundo) entra em “Nesta sessão”.
     await page.getByRole('tab', { name: 'Personagens' }).click()

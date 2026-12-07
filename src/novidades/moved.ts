@@ -12,6 +12,8 @@ export const MOVED = {
   importar: { since: '2026-12-24a', until: '2027-01-31' },
   /** Comunidade (#359): "Novidades" virou "Atividade" e "Seus livros" virou "Seus leitores". */
   'comunidade-nomes': { since: '2026-12-24d', until: '2027-01-31' },
+  /** Mesa: os modelos de sistema trocaram o nome de jogos comerciais pelo jeito de rolar ("d20 direto"…). */
+  'modelos-rpg': { since: '2026-12-24j', until: '2027-02-07' },
 } as const
 
 export type MovedId = keyof typeof MOVED

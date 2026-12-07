@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { codexFor } from '../../logic/codex'
 import { kindLabel, SESSION_STATUS_LABEL } from '../../model/labels'
 import { draftGroup, draftSession, insert, patch, removeGroup } from '../../model/universe'
-import { systemFromTemplate } from '../../rpg/systems'
+import { SYSTEM_TEMPLATES, systemFromTemplate } from '../../rpg/systems'
 import { useWorkspace } from '../../state/workspace'
 import { Select } from '../../ui/bits'
 import { ConfirmButton } from '../../ui/ConfirmButton'
@@ -98,12 +98,8 @@ export function GmTab({ onGo }: { onGo: (t: RpgTab) => void }) {
           options={[
             { value: '', label: 'Sem sistema' },
             ...universe.systems.map((s) => ({ value: s.id, label: s.name })),
-            { value: 'modelo:d20-5e', label: '+ Novo: estilo D&D 5e' },
-            { value: 'modelo:t20', label: '+ Novo: estilo Tormenta 20' },
-            { value: 'modelo:op', label: '+ Novo: estilo Ordem Paranormal' },
-            { value: 'modelo:d100', label: '+ Novo: estilo Call of Cthulhu' },
-            { value: 'modelo:parada', label: '+ Novo: parada de dados d10' },
-            { value: 'modelo:narrativo', label: '+ Novo: sem regras (narrativo)' },
+            // Os modelos (os mesmos de Regras): o nome diz como se rola, sem o nome de nenhum jogo.
+            ...SYSTEM_TEMPLATES.map((t) => ({ value: `modelo:${t.id}`, label: `+ Novo: ${t.name}` })),
           ]}
         />
         <p className="muted small">

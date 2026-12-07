@@ -3505,3 +3505,8 @@ body:has(.rail-phone) .live-return {
 .moved-hint-close {
   margin-left: auto;
 }
+
+/* O que traz o modelo de sistema escolhido (o nome só diz como se rola). */
+.start-system-desc {
+  margin: 0.35rem 0 0;
+}

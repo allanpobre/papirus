@@ -18,7 +18,7 @@ async function newUniverseWithTable(page: Page) {
 
 test('mesa com sistema pronto: ficha, rolagem de perícia e registro na sessão', async ({ page }) => {
   await newUniverseWithTable(page)
-  await page.getByRole('combobox', { name: 'Sistema do grupo' }).selectOption({ label: '+ Novo: estilo Ordem Paranormal' })
+  await page.getByRole('combobox', { name: 'Sistema do grupo' }).selectOption({ label: '+ Novo: Vários d20, fica o maior' })
   await expect(page.getByText(/5 atributos, 4 recursos, 28 perícias/)).toBeVisible()
 
   // Sessão em andamento: as rolagens vão para o registro.
@@ -73,7 +73,7 @@ test('mesa com sistema pronto: ficha, rolagem de perícia e registro na sessão'
 
 test('recursos: dano e cura respeitam o máximo', async ({ page }) => {
   await newUniverseWithTable(page)
-  await page.getByRole('combobox', { name: 'Sistema do grupo' }).selectOption({ label: '+ Novo: estilo D&D 5e' })
+  await page.getByRole('combobox', { name: 'Sistema do grupo' }).selectOption({ label: '+ Novo: d20 com modificador' })
   await page.getByRole('tab', { name: 'Personagens', exact: true }).click()
   await page.getByRole('textbox', { name: 'Nome do personagem' }).fill('Taren')
   await page.getByRole('button', { name: 'Criar personagem' }).click()
@@ -206,7 +206,7 @@ test('o mestre escolhe o tema da mesa pelo gênero; claro ou escuro segue cada p
   await page.goto('/app/?exemplo=ostria')
   await expect(page.getByRole('button', { name: 'Continuar escrevendo' })).toBeVisible()
   await irPara(page, /^Mesa/)
-  // Sem escolha, vale o sugerido pelo sistema (D&D → Pergaminho).
+  // Sem escolha, vale o sugerido pelo sistema (d20 com modificador → Pergaminho).
   await expect(page.locator('body')).toHaveAttribute('data-mesa-tema', 'pergaminho')
   await page.getByRole('button', { name: 'Mais da Mesa' }).click()
   await page.getByRole('button', { name: 'Tema da Mesa' }).click()
@@ -222,17 +222,17 @@ test('o mestre escolhe o tema da mesa pelo gênero; claro ou escuro segue cada p
   await expect(page.locator('body')).not.toHaveAttribute('data-mesa-tema', /.+/)
 })
 
-test('campanha de Tormenta: criar, montar a ficha e jogar com dado físico', async ({ page }) => {
+test('campanha de d20 direto: criar, montar a ficha e jogar com dado físico', async ({ page }) => {
   await page.goto('/app/')
   // O RPG é um setor à parte: a campanha nasce ali e abre direto na mesa.
   await page.getByRole('navigation', { name: 'Setores' }).getByRole('button', { name: 'Campanhas' }).click()
   await page.getByRole('textbox', { name: 'Nome da campanha' }).fill('Arton')
-  // Nenhum sistema vem marcado: escolhe-se o Tormenta 20.
-  await expect(page.getByRole('radio', { name: 'Tormenta 20' })).toHaveAttribute('aria-checked', 'false')
-  await page.getByRole('radio', { name: 'Tormenta 20' }).click()
-  await expect(page.getByRole('radio', { name: 'Tormenta 20' })).toHaveAttribute('aria-checked', 'true')
+  // Nenhum sistema vem marcado: escolhe-se o d20 direto.
+  await expect(page.getByRole('radio', { name: 'd20 direto' })).toHaveAttribute('aria-checked', 'false')
+  await page.getByRole('radio', { name: 'd20 direto' }).click()
+  await expect(page.getByRole('radio', { name: 'd20 direto' })).toHaveAttribute('aria-checked', 'true')
   await page.getByRole('button', { name: 'Criar campanha' }).click()
-  await expect(page.locator('.mesa-bar')).toContainText('Estilo Tormenta 20')
+  await expect(page.locator('.mesa-bar')).toContainText('d20 direto')
   await expect(page.locator('body')).toHaveAttribute('data-mesa-tema', 'tempestade')
   // Sem a aba "Na mesa": o jogo acontece no modo sessão.
   await expect(page.getByRole('tab', { name: 'Na mesa' })).toHaveCount(0)

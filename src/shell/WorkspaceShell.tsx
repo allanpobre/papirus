@@ -485,7 +485,7 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
   const systemDark = useMediaQuery('(prefers-color-scheme: dark)')
   const campaignGroup = universe.groups.find((g) => g.id === recall(`rpg-grupo:${universe.id}`)) ?? universe.groups[0]
   const campaignSystem = campaignGroup?.systemId ? universe.systems.find((x) => x.id === campaignGroup.systemId) : undefined
-  useMesaSector(mesaTheme(campaignGroup?.theme, campaignSystem?.name), prefs.theme === 'escuro' || (prefs.theme === 'sistema' && systemDark), mesaClimate)
+  useMesaSector(mesaTheme(campaignGroup?.theme, campaignSystem), prefs.theme === 'escuro' || (prefs.theme === 'sistema' && systemDark), mesaClimate)
   // Novidades: depois de uma atualização, um aviso leva a "O que mudou" (que também fica no Menu).
   const [newsOpen, setNewsOpen] = useState(false)
   const [newsUnseen, setNewsUnseen] = useState(false)

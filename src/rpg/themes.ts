@@ -23,19 +23,23 @@ export const MESA_THEMES: MesaTheme[] = [
 /** "Sem tema": a mesa usa as cores normais do app. */
 export const NO_THEME = 'nenhum'
 
-/** Tema sugerido pelo sistema de jogo, para quem ainda não escolheu. */
-export function suggestedTheme(systemName: string | undefined): string {
-  const n = (systemName ?? '').toLowerCase()
+/**
+ * Tema sugerido pelo sistema de jogo, para quem ainda não escolheu: pelo nome (como sempre foi) e, se o nome não disser
+ * nada, pelo modelo de onde o sistema veio (os nomes novos dos modelos dizem só como se rola).
+ */
+export function suggestedTheme(system: { name: string; template?: string | null } | undefined): string {
+  const n = (system?.name ?? '').toLowerCase()
   if (/paranormal|terror|horror/.test(n)) return 'paranormal'
   if (/cthulhu|d100/.test(n)) return 'abismo'
   if (/cyber|sci|futur|estrela|espa/.test(n)) return 'neon'
   if (/d&d|5e|pathfinder/.test(n)) return 'pergaminho'
-  return 'tempestade'
+  const byTemplate: Record<string, string> = { 'd20-5e': 'pergaminho', op: 'paranormal', d100: 'abismo' }
+  return (system?.template && byTemplate[system.template]) || 'tempestade'
 }
 
 /** O tema da mesa: o escolhido pelo mestre ou o sugerido pelo sistema. `null` = sem tema. */
-export function mesaTheme(chosen: string | null | undefined, systemName: string | undefined): string | null {
-  const id = chosen ?? suggestedTheme(systemName)
+export function mesaTheme(chosen: string | null | undefined, system: { name: string; template?: string | null } | undefined): string | null {
+  const id = chosen ?? suggestedTheme(system)
   if (id === NO_THEME) return null
   return MESA_THEMES.some((t) => t.id === id) ? id : 'tempestade'
 }

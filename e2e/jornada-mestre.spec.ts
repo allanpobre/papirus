@@ -50,9 +50,9 @@ test('o mestre vai da campanha ao fim da primeira sessão', async ({ page }) => 
   // 3. Escolhe um sistema e cria 3 fichas de jogo.
   await irPara(page, 'Mesa')
   await tap(page.getByRole('tab', { name: 'Preparar' }))
-  // Sem escolher na criação, a campanha nasce no Narrativo; aqui se troca por um estilo D&D novo (1 toque na lista).
-  await page.getByRole('combobox', { name: 'Sistema do grupo' }).selectOption({ label: '+ Novo: estilo D&D 5e' })
-  await expect(page.getByRole('combobox', { name: 'Sistema do grupo' })).toContainText('Estilo D&D 5e')
+  // Sem escolher na criação, a campanha nasce no Narrativo; aqui se troca por um d20 com modificador novo (1 toque na lista).
+  await page.getByRole('combobox', { name: 'Sistema do grupo' }).selectOption({ label: '+ Novo: d20 com modificador' })
+  await expect(page.getByRole('combobox', { name: 'Sistema do grupo' })).toContainText('d20 com modificador')
   await tap(page.getByRole('tab', { name: 'Personagens', exact: true }))
   for (const [personagem, jogador] of [['Kaya', 'Ana'], ['Brenn', 'Bruno'], ['Lume', 'Carla']]) {
     await page.getByRole('textbox', { name: 'Nome do personagem' }).fill(personagem)
