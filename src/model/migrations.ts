@@ -1,4 +1,5 @@
 import { CURRENT_SCHEMA_VERSION, savedFileSchema, type SavedFile } from './schema'
+import { docText } from './sceneText'
 
 type Data = Record<string, unknown>
 
@@ -45,6 +46,25 @@ const migrations: Record<number, (data: Data) => Data> = {
       },
     }
   },
+  // v2 → v3: o texto puro da cena (e das versões) deixa de ser gravado; ele sai do documento ao abrir (`withSceneText`).
+  // Nada muda no que já existe: o número novo só impede uma versão antiga do app de abrir um arquivo sem o texto.
+  2: (data) => data,
+}
+
+/** Põe em cada cena (e versão) o texto puro tirado do documento. Vale para qualquer formato: o documento manda. */
+function withSceneText(data: Data): Data {
+  const u = data.universe as Data
+  if (!Array.isArray(u.scenes)) return data
+  const fill = (x: unknown) => {
+    if (!x || typeof x !== 'object') return x
+    const o = x as Data
+    return o.doc && typeof o.doc === 'object' ? { ...o, text: docText(o.doc as never) } : o
+  }
+  const scenes = u.scenes.map((s) => {
+    const filled = fill(s) as Data
+    return filled && Array.isArray(filled.versions) ? { ...filled, versions: filled.versions.map(fill) } : filled
+  })
+  return { ...data, universe: { ...u, scenes } }
 }
 
 export class MigrationError extends Error {}
@@ -77,7 +97,7 @@ export function migrate(raw: unknown): SavedFile {
     version += 1
   }
 
-  const result = savedFileSchema.safeParse(data)
+  const result = savedFileSchema.safeParse(withSceneText(data))
   if (!result.success) {
     throw new MigrationError(`Arquivo salvo inválido: ${result.error.message}`)
   }

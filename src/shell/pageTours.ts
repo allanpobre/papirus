@@ -496,7 +496,7 @@ export const PAGE_TOURS = {
   versoes: {
     title: 'Versões',
     steps: [
-      { target: '#version-name', title: 'Guardar o texto atual', body: 'Dê um nome (como “antes de mudar o final”) e guarde. Além disso, a cena guarda sozinha uma versão por dia.' },
+      { target: '#version-name', title: 'Guardar o texto atual', body: 'Dê um nome (como “antes de mudar o final”) e guarde: essa vai junto com o universo para a nuvem. Além disso, a cena guarda sozinha uma versão por dia, neste aparelho (e no backup).' },
       { target: '.version-list', title: 'As versões', body: 'Toque numa para comparar com o texto de agora.', optional: true },
       { target: '.version-detail', title: 'Comparar e voltar', body: 'O que entrou e o que saiu desde aquela versão. “Voltar para esta versão” guarda o texto atual como versão antes, então nada se perde.', optional: true },
     ],

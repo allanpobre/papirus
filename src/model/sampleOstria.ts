@@ -1,6 +1,7 @@
 import { draftSheet } from '../rpg/sheets'
 import { systemFromTemplate } from '../rpg/systems'
 import { docFromParagraphs } from './doc'
+import { docText } from './sceneText'
 import { OSTRIA_MAP, OSTRIA_MAP_H, OSTRIA_MAP_W } from './sampleMap'
 import type { Universe } from './schema'
 import {
@@ -21,7 +22,8 @@ import {
   updateScene,
 } from './universe'
 
-const textOf = (paragraphs: string[]) => paragraphs.filter((p) => p !== '---').join('\n\n')
+// O texto puro igual ao do editor (e ao que sai do documento ao abrir).
+const textOf = (paragraphs: string[]) => docText(docFromParagraphs(paragraphs))
 
 /**
  * O exemplo antigo (fantasia): um reino em ruínas, um estranho de rosto pálido.

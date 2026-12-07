@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-24k',
+    when: '24 de dezembro',
+    title: 'Sincronizar mais leve',
+    items: [
+      'Cada envio para a nuvem pesa bem menos: o texto da cena não vai mais em dobro, e as versões que a cena guarda sozinha (uma por dia) ficam neste aparelho e no backup. No exemplo de Oz, cada envio caiu de 748 kB para 487 kB; com duas semanas de versões do dia, de 9 MB para menos de meio.',
+      'As versões que você guarda com nome continuam indo para a nuvem e chegam no outro aparelho.',
+      'Um aparelho ainda com o Papirus antigo pede para atualizar o app antes de abrir um universo gravado assim.',
+    ],
+  },
+  {
     id: '2026-12-24j',
     when: '24 de dezembro',
     title: 'Modelos de RPG com o nome do jeito de rolar',

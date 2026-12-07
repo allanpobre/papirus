@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 /** Versão atual do formato salvo. Toda mudança de formato exige uma migração em `migrations.ts`. */
-export const CURRENT_SCHEMA_VERSION = 2
+export const CURRENT_SCHEMA_VERSION = 3
 
 const id = z.string().min(1)
 const ref = id.nullable()
@@ -72,7 +72,7 @@ export const sceneSchema = z.object({
   /** Ordem dentro da história (ou entre as cenas soltas). */
   order: z.number(),
   doc: sceneDocSchema,
-  /** Projeção em texto puro do documento, usada em busca e detecção. */
+  /** Projeção em texto puro do documento, usada em busca e detecção. Só na memória: não é gravada (sai do documento ao abrir). */
   text: z.string(),
   synopsis: z.string(),
   status: z.enum(SCENE_STATUSES),

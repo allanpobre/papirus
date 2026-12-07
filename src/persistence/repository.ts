@@ -2,7 +2,10 @@ import { mesaTheme, NO_THEME } from '../rpg/themes'
 import { universeKind, type UniverseKind } from '../model/kind'
 import { isLocalOnly, sampleKindOf, type SampleKind } from '../model/sample'
 import { migrate } from '../model/migrations'
-import { CURRENT_SCHEMA_VERSION, type SavedFile, type Universe } from '../model/schema'
+import type { SavedFile, Scene, Universe } from '../model/schema'
+import { docText } from '../model/sceneText'
+import { AUTO_VERSIONS_KEPT, isAutoVersion, storedFile, storedVersion, type SceneVersion, type StoredFile, type StoredVersion } from '../model/stored'
+import { withAutoVersion } from '../model/universe'
 import { cleanName, hasOldCopyName, originalOf } from './cloudCopy'
 import type { KeyValueStore } from './storage'
 
@@ -14,6 +17,8 @@ const keys = (universeId: string) => ({
   base: `universe:${universeId}:base`,
   /** A data dessa base (para saber se existe sem ler o universo inteiro). */
   baseAt: `universe:${universeId}:base-at`,
+  /** As versões que cada cena guardou sozinha (uma por dia): moram só no aparelho, fora do universo. */
+  autos: `universe:${universeId}:autos`,
   emergency: `papirus:emergency:${universeId}`,
 })
 const snapshotKey = (snapshotId: string) => `snapshot:${snapshotId}`
@@ -27,6 +32,27 @@ const LIBRARY_KEY = 'library:index'
 const AUTO_SNAPSHOT_LIMIT = 12
 /** Intervalo mínimo entre snapshots automáticos. */
 const AUTO_SNAPSHOT_INTERVAL_MS = 30 * 60 * 1000
+
+/** As versões "Guardada sozinha" de cada cena (por id da cena), gravadas sem o texto puro. */
+type AutoVersions = Record<string, StoredVersion[]>
+
+// Uma gravação das versões sozinhas por vez em cada universo (ler, mudar e gravar sem uma atropelar a outra).
+const autoQueues = new Map<string, Promise<unknown>>()
+// O que já foi lido (a tela das versões e a contagem leem a cada troca de cena); gravar sempre lê do armazenamento.
+const autoCache = new WeakMap<KeyValueStore, Map<string, AutoVersions>>()
+const autoListeners = new Set<(universeId: string) => void>()
+
+/** Avisa quando as versões guardadas sozinhas de um universo mudam (para a tela das versões ler de novo). */
+export function onAutoVersions(listener: (universeId: string) => void): () => void {
+  autoListeners.add(listener)
+  return () => autoListeners.delete(listener)
+}
+
+/** O universo sem as versões guardadas sozinhas (as cenas que não tinham nenhuma ficam como estão). */
+export function withoutAutoVersions(universe: Universe): Universe {
+  if (!universe.scenes.some((s) => s.versions.some(isAutoVersion))) return universe
+  return { ...universe, scenes: universe.scenes.map((s) => (s.versions.some(isAutoVersion) ? { ...s, versions: s.versions.filter((v) => !isAutoVersion(v)) } : s)) }
+}
 
 export interface SnapshotInfo {
   id: string
@@ -96,7 +122,14 @@ export class UniverseRepository {
     this.recoveredFromEmergency = file !== null && file === rescue?.file
     if (!file) return null
     this.revision = Math.max(main?.revision ?? 0, file.revision)
-    return file.universe
+    // Universos de antes traziam as versões guardadas sozinhas dentro: elas passam para o aparelho, fora do universo.
+    try {
+      await this.absorbAutoVersions(file.universe, true)
+    } catch {
+      // Sem conseguir gravar as versões à parte agora: o universo abre com elas dentro, e a próxima gravação tenta de novo.
+      return file.universe
+    }
+    return withoutAutoVersions(file.universe)
   }
 
   /**
@@ -105,6 +138,9 @@ export class UniverseRepository {
    * há mudanças (nome, ajustes) que não mexem na data do universo.
    */
   async save(universe: Universe, changeAt?: number): Promise<void> {
+    // As versões guardadas sozinhas que estiverem no universo (vindas da nuvem ou de um backup de antes) vão para o
+    // aparelho antes: o arquivo gravado não leva nenhuma.
+    await this.absorbAutoVersions(universe)
     const previous = await this.store.get(this.k.current)
     if (previous !== undefined) {
       await this.store.set(this.k.previous, previous)
@@ -128,9 +164,90 @@ export class UniverseRepository {
     }
   }
 
-  /** Arquivo completo, no formato salvo, para exportação/backup. */
-  toFile(universe: Universe, revision = this.revision): SavedFile {
-    return { schemaVersion: CURRENT_SCHEMA_VERSION, revision, universe }
+  /** Arquivo completo, no formato salvo (sem o texto puro das cenas nem as versões guardadas sozinhas), para exportação/backup. */
+  toFile(universe: Universe, revision = this.revision): StoredFile {
+    return storedFile(universe, revision)
+  }
+
+  // -------------------------------------------------------------------------
+  // As versões que as cenas guardam sozinhas (uma por dia, só neste aparelho)
+
+  /** As versões que uma cena guardou sozinha, com o texto de volta (das mais novas às mais velhas). */
+  async autoVersionsOf(sceneId: string): Promise<SceneVersion[]> {
+    let all = autoCache.get(this.store)?.get(this.universeId)
+    if (!all) all = await this.readAutoVersions()
+    return (all[sceneId] ?? []).map((v) => ({ ...v, text: docText(v.doc) }))
+  }
+
+  /** As versões guardadas sozinhas como são gravadas (para o backup). */
+  async readAutoVersions(): Promise<AutoVersions> {
+    const all = cleanAutoVersions(await this.store.get(this.k.autos))
+    this.cacheAutoVersions(all)
+    return all
+  }
+
+  private cacheAutoVersions(all: AutoVersions) {
+    let byStore = autoCache.get(this.store)
+    if (!byStore) autoCache.set(this.store, (byStore = new Map()))
+    byStore.set(this.universeId, all)
+  }
+
+  /** Na primeira mudança do dia numa cena, guarda como ela estava. Devolve se guardou. */
+  keepAutoVersion(sceneId: string, scene: Pick<Scene, 'doc' | 'text'>, today = new Date()): Promise<boolean> {
+    return this.changeAutoVersions((all) => {
+      const list = withAutoVersion(all[sceneId] ?? [], scene, today)
+      return list ? { ...all, [sceneId]: list } : null
+    })
+  }
+
+  dropAutoVersion(sceneId: string, versionId: string): Promise<boolean> {
+    return this.changeAutoVersions((all) => {
+      const list = all[sceneId]
+      if (!list?.some((v) => v.id === versionId)) return null
+      return { ...all, [sceneId]: list.filter((v) => v.id !== versionId) }
+    })
+  }
+
+  /** Junta versões guardadas sozinhas que vieram de fora (um backup), sem repetir as que já estão. */
+  importAutoVersions(raw: unknown): Promise<boolean> {
+    const found = cleanAutoVersions(raw)
+    return this.changeAutoVersions((all) => mergeAutoVersions(all, found))
+  }
+
+  /** Tira do universo as versões guardadas sozinhas e junta com as do aparelho. `prune` esquece as de cenas que não existem mais. */
+  private async absorbAutoVersions(universe: Universe, prune = false): Promise<void> {
+    const found: AutoVersions = {}
+    for (const s of universe.scenes) {
+      const autos = s.versions.filter(isAutoVersion)
+      if (autos.length) found[s.id] = autos.map(storedVersion)
+    }
+    if (!prune && !Object.keys(found).length) return
+    await this.changeAutoVersions((all) => {
+      let next = mergeAutoVersions(all, found)
+      if (prune) {
+        const ids = new Set(universe.scenes.map((s) => s.id))
+        const base = next ?? all
+        const gone = Object.keys(base).filter((id) => !ids.has(id))
+        if (gone.length) next = Object.fromEntries(Object.entries(base).filter(([id]) => ids.has(id)))
+      }
+      return next
+    })
+  }
+
+  private changeAutoVersions(change: (all: AutoVersions) => AutoVersions | null): Promise<boolean> {
+    const id = this.universeId
+    const run = (autoQueues.get(id) ?? Promise.resolve())
+      .catch(() => undefined)
+      .then(async () => {
+        const next = change(await this.readAutoVersions())
+        if (!next) return false
+        await this.store.set(this.k.autos, next)
+        this.cacheAutoVersions(next)
+        autoListeners.forEach((l) => l(id))
+        return true
+      })
+    autoQueues.set(id, run)
+    return run
   }
 
   // -------------------------------------------------------------------------
@@ -218,6 +335,8 @@ export class UniverseRepository {
     await this.store.delete(this.k.previous)
     await this.store.delete(this.k.base)
     await this.store.delete(this.k.baseAt)
+    await this.store.delete(this.k.autos)
+    autoCache.get(this.store)?.delete(this.universeId)
     this.clearEmergency()
   }
 
@@ -495,4 +614,33 @@ export function wordCount(text: string): number {
 function countNow(text: string): number {
   const m = text.match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu)
   return m ? m.length : 0
+}
+
+/** Lê as versões guardadas sozinhas com cuidado: o que não tiver a cara certa fica de fora. */
+function cleanAutoVersions(raw: unknown): AutoVersions {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {}
+  const out: AutoVersions = {}
+  for (const [id, list] of Object.entries(raw as Record<string, unknown>)) {
+    if (!Array.isArray(list)) continue
+    const ok = list.filter(
+      (v): v is StoredVersion =>
+        !!v && typeof v === 'object' && typeof v.id === 'string' && typeof v.name === 'string' && typeof v.at === 'string' && !!v.doc && typeof v.doc === 'object',
+    )
+    if (ok.length) out[id] = ok.map(({ id: vid, name, at, doc }) => ({ id: vid, name, at, doc }))
+  }
+  return out
+}
+
+/** Junta as de fora com as do aparelho (sem repetir), as mais novas primeiro, até o limite por cena. `null` se nada mudou. */
+function mergeAutoVersions(all: AutoVersions, found: AutoVersions): AutoVersions | null {
+  let next: AutoVersions | null = null
+  for (const [id, list] of Object.entries(found)) {
+    const have = all[id] ?? []
+    const ids = new Set(have.map((v) => v.id))
+    const fresh = list.filter((v) => !ids.has(v.id))
+    if (!fresh.length) continue
+    next ??= { ...all }
+    next[id] = [...have, ...fresh].sort((a, b) => b.at.localeCompare(a.at)).slice(0, AUTO_VERSIONS_KEPT)
+  }
+  return next
 }

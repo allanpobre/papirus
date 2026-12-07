@@ -3,13 +3,15 @@ import { systemFromTemplate } from '../rpg/systems'
 import { addBook, updateBook } from '../export/shelf'
 import { addDefiner, choose, setPasses } from '../logic/definers'
 import { docFromParagraphs } from './doc'
+import { docText } from './sceneText'
 import { OZ_DESCRIPTION } from './sample'
 import { OZ_MAP, OZ_MAP_H, OZ_MAP_W, OZ_REGIONS } from './sampleOzMap'
 import type { Universe } from './schema'
 import { addScene, addStory, createUniverse, draftEntity, draftEvent, draftFact, draftGroup, draftKnowledge, draftRelation, draftRevelation, draftSeed, draftSession, insert, patch, updateScene } from './universe'
 
 
-const plain = (paragraphs: string[]) => paragraphs.join('\n\n')
+// O texto puro igual ao do editor (e ao que sai do documento ao abrir).
+const plain = (paragraphs: string[]) => docText(docFromParagraphs(paragraphs))
 
 /**
  * O exemplo principal: a Terra de Oz, com "O Mágico de Oz" inteiro e tudo o que o Papirus faz

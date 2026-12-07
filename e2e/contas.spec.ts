@@ -347,9 +347,9 @@ test('duplas: mudou dos dois lados; junta sozinho quando não se cruzam e pergun
   await ask3.getByRole('button', { name: /^Juntar as duas/ }).click()
   await expect(page.getByText(/Juntei as duas versões de “Ostria”\..*ficou guardado nas Versões da cena/)).toBeVisible()
   await expect.poll(() => JSON.stringify(inCloud()), { timeout: 15_000 }).toContain('Soou um sino')
-  const cenas = inCloud().scenes as { title: string; versions: { name: string; text: string }[] }[]
+  const cenas = inCloud().scenes as { title: string; versions: { name: string; doc: unknown }[] }[]
   expect(cenas.some((c) => c.title.includes('(versão de'))).toBe(false)
-  expect(cenas[0].versions.some((v) => v.name.startsWith('Versão de outro aparelho') && v.text.includes('Tocou o sino'))).toBe(true)
+  expect(cenas[0].versions.some((v) => v.name.startsWith('Versão de outro aparelho') && JSON.stringify(v.doc).includes('Tocou o sino'))).toBe(true)
 })
 
 test.describe('dupla com dois lados diferentes, no celular', () => {
