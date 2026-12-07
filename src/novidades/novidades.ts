@@ -807,7 +807,31 @@ export function lastSeen(): string | null {
   }
 }
 
+const SINCE_KEY = 'papirus:desde'
+
+/**
+ * Desde qual novidade esta pessoa usa o app neste aparelho ("0": de antes de existir esta marca). Serve para as
+ * dicas de "mudou de lugar": quem chegou depois da mudança nunca viu o lugar antigo e não precisa da dica.
+ */
+export function firstSeen(): string {
+  try {
+    const got = localStorage.getItem(SINCE_KEY)
+    if (got) return got
+    // Quem já tinha visto novidades usava o app antes desta marca; quem nunca viu nada está chegando agora.
+    const value = localStorage.getItem(KEY) === null ? NOVIDADES[0].id : '0'
+    localStorage.setItem(SINCE_KEY, value)
+    return value
+  } catch {
+    // Sem armazenamento: trata como quem chegou agora (sem dicas, que não teriam como sumir).
+    return NOVIDADES[0].id
+  }
+}
+
+/** Esta pessoa já usava o app antes da novidade `id`? */
+export const knewBefore = (id: string) => firstSeen() < id
+
 export function markSeen() {
+  firstSeen()
   try {
     localStorage.setItem(KEY, NOVIDADES[0].id)
   } catch {

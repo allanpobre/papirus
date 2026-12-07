@@ -9,6 +9,7 @@ import type { Library } from '../persistence/repository'
 import { anonClient } from '../share/server'
 import { ConfirmButton } from '../ui/ConfirmButton'
 import { Modal } from '../ui/Modal'
+import { MovedHint } from '../ui/MovedHint'
 import { ChallengesTab } from './ChallengesTab'
 import { Discover, MyBooksTab, PeopleLists, PersonExtras, ReadingTab } from './CommunityParts'
 import { myBlocks } from './community'
@@ -293,6 +294,7 @@ export function SocialDialog({ onClose, onAccount, initialHandle, publicUrl = ''
             </button>
           ))}
         </div>
+        <MovedHint id="comunidade-nomes">{inline ? '“Novidades” agora se chama “Atividade”, e “Seus livros” virou “Seus leitores”.' : '“Novidades” agora se chama “Atividade”.'}</MovedHint>
         {error && <p className="notice notice-error small" role="alert">{error}</p>}
 
         {tab === 'conta' ? (
