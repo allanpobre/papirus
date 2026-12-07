@@ -243,6 +243,7 @@ export const PAGE_TOURS = {
       },
       { target: '[data-tour="partes"]', title: 'As partes do Mundo', body: 'Fichas, Ligações, Mapas e a Linha do tempo (que também aparece na História). Toque para trocar de parte.', optional: true },
       { target: '.area-roll', title: 'Rolar no mundo', body: 'Sem ideia? Role um boato, um encontro, um segredo ou uma festa: o sorteio usa os lugares, povos e personagens do seu mundo, e os nomes novos saem na língua de um povo. O que gostar vira pista (Trama) ou ideia. As tabelas que você cria na Mesa entram também.', optional: true },
+      { target: '.area-mural', title: 'Mural', body: 'As referências de todas as fichas juntas, ficha por ficha: imagens, músicas, vídeos, trechos e outras obras. Os botões do alto mostram só o que você pegou de cada uma (voz, clima…). Só você vê. Aparece quando alguma ficha já tem referências.', optional: true },
       { target: '.truth-field', title: 'A verdade', body: 'Ao editar a ficha, “A verdade” é o que só você sabe: o leitor descobre na cena que você escolher e, até lá, lê o que se conta (se você escrever). Fica escondida na wiki com limite, no modo leitor e no link de leitura, como o “Esconder do leitor até…”.', optional: true },
       { target: '.ftree-section', title: 'Árvore da ficha', body: 'Espécie, facção, reino ou religião podem ser divididos em galhos (Dragões → Cromáticos → Vermelho). Toque em “Dividir em tipos” ou use “Árvore” no “+” das Fichas: o + cria um galho novo, Mover troca de lugar e Tirar solta. Por baixo são as listas e o “fica dentro de” da ficha.', optional: true },
       {
@@ -307,7 +308,7 @@ export const PAGE_TOURS = {
       {
         target: '.refs-read',
         title: 'Referências',
-        body: 'O mural do que inspirou a ficha, em colunas como num Pinterest: imagens inteiras, vídeos, músicas, links, trechos e personagens de outras obras, com o que você pegou de cada um. Toque numa figura para ver em grande; “Nova referência” acrescenta outra. Só você vê: não vai para a wiki, o leitor nem o link.',
+        body: 'O mural do que inspirou a ficha, em colunas como num Pinterest: imagens inteiras, vídeos, músicas, links, trechos e personagens de outras obras, com o que você pegou de cada um. Toque num cartão para ver em grande (lá, “Editar” muda o nome, o texto e o que ela não é); “Nova referência” acrescenta outra. Só você vê: não vai para a wiki, o leitor nem o link.',
         optional: true,
       },
       {

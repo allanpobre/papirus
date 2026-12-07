@@ -1,4 +1,4 @@
-import { BookMarked, ExternalLink, Image as ImageIcon, Link2, Lock, Music, Play, Plus, Quote, Trash2 } from 'lucide-react'
+import { BookMarked, ExternalLink, Image as ImageIcon, Link2, Lock, Maximize2, Music, Pencil, Play, Plus, Quote, Trash2 } from 'lucide-react'
 import { useState, type ClipboardEvent, type DragEvent, type ReactNode } from 'react'
 import { ImageButtons, Picture } from '../images/Picture'
 import { useImagePicker } from '../images/useImagePicker'
@@ -85,13 +85,20 @@ function RefFigure({ r, className, wrap = (n) => n, fallback = null }: { r: Refe
   )
 }
 
-/** Um cartão do mural: a figura (tocar abre em grande) e, embaixo, o nome, o site, o trecho e o que se pegou. */
+/**
+ * Um cartão do mural: a figura (tocar abre em grande) e, embaixo, o nome, o site, o trecho e o que se pegou. Sem
+ * figura (um trecho, outra obra), o cartão inteiro abre, com um botão no canto para o teclado e o leitor de tela.
+ */
 function RefCard({ r, onOpen }: { r: Reference; onOpen: () => void }) {
   const look = useLinkLook(r)
   const url = r.kind === 'link' ? safeUrl(r.url) : null
   const title = r.title || look.title
+  const figure = hasFigure(r, look)
   return (
-    <li className={`ref-card is-${r.kind}${hasFigure(r, look) ? ' has-figure' : ''}`}>
+    <li
+      className={`ref-card is-${r.kind}${figure ? ' has-figure' : ' is-openable'}`}
+      onClick={figure ? undefined : (ev) => !(ev.target as HTMLElement).closest('a, button') && onOpen()}
+    >
       <RefFigure
         r={r}
         className="ref-image"
@@ -100,6 +107,12 @@ function RefCard({ r, onOpen }: { r: Reference; onOpen: () => void }) {
             {img}
           </button>
         )}
+        // Sem figura (ou se a do site não carregar), o botão do canto abre.
+        fallback={
+          <button type="button" className="btn-icon ref-card-open" aria-label={`Abrir referência: ${refLabel(r, look)}`} onClick={onOpen}>
+            <Maximize2 size={14} aria-hidden="true" />
+          </button>
+        }
       />
       <div className="ref-card-body">
         {title && <strong className="ref-title">{title}</strong>}
@@ -166,10 +179,17 @@ function RefDialog({ entity: e, id, onClose }: { entity: Entity; id: string; onC
   return <RefDialogBody entity={e} r={r} onClose={onClose} save={(next) => update((u) => patch(u, 'entities', e.id, { refs: next.length ? next : undefined }))} readOnly={readOnly} />
 }
 
+/** O nome do campo de texto de cada tipo de referência. */
+const TEXT_LABEL: Record<Reference['kind'], string> = { imagem: 'Nota', link: 'Nota', trecho: 'O trecho', obra: 'O que lembra' }
+
 function RefDialogBody({ entity: e, r, onClose, save, readOnly }: { entity: Entity; r: Reference; onClose: () => void; save: (next: Reference[]) => void; readOnly: boolean }) {
+  const { toast } = useWorkspace()
   const look = useLinkLook(r)
   const url = r.kind === 'link' ? safeUrl(r.url) : null
   const open = openLabel(look)
+  // Editar ali mesmo: o nome, o texto, o endereço e o que ela não é (sem ir ao formulário da ficha).
+  const [editing, setEditing] = useState(false)
+  const change = (changes: Partial<Reference>) => save((e.refs ?? []).map((x) => (x.id === r.id ? { ...x, ...changes } : x)))
   return (
     <Modal about="Uma referência guardada: imagem, link ou nota que inspira esta ficha. Só você vê." title={r.title || look.title || figureKind(look) || KIND_LABEL[r.kind]} onClose={onClose}>
       <div className={`ref-card ref-open is-${r.kind}`}>
@@ -192,45 +212,134 @@ function RefDialogBody({ entity: e, r, onClose, save, readOnly }: { entity: Enti
             )
           }
         />
-        {url && (
+        {url && !editing && (
           <a className="ref-link" href={url} target="_blank" rel="noopener noreferrer">
             <ExternalLink size={14} aria-hidden="true" /> {open ?? (look.src ? siteOf(r.url) : r.url.replace(/^https?:\/\//, ''))}
           </a>
         )}
-        {r.text && (r.kind === 'trecho' ? <blockquote className="ref-quote">{r.text}</blockquote> : <p>{r.text}</p>)}
+        {editing ? (
+          <div className="ref-edit-fields">
+            <label className="ref-edit-field">
+              <span className="small">Nome</span>
+              <input className="input input-sm" autoFocus value={r.title} placeholder={r.kind === 'obra' ? 'Quem ou o quê (ex.: Arya Stark)' : look.title || 'Como chamar esta referência'} onChange={(ev) => change({ title: ev.target.value })} />
+            </label>
+            {r.kind === 'link' && (
+              <label className="ref-edit-field">
+                <span className="small">Endereço</span>
+                <input className="input input-sm" type="url" value={r.url} placeholder="https://…" onChange={(ev) => change({ url: ev.target.value })} />
+              </label>
+            )}
+            {r.kind === 'imagem' && <ImageButtons value={r.image} use="cena" onChange={(ref) => change({ image: ref })} onError={(m) => toast(m, { tone: 'erro' })} chooseLabel="Trocar a imagem" />}
+            <label className="ref-edit-field">
+              <span className="small">{TEXT_LABEL[r.kind]}</span>
+              <textarea className="input textarea" rows={3} value={r.text} placeholder={r.kind === 'trecho' ? 'A frase ou o trecho' : 'O que ela tem a ver com a ficha'} onChange={(ev) => change({ text: ev.target.value })} />
+            </label>
+            <label className="ref-edit-field">
+              <span className="small">Não é</span>
+              <input className="input input-sm" value={r.notThis} placeholder="O que não pegar daqui (para não copiar demais)" onChange={(ev) => change({ notThis: ev.target.value })} />
+            </label>
+          </div>
+        ) : (
+          r.text && (r.kind === 'trecho' ? <blockquote className="ref-quote">{r.text}</blockquote> : <p>{r.text}</p>)
+        )}
         {!readOnly && (
           <div className="ref-took-edit" role="group" aria-label="O que peguei daqui">
             {TOOK.map((t) => {
               const on = r.took.includes(t)
               return (
-                <button
-                  key={t}
-                  type="button"
-                  className="chip chip-sm"
-                  aria-pressed={on}
-                  onClick={() => save((e.refs ?? []).map((x) => (x.id === r.id ? { ...x, took: on ? x.took.filter((y) => y !== t) : [...x.took, t] } : x)))}
-                >
+                <button key={t} type="button" className="chip chip-sm" aria-pressed={on} onClick={() => change({ took: on ? r.took.filter((y) => y !== t) : [...r.took, t] })}>
                   {t}
                 </button>
               )
             })}
           </div>
         )}
-        {r.notThis && <p className="ref-not small muted">Não é: {r.notThis}</p>}
+        {r.notThis && !editing && <p className="ref-not small muted">Não é: {r.notThis}</p>}
         {!readOnly && (
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm ref-remove"
-            onClick={() => {
-              save((e.refs ?? []).filter((x) => x.id !== r.id))
-              onClose()
-            }}
-          >
-            <Trash2 size={14} aria-hidden="true" /> Tirar
-          </button>
+          <div className="ref-open-actions">
+            {editing ? (
+              <button type="button" className="btn btn-primary btn-sm" onClick={() => setEditing(false)}>
+                Pronto
+              </button>
+            ) : (
+              <button type="button" className="btn btn-sm" onClick={() => setEditing(true)}>
+                <Pencil size={14} aria-hidden="true" /> Editar
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm ref-remove"
+              onClick={() => {
+                save((e.refs ?? []).filter((x) => x.id !== r.id))
+                onClose()
+              }}
+            >
+              <Trash2 size={14} aria-hidden="true" /> Tirar
+            </button>
+          </div>
         )}
       </div>
     </Modal>
+  )
+}
+
+/**
+ * O mural do universo: as referências de todas as fichas juntas, por ficha (como um quadro do Milanote do mundo
+ * inteiro). O filtro mostra só o que se pegou de cada uma (“voz”, “clima”…). Tocar abre a referência em grande.
+ */
+export function RefsMural({ onClose }: { onClose: () => void }) {
+  const { universe, go } = useWorkspace()
+  const [took, setTook] = useState<string | null>(null)
+  const [open, setOpen] = useState<{ entityId: string; id: string } | null>(null)
+  const withRefs = universe.entities.filter((x) => x.refs?.length)
+  const used = TOOK.filter((t) => withRefs.some((x) => x.refs!.some((r) => r.took.includes(t))))
+  const groups = withRefs.map((x) => ({ e: x, refs: x.refs!.filter((r) => !took || r.took.includes(took)) })).filter((g) => g.refs.length)
+  const total = withRefs.reduce((n, x) => n + x.refs!.length, 0)
+  const openEntity = open ? universe.entities.find((x) => x.id === open.entityId) : undefined
+  return (
+    <>
+      <Modal size="lg" className="refs-mural" title="Mural do universo" about="As referências de todas as fichas num lugar só: imagens, músicas, vídeos, trechos e outras obras. Só você vê." onClose={onClose}>
+        <p className="refs-mural-count small muted">
+          <Lock size={12} aria-hidden="true" /> Só você vê · {total === 1 ? '1 referência' : `${total} referências`} em {withRefs.length === 1 ? '1 ficha' : `${withRefs.length} fichas`}
+        </p>
+        {used.length > 0 && (
+          <div className="refs-mural-filter" role="group" aria-label="Mostrar só o que peguei">
+            <button type="button" className="chip chip-sm" aria-pressed={!took} onClick={() => setTook(null)}>
+              Tudo
+            </button>
+            {used.map((t) => (
+              <button key={t} type="button" className="chip chip-sm" aria-pressed={took === t} onClick={() => setTook(took === t ? null : t)}>
+                {t}
+              </button>
+            ))}
+          </div>
+        )}
+        {groups.map(({ e, refs }) => (
+          <section key={e.id} className="refs-mural-group" aria-label={`Referências de ${e.name || 'uma ficha sem nome'}`}>
+            <h3 className="refs-mural-head">
+              <span>{e.name || 'Sem nome'}</span>
+              <button
+                type="button"
+                className="link-btn small"
+                onClick={() => {
+                  onClose()
+                  go('fichas', e.id)
+                }}
+              >
+                Abrir a ficha
+              </button>
+            </h3>
+            <ul className="refs-wall">
+              {refs.map((r) => (
+                <RefCard key={r.id} r={r} onOpen={() => setOpen({ entityId: e.id, id: r.id })} />
+              ))}
+            </ul>
+          </section>
+        ))}
+      </Modal>
+      {/* Fora da janela do mural (uma por cima da outra, não uma dentro da outra). */}
+      {openEntity && open && <RefDialog entity={openEntity} id={open.id} onClose={() => setOpen(null)} />}
+    </>
   )
 }
 

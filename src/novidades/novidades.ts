@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-24i',
+    when: '24 de dezembro',
+    title: 'Mural do universo',
+    items: [
+      'No alto do Mundo, “Mural” junta as referências de todas as fichas num lugar só, ficha por ficha. Toque em “personalidade”, “voz” ou “clima” para ver só o que pegou de cada uma.',
+      'Na referência aberta em grande, “Editar” muda o nome, o texto, o endereço e o que ela não é, sem ir ao formulário da ficha.',
+      'Um trecho ou outra obra (sem figura) agora também abre em grande: toque no cartão.',
+    ],
+  },
+  {
     id: '2026-12-24h',
     when: '24 de dezembro',
     title: 'Digitar mais leve',

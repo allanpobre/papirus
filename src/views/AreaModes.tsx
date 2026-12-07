@@ -1,6 +1,7 @@
-import { Dices, BookMarked, CalendarRange, Globe, Lightbulb, MapIcon, Network, Sprout, type LucideIcon } from 'lucide-react'
+import { Dices, BookMarked, CalendarRange, Globe, Images, Lightbulb, MapIcon, Network, Sprout, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { RollDialog } from './RollDialog'
+import { RefsMural } from './ReferencesView'
 import { useWorkspace, type View } from '../state/workspace'
 import { ViewTop } from '../ui/ViewTop'
 import { WAITING } from '../logic/firstSteps'
@@ -40,7 +41,7 @@ const partLabel = (view: View) => [...PARTS.mundo, ...PARTS.trama].find(([v]) =>
  * (as escondidas no menu ficam de fora), a busca no celular, o (?) e o botão principal.
  */
 export function AreaHead({ current, tour, actions }: { current: View; tour: PageTourId; actions?: ReactNode }) {
-  const { go, hiddenViews, waitingViews, showAllParts, mode } = useWorkspace()
+  const { go, hiddenViews, waitingViews, showAllParts, mode, universe } = useWorkspace()
   // Com os modos, as partes do Mundo moram no menu (a barra de baixo, no celular): aqui, só o nome da parte.
   // A Linha do tempo aberta no modo Mundo é do Mundo; na Escrita, é uma parte da História.
   const area = mode === 'mundo' && current === 'timeline' ? 'mundo' : areaOf(current)
@@ -49,6 +50,9 @@ export function AreaHead({ current, tour, actions }: { current: View; tour: Page
   const parts = all.filter(([v]) => v === current || !hiddenViews.includes(v))
   // A wiki do mundo: à mão em todas as partes do Mundo, direto na página com a prévia.
   const [rolling, setRolling] = useState(false)
+  // O mural do universo: só aparece quando alguma ficha já tem referências.
+  const [mural, setMural] = useState(false)
+  const hasRefs = universe.entities.some((e) => e.refs?.length)
   // [ e ]: a parte anterior e a próxima (fora de campos de texto e janelas).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -69,6 +73,11 @@ export function AreaHead({ current, tour, actions }: { current: View; tour: Page
       <button type="button" className="btn btn-ghost btn-sm area-roll" aria-label="Rolar no mundo" title="Rolar no mundo: boatos, encontros, segredos, tirados do seu mundo" onClick={() => setRolling(true)}>
         <Dices size={15} aria-hidden="true" /> <span className="area-wiki-label">Rolar</span>
       </button>
+      {hasRefs && (
+        <button type="button" className="btn btn-ghost btn-sm area-mural" aria-label="Mural" title="Mural: as referências de todas as fichas juntas" onClick={() => setMural(true)}>
+          <Images size={15} aria-hidden="true" /> <span className="area-wiki-label">Mural</span>
+        </button>
+      )}
       <button type="button" className="btn btn-ghost btn-sm area-wiki" aria-label="Wiki" title="Ver, personalizar e baixar a wiki do mundo" onClick={() => go('wiki')}>
         <Globe size={15} aria-hidden="true" /> <span className="area-wiki-label">Wiki</span>
       </button>
@@ -106,6 +115,7 @@ export function AreaHead({ current, tour, actions }: { current: View; tour: Page
       />
       {hint}
     {rolling && <RollDialog onClose={() => setRolling(false)} />}
+    {mural && <RefsMural onClose={() => setMural(false)} />}
     </>
   )
 }
