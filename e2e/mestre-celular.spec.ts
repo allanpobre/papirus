@@ -36,7 +36,7 @@ test('mestre de primeira viagem no celular: da campanha ao fim da sessão', asyn
   await tap(page.getByRole('link', { name: 'Começar a mestrar' }))
   await page.getByRole('textbox', { name: 'Nome da campanha' }).fill('Sombras de Ostria')
   // O sistema se escolhe já na criação.
-  await tap(page.getByRole('radio', { name: 'D&D 5e (d20)' }))
+  await tap(page.getByRole('radio', { name: 'd20 com modificador' }))
   await tap(page.getByRole('button', { name: 'Criar campanha' }))
   await expect(page.getByRole('tablist', { name: 'Partes da Mesa' })).toBeVisible()
   await semRolagemDeLado(page, 'Mesa › Preparar')

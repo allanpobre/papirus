@@ -386,6 +386,41 @@ function SystemEditor({ system: s, onDeleted, onDuplicated }: { system: GameSyst
         </button>
       </section>
 
+      <section className="entity-section system-grades">
+        <h2 className="section-title">Graus de treino</h2>
+        <p className="muted small">
+          Opcional. Na ficha, cada perícia ganha um seletor (“Sem treino”, “Treinado”…) que põe o número do grau. Sem graus, a ficha fica só com o número.
+        </p>
+        <ul className="plain-list">
+          {(s.skillGrades ?? []).map((g, i) => {
+            const grades = s.skillGrades ?? []
+            const setG = (c: Partial<typeof g>) => set({ skillGrades: grades.map((x, j) => (j === i ? { ...x, ...c } : x)) })
+            return (
+              <li key={i} className="kv-row kv-row-3">
+                <input className="input input-sm" aria-label="Nome do grau" value={g.name} onChange={(e) => setG({ name: e.target.value })} />
+                <YearInput label={`Bônus de ${g.name || 'um grau'}`} value={g.bonus} onChange={(v) => v !== null && setG({ bonus: v })} />
+                <button type="button" className="btn-icon btn-sm" aria-label={`Remover ${g.name || 'grau'}`} onClick={() => set({ skillGrades: grades.filter((_, j) => j !== i) })}>
+                  <X size={14} />
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm"
+          onClick={() => {
+            const grades = s.skillGrades ?? []
+            // O próximo grau segue o passo dos anteriores (+5, +10 → +15); o primeiro começa em +2.
+            const last = grades[grades.length - 1]?.bonus ?? 0
+            const step = grades.length >= 2 ? last - grades[grades.length - 2].bonus : last || 2
+            set({ skillGrades: [...grades, { name: grades.length ? 'Novo grau' : 'Treinado', bonus: grades.length ? last + step : 2 }] })
+          }}
+        >
+          <Plus size={14} /> Grau
+        </button>
+      </section>
+
       <section className="entity-section">
         <div className="form-grid">
           <div className="field-wide">

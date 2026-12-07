@@ -70,6 +70,7 @@ import type { Universe } from '../model/schema'
 import { createUniverse, newId } from '../model/universe'
 import { UNIVERSE_TEMPLATES, applyTemplate, type UniverseTemplate } from '../model/templates'
 import { SYSTEM_TEMPLATES } from '../rpg/systems'
+import { MovedHint } from '../ui/MovedHint'
 import { MESA_THEMES } from '../rpg/themes'
 import { countWords, TRASH_DAYS, type Library, type LibraryEntry, type TrashedUniverse } from '../persistence/repository'
 import { readBackupFromFolder, pickFolder, supportsFolders } from '../persistence/folder'
@@ -409,15 +410,18 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
       <div className="start-chips" role="radiogroup" aria-labelledby="sistema-campanha">
         {SYSTEM_TEMPLATES.map((t) => (
           <button key={t.id} type="button" role="radio" aria-checked={rpgSystem === t.id} className="start-chip" title={t.description} onClick={() => setRpgSystem(t.id)}>
-            {t.name.replace(/^Estilo /, '')}
+            {t.name}
           </button>
         ))}
       </div>
+      {/* O nome diz como se rola; o que cada modelo traz aparece ao escolher (no celular não há o "title"). */}
+      {rpgSystem && <p className="tiny muted start-system-desc">{SYSTEM_TEMPLATES.find((t) => t.id === rpgSystem)?.description}</p>}
+      <MovedHint id="modelos-rpg">Os modelos agora têm o nome do jeito de rolar (toque num para ver o que traz). Os sistemas que você já criou continuam iguais.</MovedHint>
       <label htmlFor="nova-campanha" className={campaigns.length === 0 ? 'start-label' : 'sr-only'}>
         Nome da campanha
       </label>
       <div className="start-row">
-        <input id="nova-campanha" className="input input-lg" placeholder="Ex.: A Queda de Valkaria" autoFocus={campaigns.length > 0} value={name} onChange={(e) => setName(e.target.value)} />
+        <input id="nova-campanha" className="input input-lg" placeholder="Ex.: A Queda da Torre de Sal" autoFocus={campaigns.length > 0} value={name} onChange={(e) => setName(e.target.value)} />
         <button type="submit" className="btn btn-primary btn-lg start-submit">
           <Plus size={18} /> Criar campanha
         </button>

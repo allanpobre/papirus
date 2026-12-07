@@ -342,7 +342,7 @@ export function Landing() {
                 </li>
                 </ul>
               </details>
-              <p className="lp-systems">D&amp;D 5e · Tormenta 20 · Ordem Paranormal · Call of Cthulhu · parada de dados · ou as suas regras</p>
+              <p className="lp-systems">d20 com modificador · d20 direto · vários d20 · porcentagem (d100) · parada de dados · ou as suas regras</p>
               <ul className="lp-themes" aria-label="Temas da mesa">
                 {MESA_THEMES.map((t) => (
                   <li key={t.id} style={{ '--t-bg': t.dark[0], '--t-card': t.dark[1], '--t-accent': t.dark[2] } as React.CSSProperties}>

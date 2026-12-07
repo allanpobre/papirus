@@ -37,6 +37,7 @@ const text = (max: number) => z.string().transform((v) => v.slice(0, max))
 const attributeShape = z.object({ id: z.string(), abbr: text(8), name: text(60), default: z.number(), min: z.number(), max: z.number() })
 const resourceShape = z.object({ id: z.string(), abbr: text(8), name: text(60), default: z.number() })
 const skillShape = z.object({ id: z.string(), name: text(80), attributeId: z.string().nullable().optional() })
+const gradeShape = z.object({ name: text(40), bonus: z.number() })
 
 /** Os itens de uma lista que passam no formato; os outros viram aviso ("Atributo 3 ficou de fora"). */
 function keep<T>(list: unknown, shape: z.ZodType<T>, max: number, noun: string, warnings: string[]): T[] {
@@ -145,6 +146,7 @@ export function readSystemFile(raw: string): SystemRead {
     zeroDiceRule: o.zeroDiceRule === true,
     conditions: strings(o.conditions, MAX.conditions, 'Condições', warnings),
     fields: strings(o.fields, MAX.fields, 'Campos da ficha', warnings),
+    ...(Array.isArray(o.skillGrades) ? { skillGrades: keep(o.skillGrades, gradeShape, 12, 'Grau de treino', warnings) } : {}),
     features: { initiative: flag('initiative'), resources: flag('resources'), conditions: flag('conditions'), rollLog: flag('rollLog') },
   }
   // Conferir as fórmulas no sistema já montado.

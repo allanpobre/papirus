@@ -23,11 +23,15 @@ interface TemplateSpec {
   zeroDiceRule?: boolean
   conditions: string[]
   fields: string[]
+  /** Graus de treino das perícias (o que se soma em cada um); "Sem treino" (0) vem sempre. */
+  skillGrades?: [name: string, bonus: number][]
 }
 
 /**
- * Modelos de partida. São só a estrutura (nomes de atributos, fórmulas e
- * condições), sem texto de livros. Tudo é editável depois de criado.
+ * Modelos de partida. São só a estrutura (nomes de atributos e perícias, fórmulas e condições): sem texto de
+ * livros e sem o nome de nenhum jogo comercial (os nomes dizem como se rola). Servem para muitos jogos de mesa
+ * diferentes, e tudo é editável depois de criado. Os ids antigos (`d20-5e`, `t20`, `op`) ficam, porque já estão
+ * guardados nos sistemas criados.
  */
 const TEMPLATES: TemplateSpec[] = [
   {
@@ -50,8 +54,8 @@ const TEMPLATES: TemplateSpec[] = [
   },
   {
     id: 'd20-5e',
-    name: 'Estilo D&D 5e (d20)',
-    description: 'Seis atributos de 3 a 20 com modificador, bônus de proficiência nas perícias, 1d20 contra uma CD.',
+    name: 'd20 com modificador',
+    description: 'Seis atributos (o comum é de 3 a 20) que viram modificador, treino nas perícias, 1d20 contra uma dificuldade.',
     attributes: [
       ['FOR', 'Força'],
       ['DES', 'Destreza'],
@@ -80,11 +84,15 @@ const TEMPLATES: TemplateSpec[] = [
     resolution: 'total',
     conditions: ['Agarrado', 'Amedrontado', 'Atordoado', 'Caído', 'Cego', 'Enfeitiçado', 'Envenenado', 'Exausto', 'Impedido', 'Incapacitado', 'Inconsciente', 'Invisível', 'Paralisado', 'Petrificado', 'Surdo'],
     fields: ['Classe e nível', 'Raça', 'Antecedente', 'Alinhamento'],
+    skillGrades: [
+      ['Treinado', 2],
+      ['Especialista', 4],
+    ],
   },
   {
     id: 't20',
-    name: 'Estilo Tormenta 20',
-    description: 'Atributos já são o modificador, perícias com bônus de treino, 1d20 + atributo + perícia.',
+    name: 'd20 direto',
+    description: 'Seis atributos que já são o bônus (de −5 a +10), vida, mana e Defesa, perícias com treino: 1d20 + atributo + perícia.',
     attributes: [
       ['FOR', 'Força'],
       ['DES', 'Destreza'],
@@ -116,11 +124,16 @@ const TEMPLATES: TemplateSpec[] = [
     resolution: 'total',
     conditions: ['Abalado', 'Agarrado', 'Alquebrado', 'Apavorado', 'Atordoado', 'Caído', 'Cego', 'Confuso', 'Debilitado', 'Desprevenido', 'Enjoado', 'Enredado', 'Envenenado', 'Esmorecido', 'Exausto', 'Fascinado', 'Fatigado', 'Fraco', 'Frustrado', 'Imóvel', 'Inconsciente', 'Lento', 'Ofuscado', 'Paralisado', 'Pasmo', 'Sangrando', 'Surdo', 'Surpreendido', 'Vulnerável'],
     fields: ['Raça', 'Classe e nível', 'Origem', 'Divindade'],
+    skillGrades: [
+      ['Treinado', 2],
+      ['Experiente', 4],
+      ['Mestre', 6],
+    ],
   },
   {
     id: 'op',
-    name: 'Estilo Ordem Paranormal',
-    description: 'Cinco atributos de 0 a 5 que dizem quantos d20 rolar (fica o maior); sem dados, rola 2 e fica o pior.',
+    name: 'Vários d20, fica o maior',
+    description: 'Cinco atributos de 0 a 5 dizem quantos d20 rolar (fica o maior); com 0, rola 2 e fica o pior. Vida, esforço e sanidade.',
     attributes: [
       ['AGI', 'Agilidade'],
       ['FOR', 'Força'],
@@ -152,12 +165,17 @@ const TEMPLATES: TemplateSpec[] = [
     resolution: 'total',
     zeroDiceRule: true,
     conditions: ['Abalado', 'Agarrado', 'Apavorado', 'Caído', 'Cego', 'Confuso', 'Enlouquecendo', 'Enredado', 'Esmorecido', 'Exausto', 'Fatigado', 'Fraco', 'Inconsciente', 'Lento', 'Machucado', 'Morrendo', 'Paralisado', 'Surdo', 'Vulnerável'],
-    fields: ['Origem', 'Classe', 'Trilha', 'NEX'],
+    fields: ['Origem', 'Classe', 'Trilha', 'Nível'],
+    skillGrades: [
+      ['Treinado', 5],
+      ['Veterano', 10],
+      ['Especialista', 15],
+    ],
   },
   {
     id: 'd100',
-    name: 'Estilo Call of Cthulhu (d100)',
-    description: 'Atributos e perícias em porcentagem; rola d100 e passa se tirar igual ou menos.',
+    name: 'Porcentagem (d100)',
+    description: 'Atributos e perícias de 0 a 99; rola d100 e passa se tirar igual ou menos.',
     attributes: [
       ['FOR', 'Força'],
       ['CON', 'Constituição'],
@@ -194,7 +212,7 @@ const TEMPLATES: TemplateSpec[] = [
   },
   {
     id: 'parada',
-    name: 'Parada de dados (d10, sucesso em 8+)',
+    name: 'Parada de dados (d10)',
     description: 'Atributo + perícia dizem quantos d10 rolar; cada 8, 9 ou 10 é um sucesso.',
     attributes: [
       ['FIS', 'Físico'],
@@ -245,6 +263,7 @@ export function systemFromTemplate(templateId: string): SystemDraft {
     zeroDiceRule: t.zeroDiceRule ?? false,
     conditions: [...t.conditions],
     fields: [...t.fields],
+    ...(t.skillGrades ? { skillGrades: t.skillGrades.map(([name, bonus]) => ({ name, bonus })) } : {}),
     features: { initiative: true, resources: true, conditions: true, rollLog: true },
   }
 }

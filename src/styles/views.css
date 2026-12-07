@@ -16585,3 +16585,16 @@ body[data-nova] .entity-list.is-cards .entity-row > :not(.entity-card-face) {
     padding-inline: 0.4rem;
   }
 }
+
+/* Graus de treino na ficha de jogo: o seletor do grau entre o nome da perícia e o número (views/rpg/SheetsTab.tsx). */
+.skill-list.has-grades {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
+.skill-list.has-grades .skill {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 9rem) 4.2rem;
+}
+.skill-list.has-grades .skill .select {
+  min-height: 28px;
+  padding-block: 0.1rem;
+  font-size: 0.82rem;
+}

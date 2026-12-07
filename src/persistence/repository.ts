@@ -463,7 +463,7 @@ const sceneWords = new WeakMap<Universe['scenes'][number], number>()
 function tableInfo(u: Universe): Pick<LibraryEntry, 'sessions' | 'sheets' | 'theme'> {
   const g = u.groups[0]
   const system = g?.systemId ? u.systems.find((x) => x.id === g.systemId) : undefined
-  return { sessions: u.sessions.length, sheets: u.sheets.length, theme: mesaTheme(g?.theme, system?.name) ?? NO_THEME }
+  return { sessions: u.sessions.length, sheets: u.sheets.length, theme: mesaTheme(g?.theme, system) ?? NO_THEME }
 }
 
 export function countWords(universe: Universe): number {

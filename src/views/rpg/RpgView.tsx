@@ -122,7 +122,7 @@ function MesaView() {
   const group = universe.groups.find((g) => g.id === groupId) ?? universe.groups[0]
   const system = group?.systemId ? universe.systems.find((s) => s.id === group.systemId) : undefined
   const activeSession = group ? universe.sessions.find((s) => s.groupId === group.id && s.status === 'em-andamento') : undefined
-  const theme = mesaTheme(group?.theme, system?.name)
+  const theme = mesaTheme(group?.theme, system)
   useMesaSector(theme, dark)
 
   const choose = (t: RpgTab) => {
@@ -291,7 +291,7 @@ function MesaView() {
       {picking && group && (
         <ThemePicker
           value={group.theme}
-          suggested={suggestedTheme(system?.name)}
+          suggested={suggestedTheme(system)}
           dark={dark}
           onClose={() => setPicking(false)}
           onChange={(id) => update((u) => patch(u, 'groups', group.id, { theme: id }))}

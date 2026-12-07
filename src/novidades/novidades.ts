@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-24j',
+    when: '24 de dezembro',
+    title: 'Modelos de RPG com o nome do jeito de rolar',
+    items: [
+      'Os modelos de sistema agora se chamam pelo jeito de rolar: “d20 com modificador”, “d20 direto”, “Vários d20, fica o maior”, “Porcentagem (d100)” e “Parada de dados (d10)”. Trazem só a estrutura (atributos, perícias, fórmulas), sem texto de livro, e servem para muitos jogos de mesa.',
+      'Graus de treino: nos modelos de d20, cada perícia da ficha ganha um seletor (“Treinado”, “Veterano”…) que põe o número do grau. Em Regras, “Graus de treino” cria os seus em qualquer sistema.',
+      'Os sistemas que você já criou continuam com o nome e as regras que tinham.',
+    ],
+  },
+  {
     id: '2026-12-24i',
     when: '24 de dezembro',
     title: 'Mural do universo',

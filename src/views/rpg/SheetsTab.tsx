@@ -138,6 +138,7 @@ function SheetEditor({ sheet: s, onBack }: { sheet: Sheet; onBack: () => void })
   const { universe, update, undoable, go } = useWorkspace()
   const [skillFilter, setSkillFilter] = useState('')
   const system = universe.systems.find((x) => x.id === s.systemId)
+  const grades = gradesOf(system)
   // Jogar (o padrão) ou Editar a estrutura da ficha; sem sistema, só há o que editar.
   const [mode, setMode] = useState<'jogar' | 'editar'>(() => (recall('ficha-jogo-modo') === 'editar' ? 'editar' : 'jogar'))
   const playing = mode === 'jogar' && Boolean(system)
@@ -304,8 +305,10 @@ function SheetEditor({ sheet: s, onBack }: { sheet: Sheet; onBack: () => void })
                     <h2 className="section-title">Perícias</h2>
                     <input className="input input-sm skill-filter" data-livre aria-label="Filtrar perícias" placeholder="Filtrar…" value={skillFilter} onChange={(e) => setSkillFilter(e.target.value)} />
                   </div>
-                  <p className="muted small">O número de cada perícia é o treino e os outros bônus. O total aparece no modo Jogar.</p>
-                  <ul className="skill-list">
+                  <p className="muted small">
+                    {grades.length > 0 ? 'Escolha o treino de cada perícia (ou mude o número, para somar outros bônus).' : 'O número de cada perícia é o treino e os outros bônus.'} O total aparece no modo Jogar.
+                  </p>
+                  <ul className={`skill-list${grades.length > 0 ? ' has-grades' : ''}`}>
                     {system.skills
                       .filter((k) => !skillFilter || fold(k.name).includes(fold(skillFilter)))
                       .map((k) => {
@@ -316,6 +319,7 @@ function SheetEditor({ sheet: s, onBack }: { sheet: Sheet; onBack: () => void })
                               <span className="skill-name">{k.name}</span>
                               {attr && <span className="skill-attr">{attr.abbr}</span>}
                             </span>
+                            {grades.length > 0 && <GradePick grades={grades} name={k.name} value={s.skills[k.id] ?? 0} onChange={(n) => set({ skills: { ...s.skills, [k.id]: n } })} />}
                             <YearInput label={`Valor de ${k.name}`} value={s.skills[k.id] ?? 0} onChange={(n) => n !== null && set({ skills: { ...s.skills, [k.id]: n } })} />
                           </li>
                         )
@@ -362,6 +366,31 @@ function SheetEditor({ sheet: s, onBack }: { sheet: Sheet; onBack: () => void })
         </>
       )}
     </article>
+  )
+}
+
+type Grade = NonNullable<GameSystem['skillGrades']>[number]
+
+/** Os graus de treino do sistema que dão bônus (sem repetir o número; o "Sem treino" vem sempre). */
+function gradesOf(system: GameSystem | undefined): Grade[] {
+  const seen = new Set<number>([0])
+  return (system?.skillGrades ?? []).filter((g) => !seen.has(g.bonus) && Boolean(seen.add(g.bonus)))
+}
+
+/** O treino de uma perícia: escolher um grau põe o número dele; um número que não é de grau nenhum aparece como "Outro". */
+function GradePick({ grades, name, value, onChange }: { grades: Grade[]; name: string; value: number; onChange: (n: number) => void }) {
+  const current = value === 0 ? '0' : grades.some((g) => g.bonus === value) ? String(value) : 'outro'
+  return (
+    <Select
+      label={`Treino de ${name}`}
+      value={current}
+      onChange={(v) => v !== 'outro' && onChange(Number(v))}
+      options={[
+        { value: '0', label: 'Sem treino' },
+        ...grades.map((g) => ({ value: String(g.bonus), label: `${g.name || 'Grau'} (${signed(g.bonus)})` })),
+        ...(current === 'outro' ? [{ value: 'outro', label: `Outro (${signed(value)})` }] : []),
+      ]}
+    />
   )
 }
 
