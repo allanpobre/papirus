@@ -1,15 +1,71 @@
 import { migrate } from '../model/migrations'
-import { CANON_STATES, ENTITY_KINDS, type Canon, type Entity, type StoryRole, type Universe } from '../model/schema'
-import { CANON_LABEL, KIND_LABEL } from '../model/labels'
-import { draftEntity, draftEvent, draftRelation, insert, patch } from '../model/universe'
+import { docText } from '../model/sceneText'
+import {
+  CANON_STATES,
+  ENTITY_KINDS,
+  KNOWLEDGE_STATES,
+  SCENE_STATUSES,
+  SEED_STATUSES,
+  type Canon,
+  type Entity,
+  type KnowledgeState,
+  type Relation,
+  type Scene,
+  type SceneDoc,
+  type SceneStatus,
+  type SeedStatus,
+  type StoryRole,
+  type Universe,
+} from '../model/schema'
+import { CANON_LABEL, KIND_LABEL, KNOWLEDGE_LABEL, SCENE_STATUS_LABEL, SEED_STATUS_LABEL } from '../model/labels'
+import { listsOf, MEMBER_TYPE } from '../model/lists'
+import {
+  addScene,
+  addStory,
+  DEFAULT_SCENE_TITLE,
+  draftEntity,
+  GENERAL_SCOPE,
+  draftEvent,
+  draftFact,
+  draftKnowledge,
+  draftRelation,
+  draftSeed,
+  insert,
+  newId,
+  patch,
+  sceneTitle,
+  updateScene,
+} from '../model/universe'
+import { chosenOf, choose, definerListIds, definersFor, definersOf, kindForName, passesOf, setPasses, updateDefiner, type Definer } from '../logic/definers'
 import { kindFrom } from './foreignWorld'
 
 /**
- * O mundo em JSON: fichas, ligações e linha do tempo com os nomes no lugar dos ids, para editar fora do app,
- * pedir a uma IA ou levar de um universo para outro. Baixar e trazer de volta não repete nada: o que já existe
- * (pelo nome ou apelido) só ganha o que falta; texto que já está escrito nunca é trocado.
+ * O mundo em JSON: fichas, ligações, linha do tempo, "Quem é", histórias e cenas, pistas e mistérios, fatos (com quem
+ * sabe), bestiário e tabelas, com os nomes no lugar dos ids, para editar fora do app, pedir a uma IA ou levar de um
+ * universo para outro. Baixar e trazer de volta não repete nada: o que já existe (pelo nome ou apelido) só ganha o que
+ * falta; texto que já está escrito nunca é trocado.
  */
 export const WORLD_FORMAT = 'papirus-mundo'
+
+type Pairs = Record<string, string>
+
+export interface WorldJsonLista {
+  nome: string
+  /** Que tipos de ficha entram. */
+  aceita?: string[]
+  /** O que todos da lista têm. */
+  todosTem?: Pairs
+}
+
+export interface WorldJsonPoder {
+  nome: string
+  resumo?: string
+  /** Os poderes (desta mesma ficha) que vêm antes. */
+  pede?: string[]
+  custo?: string
+  /** Quem já nasce com ele (fichas: uma espécie, uma linhagem). */
+  deNascenca?: string[]
+}
 
 export interface WorldJsonFicha {
   nome: string
@@ -19,7 +75,7 @@ export interface WorldJsonFicha {
   descricao?: string
   apelidos?: string[]
   etiquetas?: string[]
-  campos?: Record<string, string>
+  campos?: Pairs
   /** O nome da ficha que contém esta (a cidade fica em um reino). */
   ficaEm?: string
   /** Nascimento ou fundação, e morte ou queda (anos do mundo). */
@@ -28,6 +84,22 @@ export interface WorldJsonFicha {
   segredo?: boolean
   /** Quando não é verdade estabelecida: rumor, lenda, disputado, falso ou desconhecido. */
   verdade?: string
+  /** "Quem é": o item e a opção ("Espécie": "Elfo"). */
+  quemE?: Pairs
+  /** Campos que fogem do que a ficha herdaria ("este elfo não tem orelhas pontudas"). */
+  excecoes?: string[]
+  /** Numa opção do "Quem é" (uma espécie, um corpo): o que passa para quem é assim. */
+  passa?: Pairs
+  /** As listas desta ficha ("Membros", "Habitantes"); quem está nelas vem nas ligações, com "lista". */
+  listas?: WorldJsonLista[]
+  /** "No jogo" (para a Mesa): traços e modificadores pela sigla ("FOR": 2). */
+  noJogo?: { tracos?: string[]; mods?: Record<string, number> }
+  idioma?: { silabas?: string[]; som?: string; exemplo?: string; palavras?: Pairs }
+  festas?: { nome: string; mes?: number; dia?: number; sobre?: string }[]
+  /** Numa ficha de sistema de magia: a árvore de poderes. */
+  poderes?: WorldJsonPoder[]
+  /** O leitor só conhece a ficha a partir desta cena (pelo título). */
+  revelaEm?: string
 }
 
 export interface WorldJsonLigacao {
@@ -37,6 +109,17 @@ export interface WorldJsonLigacao {
   nota?: string
   desde?: number
   ate?: number
+  /** Em que lista da ficha "para" a ficha "de" está ("Membros"), e o papel nela ("líder"). */
+  lista?: string
+  papel?: string
+  /** Quem está por trás ou junto ("a mando de" José). */
+  via?: { quem: string; papel: string }[]
+  /** Só vale nestas histórias, ou nestas cenas. */
+  historias?: string[]
+  cenas?: string[]
+  /** O leitor só descobre a ligação nesta cena; até lá vê a máscara (outra ficha no lugar). */
+  revelaEm?: string
+  mascara?: string
   segredo?: boolean
   verdade?: string
 }
@@ -56,13 +139,107 @@ export interface WorldJsonEvento {
   verdade?: string
 }
 
+/** Um item do "Quem é": as opções são fichas do tipo dele, e ele vale para os tipos de "valePara". */
+export interface WorldJsonQuemE {
+  nome: string
+  tipo?: string
+  valePara?: string[]
+}
+
+export interface WorldJsonCena {
+  titulo: string
+  sinopse?: string
+  /** O texto, puro: parágrafos separados por linha em branco, _itálico_ e "---" para separar. */
+  texto?: string
+  situacao?: string
+  pontoDeVista?: string
+  lugar?: string
+  presentes?: string[]
+  ano?: number
+  dia?: number
+  /** O cartão da cena: quem quer o quê, o que atrapalha e como termina. */
+  quer?: string
+  obstaculo?: string
+  desfecho?: string
+  notas?: string
+}
+
+export interface WorldJsonHistoria {
+  titulo: string
+  sinopse?: string
+  cenas: WorldJsonCena[]
+}
+
+export interface WorldJsonPista {
+  titulo: string
+  /** semente (uma preparação e o pagamento) ou misterio (as pistas de uma pergunta). */
+  tipo?: string
+  descricao?: string
+  situacao?: string
+  fichas?: string[]
+  /** As cenas, pelo título. */
+  preparadaEm?: string
+  pagaEm?: string
+  pistas?: { texto: string; cena?: string }[]
+}
+
+export interface WorldJsonFato {
+  /** A ficha de quem se fala (vazio: um fato do mundo). */
+  sobre?: string
+  /** O que se diz ("é filha de", "morreu em"). */
+  fato: string
+  /** Texto, ou o nome de uma ficha. */
+  valor: string
+  quemDiz?: string
+  cena?: string
+  trecho?: string
+  nota?: string
+  segredo?: boolean
+  verdade?: string
+  /** Quem sabe, suspeita, acredita ou esqueceu, e desde qual cena. */
+  quemSabe?: { quem: string; como?: string; desde?: string; nota?: string }[]
+}
+
+export interface WorldJsonMonstro {
+  nome: string
+  vida?: number
+  defesa?: number
+  iniciativa?: number
+  tipo?: string
+  nivel?: number
+  ataques?: { nome: string; bonus?: number; dano?: string; critico?: string }[]
+  notas?: string
+  /** A ficha do Mundo de onde vem (uma espécie, uma criatura). */
+  ficha?: string
+  tracos?: string[]
+  mods?: Record<string, number>
+}
+
+export interface WorldJsonTabela {
+  nome: string
+  itens: string[]
+}
+
+export interface WorldJsonMundo {
+  nome?: string
+  descricao?: string
+  calendario?: { sufixo?: string; meses?: { nome: string; dias: number }[] }
+}
+
 export interface WorldJson {
   formato: typeof WORLD_FORMAT
   versao: 1
-  mundo: { nome: string; descricao: string }
+  mundo: WorldJsonMundo
   fichas: WorldJsonFicha[]
   ligacoes: WorldJsonLigacao[]
   linhaDoTempo: WorldJsonEvento[]
+  quemE?: WorldJsonQuemE[]
+  historias?: WorldJsonHistoria[]
+  cenasSoltas?: WorldJsonCena[]
+  pistasEMisterios?: WorldJsonPista[]
+  fatos?: WorldJsonFato[]
+  bestiario?: WorldJsonMonstro[]
+  tabelas?: WorldJsonTabela[]
 }
 
 type Json = Record<string, unknown>
@@ -78,8 +255,8 @@ const norm = (s: string) =>
 const str = (v: unknown): string => (typeof v === 'string' ? v.trim() : typeof v === 'number' && Number.isFinite(v) ? String(v) : '')
 const num = (v: unknown): number | null => {
   if (typeof v === 'number' && Number.isFinite(v)) return Math.round(v)
-  // "1199", "-300" ou "1199 d.R." (a wiki escreve o ano com o sufixo do calendário).
-  const m = typeof v === 'string' ? /^\s*(-?\d+)/.exec(v) : null
+  // "1199", "-300", "+2" ou "1199 d.R." (a wiki escreve o ano com o sufixo do calendário).
+  const m = typeof v === 'string' ? /^\s*([-+]?\d+)/.exec(v) : null
   return m ? Number(m[1]) : null
 }
 const list = (v: unknown): string[] => (Array.isArray(v) ? v.map(str).filter(Boolean) : str(v) ? [str(v)] : [])
@@ -88,60 +265,337 @@ const pick = (o: Json, ...keys: string[]): unknown => {
   return undefined
 }
 const truthy = (v: unknown) => v === true || (typeof v === 'string' && /^(sim|true|yes|segredo|secreto)$/i.test(v.trim()))
+const isObj = (v: unknown): v is Json => !!v && typeof v === 'object' && !Array.isArray(v)
+const objects = (v: unknown): Json[] => (Array.isArray(v) ? v.filter(isObj) : [])
+const defined = <T,>(x: T | undefined | null): x is T => x !== undefined && x !== null
+const textOr = (v: unknown) => str(v) || undefined
+/** Só leva a chave quando há o que levar (o arquivo fica limpo). */
+function opt<K extends string, V>(k: K, v: V | undefined | null): Partial<Record<K, V>> {
+  if (v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length) || (isObj(v) && !Object.keys(v).length)) return {}
+  return { [k]: v } as Record<K, V>
+}
+
+/** Pares chave → valor, de um objeto ({ "Idade": "19" }) ou de uma lista ([{ "chave": "Idade", "valor": "19" }]). */
+function pairs(v: unknown): Pairs {
+  const out: Pairs = {}
+  if (Array.isArray(v)) {
+    for (const f of objects(v)) {
+      const k = str(pick(f, 'nome', 'chave', 'key', 'name', 'palavra', 'word'))
+      const val = str(pick(f, 'valor', 'value', 'significado', 'meaning'))
+      if (k && val && !Object.hasOwn(out, k)) out[k] = val
+    }
+  } else if (isObj(v)) {
+    for (const [k, val] of Object.entries(v)) if (k.trim() && str(val)) out[k.trim()] = str(val)
+  }
+  return out
+}
+
+function numbers(v: unknown): Record<string, number> {
+  const out: Record<string, number> = {}
+  if (isObj(v))
+    for (const [k, val] of Object.entries(v)) {
+      const n = num(val)
+      if (k.trim() && n !== null) out[k.trim()] = n
+    }
+  return out
+}
+
+// ---------------------------------------------------------------------------
+// O texto da cena: puro, com _itálico_, quebras de linha e "---" para separar
+
+type PMNode = { type?: unknown; text?: unknown; content?: unknown; marks?: unknown }
+
+const inlineText = (n: PMNode): string => {
+  if (n.type === 'text') {
+    const t = typeof n.text === 'string' ? n.text : ''
+    const italic = Array.isArray(n.marks) && n.marks.some((m) => isObj(m) && m.type === 'italic')
+    return italic && t.trim() && !t.includes('_') ? `_${t}_` : t
+  }
+  if (n.type === 'hardBreak') return '\n'
+  return Array.isArray(n.content) ? (n.content as PMNode[]).map(inlineText).join('') : ''
+}
+
+function blockTexts(nodes: unknown, out: string[]): string[] {
+  if (!Array.isArray(nodes)) return out
+  for (const n of nodes as PMNode[]) {
+    if (!n || typeof n !== 'object') continue
+    if (n.type === 'horizontalRule') out.push('---')
+    else if (n.type === 'paragraph' || n.type === 'heading') {
+      const t = inlineText(n)
+      if (t.trim()) out.push(t)
+    } else blockTexts(n.content, out)
+  }
+  return out
+}
+
+/** O texto da cena para o arquivo (citações e listas viram parágrafos; imagens ficam de fora). */
+export const sceneTextOut = (doc: SceneDoc | null | undefined): string => blockTexts((doc as PMNode | null | undefined)?.content, []).join('\n\n')
+
+const italics = (line: string) =>
+  line
+    .split(/(_[^_\n]+_)/)
+    .filter(Boolean)
+    .map((part) => (/^_[^_]+_$/.test(part) ? { type: 'text', text: part.slice(1, -1), marks: [{ type: 'italic' }] } : { type: 'text', text: part }))
+
+/** O documento do editor a partir do texto do arquivo. */
+export function sceneDocIn(text: string): SceneDoc {
+  const blocks = text
+    .replace(/\r\n?/g, '\n')
+    .split(/\n[ \t]*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+  return {
+    type: 'doc',
+    content: blocks.map((p) =>
+      /^(-{3,}|\*{3}|\* \* \*|#)$/.test(p)
+        ? { type: 'horizontalRule' }
+        : { type: 'paragraph', content: p.split('\n').flatMap((line, i) => [...(i ? [{ type: 'hardBreak' }] : []), ...italics(line)]) },
+    ),
+  }
+}
 
 // ---------------------------------------------------------------------------
 // Baixar
 
+/** Como cada cena é citada no arquivo: o título; se ele se repete, com a história antes ("Livro 1 › Prólogo"). */
+function sceneLabels(u: Universe): Map<string, string> {
+  const count = new Map<string, number>()
+  for (const s of u.scenes) count.set(norm(sceneTitle(s)), (count.get(norm(sceneTitle(s))) ?? 0) + 1)
+  const story = new Map(u.stories.map((s) => [s.id, s.title]))
+  return new Map(
+    u.scenes.map((s) => {
+      const t = sceneTitle(s)
+      const st = s.storyId ? story.get(s.storyId) : undefined
+      return [s.id, (count.get(norm(t)) ?? 0) > 1 && st ? `${st} › ${t}` : t]
+    }),
+  )
+}
+
+/** Uma cena sem nada (sem título, texto, sinopse nem elenco) não vai para o arquivo. */
+const emptyScene = (s: Scene) =>
+  (!s.title.trim() || s.title === DEFAULT_SCENE_TITLE) && !s.text.trim() && !s.synopsis.trim() && !s.povId && !s.placeId && !s.presentIds.length && !s.date && !s.notes.trim()
+
 /** O mundo do universo no formato de trazer de volta (com os segredos marcados: o arquivo é do autor). */
 export function exportWorldJson(u: Universe): WorldJson {
   const name = new Map(u.entities.map((e) => [e.id, e.name]))
+  const names = (ids: readonly string[]) => ids.map((id) => name.get(id)).filter(defined)
   const eventTitle = new Map(u.events.map((e) => [e.id, e.title]))
+  const scene = sceneLabels(u)
+  const sceneRef = (id: string | null | undefined) => (id ? scene.get(id) : undefined)
   const secret = (canon: Canon) => (canon === 'secreto' ? { segredo: true } : canon === 'estabelecido' ? {} : { verdade: canon })
-  return {
-    formato: WORLD_FORMAT,
-    versao: 1,
-    mundo: { nome: u.name, descricao: u.description },
-    fichas: u.entities.map((e) => {
-      const campos: Record<string, string> = {}
-      for (const f of e.fields) if (f.key.trim() && f.value.trim() && !(f.key in campos)) campos[f.key] = f.value
-      return {
-        nome: e.name,
-        tipo: e.kind,
-        ...(e.role ? { papel: e.role } : {}),
-        ...(e.summary ? { resumo: e.summary } : {}),
-        ...(e.description ? { descricao: e.description } : {}),
-        ...(e.aliases.length ? { apelidos: e.aliases } : {}),
-        ...(e.tags.length ? { etiquetas: e.tags } : {}),
-        ...(Object.keys(campos).length ? { campos } : {}),
-        ...(e.parentId && name.get(e.parentId) ? { ficaEm: name.get(e.parentId) } : {}),
-        ...(e.startYear !== null ? { inicio: e.startYear } : {}),
-        ...(e.endYear !== null ? { fim: e.endYear } : {}),
-        ...secret(e.canon),
+  const fromDefiner = definerListIds(u)
+  /** A ligação que faz a ficha ser o que é no "Quem é": vai em "quemE", não nas ligações. */
+  const chosen = new Set<string>()
+
+  const fichas = u.entities.map((e): WorldJsonFicha => {
+    const campos: Pairs = {}
+    for (const f of e.fields) if (f.key.trim() && f.value.trim() && !Object.hasOwn(campos, f.key)) campos[f.key] = f.value
+    const quemE: Pairs = {}
+    for (const d of definersFor(u, e.kind)) {
+      const c = chosenOf(u, e.id, d)
+      if (c) {
+        quemE[d.name] = c.option.name
+        chosen.add(c.relationId)
       }
-    }),
-    ligacoes: u.relations
-      .filter((r) => name.has(r.fromId) && name.has(r.toId))
-      .map((r) => ({
+    }
+    const definer = definersOf(u).find((d) => d.kind === e.kind && passesOf(e, d).length)
+    const passa: Pairs = {}
+    if (definer) for (const p of passesOf(e, definer)) if (p.key.trim()) passa[p.key] = p.value
+    const nodeName = new Map((e.nodes ?? []).map((n) => [n.id, n.name]))
+    const lang = e.language
+    return {
+      nome: e.name,
+      tipo: e.kind,
+      ...opt('papel', e.role),
+      ...opt('resumo', e.summary),
+      ...opt('descricao', e.description),
+      ...opt('apelidos', e.aliases),
+      ...opt('etiquetas', e.tags),
+      ...opt('campos', campos),
+      ...opt('ficaEm', e.parentId ? name.get(e.parentId) : undefined),
+      ...(e.startYear !== null ? { inicio: e.startYear } : {}),
+      ...(e.endYear !== null ? { fim: e.endYear } : {}),
+      ...secret(e.canon),
+      ...opt('quemE', quemE),
+      ...opt(
+        'excecoes',
+        e.fields.filter((f) => f.exception && f.key.trim()).map((f) => f.key),
+      ),
+      ...opt('passa', passa),
+      ...opt(
+        'listas',
+        listsOf(e)
+          .filter((l) => !fromDefiner.has(l.id))
+          .map((l): WorldJsonLista => {
+            const todosTem: Pairs = {}
+            for (const s of l.shared) if (s.key.trim()) todosTem[s.key] = s.value
+            return { nome: l.name, ...opt('aceita', l.accepts), ...opt('todosTem', todosTem) }
+          }),
+      ),
+      ...opt('noJogo', e.game && (e.game.traits.length || Object.keys(e.game.mods).length) ? { ...opt('tracos', e.game.traits), ...opt('mods', e.game.mods) } : undefined),
+      ...opt(
+        'idioma',
+        lang
+          ? {
+              ...opt('silabas', lang.syllables),
+              ...opt('som', lang.sounds),
+              ...opt('exemplo', lang.example),
+              ...opt('palavras', Object.fromEntries((lang.words ?? []).filter((w) => w.word.trim()).map((w) => [w.word, w.meaning]))),
+            }
+          : undefined,
+      ),
+      ...opt(
+        'festas',
+        (e.feasts ?? []).map((f) => ({ nome: f.name, ...opt('mes', f.month), ...opt('dia', f.day), ...opt('sobre', f.about) })),
+      ),
+      ...opt('revelaEm', e.reveal ? sceneRef(e.reveal.sceneId) : undefined),
+      ...opt(
+        'poderes',
+        (e.nodes ?? []).map((n) => ({
+          nome: n.name,
+          ...opt('resumo', n.summary),
+          ...opt('pede', n.requires.map((id) => nodeName.get(id)).filter(defined)),
+          ...opt('custo', n.cost),
+          ...opt('deNascenca', names(n.innate ?? [])),
+        })),
+      ),
+    }
+  })
+
+  const lists = new Map(u.entities.flatMap((e) => listsOf(e).map((l) => [`${e.id}|${l.id}`, l.name] as const)))
+  const storyTitle = new Map(u.stories.map((s) => [s.id, s.title]))
+  const ligacoes = u.relations
+    .filter((r) => name.has(r.fromId) && name.has(r.toId) && !chosen.has(r.id))
+    .map(
+      (r): WorldJsonLigacao => ({
         de: name.get(r.fromId)!,
         para: name.get(r.toId)!,
         tipo: r.type,
-        ...(r.note ? { nota: r.note } : {}),
+        ...opt('nota', r.note),
         ...(r.scope.kind === 'periodo' && r.scope.fromYear !== null ? { desde: r.scope.fromYear } : {}),
         ...(r.scope.kind === 'periodo' && r.scope.toYear !== null ? { ate: r.scope.toYear } : {}),
+        ...opt('lista', r.listId ? lists.get(`${r.toId}|${r.listId}`) : undefined),
+        ...opt('papel', r.role),
+        ...opt(
+          'via',
+          r.via.filter((v) => name.has(v.entityId)).map((v) => ({ quem: name.get(v.entityId)!, papel: v.role })),
+        ),
+        ...opt('historias', r.scope.kind === 'historia' ? r.scope.storyIds.map((id) => storyTitle.get(id)).filter(defined) : undefined),
+        ...opt('cenas', r.scope.kind === 'cenas' ? r.scope.sceneIds.map(sceneRef).filter(defined) : undefined),
+        ...opt('revelaEm', r.reveal ? sceneRef(r.reveal.sceneId) : undefined),
+        ...opt('mascara', r.reveal?.maskId ? name.get(r.reveal.maskId) : undefined),
         ...secret(r.canon),
-      })),
+      }),
+    )
+
+  const cena = (s: Scene): WorldJsonCena => ({
+    titulo: s.title,
+    ...opt('sinopse', s.synopsis),
+    ...opt('texto', sceneTextOut(s.doc)),
+    ...opt('situacao', s.status !== 'rascunho' ? s.status : undefined),
+    ...opt('pontoDeVista', s.povId ? name.get(s.povId) : undefined),
+    ...opt('lugar', s.placeId ? name.get(s.placeId) : undefined),
+    ...opt('presentes', names(s.presentIds)),
+    ...(s.date ? { ano: s.date.year, ...(s.date.day !== null ? { dia: s.date.day } : {}) } : {}),
+    ...opt('quer', s.want),
+    ...opt('obstaculo', s.obstacle),
+    ...opt('desfecho', s.outcome),
+    ...opt('notas', s.notes),
+  })
+  const scenesOf = (storyId: string | null) =>
+    u.scenes
+      .filter((s) => (storyId ? s.storyId === storyId : !s.storyId || !storyTitle.has(s.storyId)) && !emptyScene(s))
+      .sort((a, b) => a.order - b.order)
+      .map(cena)
+
+  const calendario = { ...opt('sufixo', u.settings.calendarSuffix.trim()), ...opt('meses', u.settings.calendarMonths.map((m) => ({ nome: m.name, dias: m.days }))) }
+  return {
+    formato: WORLD_FORMAT,
+    versao: 1,
+    mundo: { nome: u.name, descricao: u.description, ...opt('calendario', calendario) },
+    fichas,
+    ligacoes,
     linhaDoTempo: u.events.map((ev) => ({
       titulo: ev.title,
       ano: ev.year,
       ...(ev.endYear !== null ? { ate: ev.endYear } : {}),
-      ...(ev.description ? { descricao: ev.description } : {}),
-      ...(ev.entityIds.length ? { fichas: ev.entityIds.map((id) => name.get(id)).filter((x): x is string => Boolean(x)) } : {}),
-      ...(ev.placeId && name.get(ev.placeId) ? { lugar: name.get(ev.placeId) } : {}),
+      ...opt('descricao', ev.description),
+      ...opt('fichas', names(ev.entityIds)),
+      ...opt('lugar', ev.placeId ? name.get(ev.placeId) : undefined),
       ...(ev.kind === 'era' ? { era: true } : {}),
       ...(ev.importance !== 2 ? { importancia: ev.importance } : {}),
-      ...(ev.causes?.length ? { causas: ev.causes.map((id) => eventTitle.get(id)).filter((x): x is string => Boolean(x)) } : {}),
+      ...opt('causas', (ev.causes ?? []).map((id) => eventTitle.get(id)).filter(defined)),
       ...secret(ev.canon),
     })),
+    ...opt(
+      'quemE',
+      definersOf(u).map((d) => ({ nome: d.name, tipo: d.kind, ...opt('valePara', d.appliesTo) })),
+    ),
+    ...opt(
+      'historias',
+      u.stories.map((st) => ({ titulo: st.title, ...opt('sinopse', st.synopsis), cenas: scenesOf(st.id) })),
+    ),
+    ...opt('cenasSoltas', scenesOf(null)),
+    ...opt(
+      'pistasEMisterios',
+      u.seeds.map((s) => ({
+        titulo: s.title,
+        tipo: s.kind,
+        ...opt('descricao', s.description),
+        ...opt('situacao', s.status !== 'aberta' ? s.status : undefined),
+        ...opt('fichas', names(s.entityIds)),
+        ...opt('preparadaEm', sceneRef(s.setupSceneId)),
+        ...opt('pagaEm', sceneRef(s.payoffSceneId)),
+        ...opt(
+          'pistas',
+          s.clues.filter((c) => c.text.trim()).map((c) => ({ texto: c.text, ...opt('cena', sceneRef(c.sceneId)) })),
+        ),
+      })),
+    ),
+    ...opt(
+      'fatos',
+      u.facts
+        .filter((f) => f.predicate.trim() || f.value.trim() || f.objectId)
+        .map((f) => ({
+          ...opt('sobre', f.subjectId ? name.get(f.subjectId) : undefined),
+          fato: f.predicate,
+          valor: (f.objectId ? name.get(f.objectId) : undefined) ?? f.value,
+          ...opt('quemDiz', f.speakerId ? name.get(f.speakerId) : undefined),
+          ...opt('cena', sceneRef(f.sourceSceneId)),
+          ...opt('trecho', f.quote),
+          ...opt('nota', f.note),
+          ...secret(f.canon),
+          ...opt(
+            'quemSabe',
+            u.knowledge
+              .filter((k) => k.factId === f.id && name.has(k.holderId))
+              .map((k) => ({ quem: name.get(k.holderId)!, ...opt('como', k.state !== 'sabe' ? k.state : undefined), ...opt('desde', sceneRef(k.sinceSceneId)), ...opt('nota', k.note) })),
+          ),
+        })),
+    ),
+    ...opt(
+      'bestiario',
+      u.monsters.map((m) => ({
+        nome: m.name,
+        vida: m.hp,
+        ...opt('defesa', m.defense),
+        ...(m.initiative ? { iniciativa: m.initiative } : {}),
+        ...opt('tipo', m.type),
+        ...opt('nivel', m.level),
+        ...opt(
+          'ataques',
+          m.attacks.map((a) => ({ nome: a.name, ...(a.bonus ? { bonus: a.bonus } : {}), ...opt('dano', a.damage), ...opt('critico', a.critical) })),
+        ),
+        ...opt('notas', m.notes),
+        ...opt('ficha', m.entityId ? name.get(m.entityId) : undefined),
+        ...opt('tracos', m.traits),
+        ...opt('mods', m.mods),
+      })),
+    ),
+    ...opt(
+      'tabelas',
+      u.tables.map((t) => ({ nome: t.name, itens: t.entries })),
+    ),
   }
 }
 
@@ -149,9 +603,17 @@ export function exportWorldJson(u: Universe): WorldJson {
 // Ler (do Papirus, de uma IA ou escrito à mão: aceita os nomes em português ou em inglês)
 
 export interface WorldPlan {
+  mundo?: WorldJsonMundo
   fichas: WorldJsonFicha[]
   ligacoes: WorldJsonLigacao[]
   linhaDoTempo: WorldJsonEvento[]
+  quemE: WorldJsonQuemE[]
+  historias: WorldJsonHistoria[]
+  cenasSoltas: WorldJsonCena[]
+  pistas: WorldJsonPista[]
+  fatos: WorldJsonFato[]
+  bestiario: WorldJsonMonstro[]
+  tabelas: WorldJsonTabela[]
   /** Veio de um backup do Papirus (outro universo inteiro). */
   fromBackup: boolean
 }
@@ -159,34 +621,54 @@ export interface WorldPlan {
 function readFicha(o: Json): WorldJsonFicha | null {
   const nome = str(pick(o, 'nome', 'name', 'title', 'titulo'))
   if (!nome) return null
-  const rawFields = pick(o, 'campos', 'fields', 'atributos', 'attributes')
-  const campos: Record<string, string> = {}
-  if (Array.isArray(rawFields)) {
-    for (const f of rawFields) {
-      if (!f || typeof f !== 'object') continue
-      const k = str(pick(f as Json, 'nome', 'chave', 'key', 'name'))
-      const v = str(pick(f as Json, 'valor', 'value'))
-      if (k && v && !(k in campos)) campos[k] = v
-    }
-  } else if (rawFields && typeof rawFields === 'object') {
-    for (const [k, v] of Object.entries(rawFields as Json)) if (k.trim() && str(v)) campos[k.trim()] = str(v)
-  }
   const inicio = num(pick(o, 'inicio', 'nasceu', 'nascimento', 'fundacao', 'startYear', 'born'))
   const fim = num(pick(o, 'fim', 'morreu', 'morte', 'queda', 'endYear', 'died'))
+  const game = pick(o, 'noJogo', 'game')
+  const lang = pick(o, 'idioma', 'lingua', 'língua', 'language')
   return {
     nome,
     tipo: str(pick(o, 'tipo', 'type', 'kind', 'categoria', 'category')),
-    papel: str(pick(o, 'papel', 'role')) || undefined,
-    resumo: str(pick(o, 'resumo', 'summary')) || undefined,
-    descricao: str(pick(o, 'descricao', 'descrição', 'description', 'texto', 'text')) || undefined,
+    papel: textOr(pick(o, 'papel', 'role')),
+    resumo: textOr(pick(o, 'resumo', 'summary')),
+    descricao: textOr(pick(o, 'descricao', 'descrição', 'description', 'texto', 'text')),
     apelidos: list(pick(o, 'apelidos', 'aliases', 'outrosNomes')),
     etiquetas: list(pick(o, 'etiquetas', 'tags')),
-    campos,
-    ficaEm: str(pick(o, 'ficaEm', 'dentroDe', 'parent', 'local', 'location')) || undefined,
+    campos: pairs(pick(o, 'campos', 'fields', 'atributos', 'attributes')),
+    ficaEm: textOr(pick(o, 'ficaEm', 'dentroDe', 'parent', 'local', 'location')),
     ...(inicio !== null ? { inicio } : {}),
     ...(fim !== null ? { fim } : {}),
     segredo: truthy(pick(o, 'segredo', 'secreto', 'secret', 'private')),
-    verdade: str(pick(o, 'verdade', 'canon')) || undefined,
+    verdade: textOr(pick(o, 'verdade', 'canon')),
+    quemE: pairs(pick(o, 'quemE', 'quemÉ', 'whoIs')),
+    excecoes: list(pick(o, 'excecoes', 'exceções', 'exceptions')),
+    passa: pairs(pick(o, 'passa', 'oQuePassa', 'passes')),
+    listas: objects(pick(o, 'listas', 'lists'))
+      .map((l) => ({ nome: str(pick(l, 'nome', 'name')), aceita: list(pick(l, 'aceita', 'accepts')), todosTem: pairs(pick(l, 'todosTem', 'shared')) }))
+      .filter((l) => l.nome),
+    ...(isObj(game) ? { noJogo: { tracos: list(pick(game, 'tracos', 'traços', 'traits')), mods: numbers(pick(game, 'mods', 'modificadores', 'modifiers')) } } : {}),
+    ...(isObj(lang)
+      ? {
+          idioma: {
+            silabas: list(pick(lang, 'silabas', 'sílabas', 'syllables')),
+            som: textOr(pick(lang, 'som', 'sons', 'sounds')),
+            exemplo: textOr(pick(lang, 'exemplo', 'example')),
+            palavras: pairs(pick(lang, 'palavras', 'words')),
+          },
+        }
+      : {}),
+    revelaEm: textOr(pick(o, 'revelaEm', 'revealedAt', 'reveal')),
+    festas: objects(pick(o, 'festas', 'feasts'))
+      .map((f) => ({ nome: str(pick(f, 'nome', 'name')), mes: num(pick(f, 'mes', 'mês', 'month')) ?? undefined, dia: num(pick(f, 'dia', 'day')) ?? undefined, sobre: textOr(pick(f, 'sobre', 'about', 'descricao')) }))
+      .filter((f) => f.nome),
+    poderes: objects(pick(o, 'poderes', 'powers'))
+      .map((p) => ({
+        nome: str(pick(p, 'nome', 'name')),
+        resumo: textOr(pick(p, 'resumo', 'summary')),
+        pede: list(pick(p, 'pede', 'requires')),
+        custo: textOr(pick(p, 'custo', 'cost')),
+        deNascenca: list(pick(p, 'deNascenca', 'innate')),
+      }))
+      .filter((p) => p.nome),
   }
 }
 
@@ -200,11 +682,20 @@ function readLigacao(o: Json): WorldJsonLigacao | null {
     de,
     para,
     tipo: str(pick(o, 'tipo', 'type', 'relacao', 'relação', 'relation', 'label')),
-    nota: str(pick(o, 'nota', 'note', 'descricao', 'description')) || undefined,
+    nota: textOr(pick(o, 'nota', 'note', 'descricao', 'description')),
     ...(desde !== null ? { desde } : {}),
     ...(ate !== null ? { ate } : {}),
+    lista: textOr(pick(o, 'lista', 'list')),
+    papel: textOr(pick(o, 'papel', 'role')),
+    via: objects(pick(o, 'via'))
+      .map((v) => ({ quem: str(pick(v, 'quem', 'nome', 'name', 'who')), papel: str(pick(v, 'papel', 'role', 'como')) }))
+      .filter((v) => v.quem),
+    historias: list(pick(o, 'historias', 'histórias', 'stories')),
+    cenas: list(pick(o, 'cenas', 'scenes')),
+    revelaEm: textOr(pick(o, 'revelaEm', 'revealedAt', 'reveal')),
+    mascara: textOr(pick(o, 'mascara', 'máscara', 'mask')),
     segredo: truthy(pick(o, 'segredo', 'secreto', 'secret')),
-    verdade: str(pick(o, 'verdade', 'canon')) || undefined,
+    verdade: textOr(pick(o, 'verdade', 'canon')),
   }
 }
 
@@ -218,28 +709,139 @@ function readEvento(o: Json): WorldJsonEvento | null {
     titulo,
     ano,
     ...(ate !== null ? { ate } : {}),
-    descricao: str(pick(o, 'descricao', 'descrição', 'description', 'texto')) || undefined,
+    descricao: textOr(pick(o, 'descricao', 'descrição', 'description', 'texto')),
     fichas: list(pick(o, 'fichas', 'entities', 'personagens', 'characters', 'quem')),
-    lugar: str(pick(o, 'lugar', 'place', 'location', 'onde')) || undefined,
+    lugar: textOr(pick(o, 'lugar', 'place', 'location', 'onde')),
     era: truthy(pick(o, 'era')) || str(pick(o, 'tipo', 'kind')).toLowerCase() === 'era',
     ...(importancia !== null ? { importancia } : {}),
     causas: list(pick(o, 'causas', 'causes', 'porque')),
     segredo: truthy(pick(o, 'segredo', 'secreto', 'secret')),
-    verdade: str(pick(o, 'verdade', 'canon')) || undefined,
+    verdade: textOr(pick(o, 'verdade', 'canon')),
   }
 }
 
-const objects = (v: unknown): Json[] => (Array.isArray(v) ? v.filter((x): x is Json => !!x && typeof x === 'object' && !Array.isArray(x)) : [])
+function readCena(o: Json): WorldJsonCena | null {
+  const titulo = str(pick(o, 'titulo', 'título', 'title', 'nome', 'name'))
+  const rawText = pick(o, 'texto', 'text', 'conteudo', 'content')
+  const texto = typeof rawText === 'string' ? rawText : ''
+  const sinopse = textOr(pick(o, 'sinopse', 'synopsis', 'resumo', 'summary'))
+  if (!titulo && !texto.trim() && !sinopse) return null
+  const ano = num(pick(o, 'ano', 'year'))
+  const dia = num(pick(o, 'dia', 'day'))
+  return {
+    titulo,
+    sinopse,
+    texto: texto.trim() ? texto : undefined,
+    situacao: textOr(pick(o, 'situacao', 'situação', 'status', 'estado')),
+    pontoDeVista: textOr(pick(o, 'pontoDeVista', 'pov', 'narrador')),
+    lugar: textOr(pick(o, 'lugar', 'place', 'location', 'onde')),
+    presentes: list(pick(o, 'presentes', 'personagens', 'characters', 'quem', 'elenco')),
+    ...(ano !== null ? { ano } : {}),
+    ...(dia !== null ? { dia } : {}),
+    quer: textOr(pick(o, 'quer', 'want', 'objetivo')),
+    obstaculo: textOr(pick(o, 'obstaculo', 'obstáculo', 'obstacle')),
+    desfecho: textOr(pick(o, 'desfecho', 'outcome')),
+    notas: textOr(pick(o, 'notas', 'notes')),
+  }
+}
+
+const scenesIn = (v: unknown) => objects(v).map(readCena).filter(defined)
+
+function readHistoria(o: Json): WorldJsonHistoria | null {
+  const titulo = str(pick(o, 'titulo', 'título', 'title', 'nome', 'name'))
+  if (!titulo) return null
+  return { titulo, sinopse: textOr(pick(o, 'sinopse', 'synopsis', 'resumo', 'summary')), cenas: scenesIn(pick(o, 'cenas', 'scenes', 'capitulos', 'capítulos', 'chapters')) }
+}
+
+function readPista(o: Json): WorldJsonPista | null {
+  const titulo = str(pick(o, 'titulo', 'título', 'title', 'nome', 'name', 'pergunta', 'question'))
+  if (!titulo) return null
+  const rawClues = pick(o, 'pistas', 'clues')
+  return {
+    titulo,
+    tipo: textOr(pick(o, 'tipo', 'type', 'kind')),
+    descricao: textOr(pick(o, 'descricao', 'descrição', 'description')),
+    situacao: textOr(pick(o, 'situacao', 'situação', 'status', 'estado')),
+    fichas: list(pick(o, 'fichas', 'entities', 'personagens', 'characters')),
+    preparadaEm: textOr(pick(o, 'preparadaEm', 'setup')),
+    pagaEm: textOr(pick(o, 'pagaEm', 'payoff')),
+    pistas: (Array.isArray(rawClues) ? rawClues : [])
+      .map((c: unknown) => (typeof c === 'string' ? { texto: c.trim() } : isObj(c) ? { texto: str(pick(c, 'texto', 'text', 'pista', 'clue')), cena: textOr(pick(c, 'cena', 'scene')) } : { texto: '' }))
+      .filter((c) => c.texto),
+  }
+}
+
+function readFato(o: Json): WorldJsonFato | null {
+  const fato = str(pick(o, 'fato', 'predicado', 'predicate', 'relacao', 'relação'))
+  const valor = str(pick(o, 'valor', 'value', 'objeto', 'object'))
+  if (!fato && !valor) return null
+  return {
+    sobre: textOr(pick(o, 'sobre', 'sujeito', 'subject', 'quem')),
+    fato,
+    valor,
+    quemDiz: textOr(pick(o, 'quemDiz', 'speaker', 'fonte')),
+    cena: textOr(pick(o, 'cena', 'scene')),
+    trecho: textOr(pick(o, 'trecho', 'quote', 'citacao', 'citação')),
+    nota: textOr(pick(o, 'nota', 'note')),
+    segredo: truthy(pick(o, 'segredo', 'secreto', 'secret')),
+    verdade: textOr(pick(o, 'verdade', 'canon')),
+    quemSabe: objects(pick(o, 'quemSabe', 'knownBy', 'knowledge'))
+      .map((k) => ({ quem: str(pick(k, 'quem', 'nome', 'name', 'who', 'holder')), como: textOr(pick(k, 'como', 'estado', 'state')), desde: textOr(pick(k, 'desde', 'since', 'cena')), nota: textOr(pick(k, 'nota', 'note')) }))
+      .filter((k) => k.quem),
+  }
+}
+
+function readMonstro(o: Json): WorldJsonMonstro | null {
+  const nome = str(pick(o, 'nome', 'name'))
+  if (!nome) return null
+  const val = (...keys: string[]) => num(pick(o, ...keys)) ?? undefined
+  return {
+    nome,
+    vida: val('vida', 'pv', 'hp', 'pontosDeVida'),
+    defesa: val('defesa', 'defense', 'ca', 'ac'),
+    iniciativa: val('iniciativa', 'initiative'),
+    tipo: textOr(pick(o, 'tipo', 'type')),
+    nivel: val('nivel', 'nível', 'level', 'nd', 'cr'),
+    ataques: objects(pick(o, 'ataques', 'attacks'))
+      .map((a) => ({ nome: str(pick(a, 'nome', 'name')), bonus: num(pick(a, 'bonus', 'bônus', 'toHit')) ?? undefined, dano: textOr(pick(a, 'dano', 'damage')), critico: textOr(pick(a, 'critico', 'crítico', 'critical')) }))
+      .filter((a) => a.nome || a.dano),
+    notas: textOr(pick(o, 'notas', 'notes', 'descricao', 'description')),
+    ficha: textOr(pick(o, 'ficha', 'entity')),
+    tracos: list(pick(o, 'tracos', 'traços', 'traits')),
+    mods: numbers(pick(o, 'mods', 'modificadores')),
+  }
+}
+
+function readTabela(o: Json): WorldJsonTabela | null {
+  const nome = str(pick(o, 'nome', 'name', 'titulo', 'title'))
+  const itens = list(pick(o, 'itens', 'entries', 'items', 'linhas'))
+  return nome && itens.length ? { nome, itens } : null
+}
+
+function readMundo(v: unknown): WorldJsonMundo | undefined {
+  if (!isObj(v)) return undefined
+  const cal = pick(v, 'calendario', 'calendário', 'calendar')
+  const meses = isObj(cal)
+    ? objects(pick(cal, 'meses', 'months'))
+        .map((m) => ({ nome: str(pick(m, 'nome', 'name')), dias: num(pick(m, 'dias', 'days')) ?? 0 }))
+        .filter((m) => m.nome && m.dias > 0)
+    : []
+  return {
+    descricao: textOr(pick(v, 'descricao', 'descrição', 'description')),
+    ...(isObj(cal) ? { calendario: { sufixo: textOr(pick(cal, 'sufixo', 'suffix')), meses } } : {}),
+  }
+}
 
 /**
- * Um mundo em JSON? Aceita o formato do Papirus (e a wiki em .json), um backup do Papirus (traz o mundo dele) e o
- * que uma IA ou uma pessoa escrever com `fichas`/`entities`, `ligacoes`/`relations` e `linhaDoTempo`/`events`.
- * `null` quando não parece um mundo (o "Trazer de outro app" tenta os outros formatos).
+ * Um mundo em JSON? Aceita o formato do Papirus (e a wiki em .json), um backup do Papirus (traz o que ele tem) e o
+ * que uma IA ou uma pessoa escrever com `fichas`/`entities`, `ligacoes`/`relations`, `linhaDoTempo`/`events`,
+ * `historias`/`stories` e as outras partes. `null` quando não parece um mundo (o "Trazer de outro app" tenta os outros
+ * formatos).
  */
 export function readWorldJson(data: unknown): WorldPlan | null {
-  if (!data || typeof data !== 'object' || Array.isArray(data)) return null
-  const o = data as Json
-  if (typeof o.schemaVersion === 'number' && o.universe && typeof o.universe === 'object') {
+  if (!isObj(data)) return null
+  const o = data
+  if (typeof o.schemaVersion === 'number' && isObj(o.universe)) {
     try {
       const plan = readWorldJson(exportWorldJson(migrate(o).universe))
       return plan ? { ...plan, fromBackup: true } : null
@@ -247,15 +849,37 @@ export function readWorldJson(data: unknown): WorldPlan | null {
       return null
     }
   }
-  const fichasRaw = pick(o, 'fichas', 'entities')
-  const ligRaw = pick(o, 'ligacoes', 'ligações', 'relations', 'relacoes', 'relações')
-  const evRaw = pick(o, 'linhaDoTempo', 'eventos', 'events', 'timeline')
-  if (o.formato !== WORLD_FORMAT && !Array.isArray(fichasRaw) && !Array.isArray(ligRaw) && !Array.isArray(evRaw)) return null
-  const fichas = objects(fichasRaw).map(readFicha).filter((x): x is WorldJsonFicha => x !== null)
-  const ligacoes = objects(ligRaw).map(readLigacao).filter((x): x is WorldJsonLigacao => x !== null)
-  const linhaDoTempo = objects(evRaw).map(readEvento).filter((x): x is WorldJsonEvento => x !== null)
-  if (!fichas.length && !ligacoes.length && !linhaDoTempo.length) return null
-  return { fichas, ligacoes, linhaDoTempo, fromBackup: false }
+  const raw = {
+    fichas: pick(o, 'fichas', 'entities'),
+    ligacoes: pick(o, 'ligacoes', 'ligações', 'relations', 'relacoes', 'relações'),
+    linhaDoTempo: pick(o, 'linhaDoTempo', 'eventos', 'events', 'timeline'),
+    quemE: pick(o, 'quemE', 'quemÉ', 'whoIs'),
+    historias: pick(o, 'historias', 'histórias', 'stories', 'livros', 'books'),
+    cenasSoltas: pick(o, 'cenasSoltas', 'cenas', 'scenes'),
+    pistas: pick(o, 'pistasEMisterios', 'pistasEMistérios', 'misterios', 'mistérios', 'seeds', 'mysteries'),
+    fatos: pick(o, 'fatos', 'facts'),
+    bestiario: pick(o, 'bestiario', 'bestiário', 'monstros', 'monsters', 'bestiary'),
+    tabelas: pick(o, 'tabelas', 'tables'),
+  }
+  if (o.formato !== WORLD_FORMAT && !Object.values(raw).some(Array.isArray)) return null
+  const plan: WorldPlan = {
+    mundo: readMundo(o.mundo),
+    fichas: objects(raw.fichas).map(readFicha).filter(defined),
+    ligacoes: objects(raw.ligacoes).map(readLigacao).filter(defined),
+    linhaDoTempo: objects(raw.linhaDoTempo).map(readEvento).filter(defined),
+    quemE: objects(raw.quemE)
+      .map((q) => ({ nome: str(pick(q, 'nome', 'name')), tipo: textOr(pick(q, 'tipo', 'kind')), valePara: list(pick(q, 'valePara', 'appliesTo', 'para')) }))
+      .filter((q) => q.nome),
+    historias: objects(raw.historias).map(readHistoria).filter(defined),
+    cenasSoltas: scenesIn(raw.cenasSoltas),
+    pistas: objects(raw.pistas).map(readPista).filter(defined),
+    fatos: objects(raw.fatos).map(readFato).filter(defined),
+    bestiario: objects(raw.bestiario).map(readMonstro).filter(defined),
+    tabelas: objects(raw.tabelas).map(readTabela).filter(defined),
+    fromBackup: false,
+  }
+  const parts = [plan.fichas, plan.ligacoes, plan.linhaDoTempo, plan.quemE, plan.historias, plan.cenasSoltas, plan.pistas, plan.fatos, plan.bestiario, plan.tabelas]
+  return parts.some((l) => l.length) ? plan : null
 }
 
 // ---------------------------------------------------------------------------
@@ -295,31 +919,158 @@ function roleOf(raw: string | undefined): StoryRole | undefined {
   return undefined
 }
 
+/** Um valor de uma lista fixa, pelo id, pelo nome que o app mostra ("Em revisão" → revisao) ou por uma palavra em inglês. */
+function enumOf<T extends string>(raw: string | undefined, ids: readonly T[], labels: Record<T, string>, english: [RegExp, T][] = []): T | undefined {
+  const t = norm(raw ?? '')
+  if (!t) return undefined
+  return ids.find((id) => norm(id) === t || norm(labels[id]) === t || norm(labels[id]).split(' ')[0] === t) ?? english.find(([re]) => re.test(t))?.[1]
+}
+
+const sceneStatusOf = (raw?: string) =>
+  enumOf<SceneStatus>(raw, SCENE_STATUSES, SCENE_STATUS_LABEL, [
+    [/^idea/, 'ideia'],
+    [/^draft/, 'rascunho'],
+    [/^(review|revis)/, 'revisao'],
+    [/^(done|final|ready)/, 'pronta'],
+  ])
+const seedStatusOf = (raw?: string) =>
+  enumOf<SeedStatus>(raw, SEED_STATUSES, SEED_STATUS_LABEL, [
+    [/^open/, 'aberta'],
+    [/^partial/, 'parcial'],
+    [/^(solved|resolv)/, 'resolvida'],
+    [/^abandon/, 'abandonada'],
+  ])
+const knowledgeOf = (raw?: string): KnowledgeState =>
+  enumOf<KnowledgeState>(raw, KNOWLEDGE_STATES, KNOWLEDGE_LABEL, [
+    [/^suspect/, 'suspeita'],
+    [/^believe/, 'acredita'],
+    [/^forg/, 'esqueceu'],
+  ]) ?? 'sabe'
+
 export interface WorldReport {
   /** Fichas novas. */
   created: number
-  /** Fichas que já existiam e ganharam algo (resumo vazio, campos, apelidos…). */
+  /** Fichas que já existiam e ganharam algo (resumo vazio, campos, apelidos, "Quem é"…). */
   enriched: number
   /** Fichas que já existiam e ficaram como estavam. */
   same: number
   relations: number
   events: number
-  /** Nomes citados (em ligações, "fica em", linha do tempo) que não são de nenhuma ficha: ficaram de fora. */
+  /** Histórias e cenas novas. */
+  stories: number
+  scenes: number
+  /** Pistas e mistérios novos. */
+  seeds: number
+  facts: number
+  /** Quem sabe o quê (novos). */
+  knowledge: number
+  /** "Quem é": itens novos e escolhas novas ("Arin é Elfo"). */
+  whoIs: number
+  monsters: number
+  tables: number
+  /** Outras coisas que já existiam e ganharam o que faltava (cenas, histórias, pistas, tabelas, o calendário). */
+  filled: number
+  /** Nomes citados (em ligações, "fica em", linha do tempo, cenas, fatos) que não são de nenhuma ficha: ficaram de fora. */
   unknown: string[]
 }
 
-/** Põe o mundo no universo sem repetir: fichas pelo nome (ou apelido), ligações pelo par e pelo tipo, eventos pelo título e ano. */
-export function applyWorldJson(u: Universe, plan: WorldPlan): { universe: Universe; report: WorldReport } {
-  const report: WorldReport = { created: 0, enriched: 0, same: 0, relations: 0, events: 0, unknown: [] }
+export const emptyWorldReport = (): WorldReport => ({
+  created: 0,
+  enriched: 0,
+  same: 0,
+  relations: 0,
+  events: 0,
+  stories: 0,
+  scenes: 0,
+  seeds: 0,
+  facts: 0,
+  knowledge: 0,
+  whoIs: 0,
+  monsters: 0,
+  tables: 0,
+  filled: 0,
+  unknown: [],
+})
+
+/** Põe o mundo no universo sem repetir: fichas pelo nome (ou apelido), ligações pelo par e pelo tipo, eventos pelo título e ano, cenas pelo título. */
+export function applyWorldJson(start: Universe, plan: WorldPlan): { universe: Universe; report: WorldReport } {
+  let u = start
+  const report = emptyWorldReport()
   const index = new Map<string, string>()
   const entity = (id: string) => u.entities.find((e) => e.id === id)
-  for (const e of u.entities) for (const n of [e.name, ...e.aliases]) if (norm(n) && !index.has(norm(n))) index.set(norm(n), e.id)
+  const remember = (e: Entity) => {
+    for (const n of [e.name, ...e.aliases]) if (norm(n) && !index.has(norm(n))) index.set(norm(n), e.id)
+  }
+  u.entities.forEach(remember)
   const find = (n: string | undefined) => (n ? index.get(norm(n)) : undefined)
   const missing = (n: string) => {
     if (!report.unknown.some((x) => norm(x) === norm(n))) report.unknown.push(n)
   }
+  /** A ficha pelo nome, avisando se não existe. */
+  const ref = (n: string | undefined): string | null => {
+    if (!n) return null
+    const id = find(n)
+    if (!id) missing(n)
+    return id ?? null
+  }
+  const refs = (ns: string[] | undefined) => [...new Set((ns ?? []).map(ref).filter(defined))]
+  const created = new Set<string>()
+  const matched = new Set<string>()
+  const touched = new Set<string>()
+  const touch = (id: string) => {
+    if (!created.has(id)) touched.add(id)
+  }
+  const kinds = (ks: string[] | undefined) => [...new Set((ks ?? []).map((k) => kindOf(k, u)))]
+
+  // 0. O mundo: a descrição e o calendário, só se ainda não tem.
+  const m = plan.mundo
+  if (m) {
+    const settings = { ...u.settings }
+    let changed = false
+    if (!settings.calendarSuffix.trim() && m.calendario?.sufixo) {
+      settings.calendarSuffix = m.calendario.sufixo
+      changed = true
+    }
+    if (!settings.calendarMonths.length && m.calendario?.meses?.length) {
+      settings.calendarMonths = m.calendario.meses.map((x) => ({ name: x.nome, days: x.dias }))
+      changed = true
+    }
+    const description = !u.description.trim() && m.descricao ? m.descricao : u.description
+    if (changed || description !== u.description) {
+      u = { ...u, description, settings }
+      report.filled++
+    }
+  }
 
   // 1. Fichas: as novas entram; as que já existem só ganham o que falta.
+  const listsFrom = (ls: WorldJsonLista[]) =>
+    ls.map((l) => ({ id: newId(), name: l.nome, accepts: kinds(l.aceita), shared: Object.entries(l.todosTem ?? {}).map(([key, value]) => ({ key, value })) }))
+  const gameFrom = (g: WorldJsonFicha['noJogo']) => (g && (g.tracos?.length || Object.keys(g.mods ?? {}).length) ? { traits: g.tracos ?? [], mods: g.mods ?? {} } : undefined)
+  const languageFrom = (i: WorldJsonFicha['idioma']) => {
+    if (!i) return undefined
+    const words = Object.entries(i.palavras ?? {}).map(([word, meaning]) => ({ word, meaning }))
+    if (!i.silabas?.length && !i.som && !i.exemplo && !words.length) return undefined
+    return { syllables: i.silabas ?? [], sounds: i.som ?? '', example: i.exemplo ?? '', ...(words.length ? { words } : {}) }
+  }
+  const feastsFrom = (fs: WorldJsonFicha['festas']) =>
+    (fs ?? []).map((f) => ({ id: newId(), name: f.nome, ...(defined(f.mes) ? { month: f.mes } : {}), ...(defined(f.dia) ? { day: f.dia } : {}), about: f.sobre ?? '' }))
+  /** Marca as exceções (o campo existe na ficha, mesmo vazio: "não tem"). */
+  const withExceptions = (fields: Entity['fields'], keys: string[] | undefined): [Entity['fields'], boolean] => {
+    let changed = false
+    const out = [...fields]
+    for (const k of keys ?? []) {
+      const i = out.findIndex((f) => norm(f.key) === norm(k))
+      if (i < 0) {
+        out.push({ key: k, value: '', exception: true })
+        changed = true
+      } else if (!out[i].exception) {
+        out[i] = { ...out[i], exception: true }
+        changed = true
+      }
+    }
+    return [out, changed]
+  }
+
   const seen = new Set<string>()
   for (const f of plan.fichas) {
     const key = norm(f.nome)
@@ -329,23 +1080,33 @@ export function applyWorldJson(u: Universe, plan: WorldPlan): { universe: Univer
     const id = find(f.nome)
     if (!id) {
       const role = roleOf(f.papel)
+      const game = gameFrom(f.noJogo)
+      const language = languageFrom(f.idioma)
+      const feasts = feastsFrom(f.festas)
+      const lists = listsFrom(f.listas ?? [])
       const [next, e] = insert(u, 'entities', {
         ...draftEntity(kindOf(f.tipo, u), f.nome),
         summary: f.resumo ?? '',
         description: f.descricao ?? '',
         aliases: (f.apelidos ?? []).filter((a) => norm(a) !== key),
         tags: f.etiquetas ?? [],
-        fields,
+        fields: withExceptions(fields, f.excecoes)[0],
         startYear: f.inicio ?? null,
         endYear: f.fim ?? null,
         ...canonOf(f),
         ...(role ? { role } : {}),
+        ...(lists.length ? { lists } : {}),
+        ...(game ? { game } : {}),
+        ...(language ? { language } : {}),
+        ...(feasts.length ? { feasts } : {}),
       })
       u = next
-      for (const n of [e.name, ...e.aliases]) if (norm(n) && !index.has(norm(n))) index.set(norm(n), e.id)
+      remember(e)
+      created.add(e.id)
       report.created++
       continue
     }
+    matched.add(id)
     const e = entity(id)!
     const changes: Partial<Entity> = {}
     if (!e.summary.trim() && f.resumo) changes.summary = f.resumo
@@ -355,81 +1116,291 @@ export function applyWorldJson(u: Universe, plan: WorldPlan): { universe: Univer
     const tags = (f.etiquetas ?? []).filter((t) => !e.tags.some((x) => norm(x) === norm(t)))
     if (tags.length) changes.tags = [...e.tags, ...tags]
     let fieldsChanged = false
-    const nextFields = e.fields.map((x) => {
+    const filledFields = e.fields.map((x) => {
       const v = x.value.trim() ? undefined : fields.find((g) => norm(g.key) === norm(x.key))?.value
       if (v) fieldsChanged = true
       return v ? { ...x, value: v } : x
     })
     for (const g of fields) {
-      if (!nextFields.some((x) => norm(x.key) === norm(g.key))) {
-        nextFields.push(g)
+      if (!filledFields.some((x) => norm(x.key) === norm(g.key))) {
+        filledFields.push(g)
         fieldsChanged = true
       }
     }
-    if (fieldsChanged) changes.fields = nextFields
+    const [nextFields, exceptionsChanged] = withExceptions(filledFields, f.excecoes)
+    if (fieldsChanged || exceptionsChanged) changes.fields = nextFields
     if (e.startYear === null && f.inicio !== undefined) changes.startYear = f.inicio
     if (e.endYear === null && f.fim !== undefined) changes.endYear = f.fim
     const role = roleOf(f.papel)
     if (!e.role && role) changes.role = role
+    const sharedFor = new Map((f.listas ?? []).map((l) => [norm(l.nome), l.todosTem ?? {}]))
+    const keptLists = listsOf(e).map((l) => {
+      const shared = sharedFor.get(norm(l.name))
+      return !l.shared.length && shared && Object.keys(shared).length ? { ...l, shared: Object.entries(shared).map(([k, v]) => ({ key: k, value: v })) } : l
+    })
+    const newLists = listsFrom((f.listas ?? []).filter((l) => !listsOf(e).some((x) => norm(x.name) === norm(l.nome))))
+    if (newLists.length || keptLists.some((l, i) => l !== listsOf(e)[i])) changes.lists = [...keptLists, ...newLists]
+    const game = !e.game ? gameFrom(f.noJogo) : undefined
+    if (game) changes.game = game
+    const language = !e.language ? languageFrom(f.idioma) : undefined
+    if (language) changes.language = language
+    const feasts = !e.feasts?.length ? feastsFrom(f.festas) : []
+    if (feasts.length) changes.feasts = feasts
     if (Object.keys(changes).length) {
       u = patch(u, 'entities', id, changes)
       for (const a of aliases) if (!index.has(norm(a))) index.set(norm(a), id)
-      report.enriched++
-    } else report.same++
+      touch(id)
+    }
   }
 
   // 2. Onde cada uma fica (só para quem ainda não fica em lugar nenhum).
   for (const f of plan.fichas) {
     if (!f.ficaEm) continue
     const child = find(f.nome)
-    const parent = find(f.ficaEm)
-    if (!parent) {
-      missing(f.ficaEm)
-      continue
-    }
+    const parent = ref(f.ficaEm)
     const e = child ? entity(child) : undefined
-    if (e && !e.parentId && parent !== e.id) u = patch(u, 'entities', e.id, { parentId: parent })
+    if (parent && e && !e.parentId && parent !== e.id) {
+      u = patch(u, 'entities', e.id, { parentId: parent })
+      touch(e.id)
+    }
   }
 
-  // 3. Ligações (sem repetir a mesma, entre as mesmas fichas).
+  // 3. Poderes (numa ficha que ainda não tem nenhum): "pede" aponta para os da mesma ficha.
+  for (const f of plan.fichas) {
+    const powers = f.poderes ?? []
+    const id = find(f.nome)
+    const e = id ? entity(id) : undefined
+    if (!powers.length || !e || e.nodes?.length) continue
+    const ids = new Map<string, string>()
+    for (const p of powers) if (!ids.has(norm(p.nome))) ids.set(norm(p.nome), newId())
+    const nodes = [...ids.entries()].map(([k, nodeId]) => {
+      const p = powers.find((x) => norm(x.nome) === k)!
+      const innate = refs(p.deNascenca)
+      return {
+        id: nodeId,
+        name: p.nome,
+        ...(p.resumo ? { summary: p.resumo } : {}),
+        requires: (p.pede ?? []).map((n) => ids.get(norm(n))).filter((x): x is string => !!x && x !== nodeId),
+        ...(p.custo ? { cost: p.custo } : {}),
+        ...(innate.length ? { innate } : {}),
+      }
+    })
+    u = patch(u, 'entities', e.id, { nodes })
+    touch(e.id)
+  }
+
+  // 4. "Quem é": os itens, as escolhas de cada ficha e o que cada opção passa.
+  const definerNamed = (n: string) => definersOf(u).find((d) => norm(d.name) === norm(n))
+  const ensureDefiner = (n: string, kind: string | undefined, appliesTo: string[]): Definer => {
+    const found = definerNamed(n)
+    if (!found) {
+      const d: Definer = { id: newId(), name: n.trim(), kind: kind ? kindOf(kind, u) : kindForName(n), appliesTo: [...new Set(appliesTo)] }
+      u = { ...u, settings: { ...u.settings, definers: [...definersOf(u), d] } }
+      report.whoIs++
+      return d
+    }
+    const more = appliesTo.filter((k) => !found.appliesTo.includes(k))
+    if (!more.length) return found
+    u = updateDefiner(u, found.id, { appliesTo: [...found.appliesTo, ...more] })
+    return definerNamed(n)!
+  }
+  for (const q of plan.quemE) ensureDefiner(q.nome, q.tipo, kinds(q.valePara))
+  for (const f of plan.fichas) {
+    const id = find(f.nome)
+    if (!id) continue
+    for (const [item, optionName] of Object.entries(f.quemE ?? {})) {
+      const d = ensureDefiner(item, undefined, [entity(id)!.kind])
+      if (chosenOf(u, id, d)) continue
+      let optionId = u.entities.find((x) => x.kind === d.kind && [x.name, ...x.aliases].some((n) => norm(n) === norm(optionName)))?.id ?? find(optionName)
+      if (!optionId) {
+        const [next, option] = insert(u, 'entities', draftEntity(d.kind, optionName))
+        u = next
+        remember(option)
+        created.add(option.id)
+        report.created++
+        optionId = option.id
+      }
+      if (optionId === id) continue
+      u = choose(u, id, d, optionId)
+      touch(id)
+      report.whoIs++
+    }
+  }
+  for (const f of plan.fichas) {
+    const pass = Object.entries(f.passa ?? {})
+    const id = find(f.nome)
+    const e = id ? entity(id) : undefined
+    if (!pass.length || !e) continue
+    // Sem um item com o tipo desta ficha, nasce um ("Espécie", para personagens): é para isso que serve o "passa".
+    const d = definersOf(u).find((x) => x.kind === e.kind) ?? ensureDefiner(KIND_LABEL[e.kind] ?? e.kind, e.kind, ['personagem'])
+    const current = passesOf(e, d)
+    const add = pass.filter(([k]) => !current.some((c) => norm(c.key) === norm(k)))
+    if (!add.length) continue
+    u = setPasses(u, e.id, d, [...current, ...add.map(([k, v]) => ({ key: k, value: v }))])
+    touch(e.id)
+  }
+
+  // 5. Histórias e cenas: a cena é a mesma pelo título (dentro da história); sem título, pelo texto.
+  const used = new Set<string>()
+  const untitled = (t: string) => !norm(t) || norm(t) === norm(DEFAULT_SCENE_TITLE)
+  const putScenes = (storyId: string | null, cenas: WorldJsonCena[]) => {
+    for (const c of cenas) {
+      const doc = c.texto ? sceneDocIn(c.texto) : null
+      const text = doc ? docText(doc) : ''
+      const found = u.scenes.find(
+        (s) =>
+          s.storyId === storyId &&
+          !used.has(s.id) &&
+          (untitled(c.titulo) ? untitled(s.title) && norm(s.text) === norm(text) && norm(s.synopsis) === norm(c.sinopse ?? '') : norm(s.title) === norm(c.titulo)),
+      )
+      const pov = ref(c.pontoDeVista)
+      const place = ref(c.lugar)
+      const present = refs(c.presentes)
+      const date = defined(c.ano) ? { year: c.ano, day: c.dia ?? null } : null
+      if (!found) {
+        const [next, s] = addScene(u, storyId, c.titulo || DEFAULT_SCENE_TITLE)
+        const status = sceneStatusOf(c.situacao)
+        u = updateScene(next, s.id, {
+          ...(doc ? { doc, text } : {}),
+          synopsis: c.sinopse ?? '',
+          ...(status ? { status } : {}),
+          povId: pov,
+          placeId: place,
+          date,
+          presentIds: present,
+          want: c.quer ?? '',
+          obstacle: c.obstaculo ?? '',
+          outcome: c.desfecho ?? '',
+          notes: c.notas ?? '',
+        })
+        used.add(s.id)
+        report.scenes++
+        continue
+      }
+      used.add(found.id)
+      const ch: Partial<Scene> = {}
+      if (!found.text.trim() && doc && text.trim()) Object.assign(ch, { doc, text })
+      if (!found.synopsis.trim() && c.sinopse) ch.synopsis = c.sinopse
+      if (!found.povId && pov) ch.povId = pov
+      if (!found.placeId && place) ch.placeId = place
+      if (!found.date && date) ch.date = date
+      const more = present.filter((x) => !found.presentIds.includes(x))
+      if (more.length) ch.presentIds = [...found.presentIds, ...more]
+      if (!found.want.trim() && c.quer) ch.want = c.quer
+      if (!found.obstacle.trim() && c.obstaculo) ch.obstacle = c.obstaculo
+      if (!found.outcome.trim() && c.desfecho) ch.outcome = c.desfecho
+      if (!found.notes.trim() && c.notas) ch.notes = c.notas
+      if (Object.keys(ch).length) {
+        u = updateScene(u, found.id, ch)
+        report.filled++
+      }
+    }
+  }
+  for (const h of plan.historias) {
+    let story = u.stories.find((s) => norm(s.title) === norm(h.titulo))
+    if (!story) {
+      ;[u, story] = addStory(u, h.titulo)
+      if (h.sinopse) u = patch(u, 'stories', story.id, { synopsis: h.sinopse })
+      report.stories++
+    } else if (!story.synopsis.trim() && h.sinopse) {
+      u = patch(u, 'stories', story.id, { synopsis: h.sinopse })
+      report.filled++
+    }
+    putScenes(story.id, h.cenas)
+  }
+  putScenes(null, plan.cenasSoltas)
+
+  /** A cena pelo título ("Prólogo") ou com a história antes ("Livro 1 › Prólogo"). Sem achar, fica sem cena. */
+  const findScene = (label: string | undefined): string | null => {
+    if (!label) return null
+    const byTitle = (pool: Scene[], t: string) => pool.find((s) => norm(sceneTitle(s)) === norm(t)) ?? pool.find((s) => norm(s.title) === norm(t))
+    const cut = label.lastIndexOf(' › ')
+    if (cut > 0) {
+      const story = u.stories.find((s) => norm(s.title) === norm(label.slice(0, cut)))
+      const hit = story ? byTitle(u.scenes.filter((s) => s.storyId === story.id), label.slice(cut + 3)) : undefined
+      if (hit) return hit.id
+    }
+    return byTitle(u.scenes, label)?.id ?? null
+  }
+
+  // Fichas que o leitor só conhece a partir de uma cena (só as que ainda não têm essa marca).
+  for (const f of plan.fichas) {
+    const id = find(f.nome)
+    const e = id ? entity(id) : undefined
+    const sceneId = f.revelaEm ? findScene(f.revelaEm) : null
+    if (!e || e.reveal || !sceneId) continue
+    u = patch(u, 'entities', e.id, { reveal: { sceneId } })
+    touch(e.id)
+  }
+
+  // 6. Ligações (sem repetir a mesma, entre as mesmas fichas e no mesmo tempo; as de lista, pela lista).
+  const scopeKey = (s: Relation['scope']) => (s.kind === 'geral' ? 'geral' : [s.kind, s.fromYear, s.toYear, [...s.storyIds].sort(), [...s.sceneIds].sort()].join('|'))
   for (const l of plan.ligacoes) {
-    const from = find(l.de)
-    const to = find(l.para)
-    if (!from) missing(l.de)
-    if (!to) missing(l.para)
+    const from = ref(l.de)
+    const to = ref(l.para)
     if (!from || !to || from === to) continue
-    const type = l.tipo || 'ligado a'
-    if (u.relations.some((r) => r.fromId === from && r.toId === to && norm(r.type) === norm(type))) continue
-    const period = l.desde !== undefined || l.ate !== undefined
+    const type = l.tipo || (l.lista ? MEMBER_TYPE : 'ligado a')
+    let listId: string | undefined
+    if (l.lista) {
+      const listName = l.lista
+      const owner = entity(to)!
+      listId = listsOf(owner).find((x) => norm(x.name) === norm(listName))?.id
+      if (!listId) {
+        const [list] = listsFrom([{ nome: listName }])
+        u = patch(u, 'entities', to, { lists: [...listsOf(owner), list] })
+        listId = list.id
+        touch(to)
+      }
+      if (u.relations.some((r) => r.fromId === from && r.toId === to && r.listId === listId)) continue
+      const plain = u.relations.find((r) => r.fromId === from && r.toId === to && !r.listId && norm(r.type) === norm(type))
+      if (plain) {
+        u = patch(u, 'relations', plain.id, { listId, ...(l.papel && !plain.role ? { role: l.papel } : {}) })
+        report.filled++
+        continue
+      }
+    }
+    const sceneIds = (l.cenas ?? []).map(findScene).filter(defined)
+    const storyIds = (l.historias ?? []).map((t) => u.stories.find((s) => norm(s.title) === norm(t))?.id).filter(defined)
+    const scope = sceneIds.length
+      ? { kind: 'cenas' as const, fromYear: null, toYear: null, storyIds: [], sceneIds }
+      : storyIds.length
+        ? { kind: 'historia' as const, fromYear: null, toYear: null, storyIds, sceneIds: [] }
+        : l.desde !== undefined || l.ate !== undefined
+          ? { kind: 'periodo' as const, fromYear: l.desde ?? null, toYear: l.ate ?? null, storyIds: [], sceneIds: [] }
+          : undefined
+    // A mesma ligação em outro tempo ("governa" no livro 1 e de novo no livro 2) é outra ligação.
+    const when = scopeKey(scope ?? GENERAL_SCOPE)
+    if (!listId && u.relations.some((r) => r.fromId === from && r.toId === to && norm(r.type) === norm(type) && scopeKey(r.scope) === when)) continue
+    const via = (l.via ?? []).flatMap((v) => {
+      const entityId = ref(v.quem)
+      return entityId ? [{ entityId, role: v.papel }] : []
+    })
+    const revealScene = l.revelaEm ? findScene(l.revelaEm) : null
+    const mask = l.mascara ? ref(l.mascara) : null
     u = insert(u, 'relations', {
       ...draftRelation(from, to, type),
       note: l.nota ?? '',
-      ...(period ? { scope: { kind: 'periodo' as const, fromYear: l.desde ?? null, toYear: l.ate ?? null, storyIds: [], sceneIds: [] } } : {}),
+      ...(revealScene ? { reveal: { sceneId: revealScene, maskId: mask } } : {}),
+      ...(scope ? { scope } : {}),
+      ...(via.length ? { via } : {}),
+      ...(listId ? { listId } : {}),
+      ...(l.papel ? { role: l.papel } : {}),
       ...canonOf(l),
     })[0]
     report.relations++
   }
 
-  // 4. Linha do tempo (sem repetir título e ano) e, depois, as causas.
+  // 7. Linha do tempo (sem repetir título e ano) e, depois, as causas.
   const eventId = (title: string) => u.events.find((ev) => norm(ev.title) === norm(title))?.id
   for (const ev of plan.linhaDoTempo) {
     if (u.events.some((x) => norm(x.title) === norm(ev.titulo) && x.year === ev.ano)) continue
-    const ids: string[] = []
-    for (const n of ev.fichas ?? []) {
-      const id = find(n)
-      if (id) {
-        if (!ids.includes(id)) ids.push(id)
-      } else missing(n)
-    }
-    const place = find(ev.lugar)
-    if (ev.lugar && !place) missing(ev.lugar)
     u = insert(u, 'events', {
       ...draftEvent(ev.titulo, ev.ano),
       kind: ev.era ? 'era' : 'evento',
       endYear: ev.ate ?? null,
       description: ev.descricao ?? '',
-      entityIds: ids,
-      placeId: place ?? null,
+      entityIds: refs(ev.fichas),
+      placeId: ref(ev.lugar),
       importance: Math.min(3, Math.max(1, ev.importancia ?? 2)),
       ...canonOf(ev),
     })[0]
@@ -443,6 +1414,119 @@ export function applyWorldJson(u: Universe, plan: WorldPlan): { universe: Univer
     const merged = [...new Set([...(target.causes ?? []), ...causes])]
     if (merged.length !== (target.causes ?? []).length) u = patch(u, 'events', target.id, { causes: merged })
   }
+
+  // 8. Pistas e mistérios (pelo título): os que já existem ganham o que falta, e as pistas que ainda não têm.
+  for (const p of plan.pistas) {
+    const entityIds = refs(p.fichas)
+    const setup = findScene(p.preparadaEm)
+    const payoff = findScene(p.pagaEm)
+    const clues = (p.pistas ?? []).map((c) => ({ id: newId(), text: c.texto, sceneId: findScene(c.cena) }))
+    const found = u.seeds.find((s) => norm(s.title) === norm(p.titulo))
+    if (!found) {
+      const kind = /^(mist|myst)/.test(norm(p.tipo ?? '')) || (!p.tipo && clues.length) ? 'misterio' : 'semente'
+      u = insert(u, 'seeds', {
+        ...draftSeed(p.titulo, kind),
+        description: p.descricao ?? '',
+        status: seedStatusOf(p.situacao) ?? 'aberta',
+        setupSceneId: setup,
+        payoffSceneId: payoff,
+        entityIds,
+        clues,
+      })[0]
+      report.seeds++
+      continue
+    }
+    const ch: Partial<typeof found> = {}
+    if (!found.description.trim() && p.descricao) ch.description = p.descricao
+    if (!found.setupSceneId && setup) ch.setupSceneId = setup
+    if (!found.payoffSceneId && payoff) ch.payoffSceneId = payoff
+    const moreIds = entityIds.filter((x) => !found.entityIds.includes(x))
+    if (moreIds.length) ch.entityIds = [...found.entityIds, ...moreIds]
+    const moreClues = clues.filter((c) => !found.clues.some((x) => norm(x.text) === norm(c.text)))
+    if (moreClues.length) ch.clues = [...found.clues, ...moreClues]
+    if (Object.keys(ch).length) {
+      u = patch(u, 'seeds', found.id, ch)
+      report.filled++
+    }
+  }
+
+  // 9. Fatos (sobre quem, o quê e o valor) e quem sabe cada um.
+  const nameOf = (id: string) => entity(id)?.name ?? ''
+  for (const f of plan.fatos) {
+    const subject = f.sobre ? find(f.sobre) : null
+    if (f.sobre && !subject) {
+      missing(f.sobre)
+      continue
+    }
+    const object = f.valor ? find(f.valor) : undefined
+    let fact = u.facts.find(
+      (x) =>
+        x.subjectId === (subject ?? null) &&
+        norm(x.predicate) === norm(f.fato) &&
+        (x.objectId ? (object ? x.objectId === object : norm(nameOf(x.objectId)) === norm(f.valor)) : norm(x.value) === norm(f.valor)),
+    )
+    if (!fact) {
+      ;[u, fact] = insert(
+        u,
+        'facts',
+        draftFact({
+          subjectId: subject ?? null,
+          predicate: f.fato,
+          value: object ? '' : f.valor,
+          objectId: object ?? null,
+          speakerId: ref(f.quemDiz),
+          sourceSceneId: findScene(f.cena),
+          quote: f.trecho ?? '',
+          note: f.nota ?? '',
+          ...canonOf(f),
+        }),
+      )
+      report.facts++
+    }
+    const factId = fact.id
+    for (const k of f.quemSabe ?? []) {
+      const holder = ref(k.quem)
+      if (!holder || u.knowledge.some((x) => x.holderId === holder && x.factId === factId)) continue
+      u = insert(u, 'knowledge', { ...draftKnowledge(holder, factId), state: knowledgeOf(k.como), sinceSceneId: findScene(k.desde), note: k.nota ?? '' })[0]
+      report.knowledge++
+    }
+  }
+
+  // 10. Bestiário (pelo nome) e tabelas (pelo nome; as que já existem ganham os itens que faltam).
+  for (const mo of plan.bestiario) {
+    if (u.monsters.some((x) => norm(x.name) === norm(mo.nome))) continue
+    const entityId = ref(mo.ficha)
+    u = insert(u, 'monsters', {
+      name: mo.nome,
+      hp: mo.vida ?? 10,
+      defense: mo.defesa ?? null,
+      initiative: mo.iniciativa ?? 0,
+      attacks: (mo.ataques ?? []).map((a) => ({ id: newId(), name: a.nome || 'Ataque', bonus: a.bonus ?? 0, damage: a.dano ?? '', critical: a.critico ?? '' })),
+      notes: mo.notas ?? '',
+      ...(entityId ? { entityId } : {}),
+      ...(mo.tipo ? { type: mo.tipo } : {}),
+      ...(defined(mo.nivel) ? { level: mo.nivel } : {}),
+      ...(mo.tracos?.length ? { traits: mo.tracos } : {}),
+      ...(mo.mods && Object.keys(mo.mods).length ? { mods: mo.mods } : {}),
+    })[0]
+    report.monsters++
+  }
+  for (const t of plan.tabelas) {
+    const found = u.tables.find((x) => norm(x.name) === norm(t.nome))
+    if (!found) {
+      u = insert(u, 'tables', { name: t.nome, entries: t.itens })[0]
+      report.tables++
+      continue
+    }
+    const more = t.itens.filter((i) => !found.entries.some((x) => norm(x) === norm(i)))
+    if (more.length) {
+      u = patch(u, 'tables', found.id, { entries: [...found.entries, ...more] })
+      report.filled++
+    }
+  }
+
+  report.enriched = touched.size
+  report.same = [...matched].filter((id) => !touched.has(id)).length
   return { universe: u, report }
 }
 
@@ -453,13 +1537,26 @@ const EXAMPLE: Omit<WorldJson, 'mundo'> = {
   formato: WORLD_FORMAT,
   versao: 1,
   fichas: [
-    { nome: 'Mira', tipo: 'personagem', papel: 'protagonista', resumo: 'Faroleira que ouve a maré.', apelidos: ['A Faroleira'], campos: { Idade: '19' }, ficaEm: 'Porto Sal', inicio: 1180 },
+    { nome: 'Mira', tipo: 'personagem', papel: 'protagonista', resumo: 'Faroleira que ouve a maré.', apelidos: ['A Faroleira'], campos: { Idade: '19' }, ficaEm: 'Porto Sal', inicio: 1180, quemE: { Espécie: 'Tritã' } },
+    { nome: 'Tritã', tipo: 'especie', resumo: 'Povo do mar que respira no ar.', passa: { Pele: 'escamas nos braços' } },
     { nome: 'Porto Sal', tipo: 'lugar', resumo: 'Cidade de contrabandistas no fim do mar.', ficaEm: 'Reino de Ostria' },
     { nome: 'Reino de Ostria', tipo: 'reino', resumo: 'Reino em ruínas.' },
     { nome: 'Ordem da Maré', tipo: 'faccao', resumo: 'Guardiões dos faróis.' },
   ],
   ligacoes: [{ de: 'Mira', para: 'Ordem da Maré', tipo: 'membro de', desde: 1195 }],
   linhaDoTempo: [{ titulo: 'A Grande Maré', ano: 1199, descricao: 'O mar engoliu o porto velho.', fichas: ['Mira'], lugar: 'Porto Sal', importancia: 3 }],
+  historias: [
+    {
+      titulo: 'O Farol Apagado',
+      sinopse: 'Mira descobre quem apagou o farol na noite da Grande Maré.',
+      cenas: [
+        { titulo: 'A noite da maré', sinopse: 'O farol se apaga e o porto afunda.', pontoDeVista: 'Mira', lugar: 'Porto Sal', presentes: ['Mira'] },
+        { titulo: 'O bilhete na areia', sinopse: 'Mira acha um bilhete com o selo da Ordem.', pontoDeVista: 'Mira' },
+      ],
+    },
+  ],
+  pistasEMisterios: [{ titulo: 'Quem apagou o farol?', tipo: 'misterio', pistas: [{ texto: 'O selo da Ordem no bilhete', cena: 'O bilhete na areia' }] }],
+  fatos: [{ sobre: 'Ordem da Maré', fato: 'apagou', valor: 'o farol de Porto Sal', segredo: true, quemSabe: [{ quem: 'Mira', como: 'suspeita', desde: 'O bilhete na areia' }] }],
 }
 
 /** O texto para colar numa IA: o formato, um exemplo e (sem os segredos) os nomes que já existem, para ela ligar a eles. */
@@ -468,7 +1565,7 @@ export function worldJsonPrompt(u: Universe): string {
   return [
     'Crie fichas para o meu mundo de ficção: [DESCREVA AQUI O MUNDO, OU O QUE QUER CRIAR].',
     '',
-    'Responda só com um JSON, sem nada antes ou depois, neste formato (o app Papirus lê e cria as fichas, as ligações e a linha do tempo):',
+    'Responda só com um JSON, sem nada antes ou depois, neste formato (o app Papirus lê e cria as fichas, as ligações, a linha do tempo e, se houver, o roteiro, os mistérios e os fatos):',
     JSON.stringify(EXAMPLE, null, 2),
     '',
     'Regras:',
@@ -478,6 +1575,11 @@ export function worldJsonPrompt(u: Universe): string {
     '- "ficaEm" é o nome do lugar (ou reino) onde a ficha fica.',
     '- Anos são números do calendário do mundo (negativo vale); "inicio" e "fim" são nascimento/fundação e morte/queda.',
     '- "campos" são características curtas ("Idade", "Olhos", "Capital").',
+    '- "quemE" diz o que define alguém ("Espécie": "Tritã"); a opção é uma ficha, e o "passa" dela é o que todos assim têm.',
+    '- "historias" é o roteiro: cada história com as "cenas" em ordem ("pontoDeVista", "lugar" e "presentes" são nomes de fichas). Só escreva "texto" numa cena se eu pedir o texto.',
+    '- "pistasEMisterios": "tipo" semente (uma preparação que se paga depois) ou misterio (uma pergunta com "pistas"). Cenas são citadas pelo título.',
+    '- "fatos": "sobre" (ficha), "fato" ("é filha de"), "valor" (texto ou nome de ficha) e "quemSabe" ("como": sabe, suspeita, acredita ou esqueceu).',
+    '- Partes que não pedi podem ficar de fora (só "fichas" já basta). Para RPG, "bestiario" traz inimigos com "vida", "defesa", "iniciativa" e "ataques" (nome, bonus, dano como "1d8+2").',
     '- "segredo": true marca o que o leitor não deve ver (fica fora da wiki e do link de leitura).',
     '- "verdade" (opcional), quando não é verdade no mundo: rumor, lenda, disputado, falso ou desconhecido.',
     ...(names.length ? ['', `Já existem estas fichas (pode ligar a elas pelo nome, sem repetir): ${names.slice(0, 80).join(', ')}${names.length > 80 ? '…' : ''}.`] : []),

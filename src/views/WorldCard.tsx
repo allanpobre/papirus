@@ -55,7 +55,7 @@ export function WorldCard() {
     <section className="world-card" aria-labelledby="mundo-titulo">
       {seeding && <SeedDialog onClose={() => setSeeding(false)} />}
       {importing && (
-        <Modal about="Traga o mundo de outro app (Obsidian, Markdown, Kanka, World Anvil ou um .zip) ou um mundo em JSON, com ligações e linha do tempo. Tudo entra neste universo, sem repetir o que já existe." title="Trazer de outro app" onClose={() => setImporting(false)} size="sm">
+        <Modal about="Traga o mundo de outro app (Obsidian, Markdown, Kanka, World Anvil ou um .zip) ou um mundo em JSON (fichas, ligações, linha do tempo, histórias e cenas, mistérios e fatos). Tudo entra neste universo, sem repetir o que já existe." title="Trazer de outro app" onClose={() => setImporting(false)} size="sm">
           <ForeignImport onDone={() => setImporting(false)} />
         </Modal>
       )}

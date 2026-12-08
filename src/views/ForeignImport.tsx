@@ -11,7 +11,7 @@ const MIME: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg
 /**
  * Trazer um mundo de outro app: Obsidian (notas .md ou o cofre em .zip), Kanka e World Anvil
  * (exportações em JSON ou .zip), ou o mundo em JSON (do Papirus, de uma IA ou de outro universo), que traz também
- * ligações e linha do tempo. Mostra o que achou antes de trazer; nada é apagado.
+ * ligações, linha do tempo, "Quem é", histórias e cenas, pistas, fatos e o bestiário. Mostra o que achou antes de trazer; nada é apagado.
  */
 export function ForeignImport({ onDone }: { onDone?: () => void }) {
   const { universe, update, undoable, toast, readOnly, showAllParts, go } = useWorkspace()
@@ -24,7 +24,7 @@ export function ForeignImport({ onDone }: { onDone?: () => void }) {
   const read = async (files: File[]) => {
     setBusy(true)
     try {
-      // Um .json só: pode ser o mundo em JSON (com ligações e linha do tempo) ou um backup do Papirus.
+      // Um .json só: pode ser o mundo em JSON (com ligações, cenas, fatos…) ou um backup do Papirus.
       if (files.length === 1 && /\.json$/i.test(files[0].name)) {
         const { readWorldJson, applyWorldJson } = await import('../import/worldJson')
         let plan: WorldPlan | null = null
@@ -142,7 +142,7 @@ export function ForeignImport({ onDone }: { onDone?: () => void }) {
         Do <strong>Obsidian</strong> (notas .md ou o cofre em .zip), do <strong>Kanka</strong> ou do <strong>World Anvil</strong> (exportação em .json ou .zip). Cada nota vira uma ficha, com o tipo tirado da pasta ou da categoria; as menções viram links sozinhas.
       </p>
       <p className="small">
-        Ou um <strong>mundo em JSON</strong> (baixado daqui, de outro universo ou feito por uma IA): traz fichas, ligações, onde cada uma fica e a linha do tempo. O que já existe não se repete.
+        Ou um <strong>mundo em JSON</strong> (baixado daqui, de outro universo ou feito por uma IA): traz fichas, ligações, linha do tempo, “Quem é”, histórias e cenas, pistas e mistérios, fatos e o bestiário. O que já existe não se repete.
       </p>
       <input
         ref={input}
@@ -223,23 +223,37 @@ export function ForeignImport({ onDone }: { onDone?: () => void }) {
 
 const n = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`
 
-const worldChanges = (r: WorldReport) => r.created + r.enriched + r.relations + r.events > 0
+const worldChanges = (r: WorldReport) =>
+  r.created + r.enriched + r.relations + r.events + r.stories + r.scenes + r.seeds + r.facts + r.knowledge + r.whoIs + r.monsters + r.tables + r.filled > 0
+
+/** O que o mundo em JSON traz, em partes ("3 fichas novas", "2 cenas"…), antes (prévia) ou depois de trazer. */
+function worldParts(r: WorldReport, done: boolean): string[] {
+  return [
+    r.created && n(r.created, 'ficha nova', 'fichas novas'),
+    r.enriched && (done ? n(r.enriched, 'ficha completada', 'fichas completadas') : `${n(r.enriched, 'ficha que já existe ganha', 'fichas que já existem ganham')} o que falta`),
+    r.relations && n(r.relations, 'ligação', 'ligações'),
+    r.events && (done ? n(r.events, 'data', 'datas') : n(r.events, 'data na linha do tempo', 'datas na linha do tempo')),
+    r.whoIs && `${r.whoIs} no “Quem é”`,
+    r.stories && n(r.stories, 'história', 'histórias'),
+    r.scenes && n(r.scenes, 'cena', 'cenas'),
+    r.seeds && n(r.seeds, 'pista ou mistério', 'pistas e mistérios'),
+    r.facts && n(r.facts, 'fato', 'fatos'),
+    r.knowledge && `${r.knowledge} em “Quem sabe o quê”`,
+    r.monsters && n(r.monsters, 'inimigo no bestiário', 'inimigos no bestiário'),
+    r.tables && n(r.tables, 'tabela', 'tabelas'),
+    r.filled && n(r.filled, 'outra coisa completada', 'outras coisas completadas'),
+  ].filter((x): x is string => Boolean(x))
+}
 
 /** O que o mundo em JSON vai fazer, antes de trazer. */
 function worldPreview(r: WorldReport, fromBackup: boolean): string {
-  const parts = [
-    r.created && n(r.created, 'ficha nova', 'fichas novas'),
-    r.enriched && `${n(r.enriched, 'ficha que já existe ganha', 'fichas que já existem ganham')} o que falta`,
-    r.relations && n(r.relations, 'ligação', 'ligações'),
-    r.events && n(r.events, 'data na linha do tempo', 'datas na linha do tempo'),
-  ].filter(Boolean)
-  const head = fromBackup ? 'Backup do Papirus: traz o mundo dele para este universo' : 'Mundo em JSON'
+  const parts = worldParts(r, false)
+  const head = fromBackup ? 'Backup do Papirus: traz o que ele tem para este universo' : 'Mundo em JSON'
   if (!parts.length) return `${head}: tudo já está aqui${r.same ? ` (${n(r.same, 'ficha igual', 'fichas iguais')})` : ''}.`
   return `${head}: ${parts.join(', ')}.${r.same ? ` ${n(r.same, 'ficha fica', 'fichas ficam')} como ${r.same === 1 ? 'está' : 'estão'}.` : ''}`
 }
 
 /** O aviso depois de trazer (com Desfazer). */
 function worldDone(r: WorldReport): string {
-  const parts = [r.created && n(r.created, 'ficha nova', 'fichas novas'), r.enriched && n(r.enriched, 'ficha completada', 'fichas completadas'), r.relations && n(r.relations, 'ligação', 'ligações'), r.events && n(r.events, 'data', 'datas')].filter(Boolean)
-  return `Mundo trazido: ${parts.join(', ')}.`
+  return `Mundo trazido: ${worldParts(r, true).join(', ')}.`
 }
