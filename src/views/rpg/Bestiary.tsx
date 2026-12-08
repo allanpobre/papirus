@@ -240,7 +240,7 @@ export function Bestiary() {
           <p className="muted small">Nenhum inimigo pronto ainda.</p>
           {!readOnly && missingStarters(universe).length > 0 && (
             <div className="bestiary-starter">
-              <p className="small">Primeira vez mestrando? Comece com cinco inimigos conhecidos (Goblin, Lobo, Esqueleto, Bandido e Ogro), já com vida, {defLabel} e ataque. Os números são do estilo D&D 5e: acerte para o seu sistema.</p>
+              <p className="small">Primeira vez mestrando? Comece com cinco inimigos conhecidos (Goblin, Lobo, Esqueleto, Bandido e Ogro), já com vida, {defLabel} e ataque. Os números são de um d20 comum: acerte para o seu sistema.</p>
               <button type="button" className="btn btn-sm btn-primary" onClick={() => update((u) => addStarterMonsters(u)[0])}>
                 <Plus size={14} /> Trazer inimigos comuns
               </button>

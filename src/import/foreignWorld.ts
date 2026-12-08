@@ -51,7 +51,7 @@ const KIND_WORDS: [RegExp, string][] = [
   [/relig|deit|god|cult|religi|divin/i, 'religiao'],
   [/cultur|ethnic|tradition|etnia|costume/i, 'cultura'],
   [/spell|magic|abilit|power|magia|feiti|poder/i, 'magia'],
-  [/document|journal|note|legend|myth|lenda|carta|letter|prophec|song|cancao|canção/i, 'documento'],
+  [/document|journal|note|legend|myth|lenda|carta|letter|prophec|profec|song|cancao|canção/i, 'documento'],
   [/plane|realm|kingdom|nation|country|empire|reino|imp[eé]rio|na[cç][aã]o|plano/i, 'reino'],
 ]
 

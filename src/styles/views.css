@@ -16598,3 +16598,18 @@ body[data-nova] .entity-list.is-cards .entity-row > :not(.entity-card-face) {
   padding-block: 0.1rem;
   font-size: 0.82rem;
 }
+
+/* ---------------------------------------------------------------- Mundo em JSON (no "Trazer de outro app") */
+
+.foreign-json {
+  margin-top: 0.9rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--line);
+}
+
+.foreign-json > p {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0 0 0.4rem;
+}
