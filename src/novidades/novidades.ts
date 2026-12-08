@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-24m',
+    when: '24 de dezembro',
+    title: 'O mundo em JSON, mais à mão',
+    items: [
+      'No Início, o cartão do mundo ganhou o botão “Mundo em JSON”: um toque abre a janela já na parte de baixar o mundo, baixar um modelo para preencher e copiar o pedido para uma IA.',
+      'Para trazer um arquivo de volta, é o “Escolher arquivos” da mesma janela.',
+    ],
+  },
+  {
     id: '2026-12-24l',
     when: '24 de dezembro',
     title: 'O mundo em JSON',

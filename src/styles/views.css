@@ -16607,9 +16607,14 @@ body[data-nova] .entity-list.is-cards .entity-row > :not(.entity-card-face) {
   border-top: 1px solid var(--line);
 }
 
-.foreign-json > p {
+.foreign-json-title {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
-  margin: 0 0 0.4rem;
+  gap: 0.4rem;
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+.foreign-json > p {
+  margin: 0 0 0.5rem;
 }
