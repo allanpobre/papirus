@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { ostriaUniverse } from '../model/sampleOstria'
-import { addScene, createUniverse, draftEntity, insert } from '../model/universe'
+import { sampleOf } from '../model/sample'
+import { docText } from '../model/sceneText'
+import type { Universe } from '../model/schema'
+import { addScene, addStory, createUniverse, draftEntity, draftRelation, insert, patch, sceneTitle, updateScene } from '../model/universe'
+import { listsOf } from '../model/lists'
 import { storedFile } from '../model/stored'
-import { applyWorldJson, exportWorldJson, kindOf, readWorldJson, worldJsonPrompt } from './worldJson'
+import { definerListIds, definersOf, whoIs } from '../logic/definers'
+import { applyWorldJson, emptyWorldReport, exportWorldJson, kindOf, readWorldJson, sceneDocIn, sceneTextOut, worldJsonPrompt } from './worldJson'
 
 const roundTrip = (data: unknown) => JSON.parse(JSON.stringify(data))
 
@@ -33,7 +38,7 @@ describe('o mundo em JSON', () => {
   it('trazer de volta no mesmo universo não repete nada', () => {
     const o = ostriaUniverse()
     const { universe, report } = applyWorldJson(o, readWorldJson(roundTrip(exportWorldJson(o)))!)
-    expect(report).toEqual({ created: 0, enriched: 0, same: o.entities.length, relations: 0, events: 0, unknown: [] })
+    expect(report).toEqual({ ...emptyWorldReport(), same: o.entities.length })
     expect(universe.entities).toHaveLength(o.entities.length)
     expect(universe.relations).toHaveLength(o.relations.length)
   })
@@ -121,5 +126,195 @@ describe('o mundo em JSON', () => {
     const listed = text.split('sem repetir): ')[1].replace(/\.$/, '').split(', ')
     expect(listed).toContain(open.name)
     if (secret) expect(listed).not.toContain(secret.name)
+  })
+
+  it('Terra de Oz inteira: histórias e cenas (com o texto), "Quem é", listas, pistas, fatos, quem sabe, bestiário e tabelas', async () => {
+    const o = await sampleOf('oz')
+    const plan = readWorldJson(roundTrip(exportWorldJson(o)))!
+    const { universe: u, report } = applyWorldJson(createUniverse('Novo'), plan)
+    expect(report.unknown).toEqual([])
+    expect([report.stories, report.scenes, report.seeds, report.facts, report.knowledge, report.monsters, report.tables]).toEqual([
+      o.stories.length,
+      o.scenes.length,
+      o.seeds.length,
+      o.facts.length,
+      o.knowledge.length,
+      o.monsters.length,
+      o.tables.length,
+    ])
+    const n = (x: Universe, id: string | null | undefined) => x.entities.find((e) => e.id === id)?.name ?? ''
+    const story = (x: Universe, id: string | null) => x.stories.find((s) => s.id === id)?.title ?? ''
+    const sc = (x: Universe, id: string | null | undefined) => {
+      const s = x.scenes.find((y) => y.id === id)
+      return s ? `${story(x, s.storyId)}/${sceneTitle(s)}` : ''
+    }
+    const flat = (t: string) => t.replace(/\s+/g, ' ').trim()
+    const same = <T>(f: (x: Universe) => T[]) => expect(f(u).map(String).sort()).toEqual(f(o).map(String).sort())
+
+    // Cenas: na mesma história, na mesma ordem, com o mesmo texto e o mesmo elenco.
+    same((x) => x.scenes.map((s) => [story(x, s.storyId), s.title, s.synopsis, s.status, n(x, s.povId), n(x, s.placeId), s.presentIds.map((id) => n(x, id)).sort(), s.date?.year, flat(s.text)].join('|')))
+    for (const st of o.stories) {
+      const order = (x: Universe) => x.scenes.filter((s) => story(x, s.storyId) === st.title).sort((a, b) => a.order - b.order).map((s) => s.title)
+      expect(order(u)).toEqual(order(o))
+    }
+    // "Quem é": os itens, o que cada um é e o que herda.
+    expect(definersOf(u).map((d) => [d.name, d.kind, d.appliesTo])).toEqual(definersOf(o).map((d) => [d.name, d.kind, d.appliesTo]))
+    same((x) => x.entities.flatMap((e) => whoIs(x, e).map((w) => [e.name, w.definer.name, w.option?.name, w.traits.map((t) => `${t.key}=${t.value}/${t.exception}`).join(',')].join('|'))))
+    // Listas (fora as do "Quem é") e quem está nelas, com o papel.
+    same((x) => x.entities.flatMap((e) => listsOf(e).filter((l) => !definerListIds(x).has(l.id)).map((l) => [e.name, l.name, l.accepts.join(','), l.shared.map((s) => s.key + s.value).join(',')].join('|'))))
+    const listName = (x: Universe, toId: string, listId?: string) => listsOf(x.entities.find((e) => e.id === toId)).find((l) => l.id === listId)?.name ?? ''
+    same((x) =>
+      x.relations.map((r) =>
+        [n(x, r.fromId), r.type, n(x, r.toId), r.canon, r.note, listName(x, r.toId, r.listId), r.role ?? '', r.scope.kind, r.scope.fromYear, r.scope.toYear, r.scope.storyIds.map((id) => story(x, id)).join(','), r.scope.sceneIds.map((id) => sc(x, id)).join(','), r.via.map((v) => n(x, v.entityId) + v.role).join(',')].join('|'),
+      ),
+    )
+    // Idioma, festas e "No jogo".
+    same((x) => x.entities.map((e) => JSON.stringify([e.name, e.language ?? null, (e.feasts ?? []).map((f) => [f.name, f.month, f.day, f.about]), e.game ?? null])))
+    // Pistas, fatos e quem sabe.
+    same((x) => x.seeds.map((s) => [s.title, s.kind, s.status, s.description, sc(x, s.setupSceneId), sc(x, s.payoffSceneId), s.entityIds.map((id) => n(x, id)).sort(), s.clues.map((c) => c.text + sc(x, c.sceneId))].join('|')))
+    const fact = (x: Universe, id: string) => {
+      const f = x.facts.find((y) => y.id === id)!
+      return [n(x, f.subjectId), f.predicate, f.value, n(x, f.objectId), n(x, f.speakerId), sc(x, f.sourceSceneId), f.quote, f.canon].join('|')
+    }
+    same((x) => x.facts.map((f) => fact(x, f.id)))
+    same((x) => x.knowledge.map((k) => [n(x, k.holderId), fact(x, k.factId), k.state, sc(x, k.sinceSceneId)].join('|')))
+    same((x) => x.monsters.map((m) => JSON.stringify([m.name, m.hp, m.defense, m.initiative, m.attacks.map((a) => [a.name, a.bonus, a.damage, a.critical]), n(x, m.entityId), m.type ?? null, m.traits ?? null])))
+    same((x) => x.tables.map((t) => `${t.name}|${t.entries.join(',')}`))
+  })
+
+  it('Terra de Oz trazida de volta nela mesma não muda nada', async () => {
+    const o = await sampleOf('oz')
+    const { universe, report } = applyWorldJson(o, readWorldJson(roundTrip(exportWorldJson(o)))!)
+    expect(report).toEqual({ ...emptyWorldReport(), same: o.entities.length })
+    expect(universe).toBe(o)
+  })
+
+  it('um roteiro de IA: histórias, cenas, "Quem é" com herança, mistério com pista na cena e fato que alguém suspeita', () => {
+    const plan = readWorldJson({
+      entities: [
+        { name: 'Mira', type: 'personagem', whoIs: { Espécie: 'Tritã' }, exceptions: ['Pele'] },
+        { name: 'Tritã', type: 'especie', passa: { Pele: 'escamas', Fôlego: 'longo' } },
+        { name: 'Porto Sal', type: 'lugar' },
+        { name: 'Ordem da Maré', type: 'faccao', lists: [{ name: 'Conselho', accepts: ['personagem'] }] },
+      ],
+      relations: [{ from: 'Mira', to: 'Ordem da Maré', list: 'Conselho', role: 'líder' }],
+      stories: [
+        {
+          title: 'O Farol Apagado',
+          synopsis: 'Quem apagou o farol?',
+          scenes: [
+            { title: 'A noite da maré', pov: 'Mira', place: 'Porto Sal', characters: ['Mira', 'Kael'], status: 'Em revisão', text: 'O farol _apagou_.\nTudo escuro.\n\n---\n\nDe manhã, a areia.' },
+            { title: 'O bilhete', synopsis: 'Mira acha o bilhete.' },
+          ],
+        },
+      ],
+      mysteries: [{ question: 'Quem apagou o farol?', clues: ['O selo no bilhete', { text: 'A lanterna quebrada', scene: 'O bilhete' }], setup: 'A noite da maré' }],
+      facts: [{ subject: 'Ordem da Maré', predicate: 'apagou', value: 'o farol', secret: true, knownBy: [{ who: 'Mira', state: 'suspects', since: 'O Farol Apagado › O bilhete' }] }],
+      bestiary: [{ name: 'Enguia da névoa', hp: '12', ac: 13, attacks: [{ name: 'Mordida', toHit: '+4', damage: '1d6+2' }], entity: 'Tritã' }],
+      tables: [{ name: 'Rumores do porto', entries: ['A Ordem mente', 'O farol tem dono'] }],
+    })!
+    const { universe: u, report } = applyWorldJson(createUniverse('T'), plan)
+    expect(report).toMatchObject({ created: 4, stories: 1, scenes: 2, seeds: 1, facts: 1, knowledge: 1, monsters: 1, tables: 1, relations: 1 })
+    expect(report.unknown).toEqual(['Kael'])
+    const id = (name: string) => u.entities.find((e) => e.name === name)!.id
+    const mira = u.entities.find((e) => e.name === 'Mira')!
+    // Mira é Tritã: herda o fôlego; a pele é exceção (o campo existe, vazio).
+    const [espécie] = whoIs(u, mira)
+    expect([espécie.definer.name, espécie.option?.name]).toEqual(['Espécie', 'Tritã'])
+    expect(espécie.traits.map((t) => [t.key, t.value, t.exception])).toEqual([
+      ['Pele', 'escamas', ''],
+      ['Fôlego', 'longo', null],
+    ])
+    // Na lista "Conselho" da Ordem, como líder.
+    const r = u.relations.find((x) => x.fromId === id('Mira') && x.toId === id('Ordem da Maré'))!
+    expect([listsOf(u.entities.find((e) => e.id === r.toId)).find((l) => l.id === r.listId)?.name, r.role, r.type]).toEqual(['Conselho', 'líder', 'faz parte de'])
+    // A cena: na história, com ponto de vista, lugar, quem está, situação e o texto (itálico, quebra de linha e separador).
+    const [noite, bilhete] = [...u.scenes].sort((a, b) => a.order - b.order)
+    expect(u.stories.map((s) => [s.title, s.synopsis])).toEqual([['O Farol Apagado', 'Quem apagou o farol?']])
+    expect([noite.storyId, noite.povId, noite.placeId, noite.presentIds, noite.status]).toEqual([u.stories[0].id, id('Mira'), id('Porto Sal'), [id('Mira')], 'revisao'])
+    expect(noite.text).toBe('O farol apagou.\nTudo escuro.\n\n\n\nDe manhã, a areia.')
+    expect(sceneTextOut(noite.doc)).toBe('O farol _apagou_.\nTudo escuro.\n\n---\n\nDe manhã, a areia.')
+    // O mistério: preparado na primeira cena, com uma pista na segunda.
+    const seed = u.seeds[0]
+    expect([seed.kind, seed.title, seed.setupSceneId, seed.clues.map((c) => [c.text, c.sceneId])]).toEqual([
+      'misterio',
+      'Quem apagou o farol?',
+      noite.id,
+      [
+        ['O selo no bilhete', null],
+        ['A lanterna quebrada', bilhete.id],
+      ],
+    ])
+    // O fato é segredo, e Mira suspeita dele desde "O bilhete".
+    const f = u.facts[0]
+    expect([f.subjectId, f.predicate, f.value, f.canon]).toEqual([id('Ordem da Maré'), 'apagou', 'o farol', 'secreto'])
+    expect(u.knowledge.map((k) => [k.holderId, k.factId, k.state, k.sinceSceneId])).toEqual([[id('Mira'), f.id, 'suspeita', bilhete.id]])
+    const m = u.monsters[0]
+    expect([m.name, m.hp, m.defense, m.entityId, m.attacks.map((a) => [a.name, a.bonus, a.damage])]).toEqual(['Enguia da névoa', 12, 13, id('Tritã'), [['Mordida', 4, '1d6+2']]])
+    expect(u.tables[0].entries).toEqual(['A Ordem mente', 'O farol tem dono'])
+  })
+
+  it('cena que já existe só ganha o que falta: o texto escrito fica', () => {
+    let u = createUniverse('T')
+    let st
+    ;[u, st] = addStory(u, 'Livro')
+    let s
+    ;[u, s] = addScene(u, st.id, 'A noite')
+    u = updateScene(u, s.id, { doc: sceneDocIn('Escrito por mim.'), text: 'Escrito por mim.' })
+    const { universe, report } = applyWorldJson(u, readWorldJson({ historias: [{ titulo: 'livro', cenas: [{ titulo: 'A Noite', texto: 'Da IA.', sinopse: 'Resumo.' }, { titulo: 'Depois' }] }] })!)
+    expect(report).toMatchObject({ stories: 0, scenes: 1, filled: 1 })
+    const noite = universe.scenes.find((x) => x.id === s.id)!
+    expect([noite.text, noite.synopsis]).toEqual(['Escrito por mim.', 'Resumo.'])
+    expect(universe.scenes.filter((x) => x.storyId === st.id).map((x) => x.title)).toEqual(['A noite', 'Depois'])
+  })
+
+  it('o texto da cena vai e volta igual (citação e lista viram parágrafos)', () => {
+    const doc = {
+      type: 'doc',
+      content: [
+        { type: 'paragraph', content: [{ type: 'text', text: 'Disse ' }, { type: 'text', text: 'baixinho', marks: [{ type: 'italic' }] }, { type: 'hardBreak' }, { type: 'text', text: 'e foi.' }] },
+        { type: 'horizontalRule' },
+        { type: 'blockquote', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Citação.' }] }] },
+        { type: 'paragraph' },
+      ],
+    }
+    const text = sceneTextOut(doc as never)
+    expect(text).toBe('Disse _baixinho_\ne foi.\n\n---\n\nCitação.')
+    expect(docText(sceneDocIn(text)).replace(/\s+/g, ' ')).toBe(docText(doc as never).replace(/\s+/g, ' ').trim())
+  })
+
+  it('o que o leitor só conhece a partir de uma cena continua assim ao levar o mundo (nada vira spoiler)', () => {
+    let u = createUniverse('T')
+    let st
+    ;[u, st] = addStory(u, 'Livro')
+    let cena
+    ;[u, cena] = addScene(u, st.id, 'A revelação')
+    let rei, mascara, filho
+    ;[u, rei] = insert(u, 'entities', draftEntity('personagem', 'Rei Oculto'))
+    ;[u, mascara] = insert(u, 'entities', draftEntity('personagem', 'Conselheiro'))
+    ;[u, filho] = insert(u, 'entities', draftEntity('personagem', 'Príncipe'))
+    u = patch(u, 'entities', rei.id, { reveal: { sceneId: cena.id } })
+    let r
+    ;[u, r] = insert(u, 'relations', draftRelation(filho.id, rei.id, 'filho de'))
+    u = patch(u, 'relations', r.id, { reveal: { sceneId: cena.id, maskId: mascara.id } })
+    const file = roundTrip(exportWorldJson(u))
+    expect(file.fichas.find((f: { nome: string }) => f.nome === 'Rei Oculto').revelaEm).toBe('A revelação')
+    expect(file.ligacoes[0]).toMatchObject({ revelaEm: 'A revelação', mascara: 'Conselheiro' })
+    const { universe: v, report } = applyWorldJson(createUniverse('Outro'), readWorldJson(file)!)
+    expect(report.unknown).toEqual([])
+    const scene = v.scenes.find((x) => x.title === 'A revelação')!
+    expect(v.entities.find((e) => e.name === 'Rei Oculto')!.reveal).toEqual({ sceneId: scene.id })
+    expect(v.relations[0].reveal).toEqual({ sceneId: scene.id, maskId: v.entities.find((e) => e.name === 'Conselheiro')!.id })
+  })
+
+  it('um campo chamado "constructor" não some', () => {
+    const plan = readWorldJson({ fichas: [{ nome: 'X', tipo: 'conceito', campos: { constructor: 'a', toString: 'b', Cor: 'azul' } }] })!
+    const { universe: u } = applyWorldJson(createUniverse('T'), plan)
+    expect(u.entities[0].fields.map((f) => [f.key, f.value])).toEqual([
+      ['constructor', 'a'],
+      ['toString', 'b'],
+      ['Cor', 'azul'],
+    ])
+    expect(exportWorldJson(u).fichas[0].campos).toEqual({ constructor: 'a', toString: 'b', Cor: 'azul' })
   })
 })

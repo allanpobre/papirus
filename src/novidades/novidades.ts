@@ -17,8 +17,8 @@ export const NOVIDADES: Novidade[] = [
     when: '24 de dezembro',
     title: 'O mundo em JSON',
     items: [
-      'Em “Trazer de outro app” (no cartão do mundo, no Início), um arquivo .json com fichas, ligações e linha do tempo cria tudo de uma vez: os nomes ligam as coisas (“Mira” é “membro de” “Ordem da Maré”), e “fica em” põe cada lugar dentro do outro.',
-      '“Copiar pedido para uma IA” copia um texto pronto com o formato: cole numa IA, diga o que quer criar e traga o JSON que ela responder.',
+      'Em “Trazer de outro app” (no cartão do mundo, no Início), um arquivo .json cria tudo de uma vez: fichas, ligações, linha do tempo, o “Quem é”, histórias e cenas (até com o texto), pistas e mistérios, fatos e quem sabe cada um, e o bestiário. Os nomes ligam as coisas (“Mira” é “membro de” “Ordem da Maré”).',
+      '“Copiar pedido para uma IA” copia um texto pronto com o formato: cole numa IA, diga o que quer criar (um mundo, o roteiro das cenas, um mistério) e traga o JSON que ela responder.',
       '“Baixar o mundo em JSON” leva o mundo para editar fora ou para outro universo. Trazer de volta não repete nada: o que já existe só ganha o que falta, e o que você escreveu nunca é trocado. Dá para desfazer.',
     ],
   },
