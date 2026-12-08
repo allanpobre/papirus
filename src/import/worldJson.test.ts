@@ -7,7 +7,7 @@ import { addScene, addStory, createUniverse, draftEntity, draftRelation, insert,
 import { listsOf } from '../model/lists'
 import { storedFile } from '../model/stored'
 import { definerListIds, definersOf, whoIs } from '../logic/definers'
-import { applyWorldJson, emptyWorldReport, exportWorldJson, kindOf, readWorldJson, sceneDocIn, sceneTextOut, worldJsonPrompt } from './worldJson'
+import { applyWorldJson, emptyWorldReport, exportWorldJson, kindOf, readWorldJson, sceneDocIn, sceneTextOut, worldJsonModel, worldJsonPrompt } from './worldJson'
 
 const roundTrip = (data: unknown) => JSON.parse(JSON.stringify(data))
 
@@ -316,5 +316,22 @@ describe('o mundo em JSON', () => {
       ['Cor', 'azul'],
     ])
     expect(exportWorldJson(u).fichas[0].campos).toEqual({ constructor: 'a', toString: 'b', Cor: 'azul' })
+  })
+
+  it('o modelo para baixar traz o formato inteiro, é lido sem erro e cria o mundinho de exemplo', () => {
+    const model = roundTrip(worldJsonModel())
+    expect(model['_leia-me'].length).toBeGreaterThan(0)
+    const plan = readWorldJson(model)!
+    expect(plan).not.toBeNull()
+    const { universe: u, report } = applyWorldJson(createUniverse('Novo'), plan)
+    // Tudo o que o modelo cita existe nele: nada fica de fora.
+    expect(report.unknown).toEqual([])
+    expect(report).toMatchObject({ created: 5, relations: 1, events: 1, stories: 1, scenes: 2, seeds: 1, facts: 1, knowledge: 1, monsters: 1, tables: 1 })
+    expect(report.whoIs).toBeGreaterThan(0)
+    // Mira é Tritã, e o que a espécie passa chega nela.
+    const mira = u.entities.find((e) => e.name === 'Mira')!
+    expect(whoIs(u, mira)[0].traits.map((t) => t.key)).toEqual(['Pele'])
+    // Trazer o modelo de novo não repete nada.
+    expect(applyWorldJson(u, plan).report).toEqual({ ...emptyWorldReport(), same: 5 })
   })
 })

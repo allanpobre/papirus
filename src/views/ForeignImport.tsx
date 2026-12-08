@@ -1,4 +1,4 @@
-import { Braces, Copy, Download, FileUp, Import } from 'lucide-react'
+import { Braces, Copy, Download, FileJson, FileUp, Import } from 'lucide-react'
 import { useRef, useState } from 'react'
 import type { ForeignFile, ForeignWorld } from '../import/foreignWorld'
 import type { WorldPlan, WorldReport } from '../import/worldJson'
@@ -119,6 +119,12 @@ export function ForeignImport({ onDone }: { onDone?: () => void }) {
     toast('O mundo foi baixado em JSON. Edite fora (ou peça a uma IA) e traga de volta aqui: nada se repete.')
   }
 
+  const downloadModel = async () => {
+    const [{ worldJsonModel }, { downloadText }] = await Promise.all([import('../import/worldJson'), import('../export/download')])
+    downloadText('modelo-mundo-papirus.json', JSON.stringify(worldJsonModel(), null, 2), 'application/json')
+    toast('Modelo baixado. Troque os exemplos pelo seu mundo e traga o arquivo aqui.')
+  }
+
   const copyPrompt = async () => {
     const { worldJsonPrompt } = await import('../import/worldJson')
     try {
@@ -210,6 +216,9 @@ export function ForeignImport({ onDone }: { onDone?: () => void }) {
               <Download size={15} aria-hidden="true" /> Baixar o mundo em JSON
             </button>
           )}
+          <button type="button" className="btn btn-sm btn-ghost" onClick={() => void downloadModel()}>
+            <FileJson size={15} aria-hidden="true" /> Baixar um modelo para preencher
+          </button>
           {!readOnly && (
             <button type="button" className="btn btn-sm btn-ghost" onClick={() => void copyPrompt()}>
               <Copy size={15} aria-hidden="true" /> Copiar pedido para uma IA
