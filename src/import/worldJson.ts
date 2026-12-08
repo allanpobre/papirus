@@ -1559,6 +1559,30 @@ const EXAMPLE: Omit<WorldJson, 'mundo'> = {
   fatos: [{ sobre: 'Ordem da Maré', fato: 'apagou', valor: 'o farol de Porto Sal', segredo: true, quemSabe: [{ quem: 'Mira', como: 'suspeita', desde: 'O bilhete na areia' }] }],
 }
 
+/**
+ * O arquivo-modelo para baixar e editar: o formato inteiro com um mundinho de exemplo (mesmos nomes do pedido para a IA).
+ * "_leia-me" explica o arquivo e é ignorado ao trazer; o que não for usar, é só apagar.
+ */
+export function worldJsonModel(): Record<string, unknown> {
+  const { formato, versao, ...partes } = EXAMPLE
+  return {
+    formato,
+    versao,
+    '_leia-me': [
+      'Modelo do Papirus. Troque os exemplos pelo seu mundo e traga o arquivo em "Trazer de outro app" > "Mundo em JSON".',
+      'Só "fichas" é necessário; apague as partes que não for usar (ligacoes, linhaDoTempo, historias, pistasEMisterios, fatos, bestiario, tabelas, quemE).',
+      'Os nomes ligam as coisas: em "ligacoes", "de" e "para" são nomes de fichas; as cenas são citadas pelo título.',
+      'Trazer duas vezes não repete nada, e o que já está escrito no universo nunca é trocado.',
+      '"segredo": true marca o que o leitor não deve ver; "verdade" aceita rumor, lenda, disputado, falso ou desconhecido.',
+    ],
+    mundo: { nome: 'Meu mundo', descricao: 'Uma frase sobre o mundo.' },
+    ...partes,
+    quemE: [{ nome: 'Espécie', tipo: 'especie', valePara: ['personagem'] }],
+    bestiario: [{ nome: 'Enguia da névoa', vida: 12, defesa: 13, iniciativa: 2, ataques: [{ nome: 'Mordida', bonus: 4, dano: '1d6+2' }], ficha: 'Tritã' }],
+    tabelas: [{ nome: 'Rumores do porto', itens: ['A Ordem mente', 'O farol tem dono'] }],
+  }
+}
+
 /** O texto para colar numa IA: o formato, um exemplo e (sem os segredos) os nomes que já existem, para ela ligar a eles. */
 export function worldJsonPrompt(u: Universe): string {
   const names = u.entities.filter((e) => e.canon !== 'secreto' && e.name.trim()).map((e) => e.name)

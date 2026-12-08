@@ -53,6 +53,14 @@ test('trazer um mundo em JSON cria fichas, ligações, datas, a cena e o mistér
   await expect(janela.getByRole('button', { name: 'Nada novo para trazer' })).toBeDisabled()
   await janela.getByRole('button', { name: 'Cancelar' }).click()
 
+  // O modelo para preencher: dá para baixar mesmo sem mundo, e o arquivo é o formato com um exemplo.
+  const baixouModelo = page.waitForEvent('download')
+  await janela.getByRole('button', { name: 'Baixar um modelo para preencher' }).click()
+  const modelo = JSON.parse(await readFile((await (await baixouModelo).path())!, 'utf8'))
+  expect(modelo.formato).toBe('papirus-mundo')
+  expect(modelo['_leia-me']).toBeTruthy()
+  expect(modelo.fichas.length).toBeGreaterThan(0)
+
   // Baixar: o mesmo formato, com o "fica em", o segredo marcado e a data.
   const baixou = page.waitForEvent('download')
   await janela.getByRole('button', { name: 'Baixar o mundo em JSON' }).click()
