@@ -1,6 +1,7 @@
-import { FileUp, Import } from 'lucide-react'
+import { Braces, Copy, Download, FileUp, Import } from 'lucide-react'
 import { useRef, useState } from 'react'
 import type { ForeignFile, ForeignWorld } from '../import/foreignWorld'
+import type { WorldPlan, WorldReport } from '../import/worldJson'
 import { kindLabel, kindPlural } from '../model/labels'
 import { useWorkspace } from '../state/workspace'
 
@@ -9,17 +10,35 @@ const MIME: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg
 
 /**
  * Trazer um mundo de outro app: Obsidian (notas .md ou o cofre em .zip), Kanka e World Anvil
- * (exportações em JSON ou .zip). Mostra o que achou antes de trazer; nada é apagado.
+ * (exportações em JSON ou .zip), ou o mundo em JSON (do Papirus, de uma IA ou de outro universo), que traz também
+ * ligações e linha do tempo. Mostra o que achou antes de trazer; nada é apagado.
  */
 export function ForeignImport({ onDone }: { onDone?: () => void }) {
-  const { update, toast, readOnly, showAllParts, go } = useWorkspace()
+  const { universe, update, undoable, toast, readOnly, showAllParts, go } = useWorkspace()
   const input = useRef<HTMLInputElement>(null)
   const [found, setFound] = useState<ForeignWorld | null>(null)
+  // O mundo em JSON: o plano lido e o que ele faria neste universo agora.
+  const [world, setWorld] = useState<{ plan: WorldPlan; report: WorldReport } | null>(null)
   const [busy, setBusy] = useState(false)
 
   const read = async (files: File[]) => {
     setBusy(true)
     try {
+      // Um .json só: pode ser o mundo em JSON (com ligações e linha do tempo) ou um backup do Papirus.
+      if (files.length === 1 && /\.json$/i.test(files[0].name)) {
+        const { readWorldJson, applyWorldJson } = await import('../import/worldJson')
+        let plan: WorldPlan | null = null
+        try {
+          plan = readWorldJson(JSON.parse(await files[0].text()))
+        } catch {
+          plan = null
+        }
+        if (plan) {
+          setFound(null)
+          setWorld({ plan, report: applyWorldJson(universe, plan).report })
+          return
+        }
+      }
       const { readForeign, unzipText } = await import('../import/foreignWorld')
       const all: ForeignFile[] = []
       for (const f of files) {
@@ -30,6 +49,7 @@ export function ForeignImport({ onDone }: { onDone?: () => void }) {
       }
       const w = readForeign(all)
       if (!w.entities.length) toast('Não achei fichas nesses arquivos. Use notas .md, exportações .json ou um .zip.', { tone: 'erro' })
+      setWorld(null)
       setFound(w.entities.length ? w : null)
     } catch {
       toast('Não consegui ler esses arquivos.', { tone: 'erro' })
@@ -80,6 +100,35 @@ export function ForeignImport({ onDone }: { onDone?: () => void }) {
     if (links) go('relacoes')
   }
 
+  const bringWorld = async () => {
+    if (!world) return
+    const { applyWorldJson } = await import('../import/worldJson')
+    // O aviso conta o que a prévia mostrou (o universo é o mesmo); "Desfazer" volta tudo de uma vez.
+    undoable(worldDone(world.report), (u) => applyWorldJson(u, world.plan).universe)
+    // Quem chega com um mundo pronto vê todas as partes do Mundo (como ao trazer de outro app).
+    showAllParts()
+    setWorld(null)
+    onDone?.()
+    // Com ligações novas, a teia é o melhor lugar para ver o que chegou.
+    if (world.report.relations) go('relacoes')
+  }
+
+  const downloadWorld = async () => {
+    const [{ exportWorldJson }, { downloadText, fileNameFor }] = await Promise.all([import('../import/worldJson'), import('../export/download')])
+    downloadText(fileNameFor(`${universe.name} - mundo`, 'json'), JSON.stringify(exportWorldJson(universe), null, 2), 'application/json')
+    toast('O mundo foi baixado em JSON. Edite fora (ou peça a uma IA) e traga de volta aqui: nada se repete.')
+  }
+
+  const copyPrompt = async () => {
+    const { worldJsonPrompt } = await import('../import/worldJson')
+    try {
+      await navigator.clipboard.writeText(worldJsonPrompt(universe))
+      toast('Pedido copiado. Cole numa IA, troque o começo pelo que quer criar e traga o JSON que ela responder (salvo num arquivo .json).')
+    } catch {
+      toast('Não consegui copiar. Tente de novo.', { tone: 'erro' })
+    }
+  }
+
   const byKind = found
     ? [...found.entities.reduce((m, e) => m.set(e.kind, (m.get(e.kind) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1])
     : []
@@ -91,6 +140,9 @@ export function ForeignImport({ onDone }: { onDone?: () => void }) {
       </h2>
       <p className="small">
         Do <strong>Obsidian</strong> (notas .md ou o cofre em .zip), do <strong>Kanka</strong> ou do <strong>World Anvil</strong> (exportação em .json ou .zip). Cada nota vira uma ficha, com o tipo tirado da pasta ou da categoria; as menções viram links sozinhas.
+      </p>
+      <p className="small">
+        Ou um <strong>mundo em JSON</strong> (baixado daqui, de outro universo ou feito por uma IA): traz fichas, ligações, onde cada uma fica e a linha do tempo. O que já existe não se repete.
       </p>
       <input
         ref={input}
@@ -105,7 +157,25 @@ export function ForeignImport({ onDone }: { onDone?: () => void }) {
           e.target.value = ''
         }}
       />
-      {found ? (
+      {world ? (
+        <div className="foreign-found" role="status">
+          <p>{worldPreview(world.report, world.plan.fromBackup)}</p>
+          {world.report.unknown.length > 0 && (
+            <p className="small muted">
+              Não achei {world.report.unknown.length === 1 ? 'esta ficha' : 'estas fichas'}, e o que {world.report.unknown.length === 1 ? 'cita ela' : 'cita elas'} fica de fora: {world.report.unknown.slice(0, 8).join(', ')}
+              {world.report.unknown.length > 8 ? '…' : '.'}
+            </p>
+          )}
+          <div className="button-stack">
+            <button type="button" className="btn btn-primary" disabled={readOnly || !worldChanges(world.report)} onClick={() => void bringWorld()}>
+              {worldChanges(world.report) ? 'Trazer o mundo' : 'Nada novo para trazer'}
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => setWorld(null)}>
+              Cancelar
+            </button>
+          </div>
+        </div>
+      ) : found ? (
         <div className="foreign-found" role="status">
           <p>
             Achei <strong>{found.entities.length}</strong> {found.entities.length === 1 ? 'ficha' : 'fichas'} ({found.sources.join(', ')}):{' '}
@@ -130,6 +200,46 @@ export function ForeignImport({ onDone }: { onDone?: () => void }) {
           <FileUp size={16} aria-hidden="true" /> {busy ? 'Lendo…' : 'Escolher arquivos'}
         </button>
       )}
+      <div className="foreign-json" role="group" aria-label="Mundo em JSON">
+        <p className="small muted">
+          <Braces size={14} aria-hidden="true" /> Mundo em JSON:
+        </p>
+        <div className="button-stack">
+          {universe.entities.length > 0 && (
+            <button type="button" className="btn btn-sm btn-ghost" onClick={() => void downloadWorld()}>
+              <Download size={15} aria-hidden="true" /> Baixar o mundo em JSON
+            </button>
+          )}
+          {!readOnly && (
+            <button type="button" className="btn btn-sm btn-ghost" onClick={() => void copyPrompt()}>
+              <Copy size={15} aria-hidden="true" /> Copiar pedido para uma IA
+            </button>
+          )}
+        </div>
+      </div>
     </section>
   )
+}
+
+const n = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`
+
+const worldChanges = (r: WorldReport) => r.created + r.enriched + r.relations + r.events > 0
+
+/** O que o mundo em JSON vai fazer, antes de trazer. */
+function worldPreview(r: WorldReport, fromBackup: boolean): string {
+  const parts = [
+    r.created && n(r.created, 'ficha nova', 'fichas novas'),
+    r.enriched && `${n(r.enriched, 'ficha que já existe ganha', 'fichas que já existem ganham')} o que falta`,
+    r.relations && n(r.relations, 'ligação', 'ligações'),
+    r.events && n(r.events, 'data na linha do tempo', 'datas na linha do tempo'),
+  ].filter(Boolean)
+  const head = fromBackup ? 'Backup do Papirus: traz o mundo dele para este universo' : 'Mundo em JSON'
+  if (!parts.length) return `${head}: tudo já está aqui${r.same ? ` (${n(r.same, 'ficha igual', 'fichas iguais')})` : ''}.`
+  return `${head}: ${parts.join(', ')}.${r.same ? ` ${n(r.same, 'ficha fica', 'fichas ficam')} como ${r.same === 1 ? 'está' : 'estão'}.` : ''}`
+}
+
+/** O aviso depois de trazer (com Desfazer). */
+function worldDone(r: WorldReport): string {
+  const parts = [r.created && n(r.created, 'ficha nova', 'fichas novas'), r.enriched && n(r.enriched, 'ficha completada', 'fichas completadas'), r.relations && n(r.relations, 'ligação', 'ligações'), r.events && n(r.events, 'data', 'datas')].filter(Boolean)
+  return `Mundo trazido: ${parts.join(', ')}.`
 }
