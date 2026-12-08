@@ -74,3 +74,16 @@ test('trazer um mundo em JSON cria fichas, ligações, datas, a cena e o mistér
   expect(historia.cenas).toEqual([{ titulo: 'A noite da maré', sinopse: 'O farol se apaga.', texto: 'O farol _apagou_.', pontoDeVista: 'Mira' }])
   expect(dados.pistasEMisterios).toEqual([{ titulo: 'Quem apagou o farol?', tipo: 'misterio', pistas: [{ texto: 'O selo da Ordem', cena: 'A noite da maré' }] }])
 })
+
+test('o botão "Mundo em JSON" do cartão do mundo abre a janela já na parte do JSON, à vista no celular', async ({ page }) => {
+  await page.goto('/app/')
+  await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Maré')
+  await page.getByRole('button', { name: 'Criar universo' }).click()
+  await expect(page.getByRole('heading', { name: 'Comece o mundo' })).toBeVisible()
+
+  await page.getByRole('region', { name: /mundo/ }).getByRole('button', { name: 'Mundo em JSON' }).click()
+  const janela = page.getByRole('dialog', { name: 'Trazer de outro app' })
+  await expect(janela.getByRole('heading', { name: 'Mundo em JSON' })).toBeInViewport()
+  await expect(janela.getByRole('button', { name: 'Baixar um modelo para preencher' })).toBeInViewport()
+  await expect(janela.getByRole('button', { name: 'Copiar pedido para uma IA' })).toBeInViewport()
+})

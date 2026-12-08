@@ -1,5 +1,5 @@
 import { Braces, Copy, Download, FileJson, FileUp, Import } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ForeignFile, ForeignWorld } from '../import/foreignWorld'
 import type { WorldPlan, WorldReport } from '../import/worldJson'
 import { kindLabel, kindPlural } from '../model/labels'
@@ -13,13 +13,19 @@ const MIME: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg
  * (exportações em JSON ou .zip), ou o mundo em JSON (do Papirus, de uma IA ou de outro universo), que traz também
  * ligações, linha do tempo, "Quem é", histórias e cenas, pistas, fatos e o bestiário. Mostra o que achou antes de trazer; nada é apagado.
  */
-export function ForeignImport({ onDone }: { onDone?: () => void }) {
+export function ForeignImport({ onDone, focoJson = false }: { onDone?: () => void; focoJson?: boolean }) {
   const { universe, update, undoable, toast, readOnly, showAllParts, go } = useWorkspace()
   const input = useRef<HTMLInputElement>(null)
+  const jsonGroup = useRef<HTMLDivElement>(null)
   const [found, setFound] = useState<ForeignWorld | null>(null)
   // O mundo em JSON: o plano lido e o que ele faria neste universo agora.
   const [world, setWorld] = useState<{ plan: WorldPlan; report: WorldReport } | null>(null)
   const [busy, setBusy] = useState(false)
+
+  // Vindo do botão "Mundo em JSON": a janela abre já nessa parte (no celular ela fica abaixo do começo do texto).
+  useEffect(() => {
+    if (focoJson) jsonGroup.current?.scrollIntoView({ block: 'center' })
+  }, [focoJson])
 
   const read = async (files: File[]) => {
     setBusy(true)
@@ -206,21 +212,22 @@ export function ForeignImport({ onDone }: { onDone?: () => void }) {
           <FileUp size={16} aria-hidden="true" /> {busy ? 'Lendo…' : 'Escolher arquivos'}
         </button>
       )}
-      <div className="foreign-json" role="group" aria-label="Mundo em JSON">
-        <p className="small muted">
-          <Braces size={14} aria-hidden="true" /> Mundo em JSON:
-        </p>
+      <div ref={jsonGroup} className="foreign-json" role="group" aria-label="Mundo em JSON">
+        <h3 className="foreign-json-title">
+          <Braces size={16} aria-hidden="true" /> Mundo em JSON
+        </h3>
+        <p className="small muted">Fichas, ligações, cenas e o resto num arquivo só: para editar fora, pedir a uma IA ou levar para outro universo. Para trazer de volta, use “Escolher arquivos”, acima.</p>
         <div className="button-stack">
           {universe.entities.length > 0 && (
-            <button type="button" className="btn btn-sm btn-ghost" onClick={() => void downloadWorld()}>
+            <button type="button" className="btn btn-sm" onClick={() => void downloadWorld()}>
               <Download size={15} aria-hidden="true" /> Baixar o mundo em JSON
             </button>
           )}
-          <button type="button" className="btn btn-sm btn-ghost" onClick={() => void downloadModel()}>
+          <button type="button" className="btn btn-sm" onClick={() => void downloadModel()}>
             <FileJson size={15} aria-hidden="true" /> Baixar um modelo para preencher
           </button>
           {!readOnly && (
-            <button type="button" className="btn btn-sm btn-ghost" onClick={() => void copyPrompt()}>
+            <button type="button" className="btn btn-sm" onClick={() => void copyPrompt()}>
               <Copy size={15} aria-hidden="true" /> Copiar pedido para uma IA
             </button>
           )}

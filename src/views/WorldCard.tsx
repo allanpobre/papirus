@@ -1,5 +1,5 @@
 import { recall, remember } from '../state/prefs'
-import { ArrowRight, Earth, Globe, Import, Layers, ScrollText, Sprout, Users } from 'lucide-react'
+import { ArrowRight, Braces, Earth, Globe, Import, Layers, ScrollText, Sprout, Users } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { worldGaps } from '../logic/worldGaps'
 import { worldLevel } from '../model/kind'
@@ -27,7 +27,8 @@ export function WorldCard() {
   const [seeding, setSeeding] = useState(false)
   // Vindo da Biblioteca por “Já tenho um mundo em outro app”: o importador já abre.
   // Lê sem apagar e apaga depois de montar: apagar aqui dentro perdia o pedido quando o React montava duas vezes.
-  const [importing, setImporting] = useState(() => Boolean(recall('abrir-trazer')))
+  // `'json'`: a janela abre já na parte do Mundo em JSON (o botão ao lado do "Trazer de outro app").
+  const [importing, setImporting] = useState<boolean | 'json'>(() => Boolean(recall('abrir-trazer')))
   useEffect(() => {
     if (importing) remember('abrir-trazer', null)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -56,7 +57,7 @@ export function WorldCard() {
       {seeding && <SeedDialog onClose={() => setSeeding(false)} />}
       {importing && (
         <Modal about="Traga o mundo de outro app (Obsidian, Markdown, Kanka, World Anvil ou um .zip) ou um mundo em JSON (fichas, ligações, linha do tempo, histórias e cenas, mistérios e fatos). Tudo entra neste universo, sem repetir o que já existe." title="Trazer de outro app" onClose={() => setImporting(false)} size="sm">
-          <ForeignImport onDone={() => setImporting(false)} />
+          <ForeignImport focoJson={importing === 'json'} onDone={() => setImporting(false)} />
         </Modal>
       )}
       <h2 id="mundo-titulo">
@@ -165,6 +166,11 @@ export function WorldCard() {
         {!readOnly && (
           <button type="button" className="btn btn-sm btn-ghost" onClick={() => setImporting(true)}>
             <Import size={15} aria-hidden="true" /> Trazer de outro app
+          </button>
+        )}
+        {!readOnly && (
+          <button type="button" className="btn btn-sm btn-ghost" onClick={() => setImporting('json')}>
+            <Braces size={15} aria-hidden="true" /> Mundo em JSON
           </button>
         )}
         {!empty && (
