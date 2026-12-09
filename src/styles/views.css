@@ -16618,3 +16618,29 @@ body[data-nova] .entity-list.is-cards .entity-row > :not(.entity-card-face) {
 .foreign-json > p {
   margin: 0 0 0.5rem;
 }
+
+/* Mundo em JSON: as fichas que o arquivo cita e não traz (criar ou deixar de fora) e o texto colado da IA. */
+.foreign-missing {
+  margin: 0.2rem 0 0.6rem;
+}
+
+.foreign-missing .check {
+  align-items: flex-start;
+}
+
+.foreign-missing > p {
+  margin: 0.25rem 0 0;
+}
+
+.foreign-paste {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+
+.foreign-paste textarea {
+  width: 100%;
+  min-height: 7rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.8rem;
+}

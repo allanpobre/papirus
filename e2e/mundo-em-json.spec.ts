@@ -37,11 +37,16 @@ test('trazer um mundo em JSON cria fichas, ligações, datas, a cena e o mistér
 
   let janela = await abrirTrazer(page)
   await janela.locator('input[type=file]').setInputFiles(arquivo)
-  await expect(janela.getByText('Mundo em JSON: 3 fichas novas, 1 ligação, 1 data na linha do tempo, 1 história, 1 cena, 1 pista ou mistério.')).toBeVisible()
-  // "Kael" não existe neste universo: a ligação com ele fica de fora, e a tela diz.
-  await expect(janela.getByText(/Não achei esta ficha.*Kael/)).toBeVisible()
+  await expect(janela.getByText('Mundo em JSON: 4 fichas novas (1 só com o nome), 2 ligações, 1 data na linha do tempo, 1 história, 1 cena, 1 pista ou mistério.')).toBeVisible()
+  // "Kael" é citado e não tem ficha: o padrão é criar (só com o nome); desmarcando, a tela diz o que fica de fora.
+  const criar = janela.getByRole('checkbox', { name: /Criar a ficha que o arquivo cita e não traz: Kael/ })
+  await expect(criar).toBeChecked()
+  await criar.uncheck()
+  await expect(janela.getByText('Sem ela, fica de fora: 1 ligação e o que mais cita esses nomes.')).toBeVisible()
+  await expect(janela.getByText(/^Mundo em JSON: 3 fichas novas, 1 ligação,/)).toBeVisible()
+  await criar.check()
   await janela.getByRole('button', { name: 'Trazer o mundo' }).click()
-  await expect(page.getByText('Mundo trazido: 3 fichas novas, 1 ligação, 1 data, 1 história, 1 cena, 1 pista ou mistério.')).toBeVisible()
+  await expect(page.getByText('Mundo trazido: 4 fichas novas (1 só com o nome), 2 ligações, 1 data, 1 história, 1 cena, 1 pista ou mistério.')).toBeVisible()
   // Com ligação nova, vai para as Ligações.
   await expect(page.getByText('membro de').first()).toBeVisible()
 
@@ -68,7 +73,10 @@ test('trazer um mundo em JSON cria fichas, ligações, datas, a cena e o mistér
   expect(dados.formato).toBe('papirus-mundo')
   expect(dados.fichas.find((f: { nome: string }) => f.nome === 'Mira')).toMatchObject({ tipo: 'personagem', papel: 'protagonista', ficaEm: 'Porto Sal', campos: { Idade: '19' } })
   expect(dados.fichas.find((f: { nome: string }) => f.nome === 'Ordem da Maré')).toMatchObject({ tipo: 'faccao', segredo: true })
-  expect(dados.ligacoes).toEqual([{ de: 'Mira', para: 'Ordem da Maré', tipo: 'membro de' }])
+  expect(dados.ligacoes).toEqual([
+    { de: 'Mira', para: 'Ordem da Maré', tipo: 'membro de' },
+    { de: 'Mira', para: 'Kael', tipo: 'irmã de' },
+  ])
   expect(dados.linhaDoTempo[0]).toMatchObject({ titulo: 'A Grande Maré', ano: 1199, fichas: ['Mira'], lugar: 'Porto Sal' })
   const historia = dados.historias.find((h: { titulo: string }) => h.titulo === 'O Farol Apagado')
   expect(historia.cenas).toEqual([{ titulo: 'A noite da maré', sinopse: 'O farol se apaga.', texto: 'O farol _apagou_.', pontoDeVista: 'Mira' }])
@@ -86,4 +94,25 @@ test('o botão "Mundo em JSON" do cartão do mundo abre a janela já na parte do
   await expect(janela.getByRole('heading', { name: 'Mundo em JSON' })).toBeInViewport()
   await expect(janela.getByRole('button', { name: 'Baixar um modelo para preencher' })).toBeInViewport()
   await expect(janela.getByRole('button', { name: 'Copiar pedido para uma IA' })).toBeInViewport()
+})
+
+test('colar a resposta da IA (com a cerca e o texto em volta) mostra a prévia; um JSON cortado diz que acabou no meio', async ({ page }) => {
+  await page.goto('/app/')
+  await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Maré')
+  await page.getByRole('button', { name: 'Criar universo' }).click()
+  await expect(page.getByRole('heading', { name: 'Comece o mundo' })).toBeVisible()
+
+  await page.getByRole('region', { name: /mundo/ }).getByRole('button', { name: 'Mundo em JSON' }).click()
+  const janela = page.getByRole('dialog', { name: 'Trazer de outro app' })
+  await janela.getByRole('button', { name: 'Colar o JSON' }).click()
+  const caixa = janela.getByRole('textbox', { name: /Cole aqui a resposta da IA/ })
+  // A resposta da IA parou no meio: o aviso diz isso (não "use notas .md").
+  await caixa.fill('```json\n' + JSON.stringify(mundoJson).slice(0, 120))
+  await janela.getByRole('button', { name: 'Ler o JSON' }).click()
+  await expect(page.getByText(/O JSON acaba no meio/)).toBeVisible()
+  // Inteira, com a cerca e a conversa em volta: a prévia aparece à vista.
+  await caixa.fill('Aqui está o seu mundo:\n```json\n' + JSON.stringify(mundoJson, null, 2) + '\n```\nQuer que eu continue?')
+  await janela.getByRole('button', { name: 'Ler o JSON' }).click()
+  await expect(janela.getByText(/^Mundo em JSON: 4 fichas novas/)).toBeInViewport()
+  await expect(caixa).toBeHidden()
 })
