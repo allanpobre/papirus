@@ -210,6 +210,14 @@ export const PAGE_TOURS = {
       { target: '[data-tour="completar-botoes"]', title: 'Os botões', body: '“Pronta” e “Quase pronta” mudam o “Quão pronta” da ficha e passam para a próxima. “Pular” deixa para depois. “Está bom assim” tira a ficha da fila sem mudar nada nela (uma figurante que só precisa do nome, por exemplo). “Desfazer” volta o último passo.', optional: true },
     ],
   },
+  trazer: {
+    title: 'Trazer',
+    steps: [
+      { title: 'Trazer um mundo', body: 'Se o seu mundo já existe em outro lugar (notas do Obsidian, uma exportação do Kanka ou do World Anvil, um .zip ou um mundo em JSON), traga para cá. Nada é apagado, o que já existe aqui não se repete e o texto que você escreveu nunca é trocado.' },
+      { target: '[data-tour="trazer-lista"]', title: 'A lista antes de trazer', body: 'Antes de trazer, as fichas aparecem por tipo, cada uma com uma caixa: novas, só com o nome (citadas no arquivo sem ter a sua) e as que já existem e ganham o que falta. Desmarque as que não quer. “Parece com…” avisa de um nome parecido com outro (um erro de digitação, talvez).', optional: true },
+      { target: '.foreign-json', title: 'Mundo em JSON', body: 'Baixe o seu mundo, um modelo para preencher ou cole aqui um JSON. O “Desfazer” volta tudo o que foi trazido, de uma vez.', optional: true },
+    ],
+  },
   wiki: {
     title: 'Wiki',
     steps: [

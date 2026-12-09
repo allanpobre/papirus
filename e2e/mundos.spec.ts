@@ -68,7 +68,7 @@ test('escrever uma lenda pelo Início', async ({ page }) => {
 test('trazer notas do Obsidian', async ({ page }) => {
   await newUniverse(page, 'Cofre')
   await world(page).getByRole('button', { name: 'Trazer de outro app' }).click()
-  const dialog = page.getByRole('dialog', { name: 'Trazer de outro app' })
+  const dialog = page.getByRole('region', { name: 'Trazer de outro app' })
   await dialog.locator('input[type=file]').setInputFiles([
     { name: 'Kael.md', mimeType: 'text/markdown', buffer: Buffer.from('---\ntype: personagem\n---\nContrabandista do porto, irmão de [[Mira]].') },
     { name: 'Mira.md', mimeType: 'text/markdown', buffer: Buffer.from('---\ntype: character\n---\nA herdeira que não sabe quem é.') },

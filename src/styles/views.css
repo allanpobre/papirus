@@ -16860,3 +16860,69 @@ body[data-nova] .entity-list.is-cards .entity-row > :not(.entity-card-face) {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+/* Trazer (página do modo Organizar): a lista das fichas antes de trazer, por tipo, com uma caixa em cada uma. */
+.foreign-import-page {
+  max-width: 44rem;
+}
+.trazer-body {
+  display: grid;
+  gap: 1rem;
+}
+.world-list {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.6rem 0;
+}
+.world-list-head {
+  margin: 0;
+}
+.world-list-kind {
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  padding: 0.35rem 0.6rem;
+}
+.world-list-kind > summary {
+  cursor: pointer;
+  padding-block: 0.55rem;
+  min-height: 2.25rem;
+}
+.world-list-all {
+  display: flex;
+  gap: 0.9rem;
+  margin: 0.2rem 0;
+}
+.world-list-kind ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.1rem;
+}
+.world-list-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.4rem;
+  min-height: 2.25rem;
+}
+.world-list-item .check {
+  min-height: 2.25rem;
+  align-items: center;
+}
+.world-list-name {
+  overflow-wrap: anywhere;
+}
+.world-tag {
+  color: var(--muted);
+}
+.world-tag[data-tag='so-nome'] {
+  color: var(--ink);
+}
+.world-tag-like {
+  color: var(--ink);
+  font-style: italic;
+}
+.foreign-import-page .foreign-found {
+  margin-top: 0.8rem;
+}

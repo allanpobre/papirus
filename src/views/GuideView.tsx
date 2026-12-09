@@ -103,6 +103,7 @@ const AREAS: Area[] = [
     parts: [
       { title: 'Para arrumar', what: 'O que falta no mundo em grupos: fichas só com o nome, em rascunho, soltas, fora do mapa, ideias paradas. Cada aviso leva até o problema, e dá para esconder o que não importa.', tour: 'arrumar', view: 'arrumar' },
       { title: 'Completar', what: 'As fichas em rascunho, uma por vez, das mais citadas para as menos: uma frase, o tipo e onde fica, e marcar como pronta. A fila lembra de onde você parou.', tour: 'completar', view: 'completar' },
+      { title: 'Trazer', what: 'Trazer um mundo de outro app (Obsidian, Kanka, World Anvil, .zip) ou em JSON. Antes de trazer, a lista das fichas por tipo, com uma caixa em cada uma: o que não quer, desmarca.', tour: 'trazer', view: 'trazer' },
     ],
   },
   {

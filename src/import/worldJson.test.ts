@@ -38,7 +38,7 @@ describe('o mundo em JSON', () => {
   it('trazer de volta no mesmo universo não repete nada', () => {
     const o = ostriaUniverse()
     const { universe, report } = applyWorldJson(o, readWorldJson(roundTrip(exportWorldJson(o)))!)
-    expect(report).toEqual({ ...emptyWorldReport(), same: o.entities.length })
+    expect(report).toEqual({ ...emptyWorldReport(), items: expect.any(Array), same: o.entities.length })
     expect(universe.entities).toHaveLength(o.entities.length)
     expect(universe.relations).toHaveLength(o.relations.length)
   })
@@ -185,7 +185,7 @@ describe('o mundo em JSON', () => {
   it('Terra de Oz trazida de volta nela mesma não muda nada', async () => {
     const o = await sampleOf('oz')
     const { universe, report } = applyWorldJson(o, readWorldJson(roundTrip(exportWorldJson(o)))!)
-    expect(report).toEqual({ ...emptyWorldReport(), same: o.entities.length })
+    expect(report).toEqual({ ...emptyWorldReport(), items: expect.any(Array), same: o.entities.length })
     expect(universe).toBe(o)
   })
 
@@ -332,7 +332,7 @@ describe('o mundo em JSON', () => {
     const mira = u.entities.find((e) => e.name === 'Mira')!
     expect(whoIs(u, mira)[0].traits.map((t) => t.key)).toEqual(['Pele'])
     // Trazer o modelo de novo não repete nada.
-    expect(applyWorldJson(u, plan).report).toEqual({ ...emptyWorldReport(), same: 5 })
+    expect(applyWorldJson(u, plan).report).toEqual({ ...emptyWorldReport(), items: expect.any(Array), same: 5 })
   })
 
   it('lê o JSON como a IA responde: com a cerca de código, texto em volta e vírgula sobrando; cortado ou com erro, diz o quê', () => {
@@ -390,6 +390,85 @@ describe('o mundo em JSON', () => {
     expect(malkai).toHaveLength(1)
     expect(malkai[0]).toMatchObject({ kind: 'personagem', summary: 'Menino dos yshubers.', aliases: ['O General'] })
     expect(b.relations.filter((r) => r.fromId === malkai[0].id)).toHaveLength(1)
+  })
+
+  it('quem "mora em" ou "nasceu em" um nome sem ficha: o nome nasce como lugar', () => {
+    const plan = readWorldJson({
+      fichas: [{ nome: 'Nihi', tipo: 'personagem' }],
+      ligacoes: [
+        { de: 'Nihi', para: 'Seruliem', tipo: 'mora em' },
+        { de: 'Nihi', para: 'Vangouver', tipo: 'Nasceu em' },
+        { de: 'Nihi', para: 'Kael', tipo: 'amiga de' },
+      ],
+    })!
+    const { report } = applyWorldJson(createUniverse('T'), plan, { createMissing: true })
+    const kind = (n: string) => report.items.find((i) => i.name === n)?.kind
+    expect([kind('Seruliem'), kind('Vangouver'), kind('Kael')]).toEqual(['lugar', 'lugar', 'personagem'])
+  })
+
+  it('a lista da prévia diz o que acontece com cada ficha: nova, só com o nome, completa, igual e parecida com outra', () => {
+    let start = createUniverse('T')
+    start = insert(start, 'entities', { ...draftEntity('personagem', 'Mira'), summary: 'Já escrita.' })[0]
+    start = insert(start, 'entities', draftEntity('lugar', 'Waterloom'))[0]
+    const plan = readWorldJson({
+      fichas: [
+        { nome: 'Mira', tipo: 'personagem', resumo: 'Outra frase.' },
+        { nome: 'Lia', tipo: 'personagem', resumo: 'Nova.' },
+        { nome: 'Waterbloom', tipo: 'lugar' },
+      ],
+      ligacoes: [{ de: 'Lia', para: 'Kael', tipo: 'irmã de' }],
+    })!
+    const { report } = applyWorldJson(start, plan, { createMissing: true })
+    const by = (n: string) => report.items.find((i) => i.name === n)
+    expect(by('Mira')).toMatchObject({ status: 'igual' })
+    expect(by('Lia')).toMatchObject({ status: 'nova', kind: 'personagem' })
+    expect(by('Kael')).toMatchObject({ status: 'so-nome', kind: 'personagem' })
+    expect(by('Waterbloom')).toMatchObject({ status: 'nova', similarTo: 'Waterloom' })
+    expect(by('Lia')!.similarTo).toBeUndefined()
+    // Uma ficha que já existe sem resumo ganha o do arquivo: "completa".
+    const empty = insert(createUniverse('T'), 'entities', draftEntity('personagem', 'Mira'))[0]
+    expect(applyWorldJson(empty, plan).report.items.find((i) => i.name === 'Mira')).toMatchObject({ status: 'completa' })
+  })
+
+  it('desmarcar na prévia: a ficha não nasce, nem como só o nome, e o que a cita fica de fora', () => {
+    const plan = readWorldJson({
+      fichas: [
+        { nome: 'Mira', tipo: 'personagem' },
+        { nome: 'Lia', tipo: 'personagem' },
+      ],
+      ligacoes: [
+        { de: 'Mira', para: 'Lia', tipo: 'amiga de' },
+        { de: 'Mira', para: 'Kael', tipo: 'irmã de' },
+      ],
+      quemE: [{ nome: 'Espécie', tipo: 'especie' }],
+    })!
+    const all = applyWorldJson(createUniverse('T'), plan, { createMissing: true })
+    expect(all.report).toMatchObject({ created: 3, relations: 2 })
+    // Sem a Lia (do arquivo) e sem o Kael (que só era citado): só a Mira, e nenhuma ligação.
+    const some = applyWorldJson(createUniverse('T'), plan, { createMissing: true, skip: ['lia', 'KAEL'] })
+    expect(some.universe.entities.map((e) => e.name)).toEqual(['Mira'])
+    expect(some.report).toMatchObject({ created: 1, relations: 0, lost: { relations: 2 } })
+    expect(some.report.bornEmpty).toEqual([])
+    // Desmarcar uma ficha que já existe: ela fica como está (não completa), mas ainda pode ser citada.
+    const start = insert(createUniverse('T'), 'entities', draftEntity('personagem', 'Mira'))[0]
+    const filled = readWorldJson({ fichas: [{ nome: 'Mira', tipo: 'personagem', resumo: 'Algo.' }] })!
+    expect(applyWorldJson(start, filled, { skip: ['Mira'] }).universe.entities[0].summary).toBe('')
+    expect(applyWorldJson(start, filled).universe.entities[0].summary).toBe('Algo.')
+  })
+
+  it('desmarcar uma ficha que o arquivo chama por outro nome (apelido de uma que já existe) funciona pelo nome do arquivo', () => {
+    let start = createUniverse('T')
+    start = insert(start, 'entities', { ...draftEntity('personagem', 'Malkai'), aliases: ['O General'] })[0]
+    const plan = readWorldJson({ fichas: [{ nome: 'O General', tipo: 'personagem', resumo: 'Menino dos yshubers.' }] })!
+    const item = applyWorldJson(start, plan).report.items[0]
+    expect(item).toMatchObject({ name: 'O General', status: 'completa' })
+    expect(applyWorldJson(start, plan, { skip: [item.name] }).universe.entities[0].summary).toBe('')
+  })
+
+  it('"Quem é": desmarcar a opção que só nasceria com o nome não a cria', () => {
+    const plan = readWorldJson({ fichas: [{ nome: 'Arin', tipo: 'personagem', quemE: { Espécie: 'Elfo' } }] })!
+    expect(applyWorldJson(createUniverse('T'), plan).universe.entities.map((e) => e.name).sort()).toEqual(['Arin', 'Elfo'])
+    expect(applyWorldJson(createUniverse('T'), plan, { skip: ['Elfo'] }).universe.entities.map((e) => e.name)).toEqual(['Arin'])
   })
 
   it('o pedido para a IA pede ficha para todo nome citado, relações em "ligacoes" e partes em ordem', () => {

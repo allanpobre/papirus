@@ -22,6 +22,7 @@ export type View =
   | 'organizar'
   | 'arrumar'
   | 'completar'
+  | 'trazer'
   | 'archivist'
   | 'oficina'
   | 'rpg'

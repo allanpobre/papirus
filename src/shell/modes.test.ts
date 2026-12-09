@@ -63,13 +63,17 @@ describe('modos (Escrita, Mundo, Mesa)', () => {
 })
 
 describe('o modo Organizar', () => {
-  it('as duas partes são do modo; abre em "Para arrumar"; a Estrutura (organizar) continua da Escrita', () => {
+  it('as três partes são do modo; abre em "Para arrumar"; a Estrutura (organizar) continua da Escrita', () => {
     expect(modeOf('arrumar', 'escrita')).toBe('organizar')
     expect(modeOf('completar', 'mesa')).toBe('organizar')
+    expect(modeOf('trazer', 'escrita')).toBe('organizar')
     expect(modeOf('organizar', 'mundo')).toBe('escrita')
     expect(modeHome('organizar', [])).toBe('arrumar')
     expect(modeHome('organizar', ['arrumar'])).toBe('completar')
-    expect(modeViews('organizar', [])).toEqual(['arrumar', 'completar'])
+    // Sem as duas primeiras, ainda abre em Trazer; o Simples esconde as três (mas a página aberta sempre aparece).
+    expect(modeHome('organizar', ['arrumar', 'completar'])).toBe('trazer')
+    expect(modeViews('organizar', SIMPLE_HIDDEN, 'trazer')).toEqual(['trazer'])
+    expect(modeViews('organizar', [])).toEqual(['arrumar', 'completar', 'trazer'])
     expect(markedView('completar', 'organizar', 'arrumar')).toBe('completar')
     expect(cleanModo('organizar')).toBe('organizar')
   })

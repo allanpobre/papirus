@@ -26,7 +26,7 @@ import { daysInYear } from '../logic/calendar'
 import { modKey } from '../ui/keys'
 import { BookCard } from './BookCard'
 import { playKey, unlockAudio } from '../editor/keySounds'
-import { ForeignImport } from './ForeignImport'
+import { TrazerShortcut } from './TrazerShortcut'
 import { ObsidianExport } from './ObsidianExport'
 import { WikiCard } from './WikiCard'
 import { ImagesCard } from './ImagesCard'
@@ -486,7 +486,7 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
 
         {show('livros') && <BookCard />}
         {show('livros') && <WikiCard />}
-        {show('livros') && <ForeignImport />}
+        {show('livros') && <TrazerShortcut />}
         {show('livros') && <ObsidianExport />}
 
         {show('conta') && <AccountCard />}

@@ -15,7 +15,7 @@ async function trazerMundo(page: Page) {
     'Meu Mundo/Personagens/Mira.md': strToU8('# Mira\nNasceu em 322, no [[Porto de Varn]].'),
     'Meu Mundo/Lugares/Porto de Varn.md': strToU8('# Porto de Varn\nCidade de sal.'),
   })
-  const janela = page.getByRole('dialog', { name: 'Trazer de outro app' })
+  const janela = page.getByRole('region', { name: 'Trazer de outro app' })
   await janela.locator('input[type=file]').setInputFiles({ name: 'mundo.zip', mimeType: 'application/zip', buffer: Buffer.from(zip) })
   await janela.getByRole('button', { name: /Trazer 3 fichas/ }).click()
   await irPara(page, 'Mundo', { exact: true })

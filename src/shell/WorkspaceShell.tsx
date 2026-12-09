@@ -96,6 +96,7 @@ const KnowledgeView = lazy(() => import('../views/KnowledgeView'))
 const OrganizeView = lazy(() => import('../views/OrganizeView'))
 const TidyView = lazy(() => import('../views/TidyView'))
 const CompleteQueue = lazy(() => import('../views/CompleteQueue'))
+const TrazerView = lazy(() => import('../views/TrazerView'))
 const RpgView = lazy(() => import('../views/rpg/RpgView'))
 const InboxView = lazy(() => import('../views/InboxView'))
 const ArchivistView = lazy(() => import('../views/ArchivistView'))
@@ -1267,6 +1268,8 @@ function ViewSwitch({ view, navId, onOpenOther }: { view: View; navId: string | 
       return <TidyView />
     case 'completar':
       return <CompleteQueue />
+    case 'trazer':
+      return <TrazerView />
     case 'rpg':
       return <RpgView />
     case 'inbox':
@@ -1288,7 +1291,7 @@ const MORE_GROUPS: [string, View[]][] = [
   ['Escrever', ['inicio', 'escrever', 'livro']],
   ['Mundo e Trama', ['fichas', 'tramas']],
   ['Mesa de RPG', ['rpg']],
-  ['Organizar', ['arrumar', 'completar']],
+  ['Organizar', ['arrumar', 'completar', 'trazer']],
   ['Ferramentas', ['inbox', 'archivist', 'guia', 'config']],
 ]
 

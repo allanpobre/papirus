@@ -5,8 +5,6 @@ import { worldGaps } from '../logic/worldGaps'
 import { worldLevel } from '../model/kind'
 import { draftEntity, insert } from '../model/universe'
 import { useWorkspace } from '../state/workspace'
-import { Modal } from '../ui/Modal'
-import { ForeignImport } from './ForeignImport'
 import { suggestLinks } from '../logic/suggestLinks'
 import { WORLD_LEVELS, WORLD_POINTS, worldLevelFor, worldPoints } from '../logic/play'
 import { WorldStage } from '../ui/WorldStage'
@@ -25,12 +23,11 @@ export function WorldCard() {
   const full = worldLevel(universe) === 'completo'
   const gaps = useMemo(() => worldGaps(universe, { full }).slice(0, 3), [universe, full])
   const [seeding, setSeeding] = useState(false)
-  // Vindo da Biblioteca por “Já tenho um mundo em outro app”: o importador já abre.
-  // Lê sem apagar e apaga depois de montar: apagar aqui dentro perdia o pedido quando o React montava duas vezes.
-  // `'json'`: a janela abre já na parte do Mundo em JSON (o botão ao lado do "Trazer de outro app").
-  const [importing, setImporting] = useState<boolean | 'json'>(() => Boolean(recall('abrir-trazer')))
+  // Vindo da Biblioteca por “Já tenho um mundo em outro app”: vai direto para a página Trazer.
   useEffect(() => {
-    if (importing) remember('abrir-trazer', null)
+    if (!recall('abrir-trazer')) return
+    remember('abrir-trazer', null)
+    go('trazer')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const empty = universe.entities.length === 0
@@ -55,11 +52,6 @@ export function WorldCard() {
   return (
     <section className="world-card" aria-labelledby="mundo-titulo">
       {seeding && <SeedDialog onClose={() => setSeeding(false)} />}
-      {importing && (
-        <Modal about="Traga o mundo de outro app (Obsidian, Markdown, Kanka, World Anvil ou um .zip) ou um mundo em JSON (fichas, ligações, linha do tempo, histórias e cenas, mistérios e fatos). Tudo entra neste universo, sem repetir o que já existe." title="Trazer de outro app" onClose={() => setImporting(false)} size="sm">
-          <ForeignImport focoJson={importing === 'json'} onDone={() => setImporting(false)} />
-        </Modal>
-      )}
       <h2 id="mundo-titulo">
         <Earth size={16} aria-hidden="true" /> {empty ? 'Comece o mundo' : 'O que falta no mundo'}
       </h2>
@@ -164,12 +156,12 @@ export function WorldCard() {
           </button>
         )}
         {!readOnly && (
-          <button type="button" className="btn btn-sm btn-ghost" onClick={() => setImporting(true)}>
+          <button type="button" className="btn btn-sm btn-ghost" onClick={() => go('trazer')}>
             <Import size={15} aria-hidden="true" /> Trazer de outro app
           </button>
         )}
         {!readOnly && (
-          <button type="button" className="btn btn-sm btn-ghost" onClick={() => setImporting('json')}>
+          <button type="button" className="btn btn-sm btn-ghost" onClick={() => go('trazer', 'json')}>
             <Braces size={15} aria-hidden="true" /> Mundo em JSON
           </button>
         )}

@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-24p',
+    when: '24 de dezembro',
+    title: 'Trazer, numa página só, com a lista antes',
+    items: [
+      'O “Trazer de outro app” virou uma página do modo Organizar. Antes de trazer, você vê a lista das fichas do arquivo por tipo: as novas, as que nascem só com o nome e as que já existem e ganham o que falta.',
+      'Cada ficha tem uma caixa: desmarcou, ela não entra (e a tela diz quanto deixa de entrar). “Parece com…” avisa de um nome parecido com outro, como um erro de digitação.',
+      'O botão “Trazer de outro app” e o “Mundo em JSON” do cartão do mundo levam para essa página. Em Ajustes ficou um atalho.',
+    ],
+  },
+  {
     id: '2026-12-24o',
     when: '24 de dezembro',
     title: 'Organizar: as partes chatas num lugar só',

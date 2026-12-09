@@ -1,9 +1,10 @@
 import { Braces, ClipboardPaste, Copy, Download, FileJson, FileUp, Import } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ForeignFile, ForeignWorld } from '../import/foreignWorld'
-import type { WorldPlan, WorldReport, WorldText } from '../import/worldJson'
+import type { applyWorldJson as ApplyWorldJson, WorldPlan, WorldReport, WorldText } from '../import/worldJson'
 import { kindLabel, kindPlural } from '../model/labels'
 import { useWorkspace } from '../state/workspace'
+import { WorldList } from './WorldList'
 
 const IMAGE = /\.(png|jpe?g|webp|gif)$/i
 const MIME: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' }
@@ -15,22 +16,30 @@ const WORLDISH = /"(formato|fichas|entities|ligacoes|schemaVersion)"\s*:/
  * (exportações em JSON ou .zip), ou o mundo em JSON (do Papirus, de uma IA ou de outro universo), que traz também
  * ligações, linha do tempo, "Quem é", histórias e cenas, pistas, fatos e o bestiário. Mostra o que achou antes de trazer; nada é apagado.
  */
-export function ForeignImport({ onDone, focoJson = false }: { onDone?: () => void; focoJson?: boolean }) {
+export function ForeignImport({ onDone, focoJson = false, page = false }: { onDone?: () => void; focoJson?: boolean; page?: boolean }) {
   const { universe, update, undoable, toast, readOnly, showAllParts, go } = useWorkspace()
   const input = useRef<HTMLInputElement>(null)
   const jsonGroup = useRef<HTMLDivElement>(null)
   const [found, setFound] = useState<ForeignWorld | null>(null)
-  // O mundo em JSON: o plano lido e o que ele faria neste universo agora, criando as fichas que faltam (full) ou não (bare).
-  const [world, setWorld] = useState<{ plan: WorldPlan; full: WorldReport; bare: WorldReport } | null>(null)
-  const [createMissing, setCreateMissing] = useState(true)
+  // O mundo em JSON: o plano lido (e a função que o aplica, para refazer a prévia a cada caixa marcada) e os nomes desmarcados.
+  const [world, setWorld] = useState<{ plan: WorldPlan; apply: typeof ApplyWorldJson } | null>(null)
+  const [skip, setSkip] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
   // Colar a resposta da IA (no celular, salvar um .json é difícil).
   const [pasting, setPasting] = useState(false)
   const [pasted, setPasted] = useState('')
   const preview = useRef<HTMLDivElement>(null)
-  const shown = world ? (createMissing ? world.full : world.bare) : null
-  // As opções do "Quem é" que o arquivo cita sem ficha nascem só com o nome de qualquer jeito: a frase conta também.
-  const whoIsBorn = world ? world.bare.bornEmpty : []
+  // Tudo o que o arquivo faria (`base`, a lista completa) e o que faria sem as fichas desmarcadas (`shown`, os números).
+  const reports = useMemo(() => {
+    if (!world) return null
+    const base = world.apply(universe, world.plan, { createMissing: true }).report
+    const shown = skip.length ? world.apply(universe, world.plan, { createMissing: true, skip }).report : base
+    return { base, shown }
+  }, [world, universe, skip])
+  const shown = reports?.shown ?? null
+  // As fichas que nascem só com o nome (citadas no arquivo sem ter a sua) e as que a pessoa desmarcou entre elas.
+  const born = reports ? reports.base.items.filter((i) => i.status === 'so-nome').map((i) => i.name) : []
+  const bornOff = born.filter((n) => skip.includes(n))
 
   // Vindo do botão "Mundo em JSON": a janela abre já nessa parte (no celular ela fica abaixo do começo do texto).
   useEffect(() => {
@@ -58,8 +67,8 @@ export function ForeignImport({ onDone, focoJson = false }: { onDone?: () => voi
       return 'failed'
     }
     setFound(null)
-    setCreateMissing(true)
-    setWorld({ plan, full: applyWorldJson(universe, plan, { createMissing: true }).report, bare: applyWorldJson(universe, plan).report })
+    setSkip([])
+    setWorld({ plan, apply: applyWorldJson })
     return 'ok'
   }
 
@@ -146,13 +155,13 @@ export function ForeignImport({ onDone, focoJson = false }: { onDone?: () => voi
 
   const bringWorld = async () => {
     if (!world || !shown) return
-    const { applyWorldJson } = await import('../import/worldJson')
     // O aviso conta o que a prévia mostrou (o universo é o mesmo); "Desfazer" volta tudo de uma vez.
-    const opts = { createMissing }
-    undoable(worldDone(shown), (u) => applyWorldJson(u, world.plan, opts).universe)
+    const opts = { createMissing: true, skip }
+    undoable(worldDone(shown), (u) => world.apply(u, world.plan, opts).universe)
     // Quem chega com um mundo pronto vê todas as partes do Mundo (como ao trazer de outro app).
     showAllParts()
     setWorld(null)
+    setSkip([])
     onDone?.()
     // Com ligações novas, a teia é o melhor lugar para ver o que chegou.
     if (shown.relations) go('relacoes')
@@ -185,10 +194,12 @@ export function ForeignImport({ onDone, focoJson = false }: { onDone?: () => voi
     : []
 
   return (
-    <section className="settings-card foreign-import" aria-labelledby="trazer-titulo">
-      <h2 id="trazer-titulo" className="section-title">
-        <Import size={16} aria-hidden="true" /> Trazer de outro app
-      </h2>
+    <section className={page ? 'foreign-import foreign-import-page' : 'settings-card foreign-import'} aria-labelledby={page ? undefined : 'trazer-titulo'} aria-label={page ? 'Trazer de outro app' : undefined}>
+      {!page && (
+        <h2 id="trazer-titulo" className="section-title">
+          <Import size={16} aria-hidden="true" /> Trazer de outro app
+        </h2>
+      )}
       <p className="small">
         Do <strong>Obsidian</strong> (notas .md ou o cofre em .zip), do <strong>Kanka</strong> ou do <strong>World Anvil</strong> (exportação em .json ou .zip). Cada nota vira uma ficha, com o tipo tirado da pasta ou da categoria; as menções viram links sozinhas.
       </p>
@@ -208,25 +219,36 @@ export function ForeignImport({ onDone, focoJson = false }: { onDone?: () => voi
           e.target.value = ''
         }}
       />
-      {world && shown ? (
-        <div ref={preview} className="foreign-found" role="status">
-          <p>{worldPreview(shown, world.plan.fromBackup)}</p>
-          {world.bare.unknown.length > 0 && (
+      {world && shown && reports ? (
+        <div ref={preview} className="foreign-found">
+          <p role="status">{worldPreview(shown, world.plan.fromBackup)}</p>
+          {born.length > 0 && (
             // Nomes citados sem ficha (o protagonista que a IA esqueceu, a parte 2 que ainda não veio): criar é o padrão,
             // porque sem eles some quase tudo que os cita; quem desmarca vê quanto fica de fora.
             <div className="foreign-missing">
               <label className="check">
-                <input type="checkbox" checked={createMissing} onChange={(e) => setCreateMissing(e.target.checked)} />{' '}
-                {world.bare.unknown.length === 1 ? 'Criar a ficha que o arquivo cita e não traz' : `Criar as ${world.bare.unknown.length} fichas que o arquivo cita e não traz`}:{' '}
-                {world.bare.unknown.slice(0, 6).join(', ')}
-                {world.bare.unknown.length > 6 ? '…' : '.'}
+                <input
+                  type="checkbox"
+                  checked={bornOff.length === 0}
+                  ref={(el) => {
+                    if (el) el.indeterminate = bornOff.length > 0 && bornOff.length < born.length
+                  }}
+                  onChange={(e) => setSkip(e.target.checked ? skip.filter((n) => !born.includes(n)) : [...skip, ...born.filter((n) => !skip.includes(n))])}
+                />{' '}
+                {born.length === 1 ? 'Criar a ficha que o arquivo cita e não traz' : `Criar as ${born.length} fichas que o arquivo cita e não traz`}:{' '}
+                {born.slice(0, 6).join(', ')}
+                {born.length > 6 ? '…' : '.'}
               </label>
               <p className="small muted">
-                {createMissing
-                  ? `${world.bare.unknown.length === 1 ? 'Ela' : 'Elas'}${whoIsBorn.length ? ` e ${whoIsBorn.length === 1 ? 'mais uma' : `mais ${whoIsBorn.length}`} do “Quem é” (${whoIsBorn.slice(0, 4).join(', ')}${whoIsBorn.length > 4 ? '…' : ''})` : ''} ${world.bare.unknown.length + whoIsBorn.length === 1 ? 'nasce' : 'nascem'} só com o nome, para completar depois (ou trazendo o arquivo que tem ${world.bare.unknown.length + whoIsBorn.length === 1 ? 'essa ficha' : 'essas fichas'}).`
-                  : `Sem ${world.bare.unknown.length === 1 ? 'ela' : 'elas'}, fica de fora: ${lostText(world.bare.lost)}.`}
+                {bornOff.length === 0
+                  ? `${born.length === 1 ? 'Ela nasce' : 'Elas nascem'} só com o nome, para completar depois (ou trazendo o arquivo que tem ${born.length === 1 ? 'essa ficha' : 'essas fichas'}).`
+                  : `Sem ${bornOff.length === 1 ? 'ela' : 'elas'}, fica de fora: ${lostText(shown.lost)}.`}
               </p>
             </div>
+          )}
+          <WorldList items={reports.base.items} skip={skip} onSkip={setSkip} readOnly={readOnly} />
+          {bornOff.length === 0 && skip.length > 0 && lostAny(shown.lost) && (
+            <p className="small muted">Sem {skip.length === 1 ? 'a ficha desmarcada' : 'as fichas desmarcadas'}, fica de fora: {lostText(shown.lost)}.</p>
           )}
           <div className="button-stack">
             <button type="button" className="btn btn-primary" disabled={readOnly || !worldChanges(shown)} onClick={() => void bringWorld()}>
@@ -346,6 +368,8 @@ function worldPreview(r: WorldReport, fromBackup: boolean): string {
   if (!parts.length) return `${head}: tudo já está aqui${r.same ? ` (${n(r.same, 'ficha igual', 'fichas iguais')})` : ''}.`
   return `${head}: ${parts.join(', ')}.${r.same ? ` ${n(r.same, 'ficha fica', 'fichas ficam')} como ${r.same === 1 ? 'está' : 'estão'}.` : ''}`
 }
+
+const lostAny = (l: WorldReport['lost']) => l.relations + l.facts + l.knowledge > 0
 
 /** O que fica de fora sem as fichas que faltam ("117 ligações, 25 fatos…"). */
 function lostText(l: WorldReport['lost']): string {

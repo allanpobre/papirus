@@ -23,7 +23,7 @@ const soNome = {
 
 async function trazerSoNome(page: Page) {
   await page.getByRole('region', { name: /mundo/ }).getByRole('button', { name: 'Trazer de outro app' }).click()
-  const janela = page.getByRole('dialog', { name: 'Trazer de outro app' })
+  const janela = page.getByRole('region', { name: 'Trazer de outro app' })
   await janela.locator('input[type=file]').setInputFiles({ name: 'mundo.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(soNome)) })
   await janela.getByRole('button', { name: 'Trazer o mundo' }).click()
   await expect(page.getByText(/Mundo trazido: 2 fichas novas/)).toBeVisible()

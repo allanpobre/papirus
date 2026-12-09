@@ -8,6 +8,7 @@ import {
   Compass,
   GraduationCap,
   House,
+  Import,
   Inbox,
   Lightbulb,
   ListChecks,
@@ -64,6 +65,7 @@ export const NAV: { group: string; items: NavItem[] }[] = [
     items: [
       { view: 'arrumar', label: 'Organizar', icon: ListChecks, words: 'organizar arrumar o que falta pendências tarefas rascunho limpar' },
       { view: 'completar', label: 'Completar', icon: ClipboardCheck, inside: 'arrumar', words: 'rascunho fichas vazias detalhar uma por uma fila preencher resumo pronta' },
+      { view: 'trazer', label: 'Trazer', icon: Import, inside: 'arrumar', words: 'trazer importar obsidian kanka world anvil json markdown zip arquivo colar' },
     ],
   },
 ]
