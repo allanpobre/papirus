@@ -69,6 +69,8 @@ export interface QueueItem {
   tier: Tier
   /** Quantas vezes a ficha é citada (cenas e ligações): as mais citadas vêm antes. */
   weight: number
+  /** Em quantas cenas a ficha aparece (para o filtro "Só as que aparecem nas cenas"). */
+  scenes: number
 }
 
 /** Quantas ligações tem cada ficha (as pontas e quem está "por trás"). */
@@ -94,7 +96,7 @@ export function completeQueue(u: Universe, { skipped = [] }: { skipped?: string[
   const links = relationCounts(u)
   return u.entities
     .filter((e) => inQueue(e, off))
-    .map((entity): QueueItem => ({ entity, tier: tierOf(entity), weight: (scenes.get(entity.id) ?? 0) + (links.get(entity.id) ?? 0) }))
+    .map((entity): QueueItem => ({ entity, tier: tierOf(entity), scenes: scenes.get(entity.id) ?? 0, weight: (scenes.get(entity.id) ?? 0) + (links.get(entity.id) ?? 0) }))
     .sort(
       (a, b) =>
         Number(skip.has(a.entity.id)) - Number(skip.has(b.entity.id)) ||

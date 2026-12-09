@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-24t',
+    when: '24 de dezembro',
+    title: 'Completar mais leve',
+    items: [
+      'No Completar, o nome e o campo da frase vêm logo no alto, e “O que já se sabe” mostra três linhas, com “Ver tudo”. Tipo, onde fica e “Quem é” ficam em “Mais detalhes”, fechado.',
+      'Os botões ficam numa barra fixa embaixo da tela: “Pular” e “Pronta”. “Quase pronta” e “Está bom assim” ficam em “Mais”.',
+      'O contador agora diz a etapa (“Só com o nome: 3 de 23”) e, ao lado da barra, onde você está na fila toda. Em “Filtrar” dá para ver só um tipo de ficha ou só as que aparecem nas cenas (deixa os figurantes de fora).',
+    ],
+  },
+  {
     id: '2026-12-24s',
     when: '24 de dezembro',
     title: 'Organizar: por onde começar',

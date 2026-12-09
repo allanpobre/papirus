@@ -102,7 +102,7 @@ const AREAS: Area[] = [
     intro: 'As partes chatas de cuidar do mundo, num lugar só. Nada é obrigatório.',
     parts: [
       { title: 'Para arrumar', what: 'O que falta no mundo em grupos: fichas só com o nome, em rascunho, soltas, fora do mapa, ideias paradas. A página destaca por onde começar, e depois de trazer um mundo resume o que chegou. Cada aviso leva até o problema, e dá para esconder o que não importa.', tour: 'arrumar', view: 'arrumar' },
-      { title: 'Completar', what: 'As fichas em rascunho, uma por vez, das mais citadas para as menos: uma frase, o tipo e onde fica, e marcar como pronta. A fila lembra de onde você parou.', tour: 'completar', view: 'completar' },
+      { title: 'Completar', what: 'As fichas em rascunho, uma por vez, das mais citadas para as menos: escreva uma frase, veja o que o mundo já sabe dela e marque como pronta (os botões ficam numa barra fixa embaixo). O contador mostra a etapa (“Só com o nome: 3 de 23”) e a fila lembra de onde você parou.', tour: 'completar', view: 'completar' },
       { title: 'Nomes', what: 'Nomes que as cenas citam e ainda não têm ficha (criar a ficha, dizer que é outro nome ou ignorar) e fichas com nomes quase iguais, como um erro de digitação (dá para juntar as duas numa só). Nada é criado nem juntado sem o seu toque.', tour: 'nomes', view: 'nomes' },
       { title: 'Trazer', what: 'Trazer um mundo de outro app (Obsidian, Kanka, World Anvil, .zip) ou em JSON. Antes de trazer, a lista das fichas por tipo, com uma caixa em cada uma: o que não quer, desmarca.', tour: 'trazer', view: 'trazer' },
     ],
