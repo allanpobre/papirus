@@ -16972,3 +16972,50 @@ body[data-nova] .entity-list.is-cards .entity-row > :not(.entity-card-face) {
     justify-content: flex-start;
   }
 }
+
+/* Juntar fichas (Organizar › Nomes): as duas fichas lado a lado, a escolhida marcada. */
+.merge-dialog {
+  display: grid;
+  gap: 0.8rem;
+}
+.merge-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+.merge-choice {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.2rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.merge-choice.is-on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.merge-check {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  color: var(--accent);
+}
+.merge-plan {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.25rem;
+}
+@media (max-width: 480px) {
+  .merge-choices {
+    grid-template-columns: 1fr;
+  }
+}

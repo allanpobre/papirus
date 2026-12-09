@@ -16,8 +16,12 @@ const mundo = {
   versao: 1,
   fichas: [
     { nome: 'Mira', tipo: 'personagem', resumo: 'Faroleira.' },
-    { nome: 'Waterloom', tipo: 'lugar' },
-    { nome: 'Waterbloom', tipo: 'lugar' },
+    { nome: 'Waterloom', tipo: 'lugar', resumo: 'Cidade do porto.' },
+    { nome: 'Waterbloom', tipo: 'lugar', resumo: 'Vila do farol.' },
+  ],
+  ligacoes: [
+    { de: 'Mira', para: 'Waterbloom', tipo: 'mora em' },
+    { de: 'Mira', para: 'Waterloom', tipo: 'visita' },
   ],
   historias: [{ titulo: 'Maré', cenas: [{ titulo: 'Farol', texto }] }],
 }
@@ -35,7 +39,9 @@ async function abrirNomes(page: Page) {
   await pagina.locator('input[type=file]').setInputFiles({ name: 'mundo.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(mundo)) })
   await pagina.getByRole('button', { name: 'Trazer o mundo' }).click()
   await expect(page.getByText(/Mundo trazido/)).toBeVisible()
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Para arrumar' }).click()
+  // Um mundo com ligações abre as Ligações: o modo Organizar se escolhe no alto (e abre no Para arrumar).
+  await page.getByRole('navigation', { name: 'Modos' }).getByRole('button', { name: 'Organizar' }).click()
+  await expect(page.getByRole('heading', { name: 'Para arrumar' })).toBeVisible()
 }
 
 test('Para arrumar avisa dos nomes do texto e dos parecidos; em Nomes: criar ficha, outro nome de…, ignorar e desfazer', async ({ page }) => {
@@ -119,4 +125,44 @@ test('em 360 px a página Nomes cabe sem rolar de lado', async ({ page }) => {
   // Com cinco itens na barra de baixo (Arrumar, Completar, Nomes, Trazer, Menu), nenhum rótulo fica cortado.
   const cortados = await page.locator('.rail-mode-items .rail-label').evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent))
   expect(cortados).toEqual([])
+})
+
+test('Juntar: escolhe quem fica, mostra o que passa, junta com aviso e Desfazer', async ({ page }) => {
+  await abrirNomes(page)
+  await page.locator('[data-group="parecidos"]').getByRole('button', { name: /Revisar/ }).click()
+  await page.locator('[data-pair]').getByRole('button', { name: 'Juntar…' }).click()
+  const janela = page.getByRole('dialog', { name: 'Juntar fichas' })
+  await expect(janela).toBeVisible()
+
+  // Escolhe quem fica: o plano diz o que passa, e o nome da outra vira apelido.
+  await janela.getByRole('radio', { name: /^Waterloom/ }).click()
+  await expect(janela.getByRole('radio', { name: /^Waterloom/ })).toHaveAttribute('aria-checked', 'true')
+  await expect(janela.getByLabel('O que vai acontecer')).toContainText('Fica Waterloom, com “Waterbloom” como apelido.')
+  await expect(janela.getByLabel('O que vai acontecer')).toContainText('Passam para ela: 1 ligação.')
+
+  // O celular não estoura a largura e os botões aparecem.
+  const sobra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  expect(sobra).toBeLessThanOrEqual(0)
+  await expect(janela.getByRole('button', { name: 'Juntar', exact: true })).toBeVisible()
+
+  await janela.getByRole('button', { name: 'Juntar', exact: true }).click()
+  await expect(page.getByText('“Waterbloom” foi juntada em “Waterloom”')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Nomes parecidos' })).toHaveCount(0)
+
+  // Desfazer: as duas voltam, o par também.
+  await page.locator('.toast', { hasText: 'foi juntada em' }).getByRole('button', { name: 'Desfazer' }).click()
+  await expect(page.getByRole('heading', { name: 'Nomes parecidos' })).toContainText('(1)')
+})
+
+test('Juntar em 360 px: a janela cabe e as duas fichas aparecem uma embaixo da outra', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 })
+  await abrirNomes(page)
+  await page.locator('[data-group="parecidos"]').getByRole('button', { name: /Revisar/ }).click()
+  await page.locator('[data-pair]').getByRole('button', { name: 'Juntar…' }).click()
+  const janela = page.getByRole('dialog', { name: 'Juntar fichas' })
+  await expect(janela.getByRole('radio')).toHaveCount(2)
+  const sobra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  expect(sobra).toBeLessThanOrEqual(0)
+  await janela.getByRole('button', { name: 'Cancelar' }).click()
+  await expect(janela).toHaveCount(0)
 })

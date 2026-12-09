@@ -215,7 +215,7 @@ export const PAGE_TOURS = {
     steps: [
       { title: 'Nomes', body: 'Duas coisas que o texto e as fichas deixam passar: nomes que as cenas citam e ainda não têm ficha, e fichas com nomes quase iguais. Nada é criado nem juntado sem o seu toque.' },
       { target: '[data-tour="nomes-texto"]', title: 'No texto, sem ficha', body: 'Nomes com maiúscula no meio da frase, dos mais citados para os menos. Em cada um: “Criar ficha” (com o tipo que o texto sugere, que você troca), “É outro nome de…” (vira apelido de uma ficha) ou “Ignorar” (nunca mais sugere; volta em Ajustes). Dá para marcar vários e resolver de uma vez.', optional: true },
-      { target: '[data-tour="nomes-parecidos"]', title: 'Nomes parecidos', body: 'Duas fichas do mesmo tipo com nomes quase iguais (um erro de digitação, talvez). Só você sabe se são a mesma: “São diferentes” tira o par da lista, e ele volta em “Pares que são diferentes”.', optional: true },
+      { target: '[data-tour="nomes-parecidos"]', title: 'Nomes parecidos', body: 'Duas fichas do mesmo tipo com nomes quase iguais (um erro de digitação, talvez). Só você sabe se são a mesma. Se forem, “Juntar…” deixa você escolher qual fica: o que está ligado à outra (ligações, cenas, datas, mapa) passa para ela, o nome dela vira apelido e nada escrito se perde; a que sai fica 30 dias na Lixeira. Se não forem, “São diferentes” tira o par da lista, e ele volta em “Pares que são diferentes”.', optional: true },
     ],
   },
   trazer: {

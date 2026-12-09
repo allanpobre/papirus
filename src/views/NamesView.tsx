@@ -2,11 +2,12 @@ import { useMemo, useState } from 'react'
 import { isDismissed, setDismissed } from '../logic/tidy'
 import { parKey, similarPairs, textNames } from '../logic/tidyNames'
 import { KIND_LABEL, kindLabel } from '../model/labels'
-import { ENTITY_KINDS } from '../model/schema'
+import { ENTITY_KINDS, type Entity } from '../model/schema'
 import { byId, draftEntity, insert, patch } from '../model/universe'
 import { useWorkspace } from '../state/workspace'
 import { Select } from '../ui/bits'
 import { ViewTop } from '../ui/ViewTop'
+import { MergeDialog } from './MergeDialog'
 import { CandidateRow } from './write/CandidateRow'
 
 const PAGE = 30
@@ -31,6 +32,7 @@ export default function NamesView() {
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [bulkKind, setBulkKind] = useState('auto')
   const [limit, setLimit] = useState(PAGE)
+  const [merging, setMerging] = useState<[Entity, Entity] | null>(null)
   const list = names.filter((n) => !later.has(n.text) && (showCommon || !n.common))
   const shown = list.slice(0, limit)
 
@@ -148,7 +150,7 @@ export default function NamesView() {
           <h2 id="nomes-parecidos" className="section-title">
             Nomes parecidos <span className="muted small">({pairs.length})</span>
           </h2>
-          <p className="muted small">Pode ser um erro de digitação, ou duas fichas que são mesmo diferentes: só você sabe. Se for a mesma, abra as duas e deixe uma.</p>
+          <p className="muted small">Pode ser um erro de digitação, ou duas fichas que são mesmo diferentes: só você sabe. Se for a mesma, use “Juntar”: você escolhe qual fica e o que está ligado à outra passa para ela.</p>
           <ul className="name-pairs">
             {pairs.map(({ a, b }) => (
               <li key={`${a.id}|${b.id}`} className="name-pair" data-pair={`${a.name}|${b.name}`}>
@@ -163,6 +165,11 @@ export default function NamesView() {
                     Abrir {b.name}
                   </button>
                   {!readOnly && (
+                    <button type="button" className="btn btn-sm btn-primary" onClick={() => setMerging([a, b])}>
+                      Juntar…
+                    </button>
+                  )}
+                  {!readOnly && (
                     <button type="button" className="btn btn-sm btn-ghost" onClick={() => different(a.id, b.id, true)}>
                       São diferentes
                     </button>
@@ -173,6 +180,8 @@ export default function NamesView() {
           </ul>
         </section>
       )}
+
+      {merging && <MergeDialog a={merging[0]} b={merging[1]} onClose={() => setMerging(null)} />}
 
       {dismissed.length > 0 && (
         <details className="tidy-hidden" data-tour="nomes-diferentes">
