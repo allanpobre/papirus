@@ -122,12 +122,17 @@ export default function CompleteQueue() {
           {order.length === 0 ? 'Nenhuma ficha em rascunho' : done ? `${order.length} de ${order.length}` : `Ficha ${at + 1} de ${order.length}`}
         </span>
         {order.length > 0 && <progress className="complete-progress" max={order.length} value={Math.min(at, order.length)} aria-label="Quanto da fila já passou" />}
-        {kinds.length > 1 && (
+        {(kinds.length > 1 || kind !== 'todos') && (
           <Select
             label="Só fichas de um tipo"
             value={kind}
             onChange={pickKind}
-            options={[{ value: 'todos', label: `Todos os tipos (${kinds.reduce((n, [, c]) => n + c, 0)})` }, ...kinds.map(([k, c]) => ({ value: k, label: `${kindLabel(k)} (${c})` }))]}
+            options={[
+              { value: 'todos', label: `Todos os tipos (${kinds.reduce((n, [, c]) => n + c, 0)})` },
+              ...kinds.map(([k, c]) => ({ value: k, label: `${kindLabel(k)} (${c})` })),
+              // O tipo escolhido que já zerou continua na lista (com 0): o seletor não mente sobre o filtro.
+              ...(kind !== 'todos' && !kinds.some(([k]) => k === kind) ? [{ value: kind, label: `${kindLabel(kind)} (0)` }] : []),
+            ]}
           />
         )}
         <button type="button" className="btn btn-sm btn-ghost" onClick={undo} disabled={steps.length === 0 || readOnly}>
@@ -158,6 +163,11 @@ export default function CompleteQueue() {
             {remaining > 0 && (
               <button type="button" className="btn btn-primary btn-sm" onClick={() => restart()}>
                 Recomeçar a fila
+              </button>
+            )}
+            {kind !== 'todos' && (
+              <button type="button" className="btn btn-sm" onClick={() => pickKind('todos')}>
+                Ver todos os tipos
               </button>
             )}
             <button type="button" className="btn btn-sm" onClick={() => go('arrumar')}>

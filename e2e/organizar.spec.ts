@@ -78,6 +78,23 @@ test('Para arrumar mostra o que falta e o Completar leva as fichas uma por vez: 
   await expect(page.getByRole('heading', { name: 'Zeca' })).toHaveCount(0)
 })
 
+test('filtrar por tipo: ao zerar o tipo, o seletor continua nele e há um caminho de volta para todos', async ({ page }) => {
+  await page.goto('/app/?exemplo=ostria')
+  await page.getByRole('navigation', { name: 'Áreas' }).first().waitFor()
+  await irPara(page, 'Organizar')
+  await page.locator('[data-group="rascunho"]').getByRole('button', { name: /Revisar/ }).click()
+  await expect(page.getByText('Ficha 1 de 4')).toBeVisible()
+  const filtro = page.getByRole('combobox', { name: 'Só fichas de um tipo' })
+  await filtro.selectOption({ label: 'Lugar (1)' })
+  await expect(page.getByText('Ficha 1 de 1')).toBeVisible()
+  await page.getByRole('button', { name: 'Pronta', exact: true }).click()
+  // Fim da fila deste tipo: o seletor não mente (Lugar, 0) e "Ver todos os tipos" leva de volta ao resto.
+  await expect(page.getByRole('heading', { name: 'Fim da fila' })).toBeVisible()
+  await expect(filtro.locator('option:checked')).toHaveText('Lugar (0)')
+  await page.getByRole('button', { name: 'Ver todos os tipos' }).click()
+  await expect(page.getByText('Ficha 1 de 3')).toBeVisible()
+})
+
 test('um aviso do Para arrumar se esconde e volta', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
   await page.getByRole('navigation', { name: 'Áreas' }).first().waitFor()
