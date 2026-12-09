@@ -94,6 +94,8 @@ const AtlasView = lazy(() => import('../views/AtlasView'))
 const SeedsView = lazy(() => import('../views/SeedsView'))
 const KnowledgeView = lazy(() => import('../views/KnowledgeView'))
 const OrganizeView = lazy(() => import('../views/OrganizeView'))
+const TidyView = lazy(() => import('../views/TidyView'))
+const CompleteQueue = lazy(() => import('../views/CompleteQueue'))
 const RpgView = lazy(() => import('../views/rpg/RpgView'))
 const InboxView = lazy(() => import('../views/InboxView'))
 const ArchivistView = lazy(() => import('../views/ArchivistView'))
@@ -1151,7 +1153,7 @@ function RailButton({ item, active, onClick, badge, short }: { item: NavItem; ac
 function ModeSwitch({ modes, current, onPick }: { modes: Modo[]; current: Modo; onPick: (m: Modo) => void }) {
   if (modes.length < 2) return null
   return (
-    <nav className="app-modes" aria-label="Modos" data-tour="modos-app">
+    <nav className="app-modes" aria-label="Modos" data-tour="modos-app" data-count={modes.length}>
       {MODOS.filter((m) => modes.includes(m.id)).map(({ id, label, icon: Icon, hint }) => (
         <button key={id} type="button" className="app-mode" data-tour={`modo-${id}`} aria-current={current === id ? 'true' : undefined} title={`${label}: ${hint.toLowerCase()}`} onClick={() => onPick(id)}>
           <Icon size={16} aria-hidden="true" />
@@ -1166,6 +1168,7 @@ function ModeSwitch({ modes, current, onPick }: { modes: Modo[]; current: Modo; 
 const MODE_ITEM: Partial<Record<View, Partial<NavItem>>> = {
   fichas: { label: 'Fichas', icon: BookMarked },
   tramas: { label: 'História' },
+  arrumar: { label: 'Para arrumar' },
 }
 
 /** As partes do modo aberto, no menu (no celular, a barra de baixo). A Mesa põe ali as quatro abas dela. */
@@ -1260,6 +1263,10 @@ function ViewSwitch({ view, navId, onOpenOther }: { view: View; navId: string | 
       return <KnowledgeView />
     case 'organizar':
       return <OrganizeView />
+    case 'arrumar':
+      return <TidyView />
+    case 'completar':
+      return <CompleteQueue />
     case 'rpg':
       return <RpgView />
     case 'inbox':
@@ -1281,6 +1288,7 @@ const MORE_GROUPS: [string, View[]][] = [
   ['Escrever', ['inicio', 'escrever', 'livro']],
   ['Mundo e Trama', ['fichas', 'tramas']],
   ['Mesa de RPG', ['rpg']],
+  ['Organizar', ['arrumar', 'completar']],
   ['Ferramentas', ['inbox', 'archivist', 'guia', 'config']],
 ]
 

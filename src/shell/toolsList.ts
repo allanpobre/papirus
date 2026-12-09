@@ -14,6 +14,8 @@ export const TOOL_HINTS: Partial<Record<View, string>> = {
   wiki: 'A enciclopédia do seu mundo, pronta para baixar ou mandar por link.',
   tramas: 'Pistas e mistérios: o que foi plantado e ainda precisa ser resolvido.',
   conhecimento: 'Quem sabe o quê: o que cada personagem e o leitor sabem em cada ponto da história.',
+  arrumar: 'O que falta no mundo, num lugar só: fichas em rascunho, soltas, fora do mapa, ideias paradas.',
+  completar: 'As fichas em rascunho, uma por vez: uma frase, o tipo, onde fica, e marcar como pronta.',
   rpg: 'A Mesa de RPG: escudo do mestre, combate, dados e o Codex dos jogadores.',
   inbox: 'Anote de qualquer lugar e decida depois: vira cena, ficha ou fica guardada.',
   archivist: 'Pergunte ao seu mundo com IA, usando a sua chave. Ela só lê, nunca muda nada.',
@@ -23,7 +25,7 @@ export const TOOL_HINTS: Partial<Record<View, string>> = {
 }
 
 /** Áreas que só aparecem no modo Completo. */
-export const COMPLETE_ONLY: View[] = ['tramas', 'conhecimento']
+export const COMPLETE_ONLY: View[] = ['tramas', 'conhecimento', 'arrumar', 'completar']
 
 export interface ToolRow {
   item: NavItem

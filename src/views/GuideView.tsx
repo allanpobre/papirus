@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpenText, Dices, Earth, Feather, House, Keyboard, Search, Sprout, Wrench, type LucideIcon, Sparkles } from 'lucide-react'
+import { ArrowRight, BookOpenText, Dices, Earth, Feather, House, Keyboard, ListChecks, Search, Sprout, Wrench, type LucideIcon, Sparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { fold } from '../logic/text'
 import { novaStep, novaWords } from '../shell/novaWords'
@@ -41,7 +41,7 @@ const AREAS: Area[] = [
     intro: 'A porta do universo: onde você parou, o próximo passo e o que falta no mundo.',
     parts: [
       { title: 'Início', what: 'Abre na cena em que você parou, com o bilhete para amanhã, a meta do dia e o que falta no mundo.', tour: 'inicio', view: 'inicio' },
-      { title: 'Modos: Escrita, Mundo e Mesa', what: 'Cada modo mostra no menu só as partes dele, e um toque troca. Abrir uma ficha pelo texto passa para o Mundo sozinho. O menu de antes volta em Ajustes › Menu e ajuda.', tour: 'modos', view: 'inicio' },
+      { title: 'Modos: Escrita, Mundo, Mesa e Organizar', what: 'Cada modo mostra no menu só as partes dele, e um toque troca. Abrir uma ficha pelo texto passa para o Mundo sozinho. O menu de antes volta em Ajustes › Menu e ajuda.', tour: 'modos', view: 'inicio' },
     ],
   },
   {
@@ -93,6 +93,16 @@ const AREAS: Area[] = [
       { title: 'Codex', what: 'O que os jogadores veem no celular: só o que você revelou.', tour: 'rpg-codex', view: 'rpg', rpgTab: 'codex' },
       { title: 'Regras e dados', what: 'Os sistemas de jogo, os dados, as tabelas aleatórias e os inimigos prontos.', tour: 'rpg-sistemas', view: 'rpg', rpgTab: 'sistemas' },
       { title: 'Sessão ao vivo', what: 'Quando a sessão começa, o app vira a mesa: roteiro, palco e grupo.', tour: 'sessao', view: 'rpg', rpgTab: 'sessoes' },
+    ],
+  },
+  {
+    id: 'organizar',
+    title: 'Organizar',
+    icon: ListChecks,
+    intro: 'As partes chatas de cuidar do mundo, num lugar só. Nada é obrigatório.',
+    parts: [
+      { title: 'Para arrumar', what: 'O que falta no mundo em grupos: fichas só com o nome, em rascunho, soltas, fora do mapa, ideias paradas. Cada aviso leva até o problema, e dá para esconder o que não importa.', tour: 'arrumar', view: 'arrumar' },
+      { title: 'Completar', what: 'As fichas em rascunho, uma por vez, das mais citadas para as menos: uma frase, o tipo e onde fica, e marcar como pronta. A fila lembra de onde você parou.', tour: 'completar', view: 'completar' },
     ],
   },
   {

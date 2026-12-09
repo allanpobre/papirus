@@ -13,6 +13,17 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-24o',
+    when: '24 de dezembro',
+    title: 'Organizar: as partes chatas num lugar só',
+    items: [
+      'Um quarto modo no alto, “Organizar”, para cuidar do mundo sem se perder. No nível Simples ele fica escondido; no Completo aparece sozinho.',
+      '“Para arrumar” mostra o que falta em grupos (fichas que nasceram só com o nome, em rascunho, soltas, fora do mapa, ideias paradas), cada um com o número e um botão “Revisar”.',
+      '“Completar” leva as fichas em rascunho uma por vez, das mais citadas para as menos: uma frase, o tipo e onde fica, e “Pronta” ou “Quase pronta”. A fila lembra de onde você parou.',
+      'Nada é obrigatório: “Está bom assim” esconde um aviso ou tira uma ficha da fila, sem apagar nada, e o “Desfazer” volta o último passo.',
+    ],
+  },
+  {
     id: '2026-12-24n',
     when: '24 de dezembro',
     title: 'O mundo em JSON não perde mais nada',

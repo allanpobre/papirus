@@ -810,6 +810,11 @@ export const universeSettingsSchema = z.object({
   kind: z.enum(['escrita', 'campanha']).optional().catch(undefined),
   /** O jeito do Mundo: Simples mostra o essencial nas fichas e no menu; Completo, tudo. Só esconde, nunca apaga. */
   worldLevel: z.enum(['simples', 'completo']).optional().catch(undefined),
+  /**
+   * O que a pessoa disse que está bom assim no Organizar: chaves "ficha:<id>" (a ficha sai do Completar) e
+   * "grupo:<chave>" (o aviso some do Para arrumar). Só esconde: nada some do mundo.
+   */
+  tidyDismissed: z.array(z.string()).optional().catch(undefined),
   /** O clima do mundo (com a "Nova cara"): muda cores, letras, molduras e texturas do app inteiro. Sem valor: caderno. */
   clima: z.enum(['caderno', 'fantasia', 'ficcao', 'terror']).optional().catch(undefined),
   /** O clima em claro ou escuro (sem valor: escuro). */

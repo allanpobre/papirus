@@ -16644,3 +16644,219 @@ body[data-nova] .entity-list.is-cards .entity-row > :not(.entity-card-face) {
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 0.8rem;
 }
+
+/* Organizar (modo novo): o Para arrumar (avisos em grupos) e o Completar (as fichas em rascunho, uma por vez). */
+.tidy-view,
+.complete-view {
+  max-width: 46rem;
+  width: 100%;
+  margin-inline: auto;
+}
+
+.tidy-intro {
+  margin: 0;
+}
+
+.tidy-groups {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.tidy-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.tidy-text {
+  min-width: 0;
+}
+
+.tidy-text small {
+  display: block;
+  margin-top: 0.1rem;
+}
+
+.tidy-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.tidy-group-off {
+  background: transparent;
+}
+
+.tidy-empty {
+  margin: 0.5rem 0;
+}
+
+.tidy-hidden > summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.9rem;
+  padding: 0.4rem 0;
+}
+
+.tidy-hidden .tidy-groups {
+  margin-top: 0.4rem;
+}
+
+.complete-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+}
+
+.complete-count {
+  font-weight: 600;
+}
+
+.complete-progress {
+  flex: 1 1 8rem;
+  min-width: 6rem;
+  height: 0.5rem;
+  accent-color: var(--modo-organizar, var(--accent));
+}
+
+.complete-card,
+.complete-end {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.1rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--kind-color, var(--modo-organizar, var(--accent)));
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+
+.complete-card[data-kind='personagem'] { --kind-color: var(--kind-personagem, var(--accent)); }
+.complete-card[data-kind='lugar'] { --kind-color: var(--kind-lugar, var(--accent)); }
+.complete-card[data-kind='faccao'] { --kind-color: var(--kind-faccao, var(--accent)); }
+
+.complete-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.75rem;
+}
+
+.complete-head h2,
+.complete-end h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.complete-tier {
+  font-size: 0.8rem;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.1rem 0.6rem;
+}
+
+.complete-known h3 {
+  margin: 0 0 0.25rem;
+  font-weight: 600;
+}
+
+.complete-known ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.92rem;
+}
+
+.complete-snippet {
+  margin: 0.1rem 0;
+  padding-left: 0.7rem;
+  border-left: 2px solid var(--line);
+  color: var(--muted);
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+.complete-snippet mark {
+  background: transparent;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.complete-fields {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.complete-fields textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.complete-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.complete-actions .btn {
+  min-height: 44px;
+  justify-content: center;
+}
+
+.complete-open {
+  align-self: flex-start;
+}
+
+.complete-end-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+@media (max-width: 760px) {
+  .tidy-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tidy-actions {
+    justify-content: flex-end;
+  }
+}
+
+/* Quatro modos no alto do celular (Organizar é o quarto): o ícone em cima do nome, em letra menor, para caber em 360 px. */
+.phone-top .app-modes[data-count='4'] .app-mode {
+  flex-direction: column;
+  gap: 1px;
+  padding-inline: 0.1rem;
+  font-size: 0.68rem;
+}
+
+/* No menu do computador, quatro modos viram duas fileiras (o nome "Organizar" não cabe numa fileira de quatro). */
+.rail:not(.rail-collapsed):not(.rail-phone) .app-modes[data-count='4'] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* O trecho da cena não toma a tela do celular: no máximo três linhas. */
+.complete-snippet {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

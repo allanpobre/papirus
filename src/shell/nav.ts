@@ -10,6 +10,8 @@ import {
   House,
   Inbox,
   Lightbulb,
+  ListChecks,
+  ClipboardCheck,
   MapIcon,
   MessageCircleQuestion,
   Network,
@@ -56,6 +58,14 @@ export const NAV: { group: string; items: NavItem[] }[] = [
     ],
   },
   { group: '', items: [{ view: 'rpg', label: 'Mesa', icon: Dices, words: 'rpg mesa de rpg campanha sessões dados codex grupo jogadores' }] },
+  {
+    // As partes chatas de arrumar o mundo (modo Organizar): o que falta e completar as fichas em rascunho.
+    group: '',
+    items: [
+      { view: 'arrumar', label: 'Organizar', icon: ListChecks, words: 'organizar arrumar o que falta pendências tarefas rascunho limpar' },
+      { view: 'completar', label: 'Completar', icon: ClipboardCheck, inside: 'arrumar', words: 'rascunho fichas vazias detalhar uma por uma fila preencher resumo pronta' },
+    ],
+  },
 ]
 
 /** Ferramentas, no fim do menu (a Oficina tem um cartão próprio). */

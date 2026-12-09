@@ -1,18 +1,20 @@
-import { Dices, Earth, NotebookPen, type LucideIcon } from 'lucide-react'
+import { Dices, Earth, ListChecks, NotebookPen, type LucideIcon } from 'lucide-react'
 import type { View } from '../state/workspace'
 
 /*
- * Os três modos do app (dezembro de 2026): Escrita, Mundo e Mesa. Cada modo mostra no menu só as
+ * Os modos do app (dezembro de 2026): Escrita, Mundo, Mesa e Organizar (as partes de arrumar o mundo: o que falta
+ * e completar as fichas em rascunho, uma por vez). Cada modo mostra no menu só as
  * partes dele, e o modo segue a tela: abrir uma ficha pelo texto passa para o Mundo, e o "voltar"
  * traz de volta. Dá para desligar em Ajustes › Menu e ajuda ("Usar modos"): o menu volta a ser o de antes.
  */
 
-export type Modo = 'escrita' | 'mundo' | 'mesa'
+export type Modo = 'escrita' | 'mundo' | 'mesa' | 'organizar'
 
 export const MODOS: { id: Modo; label: string; icon: LucideIcon; hint: string }[] = [
   { id: 'escrita', label: 'Escrita', icon: NotebookPen, hint: 'Escrever, a história e publicar' },
   { id: 'mundo', label: 'Mundo', icon: Earth, hint: 'Fichas, ligações, mapas e o tempo' },
   { id: 'mesa', label: 'Mesa', icon: Dices, hint: 'Jogar RPG com o grupo' },
+  { id: 'organizar', label: 'Organizar', icon: ListChecks, hint: 'Arrumar o mundo: o que falta e completar as fichas' },
 ]
 
 /** As áreas de cada modo, na ordem da barra (a Mesa mostra as partes dela no lugar). */
@@ -20,10 +22,12 @@ export const MODE_VIEWS: Record<Modo, View[]> = {
   escrita: ['inicio', 'escrever', 'tramas', 'livro'],
   mundo: ['fichas', 'relacoes', 'atlas', 'timeline'],
   mesa: ['rpg'],
+  // "arrumar" e "completar" (e não "organizar", que já é a Estrutura da história).
+  organizar: ['arrumar', 'completar'],
 }
 
 /** Onde cada modo abre. */
-const MODE_HOME: Record<Modo, View> = { escrita: 'escrever', mundo: 'fichas', mesa: 'rpg' }
+const MODE_HOME: Record<Modo, View> = { escrita: 'escrever', mundo: 'fichas', mesa: 'rpg', organizar: 'arrumar' }
 
 const OF: Partial<Record<View, Modo>> = {
   escrever: 'escrita',
@@ -36,6 +40,8 @@ const OF: Partial<Record<View, Modo>> = {
   atlas: 'mundo',
   wiki: 'mundo',
   rpg: 'mesa',
+  arrumar: 'organizar',
+  completar: 'organizar',
 }
 
 /**
@@ -56,14 +62,18 @@ export function modeOf(view: View, before: Modo, writing = true): Modo {
  */
 export const hasWriting = (hidden: View[]) => !hidden.includes('escrever') || !hidden.includes('livro')
 
-/** O modo guardado, se ainda cabe: sem a Escrita, vai para a Mesa (ou o Mundo, sem Mesa). */
+/** Para onde vai quem estava no modo que sumiu: a Escrita; sem ela (campanha), a Mesa (ou o Mundo, sem Mesa). */
+const otherModo = (hidden: View[]): Modo => (hasWriting(hidden) ? 'escrita' : hidden.includes('rpg') ? 'mundo' : 'mesa')
+
+/** O modo guardado, se ainda cabe: sem a Escrita, vai para a Mesa (ou o Mundo, sem Mesa); sem as partes de Organizar (Simples), sai dele. */
 export function fitModo(m: Modo, hidden: View[]): Modo {
-  if (m !== 'escrita' || hasWriting(hidden)) return m
-  return hidden.includes('rpg') ? 'mundo' : 'mesa'
+  if (m === 'escrita') return hasWriting(hidden) ? m : otherModo(hidden)
+  if (m === 'organizar') return MODE_VIEWS.organizar.some((v) => !hidden.includes(v)) ? m : otherModo(hidden)
+  return m
 }
 
 /** Lê o modo guardado sem quebrar (valor de outra versão vira nada). */
-export const cleanModo = (v: unknown): Modo | null => (v === 'escrita' || v === 'mundo' || v === 'mesa' ? v : null)
+export const cleanModo = (v: unknown): Modo | null => (v === 'escrita' || v === 'mundo' || v === 'mesa' || v === 'organizar' ? v : null)
 
 /** O modo de quem nunca escolheu: a campanha começa na Mesa; o resto, na Escrita. */
 export const firstModo = (campaign: boolean): Modo => (campaign ? 'mesa' : 'escrita')
