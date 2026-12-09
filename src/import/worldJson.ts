@@ -970,8 +970,12 @@ export interface WorldReport {
   tables: number
   /** Outras coisas que já existiam e ganharam o que faltava (cenas, histórias, pistas, tabelas, o calendário). */
   filled: number
-  /** Nomes citados (em ligações, "fica em", linha do tempo, cenas, fatos) que não são de nenhuma ficha: ficaram de fora. */
+  /** Nomes citados (em ligações, "fica em", linha do tempo, cenas, fatos) que não são de nenhuma ficha: ficaram de fora (os mais citados primeiro). */
   unknown: string[]
+  /** Fichas que nascem só com o nome: citadas no arquivo sem ter a sua entrada em "fichas" (ou opções do "Quem é"). */
+  bornEmpty: string[]
+  /** O que fica de fora por causa dos nomes que faltam (quando não se cria as fichas). */
+  lost: { relations: number; facts: number; knowledge: number }
 }
 
 export const emptyWorldReport = (): WorldReport => ({
@@ -990,10 +994,77 @@ export const emptyWorldReport = (): WorldReport => ({
   tables: 0,
   filled: 0,
   unknown: [],
+  bornEmpty: [],
+  lost: { relations: 0, facts: 0, knowledge: 0 },
 })
 
-/** Põe o mundo no universo sem repetir: fichas pelo nome (ou apelido), ligações pelo par e pelo tipo, eventos pelo título e ano, cenas pelo título. */
-export function applyWorldJson(start: Universe, plan: WorldPlan): { universe: Universe; report: WorldReport } {
+/** Onde um nome é citado, para adivinhar o tipo da ficha que falta. */
+type Signal = 'lugar' | 'faccao' | 'personagem' | 'par' | 'outro'
+
+/**
+ * Os nomes que o plano cita (fora do "Quem é", que cria as opções sozinho) e que não são de nenhuma ficha, com quantas
+ * vezes aparecem e o tipo mais provável: lugar ("fica em", lugar de cena ou de data), facção (o "para" de "membro de"),
+ * personagem (ponto de vista, presente, quem sabe, quem diz) ou, citado só em ligações com personagens, personagem também.
+ */
+function missingNames(plan: WorldPlan, known: (n: string) => string | undefined, kindOfId: (id: string) => string | undefined): { name: string; count: number; kind: string }[] {
+  const seen = new Map<string, { name: string; count: number; signals: Map<Signal, number> }>()
+  const cite = (n: string | undefined, s: Signal) => {
+    const name = n?.trim()
+    if (!name || known(name)) return
+    const k = norm(name)
+    const item = seen.get(k) ?? { name, count: 0, signals: new Map<Signal, number>() }
+    item.count++
+    item.signals.set(s, (item.signals.get(s) ?? 0) + 1)
+    seen.set(k, item)
+  }
+  const member = new Set([norm(MEMBER_TYPE), norm('membro de'), norm('membra de')])
+  for (const f of plan.fichas) {
+    cite(f.ficaEm, 'lugar')
+    for (const p of f.poderes ?? []) for (const x of p.deNascenca ?? []) cite(x, 'outro')
+  }
+  const scenes = [...plan.historias.flatMap((h) => h.cenas), ...plan.cenasSoltas]
+  for (const c of scenes) {
+    cite(c.pontoDeVista, 'personagem')
+    cite(c.lugar, 'lugar')
+    for (const x of c.presentes ?? []) cite(x, 'personagem')
+  }
+  for (const l of plan.ligacoes) {
+    const isMember = Boolean(l.lista) || member.has(norm(l.tipo))
+    const otherIsPerson = (n: string) => {
+      const id = known(n)
+      return Boolean(id && kindOfId(id) === 'personagem')
+    }
+    cite(l.de, otherIsPerson(l.para) ? 'par' : 'outro')
+    cite(l.para, isMember ? 'faccao' : otherIsPerson(l.de) ? 'par' : 'outro')
+    for (const v of l.via ?? []) cite(v.quem, 'personagem')
+    cite(l.mascara, 'personagem')
+  }
+  for (const ev of plan.linhaDoTempo) {
+    for (const x of ev.fichas ?? []) cite(x, 'outro')
+    cite(ev.lugar, 'lugar')
+  }
+  for (const p of plan.pistas) for (const x of p.fichas ?? []) cite(x, 'outro')
+  for (const f of plan.fatos) {
+    cite(f.sobre, 'outro')
+    cite(f.quemDiz, 'personagem')
+    for (const k of f.quemSabe ?? []) cite(k.quem, 'personagem')
+  }
+  for (const m of plan.bestiario) cite(m.ficha, 'outro')
+  const kindFor = (signals: Map<Signal, number>): string => {
+    // O sinal mais forte; no empate, lugar e facção (mais certos) antes de personagem.
+    const direct = (['lugar', 'faccao', 'personagem'] as const).map((s) => [s, signals.get(s) ?? 0] as const).filter(([, c]) => c > 0)
+    if (direct.length) return direct.reduce((a, b) => (b[1] > a[1] ? b : a))[0]
+    return signals.get('par') ? 'personagem' : 'conceito'
+  }
+  return [...seen.values()].sort((a, b) => b.count - a.count).map((x) => ({ name: x.name, count: x.count, kind: kindFor(x.signals) }))
+}
+
+/**
+ * Põe o mundo no universo sem repetir: fichas pelo nome (ou apelido), ligações pelo par e pelo tipo, eventos pelo título e ano, cenas pelo título.
+ * Com `createMissing`, os nomes citados que não são de nenhuma ficha viram fichas só com o nome (o tipo vem de onde aparecem),
+ * em vez de deixar de fora o que os cita.
+ */
+export function applyWorldJson(start: Universe, plan: WorldPlan, { createMissing = false }: { createMissing?: boolean } = {}): { universe: Universe; report: WorldReport } {
   let u = start
   const report = emptyWorldReport()
   const index = new Map<string, string>()
@@ -1153,6 +1224,20 @@ export function applyWorldJson(start: Universe, plan: WorldPlan): { universe: Un
     }
   }
 
+  // 1b. Os nomes citados sem ficha (o protagonista que a IA esqueceu, a parte 2 que ainda não veio): com `createMissing`,
+  // nascem só com o nome; sem, o que os cita fica de fora (e o aviso diz quanto). Os mais citados primeiro.
+  const absent = missingNames(plan, find, (id) => entity(id)?.kind)
+  if (createMissing) {
+    for (const m of absent) {
+      const [next, e] = insert(u, 'entities', draftEntity(m.kind, m.name))
+      u = next
+      remember(e)
+      created.add(e.id)
+      report.created++
+      report.bornEmpty.push(m.name)
+    }
+  }
+
   // 2. Onde cada uma fica (só para quem ainda não fica em lugar nenhum).
   for (const f of plan.fichas) {
     if (!f.ficaEm) continue
@@ -1218,6 +1303,7 @@ export function applyWorldJson(start: Universe, plan: WorldPlan): { universe: Un
         remember(option)
         created.add(option.id)
         report.created++
+        report.bornEmpty.push(optionName)
         optionId = option.id
       }
       if (optionId === id) continue
@@ -1338,6 +1424,7 @@ export function applyWorldJson(start: Universe, plan: WorldPlan): { universe: Un
   for (const l of plan.ligacoes) {
     const from = ref(l.de)
     const to = ref(l.para)
+    if (!from || !to) report.lost.relations++
     if (!from || !to || from === to) continue
     const type = l.tipo || (l.lista ? MEMBER_TYPE : 'ligado a')
     let listId: string | undefined
@@ -1456,6 +1543,8 @@ export function applyWorldJson(start: Universe, plan: WorldPlan): { universe: Un
     const subject = f.sobre ? find(f.sobre) : null
     if (f.sobre && !subject) {
       missing(f.sobre)
+      report.lost.facts++
+      report.lost.knowledge += (f.quemSabe ?? []).length
       continue
     }
     const object = f.valor ? find(f.valor) : undefined
@@ -1486,6 +1575,7 @@ export function applyWorldJson(start: Universe, plan: WorldPlan): { universe: Un
     const factId = fact.id
     for (const k of f.quemSabe ?? []) {
       const holder = ref(k.quem)
+      if (!holder) report.lost.knowledge++
       if (!holder || u.knowledge.some((x) => x.holderId === holder && x.factId === factId)) continue
       u = insert(u, 'knowledge', { ...draftKnowledge(holder, factId), state: knowledgeOf(k.como), sinceSceneId: findScene(k.desde), note: k.nota ?? '' })[0]
       report.knowledge++
@@ -1527,7 +1617,97 @@ export function applyWorldJson(start: Universe, plan: WorldPlan): { universe: Un
 
   report.enriched = touched.size
   report.same = [...matched].filter((id) => !touched.has(id)).length
+  // Os que ficaram de fora, na ordem dos mais citados (o protagonista esquecido aparece primeiro).
+  const rank = new Map(absent.map((m, i) => [norm(m.name), i]))
+  report.unknown.sort((a, b) => (rank.get(norm(a)) ?? Infinity) - (rank.get(norm(b)) ?? Infinity))
   return { universe: u, report }
+}
+
+// ---------------------------------------------------------------------------
+// Ler o texto (de um arquivo ou colado da resposta de uma IA)
+
+export type WorldText = { ok: true; data: unknown } | { ok: false; problem: 'cortado' | 'invalido'; line?: number }
+
+/** Tira as vírgulas que sobram antes de "}" ou "]" (fora dos textos): um erro comum de IA e de quem escreve à mão. */
+function dropTrailingCommas(t: string): string {
+  let out = ''
+  let inString = false
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i]
+    if (inString) {
+      out += c
+      if (c === '\\') {
+        out += t[i + 1] ?? ''
+        i++
+      } else if (c === '"') inString = false
+      continue
+    }
+    if (c === '"') inString = true
+    if (c === ',') {
+      let j = i + 1
+      while (j < t.length && /\s/.test(t[j])) j++
+      if (t[j] === '}' || t[j] === ']') continue
+    }
+    out += c
+  }
+  return out
+}
+
+/** O JSON acaba no meio? (chaves ou colchetes abertos, ou um texto sem fim). */
+function looksCut(t: string): boolean {
+  let depth = 0
+  let inString = false
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i]
+    if (inString) {
+      if (c === '\\') i++
+      else if (c === '"') inString = false
+    } else if (c === '"') inString = true
+    else if (c === '{' || c === '[') depth++
+    else if (c === '}' || c === ']') depth--
+  }
+  return inString || depth > 0
+}
+
+/**
+ * Lê o JSON de um mundo como vem de uma IA ou de um arquivo: aceita a cerca de código (```json … ```), texto antes e
+ * depois e vírgula sobrando. Quando não dá, diz se o texto acaba no meio (a resposta da IA parou) ou a linha do erro.
+ */
+export function parseWorldText(text: string): WorldText {
+  let t = text.replace(/^\uFEFF/, '')
+  // Linhas antes do que é lido (a conversa e a linha da cerca), para o aviso dizer a linha que a pessoa vê.
+  let skipped = 0
+  const fence = /```[a-zA-Z]*[^\S\n]*\n([\s\S]*?)(?:```|$)/.exec(t)
+  if (fence && /[{[]/.test(fence[1])) {
+    skipped = t.slice(0, fence.index).split('\n').length
+    t = fence[1]
+  }
+  const start = t.search(/[{[]/)
+  if (start < 0) return { ok: false, problem: 'invalido' }
+  const end = Math.max(t.lastIndexOf('}'), t.lastIndexOf(']'))
+  const body = end > start ? t.slice(start, end + 1) : t.slice(start)
+  for (const candidate of [body, dropTrailingCommas(body)]) {
+    try {
+      return { ok: true, data: JSON.parse(candidate) }
+    } catch {
+      // tenta o próximo
+    }
+  }
+  if (looksCut(t.slice(start))) return { ok: false, problem: 'cortado' }
+  let line: number | undefined
+  // Tirar vírgulas não muda as linhas: a posição do erro vale no texto lido.
+  const read = dropTrailingCommas(body)
+  try {
+    JSON.parse(read)
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : ''
+    const byLine = /line (\d+)/.exec(msg)
+    const byPos = /position (\d+)/.exec(msg)
+    const before = skipped + t.slice(0, start).split('\n').length - 1
+    if (byLine) line = before + Number(byLine[1])
+    else if (byPos) line = before + read.slice(0, Number(byPos[1])).split('\n').length
+  }
+  return { ok: false, problem: 'invalido', ...(line ? { line } : {}) }
 }
 
 // ---------------------------------------------------------------------------
@@ -1569,9 +1749,11 @@ export function worldJsonModel(): Record<string, unknown> {
     formato,
     versao,
     '_leia-me': [
-      'Modelo do Papirus. Troque os exemplos pelo seu mundo e traga o arquivo em "Trazer de outro app" > "Mundo em JSON".',
+      'Modelo do Papirus. Troque os exemplos pelo seu mundo e traga o arquivo (ou cole o texto) em "Trazer de outro app" > "Mundo em JSON".',
       'Só "fichas" é necessário; apague as partes que não for usar (ligacoes, linhaDoTempo, historias, pistasEMisterios, fatos, bestiario, tabelas, quemE).',
       'Os nomes ligam as coisas: em "ligacoes", "de" e "para" são nomes de fichas; as cenas são citadas pelo título.',
+      'Todo nome citado (em ligacoes, ficaEm, cenas, fatos) precisa ter a sua ficha em "fichas", escrito sempre igual; se faltar, o app oferece criar a ficha só com o nome.',
+      'Relações entre fichas vão em "ligacoes" (não em "campos"); "desde" e "ate" dizem quando a ligação vale.',
       'Trazer duas vezes não repete nada, e o que já está escrito no universo nunca é trocado.',
       '"segredo": true marca o que o leitor não deve ver; "verdade" aceita rumor, lenda, disputado, falso ou desconhecido.',
     ],
@@ -1593,19 +1775,22 @@ export function worldJsonPrompt(u: Universe): string {
     JSON.stringify(EXAMPLE, null, 2),
     '',
     'Regras:',
+    '- Toda ficha citada em qualquer parte (ligacoes, ficaEm, quemE, cenas, fatos, pistas) precisa ter a sua entrada em "fichas", inclusive o protagonista e os grupos. Antes de responder, confira nome por nome.',
+    '- Escreva cada nome sempre igual (mesma grafia e acentos) no arquivo todo; outros jeitos de chamar vão em "apelidos".',
     `- "tipo" é um destes: ${ENTITY_KINDS.join(', ')} (ou outro nome, se nenhum servir).`,
     '- "papel" (opcional, só para personagens): protagonista, antagonista, secundario ou figurante.',
-    '- Em "ligacoes", "de" e "para" são nomes de fichas; "tipo" é a ligação em poucas palavras ("irmã de", "serve a", "rival de").',
+    '- Relações entre fichas (família, amizade, grupo, rivalidade, quem serve a quem) vão em "ligacoes", não em "campos" nem só no resumo. "de" e "para" são nomes de fichas; "tipo" é a ligação em poucas palavras ("irmã de", "membro de", "rival de").',
+    '- Se uma ligação muda com a história, diga quando vale: "desde" e "ate" (anos) ou "historias" (títulos das histórias).',
     '- "ficaEm" é o nome do lugar (ou reino) onde a ficha fica.',
-    '- Anos são números do calendário do mundo (negativo vale); "inicio" e "fim" são nascimento/fundação e morte/queda.',
-    '- "campos" são características curtas ("Idade", "Olhos", "Capital").',
-    '- "quemE" diz o que define alguém ("Espécie": "Tritã"); a opção é uma ficha, e o "passa" dela é o que todos assim têm.',
+    '- Anos são números do calendário do mundo (negativo vale); "inicio" e "fim" são nascimento/fundação e morte/queda. Sem calendário, deixe os anos de fora.',
+    '- "resumo": uma ou duas frases sobre o que a ficha é. "campos": características curtas que não mudam ("Idade", "Olhos", "Capital"), com as mesmas chaves para fichas do mesmo tipo; não repita em "campos" o que já está em "quemE".',
+    '- "quemE" diz o que define alguém ("Espécie": "Tritã"); a opção também é uma ficha em "fichas", e o "passa" dela é o que todos assim têm.',
     '- "historias" é o roteiro: cada história com as "cenas" em ordem ("pontoDeVista", "lugar" e "presentes" são nomes de fichas). Só escreva "texto" numa cena se eu pedir o texto.',
     '- "pistasEMisterios": "tipo" semente (uma preparação que se paga depois) ou misterio (uma pergunta com "pistas"). Cenas são citadas pelo título.',
-    '- "fatos": "sobre" (ficha), "fato" ("é filha de"), "valor" (texto ou nome de ficha) e "quemSabe" ("como": sabe, suspeita, acredita ou esqueceu).',
+    '- "fatos": "sobre" (ficha), "fato" ("é filha de"), "valor" (texto ou nome de ficha) e "quemSabe" ("como": sabe, suspeita, acredita ou esqueceu; "desde": título da cena).',
+    '- "segredo": true no que o leitor não deve ver (reviravoltas, identidades escondidas): fica fora da wiki e do link de leitura. "verdade" (opcional), quando não é verdade no mundo: rumor, lenda, disputado, falso ou desconhecido (ideia ainda não decidida).',
     '- Partes que não pedi podem ficar de fora (só "fichas" já basta). Para RPG, "bestiario" traz inimigos com "vida", "defesa", "iniciativa" e "ataques" (nome, bonus, dano como "1d8+2").',
-    '- "segredo": true marca o que o leitor não deve ver (fica fora da wiki e do link de leitura).',
-    '- "verdade" (opcional), quando não é verdade no mundo: rumor, lenda, disputado, falso ou desconhecido.',
-    ...(names.length ? ['', `Já existem estas fichas (pode ligar a elas pelo nome, sem repetir): ${names.slice(0, 80).join(', ')}${names.length > 80 ? '…' : ''}.`] : []),
+    '- Se não couber numa resposta, divida em partes, cada uma um JSON completo: a parte 1 com todas as fichas; as outras com as ligações, as histórias e o resto. Eu trago as partes nessa ordem.',
+    ...(names.length ? ['', `Já existem estas fichas (pode ligar a elas pelo nome, sem repetir): ${names.slice(0, 400).join(', ')}${names.length > 400 ? '…' : ''}.`] : []),
   ].join('\n')
 }

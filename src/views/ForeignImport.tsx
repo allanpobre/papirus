@@ -1,12 +1,14 @@
-import { Braces, Copy, Download, FileJson, FileUp, Import } from 'lucide-react'
+import { Braces, ClipboardPaste, Copy, Download, FileJson, FileUp, Import } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { ForeignFile, ForeignWorld } from '../import/foreignWorld'
-import type { WorldPlan, WorldReport } from '../import/worldJson'
+import type { WorldPlan, WorldReport, WorldText } from '../import/worldJson'
 import { kindLabel, kindPlural } from '../model/labels'
 import { useWorkspace } from '../state/workspace'
 
 const IMAGE = /\.(png|jpe?g|webp|gif)$/i
 const MIME: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' }
+/** Um texto que quer ser o mundo em JSON (ou um backup), mesmo com erro: aí o aviso fala do JSON, não de notas. */
+const WORLDISH = /"(formato|fichas|entities|ligacoes|schemaVersion)"\s*:/
 
 /**
  * Trazer um mundo de outro app: Obsidian (notas .md ou o cofre em .zip), Kanka e World Anvil
@@ -18,32 +20,68 @@ export function ForeignImport({ onDone, focoJson = false }: { onDone?: () => voi
   const input = useRef<HTMLInputElement>(null)
   const jsonGroup = useRef<HTMLDivElement>(null)
   const [found, setFound] = useState<ForeignWorld | null>(null)
-  // O mundo em JSON: o plano lido e o que ele faria neste universo agora.
-  const [world, setWorld] = useState<{ plan: WorldPlan; report: WorldReport } | null>(null)
+  // O mundo em JSON: o plano lido e o que ele faria neste universo agora, criando as fichas que faltam (full) ou não (bare).
+  const [world, setWorld] = useState<{ plan: WorldPlan; full: WorldReport; bare: WorldReport } | null>(null)
+  const [createMissing, setCreateMissing] = useState(true)
   const [busy, setBusy] = useState(false)
+  // Colar a resposta da IA (no celular, salvar um .json é difícil).
+  const [pasting, setPasting] = useState(false)
+  const [pasted, setPasted] = useState('')
+  const preview = useRef<HTMLDivElement>(null)
+  const shown = world ? (createMissing ? world.full : world.bare) : null
+  // As opções do "Quem é" que o arquivo cita sem ficha nascem só com o nome de qualquer jeito: a frase conta também.
+  const whoIsBorn = world ? world.bare.bornEmpty : []
 
   // Vindo do botão "Mundo em JSON": a janela abre já nessa parte (no celular ela fica abaixo do começo do texto).
   useEffect(() => {
     if (focoJson) jsonGroup.current?.scrollIntoView({ block: 'center' })
   }, [focoJson])
 
+  // A prévia aparece no alto da janela: depois de colar (lá embaixo), ela vem para a vista.
+  useEffect(() => {
+    if (world) preview.current?.scrollIntoView({ block: 'nearest' })
+  }, [world])
+
+  /** O texto de um mundo em JSON (de um arquivo ou colado): a prévia, um aviso do que está errado, ou "não é um mundo". */
+  const openWorld = async (text: string, fromPaste: boolean): Promise<'ok' | 'not-world' | 'failed'> => {
+    const { parseWorldText, readWorldJson, applyWorldJson } = await import('../import/worldJson')
+    const parsed = parseWorldText(text)
+    if (!parsed.ok) {
+      if (!fromPaste && !WORLDISH.test(text)) return 'not-world'
+      toast(jsonProblem(parsed), { tone: 'erro' })
+      return 'failed'
+    }
+    const plan = readWorldJson(parsed.data)
+    if (!plan) {
+      if (!fromPaste) return 'not-world'
+      toast('Esse texto não parece um mundo em JSON: falta a lista "fichas".', { tone: 'erro' })
+      return 'failed'
+    }
+    setFound(null)
+    setCreateMissing(true)
+    setWorld({ plan, full: applyWorldJson(universe, plan, { createMissing: true }).report, bare: applyWorldJson(universe, plan).report })
+    return 'ok'
+  }
+
+  const readPasted = async () => {
+    setBusy(true)
+    try {
+      if ((await openWorld(pasted, true)) === 'ok') {
+        setPasting(false)
+        setPasted('')
+      }
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const read = async (files: File[]) => {
     setBusy(true)
     try {
-      // Um .json só: pode ser o mundo em JSON (com ligações, cenas, fatos…) ou um backup do Papirus.
-      if (files.length === 1 && /\.json$/i.test(files[0].name)) {
-        const { readWorldJson, applyWorldJson } = await import('../import/worldJson')
-        let plan: WorldPlan | null = null
-        try {
-          plan = readWorldJson(JSON.parse(await files[0].text()))
-        } catch {
-          plan = null
-        }
-        if (plan) {
-          setFound(null)
-          setWorld({ plan, report: applyWorldJson(universe, plan).report })
-          return
-        }
+      // Um .json só (ou um .txt com o JSON que a IA respondeu): o mundo em JSON ou um backup do Papirus.
+      if (files.length === 1 && /\.(json|txt)$/i.test(files[0].name)) {
+        const text = await files[0].text()
+        if ((/\.json$/i.test(files[0].name) || WORLDISH.test(text)) && (await openWorld(text, false)) !== 'not-world') return
       }
       const { readForeign, unzipText } = await import('../import/foreignWorld')
       const all: ForeignFile[] = []
@@ -107,16 +145,17 @@ export function ForeignImport({ onDone, focoJson = false }: { onDone?: () => voi
   }
 
   const bringWorld = async () => {
-    if (!world) return
+    if (!world || !shown) return
     const { applyWorldJson } = await import('../import/worldJson')
     // O aviso conta o que a prévia mostrou (o universo é o mesmo); "Desfazer" volta tudo de uma vez.
-    undoable(worldDone(world.report), (u) => applyWorldJson(u, world.plan).universe)
+    const opts = { createMissing }
+    undoable(worldDone(shown), (u) => applyWorldJson(u, world.plan, opts).universe)
     // Quem chega com um mundo pronto vê todas as partes do Mundo (como ao trazer de outro app).
     showAllParts()
     setWorld(null)
     onDone?.()
     // Com ligações novas, a teia é o melhor lugar para ver o que chegou.
-    if (world.report.relations) go('relacoes')
+    if (shown.relations) go('relacoes')
   }
 
   const downloadWorld = async () => {
@@ -135,7 +174,7 @@ export function ForeignImport({ onDone, focoJson = false }: { onDone?: () => voi
     const { worldJsonPrompt } = await import('../import/worldJson')
     try {
       await navigator.clipboard.writeText(worldJsonPrompt(universe))
-      toast('Pedido copiado. Cole numa IA, troque o começo pelo que quer criar e traga o JSON que ela responder (salvo num arquivo .json).')
+      toast('Pedido copiado. Cole numa IA, troque o começo pelo que quer criar e traga a resposta aqui: em arquivo ou em “Colar o JSON”.')
     } catch {
       toast('Não consegui copiar. Tente de novo.', { tone: 'erro' })
     }
@@ -169,18 +208,29 @@ export function ForeignImport({ onDone, focoJson = false }: { onDone?: () => voi
           e.target.value = ''
         }}
       />
-      {world ? (
-        <div className="foreign-found" role="status">
-          <p>{worldPreview(world.report, world.plan.fromBackup)}</p>
-          {world.report.unknown.length > 0 && (
-            <p className="small muted">
-              Não achei {world.report.unknown.length === 1 ? 'esta ficha' : 'estas fichas'}, e o que {world.report.unknown.length === 1 ? 'cita ela' : 'cita elas'} fica de fora: {world.report.unknown.slice(0, 8).join(', ')}
-              {world.report.unknown.length > 8 ? '…' : '.'}
-            </p>
+      {world && shown ? (
+        <div ref={preview} className="foreign-found" role="status">
+          <p>{worldPreview(shown, world.plan.fromBackup)}</p>
+          {world.bare.unknown.length > 0 && (
+            // Nomes citados sem ficha (o protagonista que a IA esqueceu, a parte 2 que ainda não veio): criar é o padrão,
+            // porque sem eles some quase tudo que os cita; quem desmarca vê quanto fica de fora.
+            <div className="foreign-missing">
+              <label className="check">
+                <input type="checkbox" checked={createMissing} onChange={(e) => setCreateMissing(e.target.checked)} />{' '}
+                {world.bare.unknown.length === 1 ? 'Criar a ficha que o arquivo cita e não traz' : `Criar as ${world.bare.unknown.length} fichas que o arquivo cita e não traz`}:{' '}
+                {world.bare.unknown.slice(0, 6).join(', ')}
+                {world.bare.unknown.length > 6 ? '…' : '.'}
+              </label>
+              <p className="small muted">
+                {createMissing
+                  ? `${world.bare.unknown.length === 1 ? 'Ela' : 'Elas'}${whoIsBorn.length ? ` e ${whoIsBorn.length === 1 ? 'mais uma' : `mais ${whoIsBorn.length}`} do “Quem é” (${whoIsBorn.slice(0, 4).join(', ')}${whoIsBorn.length > 4 ? '…' : ''})` : ''} ${world.bare.unknown.length + whoIsBorn.length === 1 ? 'nasce' : 'nascem'} só com o nome, para completar depois (ou trazendo o arquivo que tem ${world.bare.unknown.length + whoIsBorn.length === 1 ? 'essa ficha' : 'essas fichas'}).`
+                  : `Sem ${world.bare.unknown.length === 1 ? 'ela' : 'elas'}, fica de fora: ${lostText(world.bare.lost)}.`}
+              </p>
+            </div>
           )}
           <div className="button-stack">
-            <button type="button" className="btn btn-primary" disabled={readOnly || !worldChanges(world.report)} onClick={() => void bringWorld()}>
-              {worldChanges(world.report) ? 'Trazer o mundo' : 'Nada novo para trazer'}
+            <button type="button" className="btn btn-primary" disabled={readOnly || !worldChanges(shown)} onClick={() => void bringWorld()}>
+              {worldChanges(shown) ? 'Trazer o mundo' : 'Nada novo para trazer'}
             </button>
             <button type="button" className="btn btn-ghost" onClick={() => setWorld(null)}>
               Cancelar
@@ -216,7 +266,7 @@ export function ForeignImport({ onDone, focoJson = false }: { onDone?: () => voi
         <h3 className="foreign-json-title">
           <Braces size={16} aria-hidden="true" /> Mundo em JSON
         </h3>
-        <p className="small muted">Fichas, ligações, cenas e o resto num arquivo só: para editar fora, pedir a uma IA ou levar para outro universo. Para trazer de volta, use “Escolher arquivos”, acima.</p>
+        <p className="small muted">Fichas, ligações, cenas e o resto num arquivo só: para editar fora, pedir a uma IA ou levar para outro universo. Para trazer, use “Escolher arquivos”, acima, ou cole a resposta da IA.</p>
         <div className="button-stack">
           {universe.entities.length > 0 && (
             <button type="button" className="btn btn-sm" onClick={() => void downloadWorld()}>
@@ -231,7 +281,35 @@ export function ForeignImport({ onDone, focoJson = false }: { onDone?: () => voi
               <Copy size={15} aria-hidden="true" /> Copiar pedido para uma IA
             </button>
           )}
+          {!readOnly && !pasting && (
+            <button type="button" className="btn btn-sm" onClick={() => setPasting(true)}>
+              <ClipboardPaste size={15} aria-hidden="true" /> Colar o JSON
+            </button>
+          )}
         </div>
+        {pasting && (
+          <div className="foreign-paste">
+            <label className="small" htmlFor="json-colado">
+              Cole aqui a resposta da IA (pode vir com o texto em volta):
+            </label>
+            <textarea id="json-colado" rows={6} value={pasted} spellCheck={false} onChange={(e) => setPasted(e.target.value)} />
+            <div className="button-stack">
+              <button type="button" className="btn btn-primary btn-sm" disabled={busy || !pasted.trim()} onClick={() => void readPasted()}>
+                {busy ? 'Lendo…' : 'Ler o JSON'}
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => {
+                  setPasting(false)
+                  setPasted('')
+                }}
+              >
+                Cancelar
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </section>
   )
@@ -245,7 +323,7 @@ const worldChanges = (r: WorldReport) =>
 /** O que o mundo em JSON traz, em partes ("3 fichas novas", "2 cenas"…), antes (prévia) ou depois de trazer. */
 function worldParts(r: WorldReport, done: boolean): string[] {
   return [
-    r.created && n(r.created, 'ficha nova', 'fichas novas'),
+    r.created && `${n(r.created, 'ficha nova', 'fichas novas')}${r.bornEmpty.length ? ` (${r.bornEmpty.length} só com o nome)` : ''}`,
     r.enriched && (done ? n(r.enriched, 'ficha completada', 'fichas completadas') : `${n(r.enriched, 'ficha que já existe ganha', 'fichas que já existem ganham')} o que falta`),
     r.relations && n(r.relations, 'ligação', 'ligações'),
     r.events && (done ? n(r.events, 'data', 'datas') : n(r.events, 'data na linha do tempo', 'datas na linha do tempo')),
@@ -267,6 +345,22 @@ function worldPreview(r: WorldReport, fromBackup: boolean): string {
   const head = fromBackup ? 'Backup do Papirus: traz o que ele tem para este universo' : 'Mundo em JSON'
   if (!parts.length) return `${head}: tudo já está aqui${r.same ? ` (${n(r.same, 'ficha igual', 'fichas iguais')})` : ''}.`
   return `${head}: ${parts.join(', ')}.${r.same ? ` ${n(r.same, 'ficha fica', 'fichas ficam')} como ${r.same === 1 ? 'está' : 'estão'}.` : ''}`
+}
+
+/** O que fica de fora sem as fichas que faltam ("117 ligações, 25 fatos…"). */
+function lostText(l: WorldReport['lost']): string {
+  const parts = [
+    l.relations && n(l.relations, 'ligação', 'ligações'),
+    l.facts && n(l.facts, 'fato', 'fatos'),
+    l.knowledge && `${l.knowledge} em “Quem sabe o quê”`,
+  ].filter((x): x is string => Boolean(x))
+  return parts.length ? `${parts.join(', ')} e o que mais cita esses nomes` : 'o que cita esses nomes (onde ficam, quem está nas cenas…)'
+}
+
+/** Por que o JSON não abriu, em palavras de quem usa. */
+function jsonProblem(p: Extract<WorldText, { ok: false }>): string {
+  if (p.problem === 'cortado') return 'O JSON acaba no meio: a resposta da IA parou antes do fim. Peça para ela continuar de onde parou (ou dividir em partes) e traga de novo.'
+  return `O JSON tem um erro${p.line ? ` perto da linha ${p.line}` : ''}. Peça para a IA conferir o JSON, ou corrija nesse ponto.`
 }
 
 /** O aviso depois de trazer (com Desfazer). */

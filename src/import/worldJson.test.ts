@@ -7,7 +7,7 @@ import { addScene, addStory, createUniverse, draftEntity, draftRelation, insert,
 import { listsOf } from '../model/lists'
 import { storedFile } from '../model/stored'
 import { definerListIds, definersOf, whoIs } from '../logic/definers'
-import { applyWorldJson, emptyWorldReport, exportWorldJson, kindOf, readWorldJson, sceneDocIn, sceneTextOut, worldJsonModel, worldJsonPrompt } from './worldJson'
+import { applyWorldJson, emptyWorldReport, exportWorldJson, kindOf, parseWorldText, readWorldJson, sceneDocIn, sceneTextOut, worldJsonModel, worldJsonPrompt } from './worldJson'
 
 const roundTrip = (data: unknown) => JSON.parse(JSON.stringify(data))
 
@@ -333,5 +333,70 @@ describe('o mundo em JSON', () => {
     expect(whoIs(u, mira)[0].traits.map((t) => t.key)).toEqual(['Pele'])
     // Trazer o modelo de novo não repete nada.
     expect(applyWorldJson(u, plan).report).toEqual({ ...emptyWorldReport(), same: 5 })
+  })
+
+  it('lê o JSON como a IA responde: com a cerca de código, texto em volta e vírgula sobrando; cortado ou com erro, diz o quê', () => {
+    const json = '{"fichas": [{"nome": "Mira", "resumo": "a, }"},]}'
+    const ok = parseWorldText(`Aqui está o seu mundo:\n\n\`\`\`json\n${json}\n\`\`\`\n\nQuer que eu continue?`)
+    expect(ok).toEqual({ ok: true, data: { fichas: [{ nome: 'Mira', resumo: 'a, }' }] } })
+    expect(parseWorldText('\uFEFF{"fichas": []}')).toEqual({ ok: true, data: { fichas: [] } })
+    // A resposta parou no meio (limite da IA): com ou sem a cerca.
+    expect(parseWorldText('```json\n{"fichas": [{"nome": "Mira"}, {"nome": "Ka')).toEqual({ ok: false, problem: 'cortado' })
+    expect(parseWorldText('{"fichas": [{"nome": "Mira"}, {"nome": "Kael"}')).toEqual({ ok: false, problem: 'cortado' })
+    // Um erro de verdade: diz a linha.
+    expect(parseWorldText('{\n  "fichas": [\n    {"nome": "Mira" "tipo": "personagem"}\n  ]\n}')).toMatchObject({ ok: false, problem: 'invalido', line: 3 })
+    // Dentro da cerca, com a conversa antes: a linha é a do texto colado.
+    expect(parseWorldText('Aqui está:\n```json\n{\n  "fichas": [\n    {"nome": "Mira" "tipo": "personagem"},\n  ]\n}\n```')).toMatchObject({ ok: false, problem: 'invalido', line: 5 })
+    expect(parseWorldText('sem json nenhum')).toEqual({ ok: false, problem: 'invalido' })
+  })
+
+  it('nomes citados sem ficha: criando, nascem só com o nome (o tipo vem de onde aparecem) e nada fica de fora', () => {
+    const plan = readWorldJson({
+      fichas: [
+        { nome: 'Mira', tipo: 'personagem' },
+        { nome: 'Porto Sal', tipo: 'lugar', ficaEm: 'Ostria' },
+      ],
+      ligacoes: [
+        { de: 'Mira', para: 'Ordem da Maré', tipo: 'membro de' },
+        { de: 'Kael', para: 'Mira', tipo: 'irmão de' },
+        { de: 'Kael', para: 'Ordem da Maré', tipo: 'membro de' },
+        { de: 'Porto Sal', para: 'Tratado do Sal', tipo: 'assinou' },
+      ],
+      historias: [{ titulo: 'O Farol', cenas: [{ titulo: 'A noite', presentes: ['Mira', 'Kael', 'Velha Ana'] }] }],
+      fatos: [{ sobre: 'Kael', fato: 'é', valor: 'espião', quemSabe: [{ quem: 'Mira' }, { quem: 'Velha Ana' }] }],
+    })!
+    // Sem criar: o aviso diz quem falta (os mais citados primeiro) e quanto fica de fora.
+    const bare = applyWorldJson(createUniverse('T'), plan).report
+    expect(bare.unknown).toEqual(['Kael', 'Velha Ana', 'Ordem da Maré', 'Ostria', 'Tratado do Sal'])
+    expect(bare.lost).toEqual({ relations: 4, facts: 1, knowledge: 2 })
+    expect(bare.relations).toBe(0)
+    // Criando: cada um nasce com o tipo mais provável, e tudo entra.
+    const { universe: u, report } = applyWorldJson(createUniverse('T'), plan, { createMissing: true })
+    const kind = (n: string) => u.entities.find((e) => e.name === n)?.kind
+    expect([kind('Kael'), kind('Ordem da Maré'), kind('Velha Ana'), kind('Ostria'), kind('Tratado do Sal')]).toEqual(['personagem', 'faccao', 'personagem', 'lugar', 'conceito'])
+    expect(report.unknown).toEqual([])
+    expect(report.bornEmpty).toEqual(['Kael', 'Velha Ana', 'Ordem da Maré', 'Ostria', 'Tratado do Sal'])
+    expect(report).toMatchObject({ created: 7, relations: 4, facts: 1, knowledge: 2, lost: { relations: 0, facts: 0, knowledge: 0 } })
+    expect(u.entities.find((e) => e.name === 'Porto Sal')!.parentId).toBe(u.entities.find((e) => e.name === 'Ostria')!.id)
+  })
+
+  it('em partes: a parte 1 cria quem a parte 2 traz, e a parte 2 completa essas fichas sem repetir', () => {
+    const parte1 = readWorldJson({ fichas: [{ nome: 'Mira', tipo: 'personagem' }], ligacoes: [{ de: 'Malkai', para: 'Mira', tipo: 'amigo de' }] })!
+    const parte2 = readWorldJson({ fichas: [{ nome: 'Malkai', tipo: 'personagem', resumo: 'Menino dos yshubers.', apelidos: ['O General'] }] })!
+    const a = applyWorldJson(createUniverse('T'), parte1, { createMissing: true }).universe
+    const { universe: b, report } = applyWorldJson(a, parte2, { createMissing: true })
+    expect(report).toMatchObject({ created: 0, enriched: 1 })
+    const malkai = b.entities.filter((e) => e.name === 'Malkai')
+    expect(malkai).toHaveLength(1)
+    expect(malkai[0]).toMatchObject({ kind: 'personagem', summary: 'Menino dos yshubers.', aliases: ['O General'] })
+    expect(b.relations.filter((r) => r.fromId === malkai[0].id)).toHaveLength(1)
+  })
+
+  it('o pedido para a IA pede ficha para todo nome citado, relações em "ligacoes" e partes em ordem', () => {
+    const p = worldJsonPrompt(createUniverse('T'))
+    expect(p).toContain('Toda ficha citada em qualquer parte')
+    expect(p).toContain('vão em "ligacoes", não em "campos"')
+    expect(p).toContain('a parte 1 com todas as fichas')
+    expect(p).toContain('desconhecido (ideia ainda não decidida)')
   })
 })

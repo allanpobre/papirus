@@ -13,6 +13,17 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-24n',
+    when: '24 de dezembro',
+    title: 'O mundo em JSON não perde mais nada',
+    items: [
+      'Quando o arquivo cita alguém que não tem ficha (o protagonista que a IA esqueceu, ou uma parte que ainda não veio), o Papirus cria a ficha só com o nome, com o tipo tirado de onde ela aparece. Assim as ligações e os fatos com ela não ficam de fora. Dá para desmarcar, e aí a tela diz quanto fica de fora.',
+      'Dá para colar a resposta da IA direto na janela (“Colar o JSON”), mesmo com o texto em volta, sem salvar um arquivo.',
+      'Se o JSON acaba no meio (a resposta da IA parou), o aviso diz isso; se tem um erro, diz a linha.',
+      'O pedido para a IA ficou mais claro: toda ficha citada precisa existir, as relações vão nas ligações e um mundo grande vem em partes.',
+    ],
+  },
+  {
     id: '2026-12-24m',
     when: '24 de dezembro',
     title: 'O mundo em JSON, mais à mão',
