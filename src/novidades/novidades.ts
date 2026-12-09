@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-24q',
+    when: '24 de dezembro',
+    title: 'Organizar: nomes sem ficha e nomes parecidos',
+    items: [
+      'Uma nova parte do Organizar, “Nomes”: mostra os nomes que as suas cenas citam e ainda não têm ficha, dos mais citados para os menos. Em cada um você cria a ficha (com o tipo que o texto sugere), diz que é outro nome de alguém ou ignora. Dá para marcar vários e resolver de uma vez.',
+      'Também avisa de fichas com nomes quase iguais (“Waterbloom” e “Waterloom”): pode ser um erro de digitação. “São diferentes” tira o par da lista; nada é juntado sem você.',
+      'O “Para arrumar” ganhou os dois avisos, e a Revisão da cena passou a usar a mesma conta de nomes.',
+    ],
+  },
+  {
     id: '2026-12-24p',
     when: '24 de dezembro',
     title: 'Trazer, numa página só, com a lista antes',
