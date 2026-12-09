@@ -27,7 +27,7 @@ test.describe('no computador', () => {
   test('Duda: “Já tenho um mundo em outro app” abre o importador, e as ligações escritas viram propostas', async ({ page }) => {
     await page.goto('/app/')
     await page.getByRole('button', { name: /Já tenho um mundo em outro app/ }).click()
-    const janela = page.getByRole('dialog', { name: 'Trazer de outro app' })
+    const janela = page.getByRole('region', { name: 'Trazer de outro app' })
     await expect(janela).toBeVisible()
     const zip = zipSync({
       'Meu Mundo/Personagens/Kael.md': strToU8('# Kael\nIrmão de [[Mira]]. Nasceu no [[Porto de Varn]] e serve à [[Casa Vaelor]].'),

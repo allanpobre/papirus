@@ -27,7 +27,7 @@ async function universoNovo(page: Page, nome: string) {
 
 async function trazer(page: Page, arquivos: { name: string; mimeType: string; buffer: Buffer }[]) {
   await mundo(page).getByRole('button', { name: 'Trazer de outro app' }).click()
-  const janela = page.getByRole('dialog', { name: 'Trazer de outro app' })
+  const janela = page.getByRole('region', { name: 'Trazer de outro app' })
   await janela.locator('input[type=file]').setInputFiles(arquivos)
   return janela
 }

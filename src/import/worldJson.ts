@@ -37,6 +37,7 @@ import {
   updateScene,
 } from '../model/universe'
 import { chosenOf, choose, definerListIds, definersFor, definersOf, kindForName, passesOf, setPasses, updateDefiner, type Definer } from '../logic/definers'
+import { similarTo } from '../logic/similarNames'
 import { kindFrom } from './foreignWorld'
 
 /**
@@ -947,7 +948,19 @@ const knowledgeOf = (raw?: string): KnowledgeState =>
     [/^forg/, 'esqueceu'],
   ]) ?? 'sabe'
 
+/** Uma ficha do arquivo, para a lista da prévia: o que vai acontecer com ela. */
+export interface WorldItem {
+  name: string
+  kind: string
+  /** nova (vem no arquivo), só com o nome (citada sem ficha), completa (já existe e ganha o que falta) ou igual (já existe e fica como está). */
+  status: 'nova' | 'so-nome' | 'completa' | 'igual'
+  /** Um nome parecido que já existe (ou vem junto no arquivo): talvez seja a mesma ficha. */
+  similarTo?: string
+}
+
 export interface WorldReport {
+  /** Cada ficha que o arquivo traz ou cita, com o que acontece com ela (para a lista da prévia). */
+  items: WorldItem[]
   /** Fichas novas. */
   created: number
   /** Fichas que já existiam e ganharam algo (resumo vazio, campos, apelidos, "Quem é"…). */
@@ -979,6 +992,7 @@ export interface WorldReport {
 }
 
 export const emptyWorldReport = (): WorldReport => ({
+  items: [],
   created: 0,
   enriched: 0,
   same: 0,
@@ -1018,6 +1032,8 @@ function missingNames(plan: WorldPlan, known: (n: string) => string | undefined,
     seen.set(k, item)
   }
   const member = new Set([norm(MEMBER_TYPE), norm('membro de'), norm('membra de')])
+  // "mora em Seruliem", "nasceu em Vangouver": o outro lado é um lugar.
+  const dwelling = /^(mora|moram|vive|vivem|nasceu|nasceram|cresceu|morreu|reside|habita) (em|no|na|nos|nas)$/
   for (const f of plan.fichas) {
     cite(f.ficaEm, 'lugar')
     for (const p of f.poderes ?? []) for (const x of p.deNascenca ?? []) cite(x, 'outro')
@@ -1035,7 +1051,7 @@ function missingNames(plan: WorldPlan, known: (n: string) => string | undefined,
       return Boolean(id && kindOfId(id) === 'personagem')
     }
     cite(l.de, otherIsPerson(l.para) ? 'par' : 'outro')
-    cite(l.para, isMember ? 'faccao' : otherIsPerson(l.de) ? 'par' : 'outro')
+    cite(l.para, isMember ? 'faccao' : dwelling.test(norm(l.tipo)) ? 'lugar' : otherIsPerson(l.de) ? 'par' : 'outro')
     for (const v of l.via ?? []) cite(v.quem, 'personagem')
     cite(l.mascara, 'personagem')
   }
@@ -1063,10 +1079,18 @@ function missingNames(plan: WorldPlan, known: (n: string) => string | undefined,
  * Põe o mundo no universo sem repetir: fichas pelo nome (ou apelido), ligações pelo par e pelo tipo, eventos pelo título e ano, cenas pelo título.
  * Com `createMissing`, os nomes citados que não são de nenhuma ficha viram fichas só com o nome (o tipo vem de onde aparecem),
  * em vez de deixar de fora o que os cita.
+ * Com `skip`, os nomes da lista ficam de fora: a ficha não nasce (nem como "só o nome") e não ganha nada, e o que a cita
+ * (ligações, fatos…) cai como se ela não existisse. Serve para desmarcar fichas na prévia.
  */
-export function applyWorldJson(start: Universe, plan: WorldPlan, { createMissing = false }: { createMissing?: boolean } = {}): { universe: Universe; report: WorldReport } {
+export function applyWorldJson(
+  start: Universe,
+  plan: WorldPlan,
+  { createMissing = false, skip = [] }: { createMissing?: boolean; skip?: string[] } = {},
+): { universe: Universe; report: WorldReport } {
   let u = start
   const report = emptyWorldReport()
+  const skipped = new Set(skip.map(norm))
+  const itemOf = (name: string, kind: string, status: WorldItem['status']) => report.items.push({ name, kind, status })
   const index = new Map<string, string>()
   const entity = (id: string) => u.entities.find((e) => e.id === id)
   const remember = (e: Entity) => {
@@ -1149,6 +1173,8 @@ export function applyWorldJson(start: Universe, plan: WorldPlan, { createMissing
     seen.add(key)
     const fields = Object.entries(f.campos ?? {}).map(([k, v]) => ({ key: k, value: v }))
     const id = find(f.nome)
+    // Desmarcada na prévia: nada de criar nem de completar.
+    if (skipped.has(key)) continue
     if (!id) {
       const role = roleOf(f.papel)
       const game = gameFrom(f.noJogo)
@@ -1175,6 +1201,7 @@ export function applyWorldJson(start: Universe, plan: WorldPlan, { createMissing
       remember(e)
       created.add(e.id)
       report.created++
+      itemOf(e.name, e.kind, 'nova')
       continue
     }
     matched.add(id)
@@ -1222,6 +1249,7 @@ export function applyWorldJson(start: Universe, plan: WorldPlan, { createMissing
       for (const a of aliases) if (!index.has(norm(a))) index.set(norm(a), id)
       touch(id)
     }
+    itemOf(e.name, e.kind, Object.keys(changes).length ? 'completa' : 'igual')
   }
 
   // 1b. Os nomes citados sem ficha (o protagonista que a IA esqueceu, a parte 2 que ainda não veio): com `createMissing`,
@@ -1229,12 +1257,14 @@ export function applyWorldJson(start: Universe, plan: WorldPlan, { createMissing
   const absent = missingNames(plan, find, (id) => entity(id)?.kind)
   if (createMissing) {
     for (const m of absent) {
+      if (skipped.has(norm(m.name))) continue
       const [next, e] = insert(u, 'entities', draftEntity(m.kind, m.name))
       u = next
       remember(e)
       created.add(e.id)
       report.created++
       report.bornEmpty.push(m.name)
+      itemOf(m.name, m.kind, 'so-nome')
     }
   }
 
@@ -1298,12 +1328,14 @@ export function applyWorldJson(start: Universe, plan: WorldPlan, { createMissing
       if (chosenOf(u, id, d)) continue
       let optionId = u.entities.find((x) => x.kind === d.kind && [x.name, ...x.aliases].some((n) => norm(n) === norm(optionName)))?.id ?? find(optionName)
       if (!optionId) {
+        if (skipped.has(norm(optionName))) continue
         const [next, option] = insert(u, 'entities', draftEntity(d.kind, optionName))
         u = next
         remember(option)
         created.add(option.id)
         report.created++
         report.bornEmpty.push(optionName)
+        itemOf(optionName, d.kind, 'so-nome')
         optionId = option.id
       }
       if (optionId === id) continue
@@ -1617,6 +1649,13 @@ export function applyWorldJson(start: Universe, plan: WorldPlan, { createMissing
 
   report.enriched = touched.size
   report.same = [...matched].filter((id) => !touched.has(id)).length
+  // Nomes parecidos: uma ficha nova ou só com o nome que lembra uma que já existe (ou outra do mesmo arquivo).
+  const known = [...start.entities.flatMap((e) => [e.name, ...e.aliases]), ...report.items.map((i) => i.name)]
+  for (const item of report.items) {
+    if (item.status !== 'nova' && item.status !== 'so-nome') continue
+    const like = similarTo(item.name, known)
+    if (like) item.similarTo = like
+  }
   // Os que ficaram de fora, na ordem dos mais citados (o protagonista esquecido aparece primeiro).
   const rank = new Map(absent.map((m, i) => [norm(m.name), i]))
   report.unknown.sort((a, b) => (rank.get(norm(a)) ?? Infinity) - (rank.get(norm(b)) ?? Infinity))

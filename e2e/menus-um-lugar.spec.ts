@@ -25,7 +25,7 @@ test('quem traz um mundo pronto vê todas as partes, mesmo na primeira vez', asy
   await page.goto('/app/')
   await page.getByRole('button', { name: /Já tenho um mundo em outro app/ }).click()
   const zip = zipSync({ 'Mundo/Personagens/Kael.md': strToU8('# Kael\nNasceu no [[Porto]].'), 'Mundo/Lugares/Porto.md': strToU8('# Porto\nCidade.') })
-  const janela = page.getByRole('dialog', { name: 'Trazer de outro app' })
+  const janela = page.getByRole('region', { name: 'Trazer de outro app' })
   await janela.locator('input[type=file]').setInputFiles({ name: 'mundo.zip', mimeType: 'application/zip', buffer: Buffer.from(zip) })
   await janela.getByRole('button', { name: /Trazer 2 fichas/ }).click()
   // Na Nova cara, a Linha do tempo mora na História; sem datas ainda, ela aparece mesmo assim.

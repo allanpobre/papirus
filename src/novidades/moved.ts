@@ -14,6 +14,8 @@ export const MOVED = {
   'comunidade-nomes': { since: '2026-12-24d', until: '2027-01-31' },
   /** Mesa: os modelos de sistema trocaram o nome de jogos comerciais pelo jeito de rolar ("d20 direto"…). */
   'modelos-rpg': { since: '2026-12-24j', until: '2027-02-07' },
+  /** Organizar (#376): o "Trazer de outro app" dos Ajustes virou uma página inteira, no modo Organizar. */
+  'trazer-pagina': { since: '2026-12-24p', until: '2027-02-14' },
 } as const
 
 export type MovedId = keyof typeof MOVED

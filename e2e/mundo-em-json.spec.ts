@@ -26,7 +26,7 @@ const arquivo = { name: 'mundo.json', mimeType: 'application/json', buffer: Buff
 
 async function abrirTrazer(page: Page) {
   await page.getByRole('region', { name: /mundo/ }).getByRole('button', { name: 'Trazer de outro app' }).click()
-  return page.getByRole('dialog', { name: 'Trazer de outro app' })
+  return page.getByRole('region', { name: 'Trazer de outro app' })
 }
 
 test('trazer um mundo em JSON cria fichas, ligações, datas, a cena e o mistério; de novo não repete; baixar devolve o mesmo formato', async ({ page }) => {
@@ -90,7 +90,7 @@ test('o botão "Mundo em JSON" do cartão do mundo abre a janela já na parte do
   await expect(page.getByRole('heading', { name: 'Comece o mundo' })).toBeVisible()
 
   await page.getByRole('region', { name: /mundo/ }).getByRole('button', { name: 'Mundo em JSON' }).click()
-  const janela = page.getByRole('dialog', { name: 'Trazer de outro app' })
+  const janela = page.getByRole('region', { name: 'Trazer de outro app' })
   await expect(janela.getByRole('heading', { name: 'Mundo em JSON' })).toBeInViewport()
   await expect(janela.getByRole('button', { name: 'Baixar um modelo para preencher' })).toBeInViewport()
   await expect(janela.getByRole('button', { name: 'Copiar pedido para uma IA' })).toBeInViewport()
@@ -103,7 +103,7 @@ test('colar a resposta da IA (com a cerca e o texto em volta) mostra a prévia; 
   await expect(page.getByRole('heading', { name: 'Comece o mundo' })).toBeVisible()
 
   await page.getByRole('region', { name: /mundo/ }).getByRole('button', { name: 'Mundo em JSON' }).click()
-  const janela = page.getByRole('dialog', { name: 'Trazer de outro app' })
+  const janela = page.getByRole('region', { name: 'Trazer de outro app' })
   await janela.getByRole('button', { name: 'Colar o JSON' }).click()
   const caixa = janela.getByRole('textbox', { name: /Cole aqui a resposta da IA/ })
   // A resposta da IA parou no meio: o aviso diz isso (não "use notas .md").
