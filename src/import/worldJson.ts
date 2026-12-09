@@ -1249,7 +1249,8 @@ export function applyWorldJson(
       for (const a of aliases) if (!index.has(norm(a))) index.set(norm(a), id)
       touch(id)
     }
-    itemOf(e.name, e.kind, Object.keys(changes).length ? 'completa' : 'igual')
+    // O nome do arquivo (a chave de `skip`), mesmo quando a ficha que já existe foi achada por um apelido.
+    itemOf(f.nome, e.kind, Object.keys(changes).length ? 'completa' : 'igual')
   }
 
   // 1b. Os nomes citados sem ficha (o protagonista que a IA esqueceu, a parte 2 que ainda não veio): com `createMissing`,

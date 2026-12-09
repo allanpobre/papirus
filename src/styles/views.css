@@ -16884,12 +16884,8 @@ body[data-nova] .entity-list.is-cards .entity-row > :not(.entity-card-face) {
 }
 .world-list-kind > summary {
   cursor: pointer;
-  padding-block: 0.2rem;
+  padding-block: 0.55rem;
   min-height: 2.25rem;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.4rem;
 }
 .world-list-all {
   display: flex;

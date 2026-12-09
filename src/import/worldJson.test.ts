@@ -456,6 +456,15 @@ describe('o mundo em JSON', () => {
     expect(applyWorldJson(start, filled).universe.entities[0].summary).toBe('Algo.')
   })
 
+  it('desmarcar uma ficha que o arquivo chama por outro nome (apelido de uma que já existe) funciona pelo nome do arquivo', () => {
+    let start = createUniverse('T')
+    start = insert(start, 'entities', { ...draftEntity('personagem', 'Malkai'), aliases: ['O General'] })[0]
+    const plan = readWorldJson({ fichas: [{ nome: 'O General', tipo: 'personagem', resumo: 'Menino dos yshubers.' }] })!
+    const item = applyWorldJson(start, plan).report.items[0]
+    expect(item).toMatchObject({ name: 'O General', status: 'completa' })
+    expect(applyWorldJson(start, plan, { skip: [item.name] }).universe.entities[0].summary).toBe('')
+  })
+
   it('"Quem é": desmarcar a opção que só nasceria com o nome não a cria', () => {
     const plan = readWorldJson({ fichas: [{ nome: 'Arin', tipo: 'personagem', quemE: { Espécie: 'Elfo' } }] })!
     expect(applyWorldJson(createUniverse('T'), plan).universe.entities.map((e) => e.name).sort()).toEqual(['Arin', 'Elfo'])

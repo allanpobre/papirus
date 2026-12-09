@@ -12,6 +12,7 @@ const clean = (s: string) =>
 function distance(a: string, b: string, max: number): number {
   if (Math.abs(a.length - b.length) > max) return max + 1
   const rows: number[][] = [Array.from({ length: b.length + 1 }, (_, j) => j)]
+  let previousMin = 0
   for (let i = 1; i <= a.length; i++) {
     const row = [i]
     for (let j = 1; j <= b.length; j++) {
@@ -21,7 +22,10 @@ function distance(a: string, b: string, max: number): number {
       row.push(best)
     }
     rows.push(row)
-    if (Math.min(...row) > max) return max + 1
+    // Só desiste quando as duas últimas linhas passam do limite (a troca de duas letras olha duas linhas para trás).
+    const min = Math.min(...row)
+    if (min > max && previousMin > max) return max + 1
+    previousMin = min
   }
   return rows[a.length][b.length]
 }
