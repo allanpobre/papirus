@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
+import { openPart } from './areas.ts'
 
 /*
  * Trazer (página do modo Organizar): antes de trazer, a lista das fichas do arquivo por tipo, com uma caixa em cada uma
@@ -57,7 +58,7 @@ test('a lista mostra cada ficha por tipo, avisa do nome parecido e deixa desmarc
   await lista.getByRole('checkbox', { name: 'Lia' }).check()
   await expect(pagina.getByText('Mundo em JSON: 3 fichas novas (1 só com o nome), 2 ligações.')).toBeVisible()
   await pagina.getByRole('button', { name: 'Trazer o mundo' }).click()
-  await expect(page.getByText('Mundo trazido: 3 fichas novas (1 só com o nome), 2 ligações.')).toBeVisible()
+  await expect(page.getByRole('status', { name: 'Chegou do arquivo' })).toContainText('3 fichas novas, 2 ligações.')
 })
 
 test('desmarcado de verdade: a ficha não entra no universo', async ({ page }) => {
@@ -66,8 +67,9 @@ test('desmarcado de verdade: a ficha não entra no universo', async ({ page }) =
   await lista.getByRole('checkbox', { name: 'Waterbloom' }).uncheck()
   await lista.getByRole('checkbox', { name: 'Kael' }).uncheck()
   await pagina.getByRole('button', { name: 'Trazer o mundo' }).click()
-  await expect(page.getByText(/Mundo trazido: 3 fichas novas, 1 ligação\./)).toBeVisible()
-  // As Ligações abrem sozinhas (tem ligação nova): a de Mira e Lia está lá, e a do Kael não.
+  await expect(page.getByRole('status', { name: 'Chegou do arquivo' })).toContainText('3 fichas novas, 1 ligação.')
+  // A ligação de Mira e Lia está nas Ligações, e a do Kael não.
+  await openPart(page, 'Ligações')
   await expect(page.getByText('amiga de').first()).toBeVisible()
   await expect(page.getByText('irmã de')).toHaveCount(0)
 })

@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from './fixtures.ts'
-import { irPara } from './areas.ts'
+import { irPara, openPart } from './areas.ts'
 
 /*
  * O mundo em JSON (no "Trazer de outro app" do cartão do mundo): um arquivo com fichas, ligações, linha do tempo, roteiro e mistério,
@@ -46,8 +46,11 @@ test('trazer um mundo em JSON cria fichas, ligações, datas, a cena e o mistér
   await expect(janela.getByText(/^Mundo em JSON: 3 fichas novas, 1 ligação,/)).toBeVisible()
   await criar.check()
   await janela.getByRole('button', { name: 'Trazer o mundo' }).click()
-  await expect(page.getByText('Mundo trazido: 4 fichas novas (1 só com o nome), 2 ligações, 1 data, 1 história, 1 cena, 1 pista ou mistério.')).toBeVisible()
-  // Com ligação nova, vai para as Ligações.
+  // Com o Organizar à mão, cai no Para arrumar: o aviso é curto e o resumo do que chegou fica num cartão.
+  await expect(page.getByText('Mundo trazido. Veja o que arrumar.')).toBeVisible()
+  await expect(page.getByRole('status', { name: 'Chegou do arquivo' })).toContainText('4 fichas novas, 2 ligações, 1 data, 1 história, 1 cena, 1 pista ou mistério.')
+  // As ligações novas estão nas Ligações.
+  await openPart(page, 'Ligações')
   await expect(page.getByText('membro de').first()).toBeVisible()
 
   // De novo, o mesmo arquivo: nada se repete.

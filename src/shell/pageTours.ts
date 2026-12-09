@@ -197,8 +197,10 @@ export const PAGE_TOURS = {
     title: 'Para arrumar',
     steps: [
       { title: 'Para arrumar', body: 'As partes chatas de cuidar do mundo, num lugar só. Nada aqui é obrigatório: a página só aponta o que ainda falta, e você decide o que vale a pena.' },
+      { target: '[data-tour="tidy-arrival"]', title: 'O que chegou', body: 'Depois de trazer um mundo, este cartão resume o que entrou (fichas, ligações, datas). “Entendi” tira o cartão e ele não volta.', optional: true },
+      { target: '[data-tour="tidy-next"]', title: 'Por onde começar', body: 'Um passo de cada vez: a página destaca o aviso que mais ajuda agora. “Começar” (ou “Revisar”) leva até ele. Os outros ficam logo abaixo, mais compactos.', optional: true },
       { target: '[data-tour="tidy-groups"]', title: 'O que arrumar', body: 'As partes chatas de cuidar do mundo, num lugar só: fichas que nasceram só com o nome, fichas em rascunho, soltas, fora do mapa, ideias paradas. Cada aviso diz quantas são e por que importa. “Revisar” leva até elas; as fichas em rascunho vão para o Completar.', optional: true },
-      { target: '.tidy-aviso .btn-ghost', title: 'Está bom assim', body: 'Nada aqui é obrigatório. O olho riscado esconde um aviso que não importa para você (um mundo sem mapa, por exemplo). Ele não some do mundo: volta em “Avisos escondidos”, no fim da página.', optional: true },
+      { target: '.tidy-aviso .btn-ghost', title: 'Está bom assim', body: 'Nada aqui é obrigatório. “Esconder” tira um aviso que não importa para você (um mundo sem mapa, por exemplo). Ele não some do mundo: volta em “Avisos escondidos”, no fim da página.', optional: true },
       { target: '.tidy-empty', title: 'Tudo em dia', body: 'Quando não há nada esperando, a página diz isso. Ela só mostra o que ainda falta; não dá nota nem cobra o mundo inteiro.', optional: true },
     ],
   },

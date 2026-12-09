@@ -21,6 +21,9 @@ export const CAMPAIGN_HIDDEN: View[] = ['escrever', 'organizar', 'livro', 'conhe
 /** O que o nível Simples esconde a mais do menu: a Trama (pistas e quem sabe o quê) e o modo Organizar. */
 export const SIMPLE_HIDDEN: View[] = ['tramas', 'conhecimento', 'arrumar', 'completar', 'nomes', 'trazer']
 
+/** As partes do modo Organizar. No Simples elas só aparecem quando há muita ficha só com o nome (`organize` em `hiddenViewsFor`). */
+export const ORGANIZE_VIEWS: View[] = ['arrumar', 'completar', 'nomes', 'trazer']
+
 /** Simples ou Completo (o padrão é Completo: quem já usa não vê nada mudar). */
 export const worldLevel = (u: Universe): WorldLevel => (u.settings.worldLevel === 'simples' ? 'simples' : 'completo')
 
@@ -31,9 +34,11 @@ export const CAMPAIGN_SHORTCUTS: View[] = ['rpg', 'fichas', 'tramas', 'inbox']
  * Áreas escondidas do menu neste universo: o que a pessoa escolheu para esse tipo, ou o
  * padrão dele. Num universo de escrita, a mesa só aparece se já tiver uma.
  */
-export function hiddenViewsFor(u: Universe, menus: Partial<Record<UniverseKind, View[]>>, legacy: View[] = []): View[] {
+export function hiddenViewsFor(u: Universe, menus: Partial<Record<UniverseKind, View[]>>, legacy: View[] = [], { organize = false }: { organize?: boolean } = {}): View[] {
   const base = menuHidden(u, menus, legacy)
-  return worldLevel(u) === 'simples' ? [...new Set([...base, ...SIMPLE_HIDDEN])] : base
+  if (worldLevel(u) !== 'simples') return base
+  // Quem trouxe um mundo com muitas fichas só com o nome precisa do Organizar, mesmo no Simples.
+  return [...new Set([...base, ...SIMPLE_HIDDEN.filter((v) => !(organize && ORGANIZE_VIEWS.includes(v)))])]
 }
 
 function menuHidden(u: Universe, menus: Partial<Record<UniverseKind, View[]>>, legacy: View[]): View[] {

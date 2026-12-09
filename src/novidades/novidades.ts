@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-24s',
+    when: '24 de dezembro',
+    title: 'Organizar: por onde começar',
+    items: [
+      'Ao trazer um mundo, o app agora leva para o “Para arrumar”, com um cartão dizendo o que chegou e um destaque “Por onde começar” (por exemplo, completar as fichas que nasceram só com o nome, começando pela mais citada).',
+      'Os avisos ficaram em linhas curtas, com “Revisar” e “Esconder” escritos por extenso. Nada é obrigatório: dá para esconder qualquer aviso e ele volta em “Avisos escondidos”.',
+      'No modo Simples, o Organizar aparece sozinho quando um mundo trazido tem muitas fichas só com o nome (5 ou mais). Com poucas, continua escondido; em Ajustes › Universo você muda o nível quando quiser.',
+    ],
+  },
+  {
     id: '2026-12-24r',
     when: '24 de dezembro',
     title: 'Juntar duas fichas que são a mesma',

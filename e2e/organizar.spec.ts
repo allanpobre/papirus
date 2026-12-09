@@ -26,7 +26,9 @@ async function trazerSoNome(page: Page) {
   const janela = page.getByRole('region', { name: 'Trazer de outro app' })
   await janela.locator('input[type=file]').setInputFiles({ name: 'mundo.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(soNome)) })
   await janela.getByRole('button', { name: 'Trazer o mundo' }).click()
-  await expect(page.getByText(/Mundo trazido: 2 fichas novas/)).toBeVisible()
+  // No Completo, trazer leva ao Para arrumar, com o resumo do que chegou num cartão.
+  await expect(page.getByRole('heading', { name: 'Para arrumar' })).toBeVisible()
+  await expect(page.getByRole('status', { name: 'Chegou do arquivo' })).toContainText('2 fichas novas')
 }
 
 const modos = (page: Page) => page.getByRole('navigation', { name: 'Modos' })
@@ -43,7 +45,7 @@ test('Para arrumar mostra o que falta e o Completar leva as fichas uma por vez: 
   await expect(page.getByText('4 fichas em rascunho')).toBeVisible()
 
   // "Revisar" nas só com o nome leva ao Completar: a mais citada (Zeca) primeiro.
-  await page.locator('[data-group="nome"]').getByRole('button', { name: /Revisar/ }).click()
+  await page.locator('[data-group="nome"]').getByRole('button', { name: /Revisar|Começar/ }).click()
   await expect(page.getByText('Ficha 1 de 6')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Zeca' })).toBeVisible()
   await expect(page.getByText('Só com o nome')).toBeVisible()
@@ -73,7 +75,7 @@ test('Para arrumar mostra o que falta e o Completar leva as fichas uma por vez: 
   await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Para arrumar' }).click()
   await expect(page.getByText('5 fichas em rascunho')).toBeVisible()
   await expect(page.getByText(/nasceram só com o nome|nasceu só com o nome/)).toHaveCount(0)
-  await page.locator('[data-group="rascunho"]').getByRole('button', { name: /Revisar/ }).click()
+  await page.locator('[data-group="rascunho"]').getByRole('button', { name: /Revisar|Começar/ }).click()
   await expect(page.getByText('Ficha 1 de 5')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Zeca' })).toHaveCount(0)
 })
@@ -82,7 +84,7 @@ test('filtrar por tipo: ao zerar o tipo, o seletor continua nele e há um caminh
   await page.goto('/app/?exemplo=ostria')
   await page.getByRole('navigation', { name: 'Áreas' }).first().waitFor()
   await irPara(page, 'Organizar')
-  await page.locator('[data-group="rascunho"]').getByRole('button', { name: /Revisar/ }).click()
+  await page.locator('[data-group="rascunho"]').getByRole('button', { name: /Revisar|Começar/ }).click()
   await expect(page.getByText('Ficha 1 de 4')).toBeVisible()
   const filtro = page.getByRole('combobox', { name: 'Só fichas de um tipo' })
   await filtro.selectOption({ label: 'Lugar (1)' })
@@ -101,7 +103,7 @@ test('um aviso do Para arrumar se esconde e volta', async ({ page }) => {
   await irPara(page, 'Organizar')
   const grupo = page.locator('[data-group="rascunho"]')
   await expect(grupo).toBeVisible()
-  await grupo.getByRole('button', { name: /Está bom assim, esconder/ }).click()
+  await grupo.getByRole('button', { name: /Esconder o aviso/ }).click()
   await expect(grupo).toHaveCount(0)
   const escondidos = page.getByText(/Avisos escondidos \(1\)/)
   await escondidos.click()
@@ -134,4 +136,96 @@ test('no nível Simples o modo Organizar fica escondido (e a lista de ferramenta
   await page.getByRole('button', { name: 'Menu', exact: true }).click()
   await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /Todas as ferramentas/ }).click()
   await expect(page.getByRole('region', { name: 'Todas as ferramentas' }).getByRole('button', { name: /^Organizar/ })).toContainText('modo Simples')
+})
+
+test('quem chega no Simples com muitas fichas só com o nome ganha o Organizar, e cai no Para arrumar com o resumo do que chegou', async ({ page }) => {
+  // Perfil novo: o primeiro universo de escrita nasce no Simples, que esconde o Organizar.
+  const muitas = {
+    formato: 'papirus-mundo',
+    versao: 1,
+    fichas: ['Ana', 'Bia', 'Caio', 'Duda', 'Elis', 'Fabio'].map((nome) => ({ nome, tipo: 'personagem' })),
+    ligacoes: [{ de: 'Ana', para: 'Bia', tipo: 'amiga de' }],
+  }
+  await page.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, birthCards: false })))
+  await page.goto('/app/')
+  await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Chegada')
+  await page.getByRole('button', { name: 'Criar universo' }).click()
+  await expect(page.getByRole('heading', { name: 'Comece o mundo' })).toBeVisible()
+  await expect(modos(page).getByRole('button', { name: 'Organizar' })).toHaveCount(0)
+
+  await page.getByRole('region', { name: /mundo/ }).getByRole('button', { name: 'Trazer de outro app' }).click()
+  const pagina = page.getByRole('region', { name: 'Trazer de outro app' })
+  await pagina.locator('input[type=file]').setInputFiles({ name: 'mundo.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(muitas)) })
+  await pagina.getByRole('button', { name: 'Trazer o mundo' }).click()
+
+  // Cai no Para arrumar (6 só com o nome: o Organizar aparece), com o cartão e o próximo passo em destaque.
+  await expect(page.getByRole('heading', { name: 'Para arrumar' })).toBeVisible()
+  await expect(modos(page).getByRole('button', { name: 'Organizar' })).toBeVisible()
+  await expect(page.getByRole('status', { name: 'Chegou do arquivo' })).toContainText('6 fichas novas, 1 ligação.')
+  const proximo = page.locator('.tidy-next')
+  await expect(proximo).toContainText('6 fichas nasceram só com o nome')
+  await expect(proximo).toContainText('A primeira é')
+  // "Entendi" tira o cartão e ele não volta ao recarregar.
+  await page.getByRole('button', { name: 'Entendi' }).click()
+  await expect(page.getByRole('status', { name: 'Chegou do arquivo' })).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Para arrumar' })).toBeVisible()
+  await expect(page.getByRole('status', { name: 'Chegou do arquivo' })).toHaveCount(0)
+
+  // O próximo passo leva ao Completar.
+  await proximo.getByRole('button', { name: /Começar/ }).click()
+  await expect(page.getByRole('heading', { name: 'Completar' })).toBeVisible()
+})
+
+test('no Simples, com poucas fichas só com o nome, o Organizar continua escondido', async ({ page }) => {
+  const poucas = { formato: 'papirus-mundo', versao: 1, fichas: [{ nome: 'Ana', tipo: 'personagem' }, { nome: 'Bia', tipo: 'personagem' }] }
+  await page.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, birthCards: false })))
+  await page.goto('/app/')
+  await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Chegada')
+  await page.getByRole('button', { name: 'Criar universo' }).click()
+  await expect(page.getByRole('heading', { name: 'Comece o mundo' })).toBeVisible()
+  await page.getByRole('region', { name: /mundo/ }).getByRole('button', { name: 'Trazer de outro app' }).click()
+  const pagina = page.getByRole('region', { name: 'Trazer de outro app' })
+  await pagina.locator('input[type=file]').setInputFiles({ name: 'mundo.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(poucas)) })
+  await pagina.getByRole('button', { name: 'Trazer o mundo' }).click()
+  await expect(page.getByText(/Mundo trazido: 2 fichas novas/)).toBeVisible()
+  // Com poucas fichas só com o nome ele não leva ao Para arrumar: fica no Trazer (que é do modo Organizar, por isso o botão aparece ali).
+  await expect(page.getByRole('heading', { name: 'Trazer' })).toBeVisible()
+  // Ao sair para outro modo, o Organizar some do alto (continua escondido no Simples).
+  await modos(page).getByRole('button', { name: 'Mundo' }).click()
+  await expect(modos(page).getByRole('button', { name: 'Organizar' })).toHaveCount(0)
+})
+
+test('Desfazer o trazer tira o cartão "Chegou do arquivo": ele não conta o que não chegou', async ({ page }) => {
+  await page.goto('/app/?exemplo=ostria')
+  await page.getByRole('navigation', { name: 'Áreas' }).first().waitFor()
+  await trazerSoNome(page)
+  await page.getByRole('button', { name: 'Desfazer', exact: true }).click()
+  await expect(page.getByRole('status', { name: 'Chegou do arquivo' })).toHaveCount(0)
+  // As duas fichas do arquivo saíram de verdade.
+  await expect(page.getByText('2 fichas nasceram só com o nome')).toHaveCount(0)
+})
+
+test('no Simples, depois que o Organizar aparece ele fica, mesmo com menos de 5 fichas só com o nome', async ({ page }) => {
+  const muitas = { formato: 'papirus-mundo', versao: 1, fichas: ['Ana', 'Bia', 'Caio', 'Duda', 'Elis', 'Fabio'].map((nome) => ({ nome, tipo: 'personagem' })) }
+  await page.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, birthCards: false })))
+  await page.goto('/app/')
+  await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Chegada')
+  await page.getByRole('button', { name: 'Criar universo' }).click()
+  await expect(page.getByRole('heading', { name: 'Comece o mundo' })).toBeVisible()
+  await page.getByRole('region', { name: /mundo/ }).getByRole('button', { name: 'Trazer de outro app' }).click()
+  const pagina = page.getByRole('region', { name: 'Trazer de outro app' })
+  await pagina.locator('input[type=file]').setInputFiles({ name: 'mundo.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(muitas)) })
+  await pagina.getByRole('button', { name: 'Trazer o mundo' }).click()
+  await expect(page.getByRole('heading', { name: 'Para arrumar' })).toBeVisible()
+  await page.locator('.tidy-next').getByRole('button', { name: /Começar/ }).click()
+  await expect(page.getByRole('heading', { name: 'Completar' })).toBeVisible()
+  // Completa duas: sobram 4 só com o nome (abaixo de 5).
+  for (const frase of ['Uma amiga.', 'Outra amiga.']) {
+    await page.getByRole('textbox', { name: 'Uma frase sobre esta ficha' }).fill(frase)
+    await page.getByRole('button', { name: 'Pronta', exact: true }).click()
+  }
+  // Sair do modo não faz o Organizar sumir no meio do trabalho.
+  await modos(page).getByRole('button', { name: 'Mundo' }).click()
+  await expect(modos(page).getByRole('button', { name: 'Organizar' })).toBeVisible()
 })
