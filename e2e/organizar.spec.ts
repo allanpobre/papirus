@@ -46,37 +46,43 @@ test('Para arrumar mostra o que falta e o Completar leva as fichas uma por vez: 
 
   // "Revisar" nas só com o nome leva ao Completar: a mais citada (Zeca) primeiro.
   await page.locator('[data-group="nome"]').getByRole('button', { name: /Revisar|Começar/ }).click()
-  await expect(page.getByText('Ficha 1 de 6')).toBeVisible()
+  // O contador é por etapa (as 2 só com o nome vêm primeiro) e diz também onde está na fila toda.
+  await expect(page.locator('.complete-count')).toHaveText('Só com o nome: 1 de 2')
+  await expect(page.locator('.complete-total')).toHaveText('fila: 1 de 6')
   await expect(page.getByRole('heading', { name: 'Zeca' })).toBeVisible()
-  await expect(page.getByText('Só com o nome')).toBeVisible()
+  await expect(page.locator('.complete-tier')).toHaveText('Só com o nome')
   await expect(page.getByRole('region', { name: 'O que já se sabe' })).toContainText('amigo de')
 
   // Uma frase e "Pronta": a ficha guarda o texto e a fila passa para a próxima.
   const frase = page.getByRole('textbox', { name: 'Uma frase sobre esta ficha' })
   await frase.fill('Um moleque do porto.')
   await page.getByRole('button', { name: 'Pronta', exact: true }).click()
-  await expect(page.getByText('Ficha 2 de 6')).toBeVisible()
+  await expect(page.locator('.complete-count')).toHaveText('Só com o nome: 2 de 2')
   await expect(page.getByRole('heading', { name: 'Casa Torta' })).toBeVisible()
 
   // Desfazer volta para o Zeca, com a frase que foi escrita.
   // (O aviso de "Mundo trazido" também tem um Desfazer: este é o da fila.)
   await page.locator('.complete-bar').getByRole('button', { name: 'Desfazer' }).click()
-  await expect(page.getByText('Ficha 1 de 6')).toBeVisible()
+  await expect(page.locator('.complete-count')).toHaveText('Só com o nome: 1 de 2')
   await expect(page.getByRole('heading', { name: 'Zeca' })).toBeVisible()
   await expect(page.getByRole('textbox', { name: 'Uma frase sobre esta ficha' })).toHaveValue('Um moleque do porto.')
 
   // Pular deixa para depois; "Está bom assim" tira da fila sem marcar como pronta.
   await page.getByRole('button', { name: 'Pular' }).click()
   await expect(page.getByRole('heading', { name: 'Casa Torta' })).toBeVisible()
+  // ("Quase pronta" e "Está bom assim" ficam no "Mais", para a barra de baixo ter só o essencial.)
+  await page.getByRole('button', { name: 'Mais', exact: true }).click()
   await page.getByRole('button', { name: 'Está bom assim' }).click()
-  await expect(page.getByText('Ficha 3 de 6')).toBeVisible()
+  await expect(page.locator('.complete-count')).toHaveText('Em rascunho: 1 de 4')
 
   // Sair e voltar retoma: a Casa Torta saiu, o Zeca (pulado) foi para o fim; sobram as 4 do exemplo e o Zeca.
   await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Para arrumar' }).click()
   await expect(page.getByText('5 fichas em rascunho')).toBeVisible()
   await expect(page.getByText(/nasceram só com o nome|nasceu só com o nome/)).toHaveCount(0)
   await page.locator('[data-group="rascunho"]').getByRole('button', { name: /Revisar|Começar/ }).click()
-  await expect(page.getByText('Ficha 1 de 5')).toBeVisible()
+  // As 4 do exemplo primeiro; o Zeca, que foi pulado, fica para o fim ("Puladas antes").
+  await expect(page.locator('.complete-count')).toHaveText('Em rascunho: 1 de 4')
+  await expect(page.locator('.complete-total')).toHaveText('fila: 1 de 5')
   await expect(page.getByRole('heading', { name: 'Zeca' })).toHaveCount(0)
 })
 
@@ -85,16 +91,18 @@ test('filtrar por tipo: ao zerar o tipo, o seletor continua nele e há um caminh
   await page.getByRole('navigation', { name: 'Áreas' }).first().waitFor()
   await irPara(page, 'Organizar')
   await page.locator('[data-group="rascunho"]').getByRole('button', { name: /Revisar|Começar/ }).click()
-  await expect(page.getByText('Ficha 1 de 4')).toBeVisible()
+  await expect(page.locator('.complete-count')).toHaveText('Em rascunho: 1 de 4')
+  // Os filtros ficam fechados (para a frase subir): abre o "Filtrar".
+  await page.locator('.complete-filters > summary').click()
   const filtro = page.getByRole('combobox', { name: 'Só fichas de um tipo' })
   await filtro.selectOption({ label: 'Lugar (1)' })
-  await expect(page.getByText('Ficha 1 de 1')).toBeVisible()
+  await expect(page.locator('.complete-count')).toHaveText('Em rascunho: 1 de 1')
   await page.getByRole('button', { name: 'Pronta', exact: true }).click()
   // Fim da fila deste tipo: o seletor não mente (Lugar, 0) e "Ver todos os tipos" leva de volta ao resto.
   await expect(page.getByRole('heading', { name: 'Fim da fila' })).toBeVisible()
   await expect(filtro.locator('option:checked')).toHaveText('Lugar (0)')
   await page.getByRole('button', { name: 'Ver todos os tipos' }).click()
-  await expect(page.getByText('Ficha 1 de 3')).toBeVisible()
+  await expect(page.locator('.complete-count')).toHaveText('Em rascunho: 1 de 3')
 })
 
 test('um aviso do Para arrumar se esconde e volta', async ({ page }) => {
@@ -228,4 +236,86 @@ test('no Simples, depois que o Organizar aparece ele fica, mesmo com menos de 5 
   // Sair do modo não faz o Organizar sumir no meio do trabalho.
   await modos(page).getByRole('button', { name: 'Mundo' }).click()
   await expect(modos(page).getByRole('button', { name: 'Organizar' })).toBeVisible()
+})
+
+test('o Completar em modo foco: frase no alto, "Ver tudo", "Mais detalhes" fechado e a barra fixa à vista', async ({ page }) => {
+  const mundo = {
+    formato: 'papirus-mundo',
+    versao: 1,
+    fichas: ['Ana', 'Bia', 'Caio', 'Duda', 'Elis'].map((nome) => ({ nome, tipo: 'personagem' })),
+    ligacoes: ['Bia', 'Caio', 'Duda', 'Elis'].map((para) => ({ de: 'Ana', para, tipo: 'amiga de' })),
+  }
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/app/?exemplo=ostria')
+  await page.getByRole('navigation', { name: 'Áreas' }).first().waitFor()
+  await page.getByRole('region', { name: /mundo/ }).getByRole('button', { name: 'Trazer de outro app' }).click()
+  const pagina = page.getByRole('region', { name: 'Trazer de outro app' })
+  await pagina.locator('input[type=file]').setInputFiles({ name: 'mundo.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(mundo)) })
+  await pagina.getByRole('button', { name: 'Trazer o mundo' }).click()
+  await expect(page.getByRole('heading', { name: 'Para arrumar' })).toBeVisible()
+  await page.locator('.tidy-next').getByRole('button', { name: /Começar/ }).click()
+  await expect(page.getByRole('heading', { name: 'Ana' })).toBeVisible()
+
+  // A frase vem logo abaixo do nome, antes do "O que já se sabe".
+  const frase = page.getByRole('textbox', { name: 'Uma frase sobre esta ficha' })
+  const sabe = page.locator('.complete-known')
+  const yFrase = (await frase.boundingBox())!.y
+  expect(yFrase).toBeLessThan((await sabe.boundingBox())!.y)
+  expect(yFrase).toBeLessThan(400) // no celular (844 de altura), a frase começa na primeira tela, acima da barra de baixo
+
+  // Três linhas do que se sabe e "Ver tudo" para o resto.
+  await expect(sabe.locator('li')).toHaveCount(3)
+  await sabe.getByRole('button', { name: /^Ver tudo/ }).click()
+  await expect(sabe.locator('li')).toHaveCount(5)
+  await sabe.getByRole('button', { name: 'Ver menos' }).click()
+  await expect(sabe.locator('li')).toHaveCount(3)
+
+  // Tipo, onde fica e "Quem é" ficam em "Mais detalhes", fechado.
+  const tipo = page.getByRole('combobox', { name: 'Tipo', exact: true })
+  await expect(tipo).toBeHidden()
+  await page.locator('.complete-more > summary').click()
+  await expect(tipo).toBeVisible()
+
+  // A barra de baixo está à vista sem rolar, com Pular e Pronta; "Quase pronta" e "Está bom assim" ficam no "Mais".
+  const dock = page.locator('.complete-dock')
+  await expect(dock).toBeInViewport()
+  await expect(dock.getByRole('button', { name: 'Pular' })).toBeVisible()
+  await expect(dock.getByRole('button', { name: 'Pronta', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Quase pronta' })).toHaveCount(0)
+  await dock.getByRole('button', { name: 'Mais', exact: true }).click()
+  await page.getByRole('button', { name: 'Quase pronta' }).click()
+  // "Quase pronta" tira a Ana da fila (a próxima é outra ficha).
+  await expect(page.getByRole('heading', { name: 'Ana' })).toHaveCount(0)
+
+  // Em 360 px a tela não passa da largura e a barra de baixo continua à vista.
+  await page.setViewportSize({ width: 360, height: 740 })
+  await expect(page.locator('.complete-card')).toBeVisible()
+  const sobra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  expect(sobra).toBeLessThanOrEqual(0)
+  await expect(page.locator('.complete-dock')).toBeInViewport()
+  await expect(page.locator('.complete-dock').getByRole('button', { name: 'Pronta', exact: true })).toBeVisible()
+})
+
+test('"Só as que aparecem nas cenas" deixa os figurantes de fora e dá para voltar', async ({ page }) => {
+  await page.goto('/app/?exemplo=ostria')
+  await page.getByRole('navigation', { name: 'Áreas' }).first().waitFor()
+  await irPara(page, 'Organizar')
+  await page.locator('[data-group="rascunho"]').getByRole('button', { name: /Revisar|Começar/ }).click()
+  const total = async () => Number(/de (\d+)$/.exec((await page.locator('.complete-total').textContent()) ?? '')?.[1])
+  const todas = await total()
+  await page.locator('.complete-filters > summary').click()
+  await page.getByRole('checkbox', { name: 'Só as que aparecem nas cenas' }).check()
+  await expect(page.locator('.complete-card, .complete-end').first()).toBeVisible()
+  const nas = (await page.locator('.complete-total').count()) ? await total() : 0
+  expect(nas).toBeLessThan(todas)
+  await page.getByRole('checkbox', { name: 'Só as que aparecem nas cenas' }).uncheck()
+  expect(await total()).toBe(todas)
+
+  // Os dois filtros juntos podem não deixar nada (o artefato da Ostria não aparece em cena): a tela diz isso e dá o caminho de volta.
+  await page.getByRole('checkbox', { name: 'Só as que aparecem nas cenas' }).check()
+  await page.getByRole('combobox', { name: 'Só fichas de um tipo' }).selectOption({ label: 'Artefato (1)' })
+  await expect(page.getByRole('heading', { name: 'Nenhuma ficha com este filtro' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Recomeçar a fila' })).toHaveCount(0)
+  await page.getByRole('button', { name: /^Tirar .só as que aparecem nas cenas/ }).click()
+  await expect(page.locator('.complete-card')).toBeVisible()
 })

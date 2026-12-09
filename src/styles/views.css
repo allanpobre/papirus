@@ -16712,19 +16712,34 @@ body[data-nova] .entity-list.is-cards .entity-row > :not(.entity-card-face) {
 }
 
 .complete-bar {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.complete-bar-top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.4rem 0.75rem;
+  gap: 0.2rem 0.75rem;
+}
+
+.complete-undo {
+  margin-left: auto;
 }
 
 .complete-count {
   font-weight: 600;
 }
 
+.complete-bar-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
 .complete-progress {
-  flex: 1 1 8rem;
-  min-width: 6rem;
+  flex: 1 1 auto;
+  min-width: 0;
   height: 0.5rem;
   accent-color: var(--modo-organizar, var(--accent));
 }
@@ -16805,17 +16820,6 @@ body[data-nova] .entity-list.is-cards .entity-row > :not(.entity-card-face) {
 .complete-fields textarea {
   width: 100%;
   resize: vertical;
-}
-
-.complete-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-}
-
-.complete-actions .btn {
-  min-height: 44px;
-  justify-content: center;
 }
 
 .complete-open {
@@ -17095,4 +17099,77 @@ body[data-nova] .entity-list.is-cards .entity-row > :not(.entity-card-face) {
   .tidy-aviso {
     gap: 0.35rem;
   }
+}
+
+/* Completar em modo foco: a barra de botões fica fixa embaixo da tela (ao alcance do polegar), e o resto cabe numa tela. */
+.complete-total {
+  white-space: nowrap;
+}
+
+.complete-only {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+}
+
+.complete-known .link-btn {
+  margin-top: 0.3rem;
+}
+
+.complete-more > summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 0.2rem 0;
+}
+
+.complete-more > summary .muted {
+  font-weight: 400;
+}
+
+.complete-more[open] > summary {
+  margin-bottom: 0.6rem;
+}
+
+.complete-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 6;
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+  padding: 0.6rem 0 calc(0.6rem + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(to top, var(--bg) 75%, transparent);
+}
+
+.complete-dock .btn {
+  min-height: 44px;
+  justify-content: center;
+}
+
+.complete-dock .complete-pronta {
+  flex: 1 1 auto;
+}
+
+/* O painel do "Mais" abre para cima (a barra está embaixo da tela). */
+.complete-dock .more-menu-pop {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+/* Filtros do Completar: fechados, para a frase ficar no alto da tela. */
+.complete-filters > summary {
+  cursor: pointer;
+  font-size: 0.88rem;
+  color: var(--ink-2, var(--muted));
+}
+
+.complete-filters-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 0.5rem;
 }

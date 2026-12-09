@@ -207,9 +207,9 @@ export const PAGE_TOURS = {
   completar: {
     title: 'Completar',
     steps: [
-      { target: '[data-tour="completar-fila"]', title: 'A fila', body: 'As fichas em Rascunho, uma por vez. Vêm primeiro as que nasceram só com o nome e, dentro de cada grupo, as mais citadas nas cenas e nas ligações. Dá para filtrar por tipo. A fila lembra de onde você parou: a ficha marcada sai, a pulada vai para o fim.' },
-      { target: '[data-tour="completar-ficha"]', title: 'A ficha', body: '“O que já se sabe” junta o que o mundo conta dela (cenas, ligações, fatos). Embaixo, uma frase sobre ela, o tipo e onde fica. O resto está em “Abrir a ficha inteira”.', optional: true },
-      { target: '[data-tour="completar-botoes"]', title: 'Os botões', body: '“Pronta” e “Quase pronta” mudam o “Quão pronta” da ficha e passam para a próxima. “Pular” deixa para depois. “Está bom assim” tira a ficha da fila sem mudar nada nela (uma figurante que só precisa do nome, por exemplo). “Desfazer” volta o último passo.', optional: true },
+      { target: '[data-tour="completar-fila"]', title: 'A fila', body: 'As fichas em Rascunho, uma por vez. Vêm primeiro as que nasceram só com o nome e, dentro de cada etapa, as mais citadas nas cenas e nas ligações. O contador diz onde você está na etapa (“Só com o nome: 3 de 23”) e, ao lado da barra, na fila toda. “Filtrar” deixa só um tipo de ficha ou só as que aparecem nas cenas. A fila lembra de onde você parou: a ficha marcada sai, a pulada vai para o fim, e “Desfazer” volta o último passo.' },
+      { target: '[data-tour="completar-ficha"]', title: 'A ficha', body: 'No alto, uma frase sobre ela (o que aparece nas listas e na wiki). Logo abaixo, “O que já se sabe” junta o que o mundo conta dela (cenas, fatos, ligações), em três linhas; “Ver tudo” mostra o resto. O tipo, onde fica e “Quem é” ficam em “Mais detalhes”, fechado. O resto está em “Abrir a ficha inteira”.', optional: true },
+      { target: '[data-tour="completar-botoes"]', title: 'Os botões', body: 'A barra fica fixa embaixo da tela, ao alcance do polegar. “Pronta” muda o “Quão pronta” da ficha e passa para a próxima. “Pular” deixa para depois. Em “Mais”: “Quase pronta” (também muda o “Quão pronta”) e “Está bom assim”, que tira a ficha da fila sem mudar nada nela (uma figurante que só precisa do nome, por exemplo). Nada aqui é obrigatório.', optional: true },
     ],
   },
   nomes: {

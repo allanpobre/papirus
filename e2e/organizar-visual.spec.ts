@@ -66,6 +66,9 @@ test('o Completar mostra o fato por inteiro e marca o segredo', async ({ page })
     await page.getByRole('button', { name: /^Pular/ }).first().click()
   }
   const sabe = page.locator('.complete-known')
+  // São só três linhas até o "Ver tudo".
+  const ver = sabe.getByRole('button', { name: /^Ver tudo/ })
+  if (await ver.count()) await ver.click()
   await expect(sabe).toContainText('Kael é Vanderyu')
   await expect(sabe).toContainText('Segredo')
 })
