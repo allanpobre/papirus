@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-24r',
+    when: '24 de dezembro',
+    title: 'Juntar duas fichas que são a mesma',
+    items: [
+      'Nos “Nomes parecidos” do Organizar, o botão “Juntar…” deixa você escolher qual das duas fichas fica. O que estava ligado à outra (ligações, cenas, datas, fatos, mapa, ficha de jogo) passa para ela, o nome da que sai vira apelido e o que estava escrito não se perde.',
+      'Antes de juntar, a janela mostra o que vai passar. Depois, o aviso tem “Desfazer”, e a ficha que saiu fica 30 dias na Lixeira, em Ajustes.',
+    ],
+  },
+  {
     id: '2026-12-24q',
     when: '24 de dezembro',
     title: 'Organizar: nomes sem ficha e nomes parecidos',
