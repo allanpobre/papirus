@@ -68,22 +68,35 @@ test('combate de 15 no celular com a CPU 4× mais lenta: passar o turno, dano, d
   await page.locator('.fight-more summary', { hasText: 'Vida, Defesa e condições' }).click()
   const quem = (await page.locator('.fight-row.current .init-name-text').textContent())!
   const alvo = quem === 'Goblin 12' ? 'Goblin 11' : 'Goblin 12'
-  await medir('dano', async () => {
-    const rapido = page.getByRole('textbox', { name: 'Dano do ataque' })
-    if (await rapido.count()) {
-      await rapido.fill('3')
-      await page.locator('.turn-panel').getByRole('button', { name: 'Dano', exact: true }).click()
-    } else await page.locator('.turn-panel .turn-attack').first().click()
-    await page.getByRole('dialog').getByRole('button', { name: new RegExp(`^${alvo}\\b`) }).click()
-    // A mesa usa dado de verdade: "Rolar no app" faz a rolagem aqui mesmo.
-    await page.getByRole('button', { name: 'Rolar no app' }).click()
-    await page.getByRole('button', { name: new RegExp(`^Tirar \\d+ PV de ${alvo}$`) }).click()
-    await expect(page.locator('.fight-row', { hasText: alvo })).not.toContainText('PV 7/7')
-  }, tempos)
-  await medir('desfazer', async () => {
-    await page.getByRole('button', { name: `Desfazer o dano em ${alvo}` }).click()
-    await expect(page.locator('.fight-row', { hasText: alvo })).toContainText('PV 7/7')
-  }, tempos)
+  // Cada gesto é medido 3 vezes e vale a mediana: uma medida só oscila com a carga do servidor do CI (já deu 3065 ms num
+  // limite de 3000, e na repetição passou). Uma trava de verdade continua passando do limite nas três.
+  const mediana = (xs: number[]) => [...xs].sort((x, y) => x - y)[Math.floor(xs.length / 2)]
+  const danos: number[] = []
+  const desfeitos: number[] = []
+  for (let i = 0; i < 3; i++) {
+    const um = new Map<string, number>()
+    await medir('dano', async () => {
+      const rapido = page.getByRole('textbox', { name: 'Dano do ataque' })
+      if (await rapido.count()) {
+        await rapido.fill('3')
+        await page.locator('.turn-panel').getByRole('button', { name: 'Dano', exact: true }).click()
+      } else await page.locator('.turn-panel .turn-attack').first().click()
+      await page.getByRole('dialog').getByRole('button', { name: new RegExp(`^${alvo}\\b`) }).click()
+      // A mesa usa dado de verdade: "Rolar no app" faz a rolagem aqui mesmo.
+      await page.getByRole('button', { name: 'Rolar no app' }).click()
+      // A bandeja guarda as rolagens anteriores: a mais recente é a última.
+      await page.getByRole('button', { name: new RegExp(`^Tirar \\d+ PV de ${alvo}$`) }).last().click()
+      await expect(page.locator('.fight-row', { hasText: alvo })).not.toContainText('PV 7/7')
+    }, um)
+    await medir('desfazer', async () => {
+      await page.getByRole('button', { name: `Desfazer o dano em ${alvo}` }).click()
+      await expect(page.locator('.fight-row', { hasText: alvo })).toContainText('PV 7/7')
+    }, um)
+    danos.push(um.get('dano')!)
+    desfeitos.push(um.get('desfazer')!)
+  }
+  tempos.set('dano (mediana de 3)', mediana(danos))
+  tempos.set('desfazer (mediana de 3)', mediana(desfeitos))
 
   // Condição com duração: escolher e dizer por quanto tempo; some sozinha quando a rodada vira.
   await page.locator('.fight-row', { hasText: 'Goblin 3' }).locator('.fight-line').click()

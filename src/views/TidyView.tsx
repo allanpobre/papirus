@@ -31,12 +31,12 @@ export default function TidyView() {
       ) : (
         <ul className="tidy-groups" data-tour="tidy-groups" aria-label="O que arrumar">
           {groups.map((g) => (
-            <li key={g.key} className="tidy-group" data-group={g.key}>
-              <span className="tidy-text">
+            <li key={g.key} className="tidy-aviso" data-group={g.key}>
+              <span className="tidy-aviso-texto">
                 <strong>{g.text}</strong>
                 <small className="muted">{g.hint}</small>
               </span>
-              <span className="tidy-actions">
+              <span className="tidy-aviso-acoes">
                 <button type="button" className="btn btn-sm" onClick={() => go(g.view, g.id)}>
                   Revisar <ArrowRight size={14} aria-hidden="true" />
                 </button>
@@ -56,8 +56,8 @@ export default function TidyView() {
           <summary>Avisos escondidos ({hidden.length})</summary>
           <ul className="tidy-groups">
             {hidden.map((g) => (
-              <li key={g.key} className="tidy-group tidy-group-off" data-hidden={g.key}>
-                <span className="tidy-text">
+              <li key={g.key} className="tidy-aviso tidy-aviso-off" data-hidden={g.key}>
+                <span className="tidy-aviso-texto">
                   <strong>{g.text}</strong>
                 </span>
                 {!readOnly && (

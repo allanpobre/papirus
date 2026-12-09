@@ -157,7 +157,7 @@ export default function NamesView() {
                 <span className="name-pair-names">
                   <strong>{a.name}</strong> e <strong>{b.name}</strong> <span className="muted small">({kindLabel(a.kind).toLocaleLowerCase('pt-BR')})</span>
                 </span>
-                <span className="tidy-actions">
+                <span className="tidy-aviso-acoes">
                   <button type="button" className="btn btn-sm" onClick={() => go('fichas', a.id)}>
                     Abrir {a.name}
                   </button>
