@@ -210,6 +210,14 @@ export const PAGE_TOURS = {
       { target: '[data-tour="completar-botoes"]', title: 'Os botões', body: '“Pronta” e “Quase pronta” mudam o “Quão pronta” da ficha e passam para a próxima. “Pular” deixa para depois. “Está bom assim” tira a ficha da fila sem mudar nada nela (uma figurante que só precisa do nome, por exemplo). “Desfazer” volta o último passo.', optional: true },
     ],
   },
+  nomes: {
+    title: 'Nomes',
+    steps: [
+      { title: 'Nomes', body: 'Duas coisas que o texto e as fichas deixam passar: nomes que as cenas citam e ainda não têm ficha, e fichas com nomes quase iguais. Nada é criado nem juntado sem o seu toque.' },
+      { target: '[data-tour="nomes-texto"]', title: 'No texto, sem ficha', body: 'Nomes com maiúscula no meio da frase, dos mais citados para os menos. Em cada um: “Criar ficha” (com o tipo que o texto sugere, que você troca), “É outro nome de…” (vira apelido de uma ficha) ou “Ignorar” (nunca mais sugere; volta em Ajustes). Dá para marcar vários e resolver de uma vez.', optional: true },
+      { target: '[data-tour="nomes-parecidos"]', title: 'Nomes parecidos', body: 'Duas fichas do mesmo tipo com nomes quase iguais (um erro de digitação, talvez). Só você sabe se são a mesma: “São diferentes” tira o par da lista, e ele volta em “Pares que são diferentes”.', optional: true },
+    ],
+  },
   trazer: {
     title: 'Trazer',
     steps: [
@@ -464,7 +472,7 @@ export const PAGE_TOURS = {
       {
         target: '[data-tour="modos-app"]',
         title: 'Escrita, Mundo, Mesa e Organizar',
-        body: 'Quatro modos, cada um com as suas partes. Escrita: Início, Escrever, História e Publicar. Mundo: Fichas, Ligações, Mapas e Linha do tempo. Mesa: Preparar, Personagens, Codex e Regras. Organizar: Para arrumar e Completar (no nível Completo). Um toque troca de modo.',
+        body: 'Quatro modos, cada um com as suas partes. Escrita: Início, Escrever, História e Publicar. Mundo: Fichas, Ligações, Mapas e Linha do tempo. Mesa: Preparar, Personagens, Codex e Regras. Organizar: Para arrumar, Completar, Nomes e Trazer (no nível Completo). Um toque troca de modo.',
         optional: true,
       },
       { target: '[data-tour="menu"]', title: 'As partes do modo', body: 'No celular, a barra de baixo mostra as partes do modo aberto; no computador, o menu do lado. Ideias, Guia e Ajustes ficam no Menu em todos os modos.' },

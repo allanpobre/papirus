@@ -681,6 +681,8 @@
 .rail-item[data-tour='nav-timeline'] svg { color: var(--area-tramas); }
 .rail-item[data-tour='nav-arrumar'] svg { color: var(--area-inbox); }
 .rail-item[data-tour='nav-completar'] svg { color: var(--area-archivist); }
+.rail-item[data-tour='nav-nomes'] svg { color: var(--area-fichas); }
+.rail-item[data-tour='nav-trazer'] svg { color: var(--area-oficina); }
 .rail-item[data-parte='preparar'] svg { color: var(--area-rpg); }
 .rail-item[data-parte='grupo'] svg { color: var(--area-fichas); }
 .rail-item[data-parte='codex'] svg { color: var(--area-archivist); }
@@ -3189,6 +3191,15 @@ body:has(.rail-phone) .live-return {
   padding-inline: 0.1rem;
 }
 .rail.rail-phone .rail-mesa-parts .rail-item .rail-label {
+  font-size: 0.62rem;
+  letter-spacing: -0.02em;
+}
+
+/* O Organizar tem cinco itens na barra de baixo (Arrumar, Completar, Nomes, Trazer, Menu): "Completar" cabe em 360 px. */
+.rail.rail-phone .rail-organizar-parts .rail-item {
+  padding-inline: 0.1rem;
+}
+.rail.rail-phone .rail-organizar-parts .rail-item .rail-label {
   font-size: 0.62rem;
   letter-spacing: -0.02em;
 }

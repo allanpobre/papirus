@@ -16926,3 +16926,49 @@ body[data-nova] .entity-list.is-cards .entity-row > :not(.entity-card-face) {
 .foreign-import-page .foreign-found {
   margin-top: 0.8rem;
 }
+
+/* Organizar › Nomes: o que o texto cita sem ficha e as fichas com nomes parecidos. */
+.names-view {
+  max-width: 46rem;
+  width: 100%;
+  margin-inline: auto;
+  display: grid;
+  gap: 1rem;
+}
+.names-section {
+  display: grid;
+  gap: 0.5rem;
+}
+.names-section .section-title {
+  margin: 0;
+}
+.name-pairs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.name-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.8rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.name-pair-names {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.name-pair-off {
+  opacity: 0.8;
+}
+@media (max-width: 480px) {
+  .name-pair .tidy-actions {
+    justify-content: flex-start;
+  }
+}

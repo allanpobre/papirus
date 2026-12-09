@@ -19,7 +19,7 @@ export function universeKind(u: Universe): UniverseKind {
 export const CAMPAIGN_HIDDEN: View[] = ['escrever', 'organizar', 'livro', 'conhecimento']
 
 /** O que o nível Simples esconde a mais do menu: a Trama (pistas e quem sabe o quê) e o modo Organizar. */
-export const SIMPLE_HIDDEN: View[] = ['tramas', 'conhecimento', 'arrumar', 'completar', 'trazer']
+export const SIMPLE_HIDDEN: View[] = ['tramas', 'conhecimento', 'arrumar', 'completar', 'nomes', 'trazer']
 
 /** Simples ou Completo (o padrão é Completo: quem já usa não vê nada mudar). */
 export const worldLevel = (u: Universe): WorldLevel => (u.settings.worldLevel === 'simples' ? 'simples' : 'completo')

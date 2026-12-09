@@ -96,6 +96,7 @@ const KnowledgeView = lazy(() => import('../views/KnowledgeView'))
 const OrganizeView = lazy(() => import('../views/OrganizeView'))
 const TidyView = lazy(() => import('../views/TidyView'))
 const CompleteQueue = lazy(() => import('../views/CompleteQueue'))
+const NamesView = lazy(() => import('../views/NamesView'))
 const TrazerView = lazy(() => import('../views/TrazerView'))
 const RpgView = lazy(() => import('../views/rpg/RpgView'))
 const InboxView = lazy(() => import('../views/InboxView'))
@@ -1127,6 +1128,9 @@ function OficinaCard({ compact = false, onClick }: { compact?: boolean; onClick:
   )
 }
 
+/** No celular a faixa de partes é apertada: estes rótulos encurtam (o nome acessível e a dica continuam inteiros). */
+const PHONE_SHORT: Partial<Record<View, string>> = { timeline: 'Tempo', arrumar: 'Arrumar' }
+
 function RailButton({ item, active, onClick, badge, short }: { item: NavItem; active: boolean; onClick: () => void; badge?: number; short?: string }) {
   const Icon = item.icon
   return (
@@ -1225,7 +1229,7 @@ function ModeParts({
     <RailButton
       key={item.view}
       item={item}
-      short={phone && item.view === 'timeline' ? 'Tempo' : undefined}
+      short={phone ? PHONE_SHORT[item.view] : undefined}
       active={area === item.view}
       badge={item.view === 'inbox' && inboxCount ? inboxCount : undefined}
       onClick={() => onGo(item.view)}
@@ -1236,7 +1240,7 @@ function ModeParts({
       {buttons}
     </nav>
   ) : (
-    <div className="rail-mode-items">{buttons}</div>
+    <div className={`rail-mode-items${mode === 'organizar' ? ' rail-organizar-parts' : ''}`}>{buttons}</div>
   )
 }
 
@@ -1268,6 +1272,8 @@ function ViewSwitch({ view, navId, onOpenOther }: { view: View; navId: string | 
       return <TidyView />
     case 'completar':
       return <CompleteQueue />
+    case 'nomes':
+      return <NamesView />
     case 'trazer':
       return <TrazerView />
     case 'rpg':
@@ -1291,7 +1297,7 @@ const MORE_GROUPS: [string, View[]][] = [
   ['Escrever', ['inicio', 'escrever', 'livro']],
   ['Mundo e Trama', ['fichas', 'tramas']],
   ['Mesa de RPG', ['rpg']],
-  ['Organizar', ['arrumar', 'completar', 'trazer']],
+  ['Organizar', ['arrumar', 'completar', 'nomes', 'trazer']],
   ['Ferramentas', ['inbox', 'archivist', 'guia', 'config']],
 ]
 

@@ -1,0 +1,122 @@
+import { expect, test, type Page } from './fixtures.ts'
+
+/*
+ * Organizar › Nomes: o que as cenas citam e não tem ficha (criar a ficha, "É outro nome de…", Ignorar, tudo com
+ * Desfazer) e as fichas com nomes quase iguais ("São diferentes" e "Mostrar de novo"). Palavras comuns que abrem
+ * frase ("Então") ficam de fora, mas dá para mostrar.
+ */
+test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+
+const texto =
+  'Naquela noite, Kael subiu ao farol com Mira. Então Kael acendeu a lâmpada. Então Kael riu. Depois Kael cantou. Depois Kael desceu. ' +
+  'Mais tarde, Velha Ana chamou Kael. Kael ajudou Velha Ana com o pão. Ele disse então que sim, e depois voltou; então foi embora e depois dormiu, então acordou.'
+
+const mundo = {
+  formato: 'papirus-mundo',
+  versao: 1,
+  fichas: [
+    { nome: 'Mira', tipo: 'personagem', resumo: 'Faroleira.' },
+    { nome: 'Waterloom', tipo: 'lugar' },
+    { nome: 'Waterbloom', tipo: 'lugar' },
+  ],
+  historias: [{ titulo: 'Maré', cenas: [{ titulo: 'Farol', texto }] }],
+}
+
+/** A linha de um nome da lista (pelo nome, não pelo trecho de texto ao lado). */
+const linha = (page: Page, nome: string) => page.locator('li.candidate').filter({ has: page.locator('.candidate-name', { hasText: new RegExp(`^${nome}$`) }) })
+
+async function abrirNomes(page: Page) {
+  await page.goto('/app/')
+  await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Maré')
+  await page.getByRole('button', { name: 'Criar universo' }).click()
+  await expect(page.getByRole('heading', { name: 'Comece o mundo' })).toBeVisible()
+  await page.getByRole('region', { name: /mundo/ }).getByRole('button', { name: 'Trazer de outro app' }).click()
+  const pagina = page.getByRole('region', { name: 'Trazer de outro app' })
+  await pagina.locator('input[type=file]').setInputFiles({ name: 'mundo.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(mundo)) })
+  await pagina.getByRole('button', { name: 'Trazer o mundo' }).click()
+  await expect(page.getByText(/Mundo trazido/)).toBeVisible()
+  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Para arrumar' }).click()
+}
+
+test('Para arrumar avisa dos nomes do texto e dos parecidos; em Nomes: criar ficha, outro nome de…, ignorar e desfazer', async ({ page }) => {
+  await abrirNomes(page)
+  // Kael e Velha Ana (as palavras comuns "Então" e "Depois" não contam) e um par de lugares parecidos.
+  await expect(page.locator('[data-group="nomes"]')).toContainText('2 nomes aparecem no texto e não têm ficha')
+  await expect(page.locator('[data-group="parecidos"]')).toContainText('1 par de fichas com nome parecido')
+  await page.locator('[data-group="nomes"]').getByRole('button', { name: /Revisar/ }).click()
+
+  await expect(page.getByRole('heading', { name: 'No texto, sem ficha' })).toContainText('(2)')
+  const kael = linha(page, 'Kael')
+  const ana = linha(page, 'Velha Ana')
+  await expect(kael).toContainText('pelo texto: personagem')
+  await expect(linha(page, 'Então')).toHaveCount(0)
+
+  // Criar a ficha: o nome sai da lista, e Desfazer devolve.
+  await kael.getByRole('button', { name: 'Criar ficha' }).click()
+  await expect(page.getByText('Ficha “Kael” criada')).toBeVisible()
+  await expect(kael).toHaveCount(0)
+  // (O aviso de "Mundo trazido" também tem um Desfazer: este é o da ficha criada.)
+  await page.locator('.toast', { hasText: 'Ficha “Kael” criada' }).getByRole('button', { name: 'Desfazer' }).click()
+  await expect(kael).toBeVisible()
+
+  // "É outro nome de…": Velha Ana vira apelido da Mira e some da lista.
+  await ana.getByRole('button', { name: 'É outro nome de…' }).click()
+  await page.getByRole('combobox', { name: /Velha Ana.*outro nome de/ }).fill('Mira')
+  await page.getByRole('option', { name: /Mira/ }).click()
+  await expect(page.getByText('“Velha Ana” agora é um nome de Mira')).toBeVisible()
+  await expect(ana).toHaveCount(0)
+
+  // Ignorar: o último nome sai; sobram só as palavras comuns (escondidas) e os pares.
+  await kael.getByRole('button', { name: 'Ignorar' }).click()
+  await expect(kael).toHaveCount(0)
+  await expect(page.getByText(/“Kael” ignorado/)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'No texto, sem ficha' })).toContainText('(0)')
+  await expect(page.getByTestId('nomes-comuns')).toContainText('Deixei de fora 2 palavras')
+})
+
+test('as palavras comuns ficam de fora e dá para mostrá-las', async ({ page }) => {
+  await abrirNomes(page)
+  await page.locator('[data-group="nomes"]').getByRole('button', { name: /Revisar/ }).click()
+  const aviso = page.getByTestId('nomes-comuns')
+  await expect(aviso).toContainText('Deixei de fora 2 palavras')
+  await aviso.getByRole('button', { name: 'Mostrar mesmo assim' }).click()
+  await expect(linha(page, 'Então')).toBeVisible()
+  await expect(linha(page, 'Depois')).toBeVisible()
+  // Marcou "Então" e escondeu de novo: o lote não pode levar o que não se vê.
+  await linha(page, 'Então').getByRole('checkbox').check()
+  await expect(page.getByText('1 marcados')).toBeVisible()
+  await aviso.getByRole('button', { name: 'Esconder de novo' }).click()
+  await expect(linha(page, 'Então')).toHaveCount(0)
+  await expect(page.getByText(/\d+ marcados/)).toHaveCount(0)
+})
+
+test('nomes parecidos: "São diferentes" dispensa o par e "Mostrar de novo" traz de volta', async ({ page }) => {
+  await abrirNomes(page)
+  await page.locator('[data-group="parecidos"]').getByRole('button', { name: /Revisar/ }).click()
+  const par = page.locator('[data-pair]')
+  await expect(par).toHaveCount(1)
+  await expect(par).toContainText('Waterbloom')
+  await expect(par).toContainText('Waterloom')
+
+  await par.getByRole('button', { name: 'São diferentes' }).click()
+  await expect(page.getByRole('heading', { name: 'Nomes parecidos' })).toHaveCount(0)
+  await page.getByText(/Pares que são diferentes \(1\)/).click()
+  await page.getByRole('button', { name: 'Mostrar de novo' }).click()
+  await expect(page.getByRole('heading', { name: 'Nomes parecidos' })).toContainText('(1)')
+
+  // O celular não estoura a largura.
+  const sobra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  expect(sobra).toBeLessThanOrEqual(0)
+})
+
+test('em 360 px a página Nomes cabe sem rolar de lado', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 })
+  await abrirNomes(page)
+  await page.locator('[data-group="nomes"]').getByRole('button', { name: /Revisar/ }).click()
+  await expect(page.getByRole('heading', { name: 'No texto, sem ficha' })).toBeVisible()
+  const sobra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  expect(sobra).toBeLessThanOrEqual(0)
+  // Com cinco itens na barra de baixo (Arrumar, Completar, Nomes, Trazer, Menu), nenhum rótulo fica cortado.
+  const cortados = await page.locator('.rail-mode-items .rail-label').evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent))
+  expect(cortados).toEqual([])
+})

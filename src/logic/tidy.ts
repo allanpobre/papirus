@@ -2,6 +2,7 @@ import type { Editorial, Entity, Universe } from '../model/schema'
 import { patch } from '../model/universe'
 import type { View } from '../state/workspace'
 import { sceneCounts } from './appearances'
+import { similarPairs, textNames } from './tidyNames'
 import { worldGaps } from './worldGaps'
 
 /*
@@ -116,6 +117,8 @@ export function tidyGroups(u: Universe, { full = true }: { full?: boolean } = {}
   const queue = queueCounts(u)
   const readyNoSummary = u.entities.filter((e) => (e.editorial === 'provisorio' || e.editorial === 'definido') && !e.summary.trim())
   const open = u.inbox.filter((i) => i.status === 'aberto').length
+  const names = textNames(u).filter((n) => !n.common).length
+  const pairs = similarPairs(u).length
   const gaps: TidyGroup[] = worldGaps(u, { full })
     .filter((g) => g.key !== 'resumo')
     .map((g) => ({ key: g.key, count: g.count, text: g.text, hint: g.hint, view: g.view, id: g.id }))
@@ -131,6 +134,8 @@ export function tidyGroups(u: Universe, { full = true }: { full?: boolean } = {}
       id: readyNoSummary[0]?.id ?? null,
     },
     ...gaps,
+    { key: 'nomes', count: names, text: plural(names, 'nome aparece no texto e não tem ficha', 'nomes aparecem no texto e não têm ficha'), hint: 'Crie a ficha, diga que é outro nome de alguém ou ignore. Nada é criado sem o seu toque.', view: 'nomes', id: null },
+    { key: 'parecidos', count: pairs, text: plural(pairs, 'par de fichas com nome parecido', 'pares de fichas com nome parecido'), hint: 'Pode ser um erro de digitação. Só você sabe se é a mesma.', view: 'nomes', id: null },
     { key: 'ideias', count: open, text: plural(open, 'ideia esperando na caixa de entrada', 'ideias esperando na caixa de entrada'), hint: 'Decida o que vira cena, ficha ou descarte.', view: 'inbox', id: null },
   ]
   const all = list.filter((g) => g.count > 0)

@@ -22,8 +22,8 @@ export const MODE_VIEWS: Record<Modo, View[]> = {
   escrita: ['inicio', 'escrever', 'tramas', 'livro'],
   mundo: ['fichas', 'relacoes', 'atlas', 'timeline'],
   mesa: ['rpg'],
-  // "arrumar" e "completar" (e não "organizar", que já é a Estrutura da história).
-  organizar: ['arrumar', 'completar', 'trazer'],
+  // "arrumar", "completar", "nomes" e "trazer" (e não "organizar", que já é a Estrutura da história).
+  organizar: ['arrumar', 'completar', 'nomes', 'trazer'],
 }
 
 /** Onde cada modo abre. */
@@ -42,6 +42,7 @@ const OF: Partial<Record<View, Modo>> = {
   rpg: 'mesa',
   arrumar: 'organizar',
   completar: 'organizar',
+  nomes: 'organizar',
   trazer: 'organizar',
 }
 
