@@ -35,6 +35,16 @@ describe('setores: escrita ou campanha', () => {
     expect(hiddenViewsFor(u, {})).not.toContain('tramas')
   })
 
+  it('o Simples esconde o Organizar, a não ser que ele seja pedido (muita ficha só com o nome)', () => {
+    const u = applyTemplate(createUniverse('Livro'), 'fantasia')
+    const simple = { ...u, settings: { ...u.settings, worldLevel: 'simples' as const } }
+    expect(hiddenViewsFor(simple, {})).toEqual(expect.arrayContaining(['arrumar', 'completar', 'nomes', 'trazer']))
+    const com = hiddenViewsFor(simple, {}, [], { organize: true })
+    for (const v of ['arrumar', 'completar', 'nomes', 'trazer'] as const) expect(com).not.toContain(v)
+    // O resto do Simples continua escondido.
+    expect(com).toEqual(expect.arrayContaining(['tramas', 'conhecimento']))
+  })
+
   it('um universo criado como "mundo" (tipo que durou pouco) abre como escrita', () => {
     const u = createUniverse('Terras')
     const parsed = universeSchema.parse({ ...u, settings: { ...u.settings, kind: 'mundo', worldLevel: 'simples' } })

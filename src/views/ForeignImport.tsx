@@ -2,7 +2,9 @@ import { Braces, ClipboardPaste, Copy, Download, FileJson, FileUp, Import } from
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ForeignFile, ForeignWorld } from '../import/foreignWorld'
 import type { applyWorldJson as ApplyWorldJson, WorldPlan, WorldReport, WorldText } from '../import/worldJson'
+import { ARRIVAL_KEY, organizeShown } from '../logic/tidy'
 import { kindLabel, kindPlural } from '../model/labels'
+import { remember } from '../state/prefs'
 import { useWorkspace } from '../state/workspace'
 import { WorldList } from './WorldList'
 
@@ -157,14 +159,25 @@ export function ForeignImport({ onDone, focoJson = false, page = false }: { onDo
     if (!world || !shown) return
     // O aviso conta o que a prévia mostrou (o universo é o mesmo); "Desfazer" volta tudo de uma vez.
     const opts = { createMissing: true, skip }
-    undoable(worldDone(shown), (u) => world.apply(u, world.plan, opts).universe)
+    // Com o Organizar à mão, quem trouxe um mundo cai no Para arrumar, que diz por onde começar; o resumo do que chegou
+    // fica lá num cartão (e o aviso, curto, ainda tem o Desfazer).
+    const applied = world.apply(universe, world.plan, opts).universe
+    const organizar = organizeShown(applied)
+    undoable(organizar ? 'Mundo trazido. Veja o que arrumar.' : worldDone(shown), (u) => world.apply(u, world.plan, opts).universe)
+    if (organizar) {
+      // Os nomes das fichas criadas: se a pessoa tocar em "Desfazer", elas somem e o cartão some junto.
+      const before = new Set(universe.entities.map((e) => e.id))
+      const names = applied.entities.filter((e) => !before.has(e.id)).map((e) => e.name).slice(0, 20)
+      remember(`${ARRIVAL_KEY}${universe.id}`, JSON.stringify({ text: worldDone(shown, false), names }))
+    }
     // Quem chega com um mundo pronto vê todas as partes do Mundo (como ao trazer de outro app).
     showAllParts()
     setWorld(null)
     setSkip([])
     onDone?.()
-    // Com ligações novas, a teia é o melhor lugar para ver o que chegou.
-    if (shown.relations) go('relacoes')
+    if (organizar) go('arrumar')
+    // Sem o Organizar, a teia de ligações novas é o melhor lugar para ver o que chegou.
+    else if (shown.relations) go('relacoes')
   }
 
   const downloadWorld = async () => {
@@ -343,9 +356,9 @@ const worldChanges = (r: WorldReport) =>
   r.created + r.enriched + r.relations + r.events + r.stories + r.scenes + r.seeds + r.facts + r.knowledge + r.whoIs + r.monsters + r.tables + r.filled > 0
 
 /** O que o mundo em JSON traz, em partes ("3 fichas novas", "2 cenas"…), antes (prévia) ou depois de trazer. */
-function worldParts(r: WorldReport, done: boolean): string[] {
+function worldParts(r: WorldReport, done: boolean, bare = true): string[] {
   return [
-    r.created && `${n(r.created, 'ficha nova', 'fichas novas')}${r.bornEmpty.length ? ` (${r.bornEmpty.length} só com o nome)` : ''}`,
+    r.created && `${n(r.created, 'ficha nova', 'fichas novas')}${bare && r.bornEmpty.length ? ` (${r.bornEmpty.length} só com o nome)` : ''}`,
     r.enriched && (done ? n(r.enriched, 'ficha completada', 'fichas completadas') : `${n(r.enriched, 'ficha que já existe ganha', 'fichas que já existem ganham')} o que falta`),
     r.relations && n(r.relations, 'ligação', 'ligações'),
     r.events && (done ? n(r.events, 'data', 'datas') : n(r.events, 'data na linha do tempo', 'datas na linha do tempo')),
@@ -388,6 +401,6 @@ function jsonProblem(p: Extract<WorldText, { ok: false }>): string {
 }
 
 /** O aviso depois de trazer (com Desfazer). */
-function worldDone(r: WorldReport): string {
-  return `Mundo trazido: ${worldParts(r, true).join(', ')}.`
+function worldDone(r: WorldReport, bare = true): string {
+  return `Mundo trazido: ${worldParts(r, true, bare).join(', ')}.`
 }

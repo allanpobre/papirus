@@ -1,3 +1,4 @@
+import { worldLevel } from '../model/kind'
 import type { Editorial, Entity, Universe } from '../model/schema'
 import { patch } from '../model/universe'
 import type { View } from '../state/workspace'
@@ -14,6 +15,8 @@ import { worldGaps } from './worldGaps'
 
 /** A chave de uma ficha dispensada do Completar (em `settings.tidyDismissed`). */
 export const fichaKey = (id: string) => `ficha:${id}`
+/** Prefixo (no aparelho, por universo) do resumo do que chegou ao trazer um mundo: o cartão “Chegou do arquivo” do Para arrumar. */
+export const ARRIVAL_KEY = 'chegou:'
 /** A chave de um aviso escondido do Para arrumar. */
 export const grupoKey = (key: string) => `grupo:${key}`
 
@@ -43,6 +46,20 @@ export function isBare(e: Entity): boolean {
 }
 
 export const tierOf = (e: Entity): Tier => (isBare(e) ? 'nome' : e.summary.trim() ? 'rascunho' : 'resumo')
+
+/** Quantas fichas só com o nome fazem o Organizar aparecer no Simples (quem trouxe um mundo grande precisa dele; quem escreve do zero, não). */
+export const MANY_BARE = 5
+
+/** Quantas fichas há só com o nome (sem contar as que a pessoa dispensou). */
+export function bareCount(u: Universe): number {
+  const off = dismissedOf(u)
+  let n = 0
+  for (const e of u.entities) if (e.editorial === 'rascunho' && isBare(e) && !off.has(fichaKey(e.id))) n++
+  return n
+}
+
+/** O Organizar aparece neste universo: sempre no Completo; no Simples, só com muita ficha só com o nome. */
+export const organizeShown = (u: Universe): boolean => worldLevel(u) === 'completo' || bareCount(u) >= MANY_BARE
 
 /** Entra no Completar: está em Rascunho e a pessoa não disse "Está bom assim". */
 const inQueue = (e: Entity, off: Set<string>) => e.editorial === 'rascunho' && !off.has(fichaKey(e.id))

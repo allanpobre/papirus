@@ -16657,7 +16657,7 @@ body[data-nova] .entity-list.is-cards .entity-row > :not(.entity-card-face) {
   margin: 0;
 }
 
-.tidy-avisos {
+.tidy-groups {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -16707,7 +16707,7 @@ body[data-nova] .entity-list.is-cards .entity-row > :not(.entity-card-face) {
   padding: 0.4rem 0;
 }
 
-.tidy-hidden .tidy-avisos {
+.tidy-hidden .tidy-groups {
   margin-top: 0.4rem;
 }
 
@@ -17028,4 +17028,71 @@ body[data-nova] .entity-list.is-cards .entity-row > :not(.entity-card-face) {
   align-items: center;
   gap: 0.2rem;
   margin-left: 0.5rem;
+}
+
+/* Para arrumar: o que chegou do arquivo, o próximo passo em destaque e os outros avisos em linhas compactas. */
+.tidy-arrival {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.6rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  border-radius: var(--radius-l);
+  background: var(--accent-faint);
+}
+.tidy-arrival > svg {
+  margin-top: 0.15rem;
+  color: var(--accent);
+}
+.tidy-arrival p {
+  margin: 0.1rem 0 0;
+}
+
+.tidy-next {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  border-left-width: 4px;
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+.tidy-next h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.25rem;
+}
+.tidy-next p {
+  margin: 0;
+}
+.tidy-eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 600;
+}
+.tidy-next-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.tidy-aviso {
+  padding: 0.5rem 0.75rem;
+}
+.tidy-aviso-texto strong {
+  font-size: 0.95rem;
+}
+.tidy-aviso-texto small {
+  font-size: 0.8rem;
+}
+@media (max-width: 760px) {
+  .tidy-aviso {
+    gap: 0.35rem;
+  }
 }

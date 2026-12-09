@@ -9,6 +9,7 @@ import { keepVersion, versionLabel } from '../persistence/versions'
 import { createPortal } from 'react-dom'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { withDailyStart } from '../logic/stats'
+import { MANY_BARE, bareCount } from '../logic/tidy'
 import { purgeTrash, track } from '../logic/history'
 import { addBook, shelf } from '../export/shelf'
 import { authClient, useAccount } from '../account/auth'
@@ -505,7 +506,20 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
   useNovaFlag(true)
   // Primeira vez mais curta: partes que esperam o uso (ex.: Ligações até haver duas fichas).
   const waiting = useMemo(() => waitingViews(universe, prefs.firstSteps), [universe, prefs.firstSteps])
-  const hidden = useMemo(() => [...new Set([...hiddenViewsFor(universe, prefs.menus, prefs.hiddenViews), ...waiting])], [universe, prefs.menus, prefs.hiddenViews, waiting])
+  // No Simples, o Organizar aparece com muita ficha só com o nome e, depois de aparecer, fica (nada some no meio do trabalho,
+  // mesmo que as fichas só com o nome baixem de 5 ao completá-las). Guardado no aparelho, por universo.
+  const manyBare = useMemo(() => bareCount(universe) >= MANY_BARE, [universe])
+  const organizeKey = `organizar:${universe.id}`
+  const [organizeTick, setOrganizeTick] = useState(0)
+  const organizeSeen = useMemo(() => recall(organizeKey) === '1', [organizeKey, organizeTick]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (manyBare && !organizeSeen) {
+      remember(organizeKey, '1')
+      setOrganizeTick((t) => t + 1)
+    }
+  }, [manyBare, organizeSeen, organizeKey])
+  const organize = manyBare || organizeSeen
+  const hidden = useMemo(() => [...new Set([...hiddenViewsFor(universe, prefs.menus, prefs.hiddenViews, { organize }), ...waiting])], [universe, prefs.menus, prefs.hiddenViews, waiting, organize])
   // O que ficou pronto aparece e não some mais (mesmo que a ficha seja apagada depois).
   useEffect(() => {
     const fresh = newlyReady(universe, prefs.firstSteps)

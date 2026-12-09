@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createUniverse, draftEntity, draftRelation, insert, patch } from '../model/universe'
 import type { Universe } from '../model/schema'
-import { completeQueue, fichaKey, grupoKey, isBare, isDismissed, markEditorial, queueCounts, setDismissed, tidyGroups } from './tidy'
+import { MANY_BARE, bareCount, completeQueue, fichaKey, grupoKey, isBare, isDismissed, markEditorial, organizeShown, queueCounts, setDismissed, tidyGroups } from './tidy'
 
 /** Um mundo pequeno: dois só com o nome (um muito citado), um sem resumo, um com resumo, um pronto e um "ainda não decidi". */
 function mundo() {
@@ -88,5 +88,30 @@ describe('o Organizar: o Para arrumar', () => {
     let u = createUniverse('Vazio')
     u = insert(u, 'entities', { ...draftEntity('personagem', 'Ana'), summary: 'Uma.', editorial: 'definido' })[0]
     expect(tidyGroups(u).groups.filter((g) => g.view === 'completar')).toEqual([])
+  })
+})
+
+describe('o Organizar no Simples: só aparece com muita ficha só com o nome', () => {
+  const comNomes = (n: number, simples: boolean) => {
+    let u = createUniverse('Simples')
+    for (let i = 0; i < n; i++) u = insert(u, 'entities', draftEntity('personagem', `Nome ${i}`))[0]
+    return simples ? { ...u, settings: { ...u.settings, worldLevel: 'simples' as const } } : u
+  }
+
+  it('no Completo aparece sempre', () => {
+    expect(organizeShown(comNomes(0, false))).toBe(true)
+  })
+
+  it('no Simples, só a partir de MANY_BARE fichas só com o nome', () => {
+    expect(organizeShown(comNomes(MANY_BARE - 1, true))).toBe(false)
+    expect(organizeShown(comNomes(MANY_BARE, true))).toBe(true)
+  })
+
+  it('as fichas que a pessoa dispensou não contam', () => {
+    let u = comNomes(MANY_BARE, true)
+    expect(bareCount(u)).toBe(MANY_BARE)
+    u = setDismissed(u, fichaKey(u.entities[0].id), true)
+    expect(bareCount(u)).toBe(MANY_BARE - 1)
+    expect(organizeShown(u)).toBe(false)
   })
 })

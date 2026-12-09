@@ -48,7 +48,7 @@ test('no computador, cada aviso do Para arrumar é uma linha: texto à esquerda 
 
 test('a página Nomes não abre buracos entre o título, a explicação e as partes', async ({ page }) => {
   await trazer(page)
-  await page.locator('[data-group="parecidos"]').getByRole('button', { name: /Revisar/ }).click()
+  await page.locator('[data-group="parecidos"]').getByRole('button', { name: /Revisar|Começar/ }).click()
   await expect(page.getByRole('heading', { name: 'Nomes parecidos' })).toBeVisible()
   const secao = await page.getByRole('heading', { name: 'Nomes parecidos' }).boundingBox()
   // Título, explicação e a parte seguinte ficam juntos no alto. Com as linhas da grade esticadas até a altura da tela (o
@@ -59,7 +59,7 @@ test('a página Nomes não abre buracos entre o título, a explicação e as par
 
 test('o Completar mostra o fato por inteiro e marca o segredo', async ({ page }) => {
   await trazer(page)
-  await page.locator('[data-group="nome"]').getByRole('button', { name: /Revisar/ }).click()
+  await page.locator('[data-group="nome"]').getByRole('button', { name: /Revisar|Começar/ }).click()
   await expect(page.locator('.complete-card')).toBeVisible()
   // A fila começa pelas fichas só com o nome; vai até a Kael (Vanderyu é uma espécie, Waterloom já tem resumo).
   for (let i = 0; i < 6 && !(await page.locator('.complete-head').filter({ hasText: 'Kael' }).count()); i++) {
