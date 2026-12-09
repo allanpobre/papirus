@@ -15,7 +15,7 @@ test('modos no alto, as partes do modo na barra, a Linha do tempo na História e
   await page.goto('/app/?exemplo')
   const barra = page.getByRole('navigation', { name: 'Áreas' })
   // Os modos no alto (um toque troca); a barra de baixo, as partes do modo aberto.
-  await expect(page.getByRole('navigation', { name: 'Modos' }).getByRole('button')).toHaveText(['Escrita', 'Mundo', 'Mesa'])
+  await expect(page.getByRole('navigation', { name: 'Modos' }).getByRole('button')).toHaveText(['Escrita', 'Mundo', 'Mesa', 'Organizar'])
   await expect(barra.getByRole('button')).toHaveText(['Início', 'Escrever', 'História', 'Publicar', 'Menu'])
 
   // A História tem as pistas, quem sabe o quê e a linha do tempo; o Mundo também tem a linha do tempo.

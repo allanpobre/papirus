@@ -62,28 +62,29 @@ for (const [nome, prefs] of TEMAS) {
     const modos = page.getByRole('navigation', { name: 'Modos' })
     await expect(modos).toBeVisible()
     const dosModos: Record<string, Cor> = {}
-    for (const modo of ['Escrita', 'Mundo', 'Mesa']) {
+    for (const modo of ['Escrita', 'Mundo', 'Mesa', 'Organizar']) {
       await modos.getByRole('button', { name: modo, exact: true }).click()
       await expect(modos.getByRole('button', { name: modo, exact: true })).toHaveAttribute('aria-current', 'true')
       await page.waitForTimeout(500)
 
       // As partes (menos o Menu): cada uma com uma cor própria, que se vê sobre a barra. A aberta fica de fora (no vinho é amarelo cheio).
       const partes = (await medir(page, '.rail-phone .rail-item', 'icone')).filter((p) => !/^(Menu|Mais áreas)$/.test(p.nome))
-      expect(partes.length, `partes de ${modo}`).toBeGreaterThanOrEqual(4)
+      // (O Organizar tem só duas partes: Para arrumar e Completar.)
+      expect(partes.length, `partes de ${modo}`).toBeGreaterThanOrEqual(modo === 'Organizar' ? 2 : 4)
       const fechadas = partes.filter((p) => !p.aberto)
       expect(new Set(fechadas.map((p) => p.cor)).size, `cores distintas em ${modo}: ${fechadas.map((p) => `${p.nome}=${p.cor}`).join(', ')}`).toBe(fechadas.length)
       for (const p of fechadas) expect(p.razao, `${modo} › ${p.nome} (${p.cor} sobre ${p.fundo})`).toBeGreaterThanOrEqual(3)
 
       // Os modos, no alto: a letra de cada um se lê (4,5:1), inclusive o aberto.
       const letras = await medir(page, '.phone-top .app-mode', 'letra')
-      expect(letras).toHaveLength(3)
+      expect(letras).toHaveLength(4)
       for (const l of letras) expect(l.razao, `modo ${l.nome} com ${modo} aberto (${l.cor} sobre ${l.fundo})`).toBeGreaterThanOrEqual(4.5)
       const fechados = letras.filter((l) => !l.aberto)
       expect(new Set(fechados.map((l) => l.cor)).size, 'os modos fechados têm cores diferentes').toBe(fechados.length)
       const este = letras.find((l) => l.nome.startsWith(modo))
       if (este) dosModos[modo] = este
     }
-    // Quando fechados, os três modos têm cada um a sua cor (o aberto no vinho é amarelo, de propósito).
-    expect(Object.keys(dosModos)).toHaveLength(3)
+    // Quando fechados, os quatro modos têm cada um a sua cor (o aberto no vinho é amarelo, de propósito).
+    expect(Object.keys(dosModos)).toHaveLength(4)
   })
 }

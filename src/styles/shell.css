@@ -679,6 +679,8 @@
 .rail-item[data-tour='nav-relacoes'] svg { color: var(--area-archivist); }
 .rail-item[data-tour='nav-atlas'] svg { color: var(--area-oficina); }
 .rail-item[data-tour='nav-timeline'] svg { color: var(--area-tramas); }
+.rail-item[data-tour='nav-arrumar'] svg { color: var(--area-inbox); }
+.rail-item[data-tour='nav-completar'] svg { color: var(--area-archivist); }
 .rail-item[data-parte='preparar'] svg { color: var(--area-rpg); }
 .rail-item[data-parte='grupo'] svg { color: var(--area-fichas); }
 .rail-item[data-parte='codex'] svg { color: var(--area-archivist); }
@@ -2978,6 +2980,7 @@ body:has(.rail-phone) .live-return {
   --modo-escrita: #8fc0cf;
   --modo-mundo: #e2a95c;
   --modo-mesa: #f19a90;
+  --modo-organizar: #c3a6f2;
   color: var(--frame-ink);
   background: var(--frame);
   border-color: var(--frame-line);
@@ -3030,6 +3033,7 @@ body:has(.rail-phone) .live-return {
 .app-mode[data-tour='modo-escrita'] { --modo-cor: var(--modo-escrita); }
 .app-mode[data-tour='modo-mundo'] { --modo-cor: var(--modo-mundo); }
 .app-mode[data-tour='modo-mesa'] { --modo-cor: var(--modo-mesa); }
+.app-mode[data-tour='modo-organizar'] { --modo-cor: var(--modo-organizar); }
 .app-mode {
   color: var(--modo-cor, var(--muted));
 }
@@ -3161,6 +3165,7 @@ body:has(.rail-phone) .live-return {
   --modo-escrita: #8fc0cf;
   --modo-mundo: #e2a95c;
   --modo-mesa: #f19a90;
+  --modo-organizar: #c3a6f2;
   color: var(--frame-ink);
   background: var(--frame);
   border-color: var(--frame-line);

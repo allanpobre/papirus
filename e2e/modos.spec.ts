@@ -51,14 +51,14 @@ test.describe('no celular', () => {
 test.describe('campanha, no celular', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 
-  test('só Mundo e Mesa (sem a Escrita), e o botão "Seus universos" no alto leva à tela inicial', async ({ page }) => {
+  test('só Mundo, Mesa e Organizar (sem a Escrita), e o botão "Seus universos" no alto leva à tela inicial', async ({ page }) => {
     await page.goto('/app/')
     await page.getByRole('navigation', { name: 'Setores' }).getByRole('button', { name: 'Campanhas' }).click()
     await page.getByRole('textbox', { name: 'Nome da campanha' }).fill('Mar')
     await page.getByRole('button', { name: 'Criar campanha' }).click()
     await expect(page.locator('.mesa-bar')).toBeVisible()
     const modos = page.getByRole('navigation', { name: 'Modos' })
-    await expect(modos.getByRole('button')).toHaveText(['Mundo', 'Mesa'])
+    await expect(modos.getByRole('button')).toHaveText(['Mundo', 'Mesa', 'Organizar'])
     await expect(modos.getByRole('button', { name: 'Mesa' })).toHaveAttribute('aria-current', 'true')
     await expect(modos.getByRole('button', { name: 'Escrita' })).toHaveCount(0)
 

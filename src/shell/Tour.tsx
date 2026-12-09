@@ -38,8 +38,8 @@ const QUICK: Step[] = [
   },
   {
     target: '[data-tour="modos-app"]',
-    title: 'Escrita, Mundo e Mesa',
-    body: 'Três modos: cada um mostra no menu só as partes dele, e um toque troca. Abriu uma ficha pelo texto? O app passa para o Mundo sozinho, e o “voltar” traz de volta. Prefere o menu de antes? Ajustes › Menu e ajuda.',
+    title: 'Escrita, Mundo, Mesa e Organizar',
+    body: 'Quatro modos: cada um mostra no menu só as partes dele, e um toque troca. Organizar junta as partes chatas de arrumar o mundo. Abriu uma ficha pelo texto? O app passa para o Mundo sozinho, e o “voltar” traz de volta. Prefere o menu de antes? Ajustes › Menu e ajuda.',
   },
   { target: '[data-tour="nav-fichas"], [data-tour="modo-mundo"]', title: 'Mundo', body: 'Fichas de personagens, lugares, facções e o que mais você inventar, com as ligações, a linha do tempo e os mapas. Cada ficha abre como uma página de enciclopédia.' },
   { target: '[data-tour="nav-livro"]', title: 'Publicar', body: 'Quando quiser ver o livro pronto: você escolhe a capa, o Papirus diagrama e gera o PDF. Também exporta Word e EPUB.' },

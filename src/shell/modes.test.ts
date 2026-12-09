@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { SIMPLE_HIDDEN } from '../model/kind'
 import { cleanModo, firstModo, fitModo, hasWriting, markedView, modeHome, modeOf, modesShown, modeViews } from './modes'
 
 describe('modos (Escrita, Mundo, Mesa)', () => {
@@ -21,9 +22,9 @@ describe('modos (Escrita, Mundo, Mesa)', () => {
     expect(markedView('wiki', 'mundo', 'fichas')).toBe('fichas')
   })
   it('num livro sem Mesa, só a Escrita e o Mundo (a Mesa aparece se estiver aberta)', () => {
-    expect(modesShown(['rpg'], 'escrita')).toEqual(['escrita', 'mundo'])
-    expect(modesShown(['rpg'], 'mesa')).toEqual(['escrita', 'mundo', 'mesa'])
-    expect(modesShown([], 'escrita')).toEqual(['escrita', 'mundo', 'mesa'])
+    expect(modesShown(['rpg'], 'escrita')).toEqual(['escrita', 'mundo', 'organizar'])
+    expect(modesShown(['rpg'], 'mesa')).toEqual(['escrita', 'mundo', 'mesa', 'organizar'])
+    expect(modesShown([], 'escrita')).toEqual(['escrita', 'mundo', 'mesa', 'organizar'])
   })
   it('numa campanha sem Escrever, a Escrita abre na História', () => {
     const campanha = ['escrever', 'organizar', 'livro', 'conhecimento'] as const
@@ -36,8 +37,8 @@ describe('modos (Escrita, Mundo, Mesa)', () => {
     const campanha = ['escrever', 'organizar', 'livro', 'conhecimento'] as const
     expect(hasWriting([...campanha])).toBe(false)
     expect(hasWriting(['livro'])).toBe(true)
-    expect(modesShown([...campanha], 'mesa')).toEqual(['mundo', 'mesa'])
-    expect(modesShown([...campanha, 'rpg'], 'mundo')).toEqual(['mundo'])
+    expect(modesShown([...campanha], 'mesa')).toEqual(['mundo', 'mesa', 'organizar'])
+    expect(modesShown([...campanha, 'rpg'], 'mundo')).toEqual(['mundo', 'organizar'])
     // O modo guardado "escrita" não cabe mais: vai para a Mesa (ou o Mundo, se a Mesa estiver escondida).
     expect(fitModo('escrita', [...campanha])).toBe('mesa')
     expect(fitModo('escrita', [...campanha, 'rpg'])).toBe('mundo')
@@ -58,5 +59,26 @@ describe('modos (Escrita, Mundo, Mesa)', () => {
     expect(cleanModo(null)).toBeNull()
     expect(firstModo(true)).toBe('mesa')
     expect(firstModo(false)).toBe('escrita')
+  })
+})
+
+describe('o modo Organizar', () => {
+  it('as duas partes são do modo; abre em "Para arrumar"; a Estrutura (organizar) continua da Escrita', () => {
+    expect(modeOf('arrumar', 'escrita')).toBe('organizar')
+    expect(modeOf('completar', 'mesa')).toBe('organizar')
+    expect(modeOf('organizar', 'mundo')).toBe('escrita')
+    expect(modeHome('organizar', [])).toBe('arrumar')
+    expect(modeHome('organizar', ['arrumar'])).toBe('completar')
+    expect(modeViews('organizar', [])).toEqual(['arrumar', 'completar'])
+    expect(markedView('completar', 'organizar', 'arrumar')).toBe('completar')
+    expect(cleanModo('organizar')).toBe('organizar')
+  })
+  it('o Simples esconde o modo (o aberto sempre aparece) e quem estava nele volta para a Escrita', () => {
+    expect(modesShown(SIMPLE_HIDDEN, 'escrita')).toEqual(['escrita', 'mundo', 'mesa'])
+    expect(modesShown(SIMPLE_HIDDEN, 'organizar')).toContain('organizar')
+    expect(fitModo('organizar', SIMPLE_HIDDEN)).toBe('escrita')
+    expect(fitModo('organizar', [])).toBe('organizar')
+    // Numa campanha que também esconde o Simples, vai para a Mesa.
+    expect(fitModo('organizar', [...SIMPLE_HIDDEN, 'escrever', 'livro'])).toBe('mesa')
   })
 })

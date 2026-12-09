@@ -20,6 +20,8 @@ export type View =
   | 'tramas'
   | 'conhecimento'
   | 'organizar'
+  | 'arrumar'
+  | 'completar'
   | 'archivist'
   | 'oficina'
   | 'rpg'

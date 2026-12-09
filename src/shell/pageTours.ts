@@ -193,6 +193,23 @@ export const PAGE_TOURS = {
       { target: '.guide-area', title: 'Área por área', body: 'Cada área do Papirus com as suas partes. Toque numa parte para ver tudo o que ela faz; “Abrir” leva até ela.' },
     ],
   },
+  arrumar: {
+    title: 'Para arrumar',
+    steps: [
+      { title: 'Para arrumar', body: 'As partes chatas de cuidar do mundo, num lugar só. Nada aqui é obrigatório: a página só aponta o que ainda falta, e você decide o que vale a pena.' },
+      { target: '[data-tour="tidy-groups"]', title: 'O que arrumar', body: 'As partes chatas de cuidar do mundo, num lugar só: fichas que nasceram só com o nome, fichas em rascunho, soltas, fora do mapa, ideias paradas. Cada aviso diz quantas são e por que importa. “Revisar” leva até elas; as fichas em rascunho vão para o Completar.', optional: true },
+      { target: '.tidy-group .btn-ghost', title: 'Está bom assim', body: 'Nada aqui é obrigatório. O olho riscado esconde um aviso que não importa para você (um mundo sem mapa, por exemplo). Ele não some do mundo: volta em “Avisos escondidos”, no fim da página.', optional: true },
+      { target: '.tidy-empty', title: 'Tudo em dia', body: 'Quando não há nada esperando, a página diz isso. Ela só mostra o que ainda falta; não dá nota nem cobra o mundo inteiro.', optional: true },
+    ],
+  },
+  completar: {
+    title: 'Completar',
+    steps: [
+      { target: '[data-tour="completar-fila"]', title: 'A fila', body: 'As fichas em Rascunho, uma por vez. Vêm primeiro as que nasceram só com o nome e, dentro de cada grupo, as mais citadas nas cenas e nas ligações. Dá para filtrar por tipo. A fila lembra de onde você parou: a ficha marcada sai, a pulada vai para o fim.' },
+      { target: '[data-tour="completar-ficha"]', title: 'A ficha', body: '“O que já se sabe” junta o que o mundo conta dela (cenas, ligações, fatos). Embaixo, uma frase sobre ela, o tipo e onde fica. O resto está em “Abrir a ficha inteira”.', optional: true },
+      { target: '[data-tour="completar-botoes"]', title: 'Os botões', body: '“Pronta” e “Quase pronta” mudam o “Quão pronta” da ficha e passam para a próxima. “Pular” deixa para depois. “Está bom assim” tira a ficha da fila sem mudar nada nela (uma figurante que só precisa do nome, por exemplo). “Desfazer” volta o último passo.', optional: true },
+    ],
+  },
   wiki: {
     title: 'Wiki',
     steps: [
@@ -432,14 +449,14 @@ export const PAGE_TOURS = {
       { target: '.archivist-history', title: 'Respostas', body: 'Ficam só nesta visita. Guarde em Ideias o que quiser manter.', optional: true },
     ],
   },
-  // Os modos (dez/2026): o passeio mora no Guia (parte do Início) e explica o menu de três modos.
+  // Os modos (dez/2026): o passeio mora no Guia (parte do Início) e explica o menu de quatro modos.
   modos: {
     title: 'Modos',
     steps: [
       {
         target: '[data-tour="modos-app"]',
-        title: 'Escrita, Mundo e Mesa',
-        body: 'Três modos, cada um com as suas partes. Escrita: Início, Escrever, História e Publicar. Mundo: Fichas, Ligações, Mapas e Linha do tempo. Mesa: Preparar, Personagens, Codex e Regras. Um toque troca de modo.',
+        title: 'Escrita, Mundo, Mesa e Organizar',
+        body: 'Quatro modos, cada um com as suas partes. Escrita: Início, Escrever, História e Publicar. Mundo: Fichas, Ligações, Mapas e Linha do tempo. Mesa: Preparar, Personagens, Codex e Regras. Organizar: Para arrumar e Completar (no nível Completo). Um toque troca de modo.',
         optional: true,
       },
       { target: '[data-tour="menu"]', title: 'As partes do modo', body: 'No celular, a barra de baixo mostra as partes do modo aberto; no computador, o menu do lado. Ideias, Guia e Ajustes ficam no Menu em todos os modos.' },
