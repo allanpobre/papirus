@@ -1,6 +1,7 @@
-import { ArrowLeft, Check, CheckCheck, EyeOff, FileText, SkipForward, Undo2 } from 'lucide-react'
+import { ArrowLeft, Check, CheckCheck, EyeOff, FileText, Lock, SkipForward, Undo2 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { appearancesOf, snippetParts } from '../logic/appearances'
+import { factSentence } from '../logic/codex'
 import { definersFor } from '../logic/definers'
 import { relationSentence } from '../logic/relations'
 import { completeQueue, fichaKey, isDismissed, markEditorial, setDismissed, tierOf, type Tier } from '../logic/tidy'
@@ -251,7 +252,12 @@ function Card({ entity, readOnly, onAct, onOpen }: { entity: Entity; readOnly: b
           {links.length === 0 && <li className="muted">Nenhuma ligação ainda.</li>}
           {facts.slice(0, 3).map((f) => (
             <li key={f.id}>
-              {f.predicate} {f.value}
+              {factSentence(universe, f)}
+              {f.canon === 'secreto' && (
+                <span className="complete-secret tiny muted">
+                  <Lock size={12} aria-hidden="true" /> Segredo
+                </span>
+              )}
             </li>
           ))}
         </ul>

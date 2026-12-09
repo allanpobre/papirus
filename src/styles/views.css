@@ -16657,7 +16657,7 @@ body[data-nova] .entity-list.is-cards .entity-row > :not(.entity-card-face) {
   margin: 0;
 }
 
-.tidy-groups {
+.tidy-avisos {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -16665,7 +16665,7 @@ body[data-nova] .entity-list.is-cards .entity-row > :not(.entity-card-face) {
   gap: 0.5rem;
 }
 
-.tidy-group {
+.tidy-aviso {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -16676,23 +16676,23 @@ body[data-nova] .entity-list.is-cards .entity-row > :not(.entity-card-face) {
   background: var(--surface);
 }
 
-.tidy-text {
+.tidy-aviso-texto {
   min-width: 0;
 }
 
-.tidy-text small {
+.tidy-aviso-texto small {
   display: block;
   margin-top: 0.1rem;
 }
 
-.tidy-actions {
+.tidy-aviso-acoes {
   flex: none;
   display: flex;
   align-items: center;
   gap: 0.3rem;
 }
 
-.tidy-group-off {
+.tidy-aviso-off {
   background: transparent;
 }
 
@@ -16707,7 +16707,7 @@ body[data-nova] .entity-list.is-cards .entity-row > :not(.entity-card-face) {
   padding: 0.4rem 0;
 }
 
-.tidy-hidden .tidy-groups {
+.tidy-hidden .tidy-avisos {
   margin-top: 0.4rem;
 }
 
@@ -16829,12 +16829,12 @@ body[data-nova] .entity-list.is-cards .entity-row > :not(.entity-card-face) {
 }
 
 @media (max-width: 760px) {
-  .tidy-group {
+  .tidy-aviso {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .tidy-actions {
+  .tidy-aviso-acoes {
     justify-content: flex-end;
   }
 }
@@ -16933,6 +16933,8 @@ body[data-nova] .entity-list.is-cards .entity-row > :not(.entity-card-face) {
   width: 100%;
   margin-inline: auto;
   display: grid;
+  /* Sem isto, a grade estica as linhas até a altura da tela (o `.view` tem min-height 100%) e abre buracos entre as partes. */
+  align-content: start;
   gap: 1rem;
 }
 .names-section {
@@ -16968,7 +16970,7 @@ body[data-nova] .entity-list.is-cards .entity-row > :not(.entity-card-face) {
   opacity: 0.8;
 }
 @media (max-width: 480px) {
-  .name-pair .tidy-actions {
+  .name-pair .tidy-aviso-acoes {
     justify-content: flex-start;
   }
 }
@@ -17018,4 +17020,12 @@ body[data-nova] .entity-list.is-cards .entity-row > :not(.entity-card-face) {
   .merge-choices {
     grid-template-columns: 1fr;
   }
+}
+
+/* Completar: o selo "Segredo" ao lado de um fato que o autor guardou como segredo. */
+.complete-secret {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin-left: 0.5rem;
 }
