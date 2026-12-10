@@ -89,6 +89,7 @@ O backup (Ajustes › Dados e backup) leva o universo, as imagens, as versões g
 3. Conferir no celular (360–390 px): é onde a maioria usa.
 4. **As personas** (`docs/07-personas.md`): `node scripts/personas/rodar.mjs` faz a Lia, a Duda, o Rafa e o Beto usarem o app desde a apresentação e salva fotos; é o jeito de pedir um novo retorno.
 5. Nos testes e2e, use os ajudantes de `e2e/areas.ts`: `openPart`, `openGraph`, `abrirFiltros`, `fecharCriador`, `abaFicha`, `escolherLivro`.
+6. **Jornada e menus:** o plano em andamento (perfis na primeira vez, um nome e um lugar para cada coisa, menos camadas) está em `docs/08-plano-jornada-e-menus.md`, com as decisões já tomadas e as fases na ordem. Uma fase por PR.
 
 Ao pedir uma mudança a um assistente, ajuda mandar a foto da tela, dizer a área (“Mundo › Ligações”) e pedir uma coisa por vez.
 
