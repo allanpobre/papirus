@@ -1333,7 +1333,9 @@ function modeMenuGroups(modes: Modo[], hidden: View[], open: View): { label: str
     return { label: MODOS.find((x) => x.id === m)!.label, entries }
   })
   const tools = [...TOOLS, CONFIG_ITEM].filter((i) => i.view !== 'oficina' && (i.view === 'config' || !hidden.includes(i.view) || open === i.view)).flatMap((i) => entry(i.view))
-  return [...groups, { label: 'Ferramentas', entries: tools, tools: true }].filter((g) => g.entries.length > 0)
+  // Sem a Escrita (numa campanha), o Início não está em nenhum modo: fica sozinho no alto, sem título de grupo.
+  const home = !groups.some((g) => g.entries.some((e) => e.view === 'inicio')) && !hidden.includes('inicio') ? [{ label: '', entries: entry('inicio') }] : []
+  return [...home, ...groups, { label: 'Ferramentas', entries: tools, tools: true }].filter((g) => g.entries.length > 0)
 }
 
 /** O "Mais" do celular em grupos, para achar cada área pelo que ela é (no menu de antes, sem os modos). */
@@ -1481,8 +1483,8 @@ function PhoneNav({
             </button>
             {oficina && <OficinaCard onClick={() => choose('oficina')} />}
             {groups?.map((g) => (
-              <div key={g.label} className="rail-more-group" role="group" aria-label={g.label}>
-                <p className="rail-more-group-label">{g.label}</p>
+              <div key={g.label || 'inicio'} className="rail-more-group" role="group" aria-label={g.label || 'Início'}>
+                {g.label && <p className="rail-more-group-label">{g.label}</p>}
                 {/* Os grupos dos modos em duas colunas, só com o nome (o mesmo da barra); as Ferramentas com a frase. */}
                 <div className={`rail-more-grid ${g.tools ? 'is-rows' : 'is-pairs'}`}>
                   {g.entries.map((e) => (
