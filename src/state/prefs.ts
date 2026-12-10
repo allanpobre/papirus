@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { QuestionType } from '../logic/continuity'
 import { cleanFirstSteps, type FirstSteps } from '../logic/firstSteps'
+import { cleanPerfil, type Perfil } from '../logic/perfil'
 import type { View } from './workspace'
 import { type UniverseKind } from '../model/kind'
 
@@ -32,6 +33,8 @@ export interface Prefs {
   menus: Partial<Record<UniverseKind, View[]>>
   /** O setor aberto no início do app. */
   sector: 'escrita' | 'rpg' | 'oficina' | 'comunidade'
+  /** O que a pessoa veio fazer (a pergunta da primeira tela; "nenhum" é quem pulou). Sem valor: ainda não respondeu. */
+  perfil?: Perfil
   /** Já viu a apresentação da primeira vez. */
   onboarded: boolean
   /** Primeira vez mais curta: partes que esperam o uso no primeiro universo (sem valor: nunca ligou). */
@@ -149,6 +152,12 @@ function read(): Prefs {
     // As nove cores de antes viraram três temas (03/12/2026).
     if ('accent' in saved) saved.accent = cleanAccent(saved.accent)
     if ('contaConvite' in saved && saved.contaConvite !== 'fechado') delete saved.contaConvite
+    // O perfil: só os valores conhecidos (um de outra versão volta a perguntar, sem quebrar).
+    if ('perfil' in saved) {
+      const perfil = cleanPerfil(saved.perfil)
+      if (perfil) saved.perfil = perfil
+      else delete saved.perfil
+    }
     return { ...DEFAULT_PREFS, ...saved, continuity: { ...DEFAULT_PREFS.continuity, ...saved.continuity } }
   } catch {
     return DEFAULT_PREFS

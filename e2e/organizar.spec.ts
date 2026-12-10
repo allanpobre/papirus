@@ -154,7 +154,7 @@ test('quem chega no Simples com muitas fichas só com o nome ganha o Organizar, 
     fichas: ['Ana', 'Bia', 'Caio', 'Duda', 'Elis', 'Fabio'].map((nome) => ({ nome, tipo: 'personagem' })),
     ligacoes: [{ de: 'Ana', para: 'Bia', tipo: 'amiga de' }],
   }
-  await page.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, birthCards: false })))
+  await page.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, birthCards: false, perfil: 'nenhum' })))
   await page.goto('/app/')
   await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Chegada')
   await page.getByRole('button', { name: 'Criar universo' }).click()
@@ -187,7 +187,7 @@ test('quem chega no Simples com muitas fichas só com o nome ganha o Organizar, 
 
 test('no Simples, com poucas fichas só com o nome, o Organizar continua escondido', async ({ page }) => {
   const poucas = { formato: 'papirus-mundo', versao: 1, fichas: [{ nome: 'Ana', tipo: 'personagem' }, { nome: 'Bia', tipo: 'personagem' }] }
-  await page.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, birthCards: false })))
+  await page.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, birthCards: false, perfil: 'nenhum' })))
   await page.goto('/app/')
   await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Chegada')
   await page.getByRole('button', { name: 'Criar universo' }).click()
@@ -216,7 +216,7 @@ test('Desfazer o trazer tira o cartão "Chegou do arquivo": ele não conta o que
 
 test('no Simples, depois que o Organizar aparece ele fica, mesmo com menos de 5 fichas só com o nome', async ({ page }) => {
   const muitas = { formato: 'papirus-mundo', versao: 1, fichas: ['Ana', 'Bia', 'Caio', 'Duda', 'Elis', 'Fabio'].map((nome) => ({ nome, tipo: 'personagem' })) }
-  await page.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, birthCards: false })))
+  await page.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, birthCards: false, perfil: 'nenhum' })))
   await page.goto('/app/')
   await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Chegada')
   await page.getByRole('button', { name: 'Criar universo' }).click()

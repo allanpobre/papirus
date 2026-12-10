@@ -69,7 +69,7 @@ export const SETTINGS_CATEGORIES: { id: SettingsCategory; label: string; icon: L
     icon: PanelLeft,
     group: 'aparelho',
     scope: 'Vale para este aparelho, em todos os universos do mesmo tipo.',
-    words: 'menu áreas esconder mostrar modos modo escrita mundo mesa tour tutorial atalhos teclado ajuda versão',
+    words: 'menu perfil o que você faz escrevo histórias crio mundos mestro rpg áreas esconder mostrar modos modo escrita mundo mesa tour tutorial atalhos teclado ajuda versão',
   },
   {
     id: 'ferramentas',

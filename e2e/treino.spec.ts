@@ -84,7 +84,7 @@ test('treino em andamento sobrevive ao app fechar, e no universo (pela Oficina) 
 
 async function device(browser: Browser, fake: ReturnType<typeof createFakeSupabase>): Promise<Page> {
   const context = await browser.newContext()
-  await context.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true })))
+  await context.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, perfil: 'nenhum' })))
   await fake.attach(context)
   return context.newPage()
 }
@@ -328,7 +328,7 @@ test.describe('no celular', () => {
     const hoje = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
     fake.tables.papirus_treinos.push({ user_id: PEOPLE.bia.id, id: crypto.randomUUID(), day: hoje, prompt: 'P', daily: true, minutes: 30, target: 10, unit: 'palavras', words: 300, chars: 1500, seconds: 1800, done: true, text: '', at: new Date().toISOString(), ranked: true })
     const context = await browser.newContext({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true })
-    await context.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true })))
+    await context.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, perfil: 'nenhum' })))
     await fake.attach(context)
     const a = await context.newPage()
     await a.goto('/app/')

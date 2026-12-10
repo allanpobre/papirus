@@ -58,6 +58,8 @@ import { addVersion, baseName, keepVersion, repeatHints, replaceWith, trimVersio
 import { recall, remember } from '../state/prefs'
 import { Modal } from '../ui/Modal'
 import { TidyDialog } from './TidyDialog'
+import { ProfileQuestion } from './ProfileQuestion'
+import { newWritingLevel, sectorOf, type Perfil } from '../logic/perfil'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { leaveShared, mySharedIds, sharedWithMe, shortName, stopSharing, type SharedWithMe } from '../share/sharing'
 import { migrate } from '../model/migrations'
@@ -158,12 +160,16 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
   useEffect(() => {
     setImageServer(accountServer)
   }, [accountServer])
-  // Vindo de "Começar a mestrar" na apresentação: abre já na aba Mesa.
+  // Vindo de "Começar a mestrar" ou "Começar a escrever" na apresentação: a pergunta da primeira tela já tem resposta
+  // (e quem vem mestrar abre já na aba Campanhas). Quem já respondeu antes fica com a resposta que deu.
   useEffect(() => {
-    if (!new URLSearchParams(location.search).has('mestrar')) return
+    const q = new URLSearchParams(location.search)
+    const veio = q.has('mestrar') ? 'mesa' : q.has('escrever') ? 'escrever' : undefined
+    if (!veio) return
     history.replaceState(history.state, '', location.pathname)
-    setPref('sector', 'rpg')
-  }, [setPref])
+    setPref('sector', sectorOf(veio))
+    setPref('perfil', p.perfil ?? veio)
+  }, [setPref, p.perfil])
   const [sharedNonce, setSharedNonce] = useState(0)
   useEffect(() => {
     if (!userId || !userEmail || !accountServer) return
@@ -332,9 +338,14 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
     const firstTime = p.firstSteps === undefined && entries.length === 0
     if (firstTime) setPref('firstSteps', { active: true, revealed: [] })
     const created = applyTemplate(createUniverse(name.trim() || fallback), kind === 'campanha' ? 'rpg' : template, { system: rpgSystem || 'narrativo' })
-    // E, se for de escrita, começa no Simples: o essencial à vista; "Mostrar tudo" fica nos Primeiros passos do Início.
+    // De escrita, o nível vem do perfil: quem escreve histórias começa no Simples, quem cria mundos no Completo;
+    // sem perfil, só o primeiro nasce no Simples ("Mostrar tudo" fica nos Primeiros passos do Início).
     // (A campanha fica no Completo: a Trama, com as pistas, é parte da mesa.)
-    onCreated(firstTime && kind === 'escrita' ? { ...created, settings: { ...created.settings, worldLevel: 'simples' } } : created)
+    const level = kind === 'escrita' ? newWritingLevel(p.perfil, firstTime) : undefined
+    const ready = level ? { ...created, settings: { ...created.settings, worldLevel: level } } : created
+    // Quem cria mundos começa nas Fichas: o universo abre na última tela guardada dele.
+    if (kind === 'escrita' && p.perfil === 'mundo') remember(`vista:${ready.id}`, 'fichas')
+    onCreated(ready)
     setName('')
   }
 
@@ -1033,14 +1044,48 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
   )
 
 
-  const escrita = (
+  // A pergunta da primeira tela (plano 08, fase 1): só para quem ainda não tem universo seu e não respondeu.
+  const asking = own.length === 0 && p.perfil === undefined
+  const pickPerfil = (perfil: Exclude<Perfil, 'nenhum'>) => {
+    setPref('perfil', perfil)
+    if (sectorOf(perfil) !== sector) setSector(sectorOf(perfil))
+  }
+  // Antes do primeiro universo, dá para voltar à pergunta e escolher outro caminho.
+  const otherPath = own.length === 0 && p.perfil && p.perfil !== 'nenhum' && (
+    <button
+      type="button"
+      className="btn btn-ghost btn-sm perfil-trocar"
+      onClick={() => {
+        setPref('perfil', undefined)
+        setSector('escrita')
+      }}
+    >
+      Escolher outro caminho
+    </button>
+  )
+  const world = p.perfil === 'mundo'
+
+  const escrita = asking ? (
+    <>
+      <ProfileQuestion onPick={pickPerfil} onSample={openSample} onSkip={() => setPref('perfil', 'nenhum')} sampleOpen={!!sampleEntry} />
+      {sharedList}
+      {start}
+    </>
+  ) : (
     <>
       <section className="hub-hero">
         <p className="hub-kicker">
           <Feather size={14} aria-hidden="true" /> Escrita
         </p>
-        <h1>{writing.length ? `${greeting}. O que vamos escrever?` : 'Comece seu primeiro universo'}</h1>
-        {!writing.length && <p className="lede">Dê um nome e comece a escrever. Fichas, mapas e linha do tempo aparecem quando você precisar.</p>}
+        <h1>{writing.length ? `${greeting}. O que vamos escrever?` : world ? 'Comece seu mundo' : 'Comece seu primeiro universo'}</h1>
+        {!writing.length && (
+          <p className="lede">
+            {world
+              ? 'Dê um nome ao mundo. Ele abre nas Fichas, com tudo à mostra. Se ele já existe em outro app, dá para trazer.'
+              : 'Dê um nome e comece a escrever. Fichas, mapas e linha do tempo aparecem quando você precisar.'}
+          </p>
+        )}
+        {!writing.length && otherPath}
         {account.user && (
           <p className="library-cloud small" role="status">
             <Cloud size={14} aria-hidden="true" />{' '}
@@ -1096,6 +1141,7 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
         </p>
         <h1>{campaigns.length ? 'Suas campanhas' : 'Mestre uma campanha'}</h1>
         <p className="lede">Os dados são os de verdade. O Papirus guarda as fichas, a iniciativa e as sessões, e mostra aos jogadores um Codex no celular deles.</p>
+        {!campaigns.length && otherPath}
       </section>
       {tidyCard}
       {campaigns[0] && continueCard(campaigns[0], 'Continuar a campanha')}

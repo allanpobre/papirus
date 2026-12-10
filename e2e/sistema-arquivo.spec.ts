@@ -29,7 +29,7 @@ test('levar um sistema de RPG para outra campanha: exporta em .json, importa em 
 
   // 2) Outra campanha, de outro universo (outro aparelho, sem nada guardado): importa.
   const outro = await browser.newContext()
-  await outro.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true })))
+  await outro.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, perfil: 'nenhum' })))
   const campanha = await outro.newPage()
   await campanha.goto('/app/')
   await campanha.getByRole('navigation', { name: 'Setores' }).getByRole('button', { name: 'Campanhas' }).click()

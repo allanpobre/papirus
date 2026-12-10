@@ -9,7 +9,7 @@ type Fake = ReturnType<typeof createFakeSupabase>
 
 async function newPerson(browser: Browser, fake: Fake): Promise<Page> {
   const context = await browser.newContext()
-  await context.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true })))
+  await context.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, perfil: 'nenhum' })))
   await fake.attach(context)
   return context.newPage()
 }
@@ -138,7 +138,7 @@ test.describe('Compartilhar no celular', () => {
     test.setTimeout(150_000)
     const fake = createFakeSupabase()
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
-    await context.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true })))
+    await context.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, perfil: 'nenhum' })))
     await fake.attach(context)
     const page = await context.newPage()
     await page.goto('/app/')

@@ -2,7 +2,7 @@
 
 Escrito em 09/12/2026. É só o plano, sem código: cada fase vira um PR, um por vez.
 
-**Estado (10/12/2026):** as cinco decisões (D1 a D5, seção 8) foram tomadas seguindo as recomendações. A **fase 0 está feita** (seção 12 e anexo A); a próxima é a fase 1, os perfis.
+**Estado (10/12/2026):** as cinco decisões (D1 a D5, seção 8) foram tomadas seguindo as recomendações. A **fase 0 está feita** (seção 12 e anexo A) e a **fase 1 também** (seção 13); a próxima é a fase 2, o Menu com os grupos dos modos e um nome só.
 
 ## Resumo
 
@@ -85,7 +85,7 @@ Conferido clicando no exemplo Terra de Oz, num celular simulado de 390 px, em 10
 - **P7. A busca existe, mas fica escondida e não alcança tudo.** Fica dentro do Menu no celular e não leva às partes da Mesa nem às categorias dos Ajustes (`commands.ts` só lista as áreas).
 - **P8. Dois menus inteiros.** Desligar "Usar modos" traz o menu antigo: o dobro para manter, explicar e testar.
 - **P9. Três faixas no alto do celular** antes do conteúdo (a do exemplo já estava na aud. 24).
-- **P10. No Simples, a Mesa continua no seletor de modos** para quem só escreve.
+- **P10. No Simples, a Mesa continua no seletor de modos** para quem só escreve. *(Conferido na fase 1: num universo de escrita a Mesa já fica escondida até haver um grupo; o que aparece é o modo, não a área. Fica para a fase 2.)*
 
 *Correções do que eu disse na conversa:*
 - o setor da Biblioteca se chama "Campanhas", e não "Mesa";
@@ -174,7 +174,7 @@ Conferido na fase 0 (o inventário inteiro está na seção 12):
 | Fase | O que | Tamanho | Onde mexe | Cuidado |
 |---|---|---|---|---|
 | **0** | ✅ **Feita em 10/12/2026.** Medir e conferir: toques clicados, nomes repetidos levantados (seção 12) e o teste da árvore preparado (anexo A). O app não mudou | pequeno | este documento | o teste da árvore só vale com pessoas: falta 2 ou 3 amigos responderem |
-| **1** | **Perfis** | médio | `LibraryScreen`, `prefs`, `modes.firstModo`, `kind` (áreas escondidas), Início e Primeiros passos, Ajustes, passeios e Guia | os e2e começam da Biblioteca vazia: a pergunta fica na tela de criar, com "Pular", e o ajudante do e2e pula |
+| **1** | ✅ **Feita em 10/12/2026** (seção 13). **Perfis** | médio | `LibraryScreen`, `prefs`, `modes.firstModo`, `kind` (áreas escondidas), Início e Primeiros passos, Ajustes, passeios e Guia | os e2e começam da Biblioteca vazia: a pergunta fica na tela de criar, com "Pular", e o ajudante do e2e pula |
 | **2** | **Menu = modos + um nome só** | médio | `WorkspaceShell` (`MORE_GROUPS`), `nav.ts`, `labels`, `AreaModes`, Biblioteca | `MovedHint` e `moved.ts` em cada coisa que muda de nome ou de lugar |
 | **3** | **Mesa sem o terceiro nível** | médio | `rpg/mesaParts.ts`, `RpgView` | os testes da Mesa (`openPart` e as abas) |
 | **4** | **Busca à vista e completa + Início em todo modo** | pequeno | `commands.ts`, `PhoneNav`, `ModeSwitch`, `BookBand` | caber a 360 px |
@@ -206,7 +206,7 @@ Cada uma diz como desfazer, caso o uso mostre que estava errada.
 - **D2. Tirar o menu sem modos** (Ajustes › "Usar modos"), **na fase 5**, depois das outras: o menu com modos fica bom primeiro. *Desfazer:* reverter o PR da fase 5, que é um só, e a opção volta.
 - **D3. A Linha do tempo mora no Mundo.** São os acontecimentos do mundo. A História ganha o atalho "Ver na linha do tempo". *Desfazer:* devolver a Linha do tempo para a História (o atalho continua levando a ela).
 - **D4. O setor "Escrita" da Biblioteca vira "Histórias".** *Desfazer:* trocar o rótulo de volta (uma linha); o aviso "mudou de nome" (`MovedHint`) some sozinho depois de 6 a 8 semanas.
-- **D5. O perfil "Escrever uma história" esconde a Mesa no primeiro universo** (ela volta em Ajustes, como no Simples). É o que o World Anvil faz, e a Lia não usa dados. *Desfazer:* tirar a Mesa da lista de áreas escondidas desse perfil (uma linha); quem já recebeu o universo reabre a Mesa em Ajustes.
+- **D5. O perfil "Escrever uma história" esconde a Mesa no primeiro universo** (ela volta em Ajustes, como no Simples). É o que o World Anvil faz, e a Lia não usa dados. *Desfazer:* tirar a Mesa da lista de áreas escondidas desse perfil (uma linha); quem já recebeu o universo reabre a Mesa em Ajustes. *(Fase 1: já era assim para todo universo de escrita, com ou sem perfil: a Mesa só aparece quando há um grupo. Não precisou de código.)*
 
 ## 9. O que não muda
 
@@ -262,6 +262,26 @@ O critério: é problema quando **a mesma palavra quer dizer coisas diferentes**
 3. **Os toques não são o problema** (no máximo 3). O que confunde é **onde** cada coisa está e **como se chama**, e é isso que o teste da árvore mede.
 
 *Decisão de produto desta fase (nome "Para arrumar"):* *para desfazer*, é trocar o rótulo de volta, uma linha em `nav.ts`.
+
+---
+
+## 13. Fase 1 feita: os perfis (10/12/2026)
+
+**O que entrou:**
+- **A pergunta** fica no lugar do formulário de criar, para quem ainda não tem universo seu e nunca respondeu (`shell/ProfileQuestion.tsx`). São quatro caminhos e um "Pular esta pergunta" à vista. A resposta fica em `prefs.perfil` (`logic/perfil.ts`): `escrever`, `mundo`, `mesa` ou `nenhum` (pulou); um valor desconhecido é tirado ao ler.
+- **Escrever uma história:** formulário de sempre. O primeiro universo nasce no Simples, como já nascia. Abre no Início, com os Primeiros passos que levam à primeira cena; a tabela da seção 4 dizia Página, mas os Primeiros passos já fazem esse caminho e os testes da jornada contam com eles.
+- **Criar um mundo:** título "Comece seu mundo". O universo nasce no Completo e abre nas Fichas.
+- **Mestrar RPG:** Biblioteca nas Campanhas, sem sistema marcado (já era assim).
+- **Só quero conhecer:** abre Terra de Oz. Ao voltar, a pergunta continua lá, com "Voltar ao exemplo".
+- **Escolher outro caminho:** antes do primeiro universo, um botão volta à pergunta.
+- **Ajustes › Menu e ajuda:** a linha "O que você faz no Papirus" (Escrevo histórias, Crio mundos, Mestro RPG, Um pouco de tudo), mais uma Novidade e um passo no passeio da Biblioteca.
+- **Os botões da apresentação já respondem:** "Começar a escrever" vira `escrever` e "Começar a mestrar" vira `mesa`, para ninguém ouvir a mesma pergunta duas vezes. Quem já respondeu fica com a resposta.
+
+**Decisões desta fase e como desfazer:**
+- *O perfil não muda nada sozinho depois do primeiro universo* (seção 4), com uma exceção: com "Crio mundos", todo universo novo de escrita nasce no Completo e abre nas Fichas. Desfazer: em `newWritingLevel` e no `create()` da `LibraryScreen`, passar a valer só no primeiro universo (`firstTime`).
+- *"Começar a escrever" responde por quem clica.* Por isso quem chega pela apresentação para criar um mundo entra como escritor; o "Escolher outro caminho" fica à vista até o primeiro universo. Desfazer: tirar o `?escrever` do botão em `landing/Landing.tsx`.
+
+**O que não foi testado:** ninguém de fora viu a pergunta. Não medimos se mais gente chega ao primeiro universo (seção 7). Os textos das quatro opções são palpite, e o teste da árvore ainda espera respostas.
 
 ---
 

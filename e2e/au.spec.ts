@@ -9,7 +9,7 @@ const row = (page: Page, name: string) => page.locator('.entity-row').filter({ h
 
 async function newPerson(browser: Browser, fake: Fake): Promise<Page> {
   const context = await browser.newContext()
-  await context.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true })))
+  await context.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, perfil: 'nenhum' })))
   await fake.attach(context)
   return context.newPage()
 }

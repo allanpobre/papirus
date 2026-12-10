@@ -8,7 +8,7 @@ type Fake = ReturnType<typeof createFakeSupabase>
 
 async function newPerson(browser: Browser, fake: Fake, prefs: object = {}): Promise<Page> {
   const context = await browser.newContext()
-  await context.addInitScript((p) => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, ...p })), prefs)
+  await context.addInitScript((p) => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, perfil: 'nenhum', ...p })), prefs)
   await fake.attach(context)
   return context.newPage()
 }

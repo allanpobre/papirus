@@ -6,7 +6,7 @@ test('celular, sem os modos: com a opção ligada, as partes do Mundo ficam emba
   // Com os modos (o padrão), as partes já são a barra de baixo; a opção vale para quem desliga os modos.
   await page.addInitScript(() => {
     if (!sessionStorage.getItem('prefs-postas')) {
-      localStorage.setItem('papirus:prefs', JSON.stringify({ modos: false }))
+      localStorage.setItem('papirus:prefs', JSON.stringify({ modos: false, perfil: 'nenhum' }))
       sessionStorage.setItem('prefs-postas', '1')
     }
   })

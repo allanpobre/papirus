@@ -2,6 +2,19 @@ import { test as base } from '@playwright/test'
 
 /** Testes que não são sobre o tour começam com ele já visto, para não ficar por cima da tela. */
 export const test = base.extend({
+  // A pergunta da primeira vez (Escrever, Mundo, Mesa) só nos testes dela: nos outros, já foi pulada. Fica no
+  // contexto para valer também nas abas abertas com context.newPage() (duas abas, outro aparelho).
+  context: async ({ context }, provide) => {
+    await context.addInitScript(() => {
+      try {
+        const prefs = JSON.parse(localStorage.getItem('papirus:prefs') ?? '{}')
+        if (!('perfil' in prefs)) localStorage.setItem('papirus:prefs', JSON.stringify({ ...prefs, perfil: 'nenhum' }))
+      } catch {
+        // Sem armazenamento: a pergunta aparece, e o teste que precisar responde.
+      }
+    })
+    await provide(context)
+  },
   page: async ({ page }, provide) => {
     await page.addInitScript(() => {
       try {
