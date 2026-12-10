@@ -231,8 +231,8 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
           <div className="level-choice" role="radiogroup" aria-labelledby="nivel-mundo">
             {(
               [
-                ['simples', 'Simples', 'Para começar ou para mundos leves. A ficha mostra o essencial: resumo, Quem é, descrição, campos e ligações. A Trama sai do menu.'],
-                ['completo', 'Completo', 'Tudo à mostra: o que é verdade, boato ou segredo, quão pronta está cada ficha, listas, “No jogo” e a Trama (pistas e quem sabe o quê).'],
+                ['simples', 'Simples', 'Para começar ou para mundos leves. A ficha mostra o essencial: resumo, Quem é, descrição, campos e ligações. A História (pistas e quem sabe o quê) sai do menu.'],
+                ['completo', 'Completo', 'Tudo à mostra: o que é verdade, boato ou segredo, quão pronta está cada ficha, listas, “No jogo” e a História (pistas e quem sabe o quê).'],
               ] as const
             ).map(([k, label, desc]) => (
               <button key={k} type="button" role="radio" aria-label={label} aria-describedby={`nivel-${k}`} aria-checked={worldLevel(universe) === k} className="level-option" onClick={() => setSetting('worldLevel', k)}>
@@ -261,7 +261,7 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
                   <li>“É verdade no mundo?” (verdade, boato, segredo)</li>
                   <li>“Quão pronta” está a ficha</li>
                   <li>Listas e “No jogo”</li>
-                  <li>A Trama no menu</li>
+                  <li>A História no menu (pistas e quem sabe o quê)</li>
                 </ul>
               </div>
             </div>
@@ -591,21 +591,21 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
 
 {show('dados') && (
         <section className="settings-card">
-          <h2 className="section-title">Cópias guardadas</h2>
-          <p className="muted small">Cópias do universo inteiro, para voltar atrás. O Papirus guarda uma sozinho a cada 30 minutos de trabalho; as que você nomeia ficam até você apagar.</p>
+          <h2 className="section-title">Versões guardadas</h2>
+          <p className="muted small">Versões do universo inteiro, para voltar atrás. O Papirus guarda uma sozinho a cada 30 minutos de trabalho; as que você nomeia ficam até você apagar.</p>
           <form
             className="inline-fields"
             onSubmit={async (e) => {
               e.preventDefault()
               await ws.flush()
-              await repo.createSnapshot(universe, snapName.trim() || 'Cópia guardada à mão')
+              await repo.createSnapshot(universe, snapName.trim() || 'Guardada à mão')
               setSnapName('')
               reloadSnapshots()
-              toast('Cópia guardada')
+              toast('Versão guardada')
             }}
           >
             <label htmlFor="snap-name" className="sr-only">
-              Nome da cópia
+              Nome da versão
             </label>
             <input id="snap-name" className="input" placeholder="Antes de reescrever o ato 2" value={snapName} onChange={(e) => setSnapName(e.target.value)} />
             <button type="submit" className="btn btn-ghost">
@@ -621,11 +621,11 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
                 </span>
                 <ConfirmButton
                   className="btn btn-ghost btn-sm"
-                  question="Voltar para esta cópia? O estado de agora vira uma cópia guardada antes."
+                  question="Voltar para esta versão? O estado de agora vira uma versão guardada antes."
                   confirmLabel="Voltar para esta"
                   onConfirm={async () => {
                     try {
-                      await replaceWith(await repo.readSnapshot(s.id), 'voltar para a cópia')
+                      await replaceWith(await repo.readSnapshot(s.id), 'voltar para a versão')
                     } catch (err) {
                       toast(err instanceof Error ? err.message : 'Falha ao restaurar', { tone: 'erro' })
                     }
@@ -642,7 +642,7 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
                 </button>
                 <ConfirmButton
                   className="btn-icon btn-sm"
-                  title="Apagar esta cópia"
+                  title="Apagar esta versão"
                   question="Apagar?"
                   confirmLabel="Apagar"
                   onConfirm={async () => {
@@ -650,7 +650,7 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
                     reloadSnapshots()
                   }}
                 >
-                  <Trash2 size={14} aria-label="Apagar esta cópia" />
+                  <Trash2 size={14} aria-label="Apagar esta versão" />
                 </ConfirmButton>
               </li>
             ))}

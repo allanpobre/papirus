@@ -83,7 +83,7 @@ test.describe('no celular', () => {
     // O primeiro livro nasce com o nome do universo, e não “Livro I”.
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
     await irPara(page, /^(Mais|Menu)/)
-    await page.getByRole('group', { name: 'Escrever' }).getByRole('button', { name: /^Publicar/ }).click()
+    await page.getByRole('group', { name: 'Escrita', exact: true }).getByRole('button', { name: /^Publicar/ }).click()
     await page.getByRole('button', { name: 'Criar o livro' }).click()
     await expect(page.getByText('Diagramar: A Coroa de Sal')).toBeVisible()
   })

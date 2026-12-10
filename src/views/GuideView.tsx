@@ -123,18 +123,14 @@ const AREAS: Area[] = [
 ]
 
 /** Os passos de uma parte, sem os que se repetem em todas as partes da área ("O mundo em quatro partes"). */
-/** Nova cara: a Trama vira História e a Linha do tempo sai do Mundo para ela; os textos com os nomes dela. */
+/** Nova cara: a Trama vira História (a Linha do tempo mora no Mundo, plano 08 D3); os textos com os nomes dela. */
 function novaAreas(areas: Area[]): Area[] {
-  const timeline = areas.find((a) => a.id === 'mundo')?.parts.find((p) => p.tour === 'timeline')
-  return areas.map((a) => {
-    const parts = a.id === 'mundo' ? a.parts.filter((p) => p !== timeline) : a.id === 'trama' && timeline ? [...a.parts, timeline] : a.parts
-    return {
-      ...a,
-      title: novaWords(a.title, true),
-      intro: novaWords(a.id === 'trama' ? 'O que a história promete, quem sabe de quê e quando cada coisa aconteceu.' : a.intro, true),
-      parts: parts.map((p) => ({ ...p, title: novaWords(p.title, true), what: novaWords(p.what, true) })),
-    }
-  })
+  return areas.map((a) => ({
+    ...a,
+    title: novaWords(a.title, true),
+    intro: novaWords(a.intro, true),
+    parts: a.parts.map((p) => ({ ...p, title: novaWords(p.title, true), what: novaWords(p.what, true) })),
+  }))
 }
 
 function stepsOf(area: Area, part: Part) {

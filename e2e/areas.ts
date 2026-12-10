@@ -8,9 +8,12 @@ export type Part = 'Fichas' | 'Ligações' | 'Linha do tempo' | 'Mapas' | 'Pista
  * é sempre escolhida pelo nome.
  */
 export async function openPart(page: Page, part: Part) {
-  const area = part === 'Pistas e mistérios' || part === 'Quem sabe o quê' || part === 'Linha do tempo' ? 'História' : 'Mundo'
+  const area = part === 'Pistas e mistérios' || part === 'Quem sabe o quê' ? 'História' : 'Mundo'
   await irPara(page, new RegExp(`^${area}`))
-  await page.locator('[data-tour="partes"]').getByRole('button', { name: part }).click()
+  const botao = page.locator('[data-tour="partes"]').getByRole('button', { name: part })
+  // A Linha do tempo mora no Mundo (plano 08, D3); na campanha e sem os modos, ela é uma parte da História.
+  if (part === 'Linha do tempo' && !(await botao.count())) await irPara(page, /^História/)
+  await botao.click()
 }
 
 /** As áreas de cada modo: para chegar a uma área que não está no menu do modo aberto. */

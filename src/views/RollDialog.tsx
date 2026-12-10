@@ -25,7 +25,7 @@ export function RollDialog({ onClose }: { onClose: () => void }) {
   const toSeed = () => {
     if (!result) return
     update((u) => insert(u, 'seeds', { ...draftSeed(result.text.length > 80 ? `${result.text.slice(0, 77)}…` : result.text), description: result.text, entityIds: result.entityIds })[0])
-    toast('Virou pista em Trama › Pistas e mistérios.')
+    toast('Virou pista em História › Pistas e mistérios.')
     setResult(null)
   }
   const toIdea = () => {

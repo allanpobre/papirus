@@ -24,8 +24,8 @@ test.describe('no celular', () => {
   test('o Mais em grupos, com o Guia em Ferramentas', async ({ page }) => {
     await page.goto('/app/?exemplo=ostria')
     await irPara(page, 'Menu', { exact: true })
-    for (const g of ['Escrever', 'Ferramentas']) await expect(page.getByRole('group', { name: g })).toBeVisible()
-    await page.getByRole('group', { name: 'Ferramentas' }).getByRole('button', { name: 'Guia' }).click()
+    for (const g of ['Escrita', 'Ferramentas']) await expect(page.getByRole('group', { name: g })).toBeVisible()
+    await page.getByRole('group', { name: 'Ferramentas' }).getByRole('button', { name: /^Guia/ }).click()
     await expect(page.getByRole('searchbox', { name: 'Procurar no guia' })).toBeVisible()
   })
 })

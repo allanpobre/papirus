@@ -219,7 +219,7 @@ function SeedDialog({ seed: s, onClose }: { seed: Seed; onClose: () => void }) {
             question="Apagar esta trama?"
             confirmLabel="Apagar"
             onConfirm={() => {
-              undoable('Trama apagada', (u) => remove(u, 'seeds', s.id))
+              undoable('Pista apagada', (u) => remove(u, 'seeds', s.id))
               onClose()
             }}
           >

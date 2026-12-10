@@ -1075,8 +1075,9 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
     <>
       <section className="hub-hero">
         <p className="hub-kicker">
-          <Feather size={14} aria-hidden="true" /> Escrita
+          <Feather size={14} aria-hidden="true" /> Histórias
         </p>
+        {writing.length > 0 && <MovedHint id="setor-historias">O setor “Escrita” agora se chama “Histórias”: seus livros e mundos continuam aqui.</MovedHint>}
         <h1>{writing.length ? `${greeting}. O que vamos escrever?` : world ? 'Comece seu mundo' : 'Comece seu primeiro universo'}</h1>
         {!writing.length && (
           <p className="lede">
@@ -1203,7 +1204,8 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
   )
 
   const SECTORS = [
-    ['escrita', 'Escrita', Feather],
+    // O id fica 'escrita' (guardado nas preferências); o nome é "Histórias" (plano 08, D4).
+    ['escrita', 'Histórias', Feather],
     ['rpg', 'Campanhas', Dices],
     ['oficina', 'Oficina', GraduationCap],
     ['comunidade', 'Comunidade', Users],

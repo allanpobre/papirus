@@ -23,7 +23,7 @@ const KIND_LABEL: Record<SearchKind, string> = {
   historia: 'História',
   evento: 'Evento',
   fato: 'Fato',
-  semente: 'Trama',
+  semente: 'Pista',
   sessao: 'Sessão',
 }
 

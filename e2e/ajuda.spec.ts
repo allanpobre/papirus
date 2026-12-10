@@ -85,7 +85,7 @@ test('fora do universo: setores, Oficina, treino, leitor e diagramação têm o 
   test.setTimeout(120_000)
   await page.goto('/app/')
   const setores = page.getByRole('navigation', { name: 'Setores' })
-  await runPageTour(page, 'Escrita')
+  await runPageTour(page, 'Histórias')
   await setores.getByRole('button', { name: 'Campanhas' }).click()
   await runPageTour(page, 'Campanhas')
   await setores.getByRole('button', { name: 'Oficina' }).click()
@@ -99,7 +99,7 @@ test('fora do universo: setores, Oficina, treino, leitor e diagramação têm o 
   await page.getByRole('button', { name: 'Fechar a Oficina' }).click()
 
   // O treino explica a preparação.
-  await setores.getByRole('button', { name: 'Escrita' }).click()
+  await setores.getByRole('button', { name: 'Histórias' }).click()
   await page.getByRole('button', { name: 'Começar o treino' }).click()
   await runPageTour(page, 'Treino')
   // Depois do treino, o resultado também explica.
