@@ -97,8 +97,10 @@ export function AreaHead({ current, tour, actions }: { current: View; tour: Page
         <CalendarRange size={15} aria-hidden="true" /> <span className="area-wiki-label">Linha do tempo</span>
       </button>
     ) : null
-  // Primeira vez: as partes que ainda esperam o uso, e quando aparecem ("Mostrar todas" desliga).
-  const waiting = WAITING.filter((w) => (inMenu ? NOVA_PARTS[area] : all).some(([v]) => v === w.view) && waitingViews.includes(w.view))
+  // Primeira vez: as partes que ainda esperam o uso, e quando aparecem ("Mostrar todas" desliga). Num universo de
+  // escrita, a Linha do tempo é do Mundo e entra na lista; na campanha, ela espera dentro da História.
+  // Na ordem da barra.
+  const waiting = (inMenu && !timelineInWorld ? NOVA_PARTS[area] : all).flatMap(([v]) => WAITING.filter((w) => w.view === v && waitingViews.includes(v)))
   const hint =
     waiting.length > 0 ? (
       // Curto (feedback das personas, Lia): o porquê de cada parte fica no “title”, sem um parágrafo no alto da tela.
