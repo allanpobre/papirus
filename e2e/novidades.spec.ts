@@ -92,7 +92,7 @@ test('aparência: tema Noite, fonte de máquina e modo máquina de escrever', as
 
 async function person(browser: Browser, fake: ReturnType<typeof createFakeSupabase>) {
   const context = await browser.newContext()
-  await context.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true })))
+  await context.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, perfil: 'nenhum' })))
   await fake.attach(context)
   return context.newPage()
 }

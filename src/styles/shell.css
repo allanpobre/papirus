@@ -3526,3 +3526,109 @@ body:has(.rail-phone) .live-return {
 .start-system-desc {
   margin: 0.35rem 0 0;
 }
+
+/* A pergunta da primeira vez (plano 08, fase 1): quatro caminhos e o "Pular" à vista. */
+.perfil-pergunta {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0 0 1.5rem;
+}
+
+.perfil-pergunta h1 {
+  margin: 0;
+  font-size: clamp(1.45rem, 4.5vw, 2rem);
+  line-height: 1.2;
+}
+
+.perfil-pergunta .lede {
+  margin: 0;
+  color: var(--muted);
+}
+
+.perfil-opcoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.perfil-opcao {
+  --perfil-cor: var(--accent);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.7rem;
+  row-gap: 0.2rem;
+  align-items: start;
+  width: 100%;
+  height: 100%;
+  padding: 0.85rem 0.9rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--perfil-cor);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.perfil-opcao:hover {
+  background: var(--surface-2);
+}
+
+.perfil-opcao:focus-visible {
+  outline: 2px solid var(--perfil-cor);
+  outline-offset: 2px;
+}
+
+.perfil-escrever {
+  --perfil-cor: var(--area-escrever);
+}
+
+.perfil-mundo {
+  --perfil-cor: var(--area-fichas);
+}
+
+.perfil-mesa {
+  --perfil-cor: var(--area-rpg);
+}
+
+.perfil-conhecer {
+  --perfil-cor: var(--area-livro);
+}
+
+.perfil-icone {
+  grid-row: span 2;
+  color: var(--perfil-cor);
+}
+
+.perfil-nome {
+  font-weight: 650;
+}
+
+.perfil-dica {
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.perfil-pular,
+.perfil-trocar {
+  justify-self: start;
+}
+
+.hub-hero .perfil-trocar {
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 560px) {
+  .perfil-opcoes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .perfil-opcao {
+    padding: 0.7rem 0.8rem;
+  }
+}

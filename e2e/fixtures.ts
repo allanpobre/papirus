@@ -13,6 +13,8 @@ export const test = base.extend({
         if (!('firstSteps' in prefs)) localStorage.setItem('papirus:prefs', JSON.stringify({ ...JSON.parse(localStorage.getItem('papirus:prefs') ?? '{}'), firstSteps: { active: false, revealed: [] } }))
         // O nascimento em cartas só nos testes dele (nos outros, a ficha criada abre direto).
         if (!('birthCards' in JSON.parse(localStorage.getItem('papirus:prefs') ?? '{}'))) localStorage.setItem('papirus:prefs', JSON.stringify({ ...JSON.parse(localStorage.getItem('papirus:prefs') ?? '{}'), birthCards: false }))
+        // A pergunta da primeira vez (Escrever, Mundo, Mesa) só nos testes dela: nos outros, já foi pulada.
+        if (!('perfil' in JSON.parse(localStorage.getItem('papirus:prefs') ?? '{}'))) localStorage.setItem('papirus:prefs', JSON.stringify({ ...JSON.parse(localStorage.getItem('papirus:prefs') ?? '{}'), perfil: 'nenhum' }))
         // A ficha abre para ler; os testes das fichas são sobre o formulário e começam em Editar (os da leitura trocam).
         if (localStorage.getItem('papirus:ficha-vista') === null) localStorage.setItem('papirus:ficha-vista', 'editar')
         // O Editar abre em abas; os testes antigos esperam o formulário inteiro (“Tudo”). O teste das abas limpa isto.

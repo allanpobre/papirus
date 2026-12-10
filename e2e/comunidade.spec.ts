@@ -7,7 +7,7 @@ type Fake = ReturnType<typeof createFakeSupabase>
 
 async function newPerson(browser: Browser, fake: Fake, celular = false): Promise<Page> {
   const context = await browser.newContext(celular ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : {})
-  await context.addInitScript(() => localStorage.getItem('papirus:prefs') || localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true })))
+  await context.addInitScript(() => localStorage.getItem('papirus:prefs') || localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, perfil: 'nenhum' })))
   await fake.attach(context)
   return context.newPage()
 }
@@ -45,7 +45,7 @@ test('Comunidade: seguir, continuar lendo, capítulo novo, até onde leram, denu
   test.setTimeout(180_000)
   const fake = createFakeSupabase()
   seedProfiles(fake)
-  await page.context().addInitScript(() => localStorage.getItem('papirus:prefs') || localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true })))
+  await page.context().addInitScript(() => localStorage.getItem('papirus:prefs') || localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, perfil: 'nenhum' })))
   await fake.attach(page.context())
 
   // Ana põe "A Maré" na estante para todo mundo, para ler ali mesmo.
@@ -280,7 +280,7 @@ test.describe('Comunidade no celular: vazios e casos chatos', () => {
   test('denunciar comentário: dá para cancelar, e sem o script no servidor o aviso é claro', async ({ page, browser }) => {
     const fake = createFakeSupabase()
     seedProfiles(fake)
-    await page.context().addInitScript(() => localStorage.getItem('papirus:prefs') || localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true })))
+    await page.context().addInitScript(() => localStorage.getItem('papirus:prefs') || localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, perfil: 'nenhum' })))
     await fake.attach(page.context())
     await livroDaAna(page, fake)
 
@@ -436,7 +436,7 @@ test('quem chega sem conta: a Comunidade mostra o convite, o que ler e quem escr
   seedOpenBook(fake)
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
   // O servidor já vem configurado (como no app publicado), mas ninguém entrou.
-  await context.addInitScript((server) => localStorage.getItem('papirus:prefs') || localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, server: { url: server, anonKey: 'eyJ.chave-de-teste' } })), SERVER)
+  await context.addInitScript((server) => localStorage.getItem('papirus:prefs') || localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, perfil: 'nenhum', server: { url: server, anonKey: 'eyJ.chave-de-teste' } })), SERVER)
   await fake.attach(context)
   const page = await context.newPage()
   await page.goto('/app/')

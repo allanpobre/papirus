@@ -143,7 +143,8 @@ export function Landing() {
               Escreva como sempre. O Papirus percebe os nomes, guarda fichas, datas, segredos e mentiras. Na mesa, organiza as fichas e mostra aos jogadores só o que você revelar. E na Oficina, ensina um pouco por dia. Nada é obrigatório.
             </p>
             <div className="lp-ctas">
-              <a className="btn btn-primary btn-lg" href={APP}>
+              {/* "Começar a escrever" já responde a pergunta da primeira tela; "Continuar" entra como sempre. */}
+              <a className="btn btn-primary btn-lg" href={hasWork ? APP : `${APP}?escrever`}>
                 {primary} <ArrowRight size={18} />
               </a>
               {/* Quem chega para mestrar não precisa passar pela escrita: abre já na aba Mesa. */}

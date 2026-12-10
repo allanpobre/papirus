@@ -160,7 +160,7 @@ test('a wiki aberta pelo link (celular): sem violações e com o botão Baixar a
   const link = await share.getByRole('textbox', { name: 'Link de leitura' }).inputValue()
 
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
-  await context.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true })))
+  await context.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, perfil: 'nenhum' })))
   await fake.attach(context)
   const reader = await context.newPage()
   await reader.goto(`/app/${new URL(link).search}`)

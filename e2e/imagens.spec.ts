@@ -101,7 +101,7 @@ test('imagens: retrato na ficha, capa do universo e imagem na cena, encolhidas e
   expect((json as { versions?: { info: { name: string } }[] }).versions?.map((v) => v.info.name)).toContain('Antes do backup')
 
   const other = await page.context().browser()!.newContext()
-  await other.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true })))
+  await other.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, perfil: 'nenhum' })))
   const p2 = await other.newPage()
   await p2.goto('/app/')
   await p2.locator('input[type=file][accept*="json"]').first().setInputFiles(file)
@@ -134,7 +134,7 @@ type Fake = ReturnType<typeof createFakeSupabase>
 
 async function device(browser: Browser, fake: Fake): Promise<Page> {
   const context = await browser.newContext()
-  await context.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true })))
+  await context.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, perfil: 'nenhum' })))
   await fake.attach(context)
   return context.newPage()
 }

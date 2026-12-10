@@ -38,7 +38,7 @@ test('leitores beta: quem lê pelo link comenta um trecho e a cena; a autora vê
 
   // A leitora, sem conta, abre o livro e comenta.
   const context = await browser.newContext()
-  await context.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true })))
+  await context.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, perfil: 'nenhum' })))
   await fake.attach(context)
   const reader = await context.newPage()
   await reader.goto(`/app/${new URL(bookLink).search}`)

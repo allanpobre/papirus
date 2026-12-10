@@ -18,6 +18,7 @@ import { isStoragePersisted, requestPersistentStorage, storageEstimate } from '.
 import { formatBytes } from '../persistence/storageQuota'
 import { StorageNotice } from '../ui/StorageNotice'
 import { recall, remember, type Prefs } from '../state/prefs'
+import { PERFIS, sectorOf } from '../logic/perfil'
 import { useWorkspace } from '../state/workspace'
 import { Field, Kbd, Select, Toggle, YearInput } from '../ui/bits'
 import { ConfirmButton } from '../ui/ConfirmButton'
@@ -328,6 +329,29 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
 {show('menu') && (
         <section className="settings-card">
           <h2 className="section-title">Menu</h2>
+          {/* O perfil (fase 1 do plano 08): só escolhe onde se começa. Não muda a ordem do menu nem esconde nada. */}
+          <p className="field-label" id="perfil-escolha">
+            O que você faz no Papirus
+          </p>
+          <div className="segmented perfil-ajuste" role="radiogroup" aria-labelledby="perfil-escolha">
+            {[...PERFIS.map((x) => [x.id, x.short] as const), ['nenhum', 'Um pouco de tudo'] as const].map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                role="radio"
+                aria-checked={(prefs.perfil ?? 'nenhum') === id}
+                onClick={() => {
+                  setPref('perfil', id)
+                  setPref('sector', sectorOf(id))
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <p className="muted small">
+            Muda só onde o app começa: quem cria mundos tem os universos novos no Completo, abrindo nas Fichas, e quem mestra abre a Biblioteca nas Campanhas. Os universos que você já tem ficam como estão, e nada some do menu.
+          </p>
           {/* Os modos (dez/2026): desligado, o menu volta a ser o de antes, com todas as áreas juntas. */}
           <Toggle label="Usar modos: Escrita, Mundo, Mesa e Organizar (o menu mostra só as partes do modo aberto)" checked={prefs.modos !== false} onChange={(v) => setPref('modos', v ? undefined : false)} />
           <p className="muted small">Esconda o que você não usa (vale para todos os universos deste tipo). Tudo continua acessível pela busca, e nada é apagado.</p>

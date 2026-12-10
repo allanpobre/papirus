@@ -4,7 +4,8 @@ import { irPara } from './areas.ts'
 
 test('o tour não abre sozinho; pelos Ajustes, destaca as partes, pode ser pulado e refeito', async ({ page }) => {
   await page.goto('/app/')
-  await page.getByRole('button', { name: 'Abrir um universo de exemplo' }).click()
+  // Quem chega pela primeira vez vê a pergunta; "Só quero conhecer" abre o exemplo.
+  await page.getByRole('button', { name: /Só quero conhecer/ }).click()
   await expect(page.getByRole('heading', { name: 'Exemplo — Terra de Oz' })).toBeVisible()
 
   // Não começa sozinho: a primeira vez é dos Primeiros passos, no Início.
@@ -60,7 +61,7 @@ test('o tour não abre sozinho; pelos Ajustes, destaca as partes, pode ser pulad
 })
 
 test('dá para sair do mundo de exemplo', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true })))
+  await page.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, perfil: 'nenhum' })))
   await page.goto('/app/')
   await page.getByRole('button', { name: 'Abrir um universo de exemplo' }).click()
   await expect(page.getByText('Mundo de exemplo', { exact: true })).toBeVisible()
@@ -75,7 +76,7 @@ test('dá para sair do mundo de exemplo', async ({ page }) => {
 })
 
 test('aviso do exemplo é discreto, dá para esconder, e exemplo antigo vira o atual', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true })))
+  await page.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, perfil: 'nenhum' })))
   await page.goto('/app/')
   await page.getByRole('button', { name: 'Abrir um universo de exemplo' }).click()
   await expect(page.getByText('Mundo de exemplo', { exact: true })).toBeVisible()

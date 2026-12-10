@@ -55,7 +55,7 @@ test('entrar sem senha: o código do e-mail entra no app; errado avisa; vale uma
 
   // O mesmo código, outra vez (outro aparelho), não vale mais.
   const outro = await page.context().browser()!.newContext({ viewport: { width: 390, height: 844 } })
-  await outro.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, server: { url: 'https://papirus-teste.supabase.co', anonKey: 'eyJ.chave-de-teste' } })))
+  await outro.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, perfil: 'nenhum', server: { url: 'https://papirus-teste.supabase.co', anonKey: 'eyJ.chave-de-teste' } })))
   await fake.attach(outro)
   const page2 = await outro.newPage()
   const d2 = await abrirEntrar(page2)

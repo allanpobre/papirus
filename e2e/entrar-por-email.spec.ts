@@ -22,7 +22,7 @@ async function openEntrar(page: Page, email: string) {
 }
 
 async function setup(page: Page, fake: Fake) {
-  await page.context().addInitScript(() => localStorage.getItem('papirus:prefs') || localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true })))
+  await page.context().addInitScript(() => localStorage.getItem('papirus:prefs') || localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, perfil: 'nenhum' })))
   await fake.attach(page.context())
 }
 
@@ -50,7 +50,7 @@ test('Esqueci a senha: o link do e-mail pede a senha nova, e ela passa a valer',
 
   // Noutro aparelho: a antiga não entra mais; a nova entra.
   const other = await browser.newContext()
-  await other.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true })))
+  await other.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, perfil: 'nenhum' })))
   await fake.attach(other)
   const page2 = await other.newPage()
   const d2 = await openEntrar(page2, PEOPLE.ana.email)

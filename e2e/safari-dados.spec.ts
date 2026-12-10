@@ -40,7 +40,7 @@ test('no computador (ou instalado) não aparece', async ({ browser }) => {
   // Um computador de verdade: sem isto, o contexto herda o iPhone do test.use acima e o aviso aparece (o teste só
   // passava quando conferia antes de o aviso chegar na tela).
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false, userAgent: DESKTOP })
-  await ctx.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true })))
+  await ctx.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, perfil: 'nenhum' })))
   const page = await ctx.newPage()
   await page.goto('/app/?exemplo=ostria')
   await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()

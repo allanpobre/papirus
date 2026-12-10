@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-24u',
+    when: '24 de dezembro',
+    title: 'Por onde começar',
+    items: [
+      'Quem chega pela primeira vez escolhe o que quer fazer: escrever uma história, criar um mundo, mestrar RPG ou só conhecer. O app abre no lugar certo, e nada fica trancado.',
+      'Já usa o Papirus? Dá para escolher também, em Ajustes › Menu e ajuda, em “O que você faz no Papirus”. Muda só onde os universos novos começam; os que você já tem ficam como estão.',
+    ],
+  },
+  {
     id: '2026-12-24t',
     when: '24 de dezembro',
     title: 'Completar mais leve',
