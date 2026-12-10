@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-24w',
+    when: '24 de dezembro',
+    title: 'A busca leva mais longe',
+    items: [
+      'A busca (a lupa no alto de cada tela, ou Ctrl+K) agora leva direto às abas da Mesa: escreva “tabelas” e caia em Dados e tabelas, ou “sessões” e caia nas Sessões, sem passar por Preparar ou Regras.',
+      'Ela também abre as partes dos Ajustes pelo nome ou pelo assunto: “aparência”, “backup”, “calendário”…',
+    ],
+  },
+  {
     id: '2026-12-24v',
     when: '24 de dezembro',
     title: 'Menu com a cara dos modos',

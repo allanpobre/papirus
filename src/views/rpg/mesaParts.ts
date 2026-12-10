@@ -13,6 +13,16 @@ export const MESA_PARTS: [RpgPart, string, LucideIcon, RpgTab[]][] = [
   ['regras', 'Regras', Settings2, ['sistemas', 'dados']],
 ]
 
+/** O nome de cada aba (Preparar e Regras mostram as duas no alto) e as palavras que a acham na busca. */
+export const MESA_TABS: Record<RpgTab, { label: string; words: string }> = {
+  mestre: { label: 'Painel', words: 'preparar próxima sessão escudo do mestre segredos grupo' },
+  sessoes: { label: 'Sessões', words: 'preparar sessão diário resumo jogo anotações' },
+  personagens: { label: 'Personagens', words: 'grupo fichas de jogo jogadores pc' },
+  codex: { label: 'Codex', words: 'jogadores celular revelar link o que o grupo sabe' },
+  sistemas: { label: 'Sistemas', words: 'regras sistema atributos perícias rolagem modelo' },
+  dados: { label: 'Dados e tabelas', words: 'regras rolar dados tabela aleatória encontros rumores bestiário monstros inimigos' },
+}
+
 /** A aba com que uma parte abre: a última usada nela (ou a primeira). */
 export function mesaTabOf(p: RpgPart): RpgTab {
   const tabs = MESA_PARTS.find(([id]) => id === p)?.[3] ?? ['mestre']
@@ -27,4 +37,12 @@ export const MESA_PART = 'papirus:mesa-parte'
 export function openMesaPart(p: RpgPart) {
   remember('rpg-aba', mesaTabOf(p))
   dispatchEvent(new CustomEvent<RpgPart>(MESA_PART, { detail: p }))
+}
+
+/** Abre uma aba exata (a busca leva a "Dados e tabelas", não só a "Regras"): vira a última usada na parte dela. */
+export function openMesaTab(t: RpgTab) {
+  const p = MESA_PARTS.find(([, , , tabs]) => tabs.includes(t))?.[0]
+  if (!p) return
+  remember(`rpg-aba:${p}`, t)
+  openMesaPart(p)
 }

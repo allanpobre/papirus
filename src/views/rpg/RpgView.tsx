@@ -34,12 +34,12 @@ import { SessionsTab } from './SessionsTab'
 import { SheetsTab } from './SheetsTab'
 import { SystemsTab } from './SystemsTab'
 import { MoreMenu } from '../../ui/MoreMenu'
-import { MESA_PART, MESA_PARTS, mesaTabOf, type RpgPart, type RpgTab } from './mesaParts'
+import { MESA_PART, MESA_PARTS, MESA_TABS, mesaTabOf, type RpgPart, type RpgTab } from './mesaParts'
 import { ViewTop } from '../../ui/ViewTop'
 
 export type { RpgTab } from './mesaParts'
 const PARTS = MESA_PARTS
-const SUB_LABEL: Record<RpgTab, string> = { mestre: 'Painel', sessoes: 'Sessões', personagens: 'Personagens', codex: 'Codex', sistemas: 'Sistemas', dados: 'Dados e tabelas' }
+const SUB_LABEL = Object.fromEntries(Object.entries(MESA_TABS).map(([t, { label }]) => [t, label])) as Record<RpgTab, string>
 const ALL_TABS = PARTS.flatMap(([, , , tabs]) => tabs)
 
 /** O mestre escolhe o tema da mesa pelo gênero do jogo. */

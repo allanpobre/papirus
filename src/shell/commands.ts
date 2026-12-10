@@ -4,6 +4,8 @@ import { addScene, draftEntity, insert, manuscriptOrder } from '../model/univers
 import type { Workspace } from '../state/workspace'
 import { ALL_ITEMS } from './nav'
 import { openBookReplace } from '../views/write/replaceEvents'
+import { MESA_PARTS, MESA_TABS, openMesaTab, type RpgTab } from '../views/rpg/mesaParts'
+import { SETTINGS_CATEGORIES } from '../views/settingsCategories'
 
 /** Uma ação do Ctrl+K: ir para uma área, criar algo, abrir uma ferramenta. */
 export interface Command {
@@ -78,6 +80,31 @@ export function commands(ws: Workspace): Command[] {
       { id: 'backup', title: 'Baixar backup', words: 'exportar json salvar cópia', icon: Download, run: (w) => w.downloadBackup() },
     )
   }
+  // As abas da Mesa e as categorias dos Ajustes também (plano 08, fase 4): "tabelas" leva direto a Dados e tabelas.
+  // No fim da lista, para não passar na frente de uma ação ("tema escuro" troca o tema, não abre a Aparência).
+  out.push(
+    ...(ws.hiddenViews.includes('rpg')
+      ? []
+      : MESA_PARTS.flatMap(([, part, icon, tabs]) =>
+          tabs.map((t: RpgTab) => ({
+            id: `ir-mesa-${t}`,
+            title: tabs.length > 1 ? `Mesa › ${part} › ${MESA_TABS[t].label}` : `Mesa › ${MESA_TABS[t].label}`,
+            words: `abrir mesa rpg ${MESA_TABS[t].words}`,
+            icon,
+            run: (w: Workspace) => {
+              openMesaTab(t)
+              w.go('rpg')
+            },
+          })),
+        )),
+    ...SETTINGS_CATEGORIES.map((c) => ({
+      id: `ir-ajustes-${c.id}`,
+      title: `Ajustes › ${c.label}`,
+      words: `abrir ajustes configurações ${c.words}`,
+      icon: c.icon,
+      run: (w: Workspace) => w.go('config', c.id),
+    })),
+  )
   return out
 }
 
