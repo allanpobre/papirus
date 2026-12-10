@@ -2,6 +2,8 @@
 
 Escrito em 09/12/2026. É só o plano, sem código: cada fase vira um PR, um por vez.
 
+**Estado (10/12/2026):** as cinco decisões (D1 a D5, seção 8) foram tomadas seguindo as recomendações. A próxima é a fase 0.
+
 ## Resumo
 
 - **A queixa:** "tem muita coisa e eu me perco" (auditorias 23, 24 e 26; comparação com o World Anvil).
@@ -191,13 +193,15 @@ O Papirus não coleta dados de uso, e o plano não muda isso. As medidas:
 
 ---
 
-## 8. Decisões do dono (com a minha recomendação)
+## 8. Decisões (tomadas em 10/12/2026, seguindo as recomendações)
 
-- **D1. O perfil é uma escolha só ou várias?** Recomendo **uma**. É o que o World Anvil faz, e cada pergunta a mais custa gente na entrada.
-- **D2. Tirar o menu sem modos (Ajustes › "Usar modos")?** Recomendo **sim, na fase 5**, depois das outras: o menu com modos fica bom primeiro. Para desfazer, basta devolver a opção (o menu antigo fica no histórico do git).
-- **D3. Onde mora a Linha do tempo: no Mundo ou na História?** Recomendo **no Mundo**, porque são os acontecimentos do mundo. A História ganha um atalho.
-- **D4. O setor "Escrita" da Biblioteca vira "Histórias"?** Recomendo **sim**.
-- **D5. O perfil "Escrever uma história" esconde a Mesa no primeiro universo** (ela volta em Ajustes, como no Simples)? Recomendo **sim**: é o que o World Anvil faz, e a Lia não usa dados.
+Cada uma diz como desfazer, caso o uso mostre que estava errada.
+
+- **D1. O perfil é uma escolha só.** É o que o World Anvil faz, e cada pergunta a mais custa gente na entrada. *Desfazer:* deixar marcar mais de um (o valor guardado vira uma lista; como é lido sem quebrar, ninguém perde a escolha).
+- **D2. Tirar o menu sem modos** (Ajustes › "Usar modos"), **na fase 5**, depois das outras: o menu com modos fica bom primeiro. *Desfazer:* reverter o PR da fase 5, que é um só, e a opção volta.
+- **D3. A Linha do tempo mora no Mundo.** São os acontecimentos do mundo. A História ganha o atalho "Ver na linha do tempo". *Desfazer:* devolver a Linha do tempo para a História (o atalho continua levando a ela).
+- **D4. O setor "Escrita" da Biblioteca vira "Histórias".** *Desfazer:* trocar o rótulo de volta (uma linha); o aviso "mudou de nome" (`MovedHint`) some sozinho depois de 6 a 8 semanas.
+- **D5. O perfil "Escrever uma história" esconde a Mesa no primeiro universo** (ela volta em Ajustes, como no Simples). É o que o World Anvil faz, e a Lia não usa dados. *Desfazer:* tirar a Mesa da lista de áreas escondidas desse perfil (uma linha); quem já recebeu o universo reabre a Mesa em Ajustes.
 
 ## 9. O que não muda
 
