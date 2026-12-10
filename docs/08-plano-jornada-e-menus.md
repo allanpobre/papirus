@@ -2,7 +2,7 @@
 
 Escrito em 09/12/2026. É só o plano, sem código: cada fase vira um PR, um por vez.
 
-**Estado (10/12/2026):** as cinco decisões (D1 a D5, seção 8) foram tomadas seguindo as recomendações. A **fase 0 está feita** (seção 12 e anexo A) a **fase 1** (seção 13) e a **fase 2** (seção 14) também; a próxima é a fase 3, a Mesa sem o terceiro nível.
+**Estado (10/12/2026):** as cinco decisões (D1 a D5, seção 8) foram tomadas seguindo as recomendações. A **fase 0 está feita** (seção 12 e anexo A) as **fases 1 e 2** (seções 13 e 14) também, e as **fases 3 e 4** viraram uma só (seção 15); a próxima é a fase 5, um menu só.
 
 ## Resumo
 
@@ -176,8 +176,8 @@ Conferido na fase 0 (o inventário inteiro está na seção 12):
 | **0** | ✅ **Feita em 10/12/2026.** Medir e conferir: toques clicados, nomes repetidos levantados (seção 12) e o teste da árvore preparado (anexo A). O app não mudou | pequeno | este documento | o teste da árvore só vale com pessoas: falta 2 ou 3 amigos responderem |
 | **1** | ✅ **Feita em 10/12/2026** (seção 13). **Perfis** | médio | `LibraryScreen`, `prefs`, `modes.firstModo`, `kind` (áreas escondidas), Início e Primeiros passos, Ajustes, passeios e Guia | os e2e começam da Biblioteca vazia: a pergunta fica na tela de criar, com "Pular", e o ajudante do e2e pula |
 | **2** | ✅ **Feita em 10/12/2026** (seção 14). **Menu = modos + um nome só** | médio | `WorkspaceShell` (`MORE_GROUPS`), `nav.ts`, `labels`, `AreaModes`, Biblioteca | `MovedHint` e `moved.ts` em cada coisa que muda de nome ou de lugar |
-| **3** | **Mesa sem o terceiro nível** | médio | `rpg/mesaParts.ts`, `RpgView` | os testes da Mesa (`openPart` e as abas) |
-| **4** | **Busca à vista e completa + Início em todo modo** | pequeno | `commands.ts`, `PhoneNav`, `ModeSwitch`, `BookBand` | caber a 360 px |
+| **3** | ✅ **Decidida em 10/12/2026: a Mesa não empilha** (seção 15). **Mesa sem o terceiro nível** | médio | `rpg/mesaParts.ts`, `RpgView` | os testes da Mesa (`openPart` e as abas) |
+| **4** | ✅ **Feita em 10/12/2026** (seção 15). **Busca à vista e completa + Início em todo modo** | pequeno | `commands.ts`, `PhoneNav`, `ModeSwitch`, `BookBand` | caber a 360 px |
 | **5** | **Um menu só** (D2) | médio | `WorkspaceShell` (o menu sem modos, `NOVA_PLACES`), `prefs.modos` | limpar o `modos` guardado sem quebrar |
 | **6** | **Personas de novo, teste da árvore de novo, fechar** | pequeno | este documento e `docs/04` | comparar com a fase 0 e a aud. 26 |
 
@@ -310,6 +310,32 @@ O critério: é problema quando **a mesma palavra quer dizer coisas diferentes**
 - *A pista apagada diz "Pista apagada"*, e não "Trama apagada".
 
 **O que não foi testado:** ninguém de fora viu o Menu novo, e o teste da árvore (anexo A) ainda espera respostas para comparar. As dicas "mudou de lugar" só aparecem para quem usava antes, e só as conferi pelo código.
+
+---
+
+## 15. Fases 3 e 4: a Mesa fica com as abas, e a busca chega nelas (10/12/2026)
+
+**Medido antes de mexer:** a altura de cada aba da Mesa, no celular de 390 × 844, no exemplo de Oz.
+
+| Aba | Altura |
+|---|---|
+| Preparar › Painel | 1.707 px (2 telas) |
+| Preparar › Sessões | 2.815 px |
+| Regras › Sistemas | 3.442 px (4 telas) |
+| Regras › Dados e tabelas | 1.688 px |
+
+**Decisão da fase 3:** **não empilhar.** Com Painel e Sessões numa página só, as Sessões começariam depois de 2 telas. Com Sistemas e Dados e tabelas juntos, as tabelas começariam depois de 4 telas, e são o que mais se usa durante o jogo. As duas abas de Preparar e de Regras já ficam à vista, no alto (não ficam escondidas num menu). Então o terceiro nível é um custo pequeno, e empilhar enterraria o que se procura. O que faltava era **chegar nelas sem adivinhar**, e isso foi para a busca. *Se o teste da árvore (pergunta 5) mostrar que ninguém acha "Dados e tabelas" dentro de "Regras", a próxima tentativa é o nome da parte, não empilhar.*
+
+**Fase 4, o que entrou:** a busca (`commands.ts`) leva também às seis abas da Mesa (por exemplo, "Mesa › Regras › Dados e tabelas", achada por "tabelas", "encontros" ou "bestiário") e às categorias dos Ajustes ("Ajustes › Aparência", achada por "tema" ou "cor"). Essas entradas ficam no fim da lista, para não passar na frente de uma ação: "tema escuro" continua trocando o tema.
+
+**O que a fase 4 achou e não precisou mudar:**
+- **A busca já estava à vista no celular:** a lupa fica no alto de cada tela, ao lado do (?) (`ViewTop`). Eu tinha dito que ela só ficava no Menu; estava errado.
+- **Tocar no modo aberto já volta ao começo do modo** (Fichas, no Mundo), como os apps fazem com as abas. Trocar isso para ir ao Início quebraria o costume, então ficou como está. O Início continua no grupo Escrita do Menu e, na campanha, sozinho no alto do Menu (fase 2).
+- **A faixa do exemplo** já tem o × para fechar.
+
+**Desfazer:** as entradas novas da busca saem tirando o último `out.push` de `commands()`.
+
+**O que não foi testado:** se as palavras da busca são as que as pessoas usam de verdade (só o teste da árvore e o uso vão dizer).
 
 ---
 
