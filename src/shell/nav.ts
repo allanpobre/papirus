@@ -85,5 +85,3 @@ export const CONFIG_ITEM: NavItem = { view: 'config', label: 'Ajustes e dados', 
 /** Todas as áreas, na ordem do menu. */
 export const ALL_ITEMS: NavItem[] = [...NAV.flatMap((g) => g.items), ...TOOLS, CONFIG_ITEM]
 
-/** Atalhos da barra de baixo no celular, se a pessoa não escolher outros. */
-export const DEFAULT_SHORTCUTS: View[] = ['inicio', 'escrever', 'fichas', 'tramas']

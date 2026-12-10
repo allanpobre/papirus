@@ -4,7 +4,7 @@ import { irPara } from './areas.ts'
 /*
  * Os modos (dezembro de 2026): Escrita, Mundo e Mesa. Cada modo mostra no menu só as partes dele, o modo
  * segue a tela (abrir uma ficha leva ao Mundo; o voltar traz de volta), o app lembra o modo de cada
- * universo, e em Ajustes › Menu e ajuda dá para voltar ao menu de antes.
+ * universo. É o único menu: o de antes, sem os modos, saiu (plano 08, fase 5).
  */
 
 test.describe('no celular', () => {
@@ -74,7 +74,7 @@ test.describe('campanha, no celular', () => {
   })
 })
 
-test('o app lembra o modo de cada universo, e “Usar modos” desligado volta ao menu de antes', async ({ page }) => {
+test('o app lembra o modo de cada universo, e o “Usar modos” desligado de antes não volta o menu de antes', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
   const modos = page.getByRole('navigation', { name: 'Modos' })
   const menu = page.getByRole('navigation', { name: 'Áreas' })
@@ -87,19 +87,18 @@ test('o app lembra o modo de cada universo, e “Usar modos” desligado volta a
   await page.reload()
   await expect(modos.getByRole('button', { name: 'Mundo' })).toHaveAttribute('aria-current', 'true')
 
-  // Ajustes › Menu e ajuda › Usar modos: desligado, o menu de antes (Mundo e História como entradas).
+  // Quem tinha desligado os modos (o menu de antes, que saiu): o valor guardado é limpo, e o app abre com os modos.
+  await page.evaluate(() => {
+    const prefs = JSON.parse(localStorage.getItem('papirus:prefs') ?? '{}')
+    localStorage.setItem('papirus:prefs', JSON.stringify({ ...prefs, modos: false }))
+  })
+  await page.reload()
+  await expect(modos.getByRole('button', { name: 'Mundo' })).toHaveAttribute('aria-current', 'true')
+  await expect(menu.getByRole('button', { name: 'Ligações' })).toBeVisible()
+  expect(await page.evaluate(() => 'modos' in JSON.parse(localStorage.getItem('papirus:prefs') ?? '{}'))).toBe(false)
+  // E a chave "Usar modos" não existe mais em Ajustes › Menu e ajuda.
   await irPara(page, /^Ajustes e dados/)
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: 'Menu e ajuda' }).click()
-  const usar = page.getByRole('switch', { name: /^Usar modos/ })
-  await expect(usar).toBeChecked()
-  await page.getByText(/^Usar modos/).click()
-  await expect(usar).not.toBeChecked()
-  await expect(modos).toHaveCount(0)
-  await expect(menu.getByRole('button', { name: 'Escrever', exact: true })).toBeVisible()
-  await expect(menu.getByRole('button', { name: 'Mundo', exact: true })).toBeVisible()
-  await expect(menu.getByRole('button', { name: 'História', exact: true })).toBeVisible()
-  await page.reload()
-  await expect(modos).toHaveCount(0)
-  await page.getByText(/^Usar modos/).click()
-  await expect(modos.getByRole('button', { name: 'Mundo' })).toBeVisible()
+  await expect(page.getByRole('switch', { name: /partes de cada área|Escrever/ }).first()).toBeVisible()
+  await expect(page.getByRole('switch', { name: /^Usar modos/ })).toHaveCount(0)
 })

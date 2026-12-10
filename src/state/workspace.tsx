@@ -111,9 +111,9 @@ export interface Workspace {
    */
   bookId: string | null
   setBookId: (id: string | null) => void
-  /** O modo aberto (Escrita, Mundo, Mesa), ou null com os modos desligados (o menu de antes). */
-  mode: Modo | null
-  /** Com os modos, o lugar no menu onde a tela aberta põe as partes dela (a Mesa põe as quatro abas). */
+  /** O modo aberto (Escrita, Mundo, Mesa, Organizar). */
+  mode: Modo
+  /** O lugar no menu onde a tela aberta põe as partes dela (a Mesa põe as quatro abas). */
   modeSlot: HTMLElement | null
 }
 

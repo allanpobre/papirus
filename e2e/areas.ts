@@ -11,7 +11,7 @@ export async function openPart(page: Page, part: Part) {
   const area = part === 'Pistas e mistérios' || part === 'Quem sabe o quê' ? 'História' : 'Mundo'
   await irPara(page, new RegExp(`^${area}`))
   const botao = page.locator('[data-tour="partes"]').getByRole('button', { name: part })
-  // A Linha do tempo mora no Mundo (plano 08, D3); na campanha e sem os modos, ela é uma parte da História.
+  // A Linha do tempo mora no Mundo (plano 08, D3); na campanha, ela é uma parte da História.
   if (part === 'Linha do tempo' && !(await botao.count())) await irPara(page, /^História/)
   await botao.click()
 }
@@ -31,7 +31,7 @@ const MODO_DA_AREA: Record<string, string> = {
 /**
  * Vai para uma área pelo menu (a barra de baixo no celular, o menu do lado no computador). Com os modos
  * (Escrita, Mundo, Mesa), "Mundo" e "Mesa" são modos, e uma área de outro modo (Publicar, estando no Mundo)
- * troca de modo antes. Com os modos desligados, é o botão do menu de antes.
+ * troca de modo antes.
  */
 export async function irPara(page: Page, nome: string | RegExp, { exact = false }: { exact?: boolean } = {}) {
   const areas = page.getByRole('navigation', { name: 'Áreas' })

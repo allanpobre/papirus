@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-24x',
+    when: '24 de dezembro',
+    title: 'Um menu só',
+    items: [
+      'O menu de antes, com todas as áreas juntas (que voltava ao desligar “Usar modos”), saiu: agora o Papirus tem um menu só, o dos modos: Escrita, Mundo, Mesa e Organizar. Nada sumiu: toda área continua no Menu e na busca.',
+      'Quer um menu mais curto? Em Ajustes › Menu e ajuda, esconda as áreas que você não usa. Elas saem do menu, continuam na busca, e nada é apagado.',
+    ],
+  },
+  {
     id: '2026-12-24w',
     when: '24 de dezembro',
     title: 'A busca leva mais longe',
@@ -378,7 +387,6 @@ export const NOVIDADES: Novidade[] = [
       'O menu agora tem três modos. Cada um mostra só as partes dele: Escrita (Início, Escrever, História e Publicar), Mundo (Fichas, Ligações, Mapas e Linha do tempo) e Mesa (Preparar, Personagens, Codex e Regras). Um toque troca de modo.',
       'No celular, os modos ficam numa linha no alto da tela, e a barra de baixo mostra as partes do modo aberto. As caixas grandes de Fichas, Ligações e Mapas saíram do alto da tela, e a História ganhou abas finas.',
       'O modo segue a tela: tocou num nome no texto e a ficha abriu, o app passa para o Mundo, e o “voltar” traz de volta. O app lembra o último modo de cada universo.',
-      'Prefere o menu de antes? Em Ajustes › Menu e ajuda, desligue “Usar modos”.',
     ],
   },
   {

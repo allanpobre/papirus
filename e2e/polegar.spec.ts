@@ -2,14 +2,8 @@ import { expect, test } from './fixtures.ts'
 import { irPara } from './areas.ts'
 
 // Pacote D (personas): abas perto do polegar no celular, e a sessão como centro da Mesa. Na Nova cara.
-test('celular, sem os modos: com a opção ligada, as partes do Mundo ficam embaixo, logo acima da barra', async ({ page }) => {
-  // Com os modos (o padrão), as partes já são a barra de baixo; a opção vale para quem desliga os modos.
-  await page.addInitScript(() => {
-    if (!sessionStorage.getItem('prefs-postas')) {
-      localStorage.setItem('papirus:prefs', JSON.stringify({ modos: false, perfil: 'nenhum' }))
-      sessionStorage.setItem('prefs-postas', '1')
-    }
-  })
+test('celular: com a opção ligada, as partes da História ficam embaixo, logo acima da barra', async ({ page }) => {
+  // As partes do Mundo já são a barra de baixo (os modos); a opção vale para as partes que ficam no alto da tela, como as da História.
   await page.setViewportSize({ width: 390, height: 800 })
   await page.goto('/app/?exemplo=ostria')
   const areas = page.getByRole('navigation', { name: 'Áreas' })
@@ -20,8 +14,8 @@ test('celular, sem os modos: com a opção ligada, as partes do Mundo ficam emba
   const opcao = page.getByRole('switch', { name: /partes de cada área .* ficam embaixo/ })
   await page.getByText(/^No celular, as partes de cada área/).click()
   await expect(opcao).toBeChecked()
-  await irPara(page, 'Mundo')
-  const partes = page.getByRole('tablist', { name: 'Partes do mundo' }).or(page.getByRole('navigation', { name: 'Partes do mundo' }))
+  await irPara(page, 'História')
+  const partes = page.getByRole('tablist', { name: 'Partes da história' }).or(page.getByRole('navigation', { name: 'Partes da história' }))
   await expect(partes).toBeVisible()
   const caixa = (await partes.boundingBox())!
   const barra = (await areas.boundingBox())!
@@ -29,8 +23,8 @@ test('celular, sem os modos: com a opção ligada, as partes do Mundo ficam emba
   expect(barra.y - (caixa.y + caixa.height)).toBeLessThan(20)
   // Nada passa da largura da tela.
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
-  await partes.getByRole('button', { name: /Ligações/ }).or(partes.getByRole('tab', { name: /Ligações/ })).click()
-  await expect(page.getByRole('heading', { name: 'Ligações', level: 1 })).toBeAttached()
+  await partes.getByRole('button', { name: /Quem sabe/ }).or(partes.getByRole('tab', { name: /Quem sabe/ })).click()
+  await expect(page.getByRole('heading', { name: 'Quem sabe o quê', level: 1 })).toBeAttached()
 })
 
 test('computador: no modo sessão, o Codex fica no painel do Grupo, sem trocar de aba', async ({ page }) => {

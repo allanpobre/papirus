@@ -2,7 +2,7 @@
 
 Escrito em 09/12/2026. É só o plano, sem código: cada fase vira um PR, um por vez.
 
-**Estado (10/12/2026):** as cinco decisões (D1 a D5, seção 8) foram tomadas seguindo as recomendações. A **fase 0 está feita** (seção 12 e anexo A) as **fases 1 e 2** (seções 13 e 14) também, e as **fases 3 e 4** viraram uma só (seção 15); a próxima é a fase 5, um menu só.
+**Estado (10/12/2026):** as cinco decisões (D1 a D5, seção 8) foram tomadas seguindo as recomendações. A **fase 0 está feita** (seção 12 e anexo A) as **fases 1 e 2** (seções 13 e 14) também, as **fases 3 e 4** viraram uma só (seção 15) e a **fase 5**, um menu só, também está feita (seção 16); falta a fase 6: personas de novo e fechar.
 
 ## Resumo
 
@@ -178,7 +178,7 @@ Conferido na fase 0 (o inventário inteiro está na seção 12):
 | **2** | ✅ **Feita em 10/12/2026** (seção 14). **Menu = modos + um nome só** | médio | `WorkspaceShell` (`MORE_GROUPS`), `nav.ts`, `labels`, `AreaModes`, Biblioteca | `MovedHint` e `moved.ts` em cada coisa que muda de nome ou de lugar |
 | **3** | ✅ **Decidida em 10/12/2026: a Mesa não empilha** (seção 15). **Mesa sem o terceiro nível** | médio | `rpg/mesaParts.ts`, `RpgView` | os testes da Mesa (`openPart` e as abas) |
 | **4** | ✅ **Feita em 10/12/2026** (seção 15). **Busca à vista e completa + Início em todo modo** | pequeno | `commands.ts`, `PhoneNav`, `ModeSwitch`, `BookBand` | caber a 360 px |
-| **5** | **Um menu só** (D2) | médio | `WorkspaceShell` (o menu sem modos, `NOVA_PLACES`), `prefs.modos` | limpar o `modos` guardado sem quebrar |
+| **5** | ✅ **Feita em 10/12/2026** (seção 16). **Um menu só** (D2) | médio | `WorkspaceShell` (o menu sem modos, `NOVA_PLACES`), `prefs.modos` | limpar o `modos` guardado sem quebrar |
 | **6** | **Personas de novo, teste da árvore de novo, fechar** | pequeno | este documento e `docs/04` | comparar com a fase 0 e a aud. 26 |
 
 **Em toda fase:**
@@ -336,6 +336,24 @@ O critério: é problema quando **a mesma palavra quer dizer coisas diferentes**
 **Desfazer:** as entradas novas da busca saem tirando o último `out.push` de `commands()`.
 
 **O que não foi testado:** se as palavras da busca são as que as pessoas usam de verdade (só o teste da árvore e o uso vão dizer).
+
+---
+
+## 16. Fase 5 feita: um menu só (10/12/2026)
+
+**O que saiu:** a chave "Usar modos" (Ajustes › Menu e ajuda) e o menu que voltava com ela desligada: as áreas todas juntas no menu do lado, a barra de baixo fixa (Escrever, Fichas, História e Mesa ou Publicar) e o Menu do celular com os grupos de antes ("Mundo e Trama", "Mesa de RPG"…). Agora há **um menu só, o dos modos**, igual no computador e no celular. Nenhuma tela saiu: toda área continua no Menu e na busca.
+
+**Para quem tinha desligado os modos:** o valor guardado (`prefs.modos`) é limpo ao ler as preferências, sem quebrar, e o app abre com os modos. A Novidade "Um menu só" conta o que mudou e onde deixar o menu mais curto (esconder áreas em Ajustes › Menu e ajuda). O passeio dos modos trocou o passo "Prefere o menu de antes?" por "Menu mais curto", e o Guia diz o mesmo.
+
+**O que ficou:** a opção "No celular, as partes de cada área ficam embaixo" (Ajustes › Aparência). Com os modos, as partes do Mundo já são a barra de baixo, mas as da História (Pistas e mistérios, Quem sabe o quê) continuam no alto da tela, e a opção vale para elas. O teste dela passou a usar a História.
+
+**Também acertado:** o passo do passeio dos modos ainda dizia que a Linha do tempo "aparece nos dois" (História e Mundo); desde a fase 2 ela mora no Mundo, com um botão na História.
+
+**No código:** `WorkspaceShell` perdeu `modesOn`, `navFor`, `MORE_GROUPS`, `groupsOf` e `NOVA_PLACES`; `PhoneNav` recebe sempre a barra do modo e os grupos do Menu; `DEFAULT_SHORTCUTS` e `CAMPAIGN_SHORTCUTS` saíram; o `mode` do `useWorkspace()` nunca é null.
+
+**Desfazer:** reverter o PR desta fase (é um só): a chave e o menu de antes voltam.
+
+**O que não foi testado:** quantas pessoas usavam o menu de antes (o app não mede isso, de propósito). Quem usava vai ver o menu dos modos sem pedir; a Novidade avisa, mas não há como voltar sem reverter.
 
 ---
 

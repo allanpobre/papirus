@@ -3004,7 +3004,7 @@ body:has(.rail-phone) .live-return {
 /* ---------------------------------------------------------------- Os modos: Escrita, Mundo e Mesa (dez/2026)
  * No computador, os três modos no alto do menu, e embaixo só as partes do modo aberto. No celular, os
  * modos numa linha no alto da tela (com o livro), e a barra de baixo vira as partes do modo.
- * Para desfazer: Ajustes › Menu e ajuda › "Usar modos" (o menu volta a ser o de antes). */
+ * É o único menu: o de antes, sem os modos, saiu na fase 5 do plano 08. */
 .app-modes {
   display: flex;
   gap: 2px;
