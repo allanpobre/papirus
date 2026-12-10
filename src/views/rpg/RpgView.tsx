@@ -401,7 +401,7 @@ function MesaView() {
         tabs
         tour={`rpg-${tab}`}
       />
-      {/* Com os modos, as quatro partes moram no menu (no celular, na barra de baixo), no lugar das áreas. */}
+      {/* As quatro partes moram no menu (no celular, na barra de baixo), no lugar das áreas. */}
       {modeSlot &&
         createPortal(
           <div className="rail-mesa-parts" role="tablist" aria-label="Partes da Mesa" data-tour="partes" onKeyDown={tabListKeys}>

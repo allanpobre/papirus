@@ -478,8 +478,8 @@ export const PAGE_TOURS = {
         optional: true,
       },
       { target: '[data-tour="menu"]', title: 'As partes do modo', body: 'No celular, a barra de baixo mostra as partes do modo aberto; no computador, o menu do lado. Ideias, Guia e Ajustes ficam no Menu em todos os modos.' },
-      { title: 'O modo segue a tela', body: 'Tocou num nome no texto e a ficha abriu? O app passa para o Mundo sozinho, e o “voltar” traz de volta para a Escrita. A Linha do tempo aparece nos dois: na História e no Mundo. O app lembra o último modo de cada universo.' },
-      { title: 'Prefere o menu de antes?', body: 'Em Ajustes › Menu e ajuda, desligue “Usar modos”: o menu volta a mostrar todas as áreas juntas. Nada muda nas suas histórias.' },
+      { title: 'O modo segue a tela', body: 'Tocou num nome no texto e a ficha abriu? O app passa para o Mundo sozinho, e o “voltar” traz de volta para a Escrita. A Linha do tempo mora no Mundo, e a História tem um botão que leva até ela. O app lembra o último modo de cada universo.' },
+      { title: 'Menu mais curto', body: 'Não usa alguma área? Esconda em Ajustes › Menu e ajuda: ela sai do menu, mas continua na busca, e nada é apagado.' },
     ],
   },
   config: {

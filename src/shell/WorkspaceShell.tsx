@@ -1,4 +1,3 @@
-import { novaOn, novaWords } from './novaWords'
 import { ArrowLeft, ArrowLeftRight, BookMarked, BookOpen, ChevronDown, ChevronsLeft, Dices, LayoutGrid, ChevronsRight, Eye, GraduationCap, Moon, Sparkles, Sun, Library as LibraryIcon, LibraryBig, Menu, Search, Users, X, type LucideIcon } from 'lucide-react'
 import { ConfirmButton } from '../ui/ConfirmButton'
 import { ErrorBoundary } from '../ui/ErrorBoundary'
@@ -66,8 +65,8 @@ import { mesaTheme } from '../rpg/themes'
 import { syncWorldBonuses } from '../rpg/worldBonuses'
 import { syncMonstersFromWorld } from '../rpg/bestiary'
 import { newlyReady, waitingViews } from '../logic/firstSteps'
-import { firstView, hiddenViewsFor, universeKind, CAMPAIGN_SHORTCUTS, type UniverseKind } from '../model/kind'
-import { ALL_ITEMS, CONFIG_ITEM, DEFAULT_SHORTCUTS, NAV, TOOLS, type NavItem } from './nav'
+import { firstView, hiddenViewsFor, universeKind } from '../model/kind'
+import { ALL_ITEMS, CONFIG_ITEM, TOOLS, type NavItem } from './nav'
 import { cleanModo, firstModo, fitModo, hasWriting, markedView, modeHome, modeOf, MODOS, modesShown, modeViews, type Modo } from './modes'
 import { MESA_PARTS, openMesaPart, type RpgPart } from '../views/rpg/mesaParts'
 import { CaptureDialog } from './CaptureDialog'
@@ -525,8 +524,7 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
     const fresh = newlyReady(universe, prefs.firstSteps)
     if (fresh.length && prefs.firstSteps) setPref('firstSteps', { ...prefs.firstSteps, revealed: [...prefs.firstSteps.revealed, ...fresh] })
   }, [universe, prefs.firstSteps, setPref])
-  // Os modos (Escrita, Mundo, Mesa): o menu mostra só as partes do modo aberto, e o modo segue a tela.
-  const modesOn = prefs.modos !== false
+  // Os modos (Escrita, Mundo, Mesa, Organizar): o menu mostra só as partes do modo aberto, e o modo segue a tela.
   const [lastMode, setLastMode] = useState<Modo>(() => cleanModo(recall(`modo:${initial.id}`)) ?? firstModo(universeKind(initial) === 'campanha'))
   const mode = modeOf(nav.view, fitModo(lastMode, hidden), hasWriting(hidden))
   useEffect(() => {
@@ -591,10 +589,10 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
       showAllParts: () => setPref('firstSteps', { active: false, revealed: prefs.firstSteps?.revealed ?? [] }),
       bookId,
       setBookId,
-      mode: modesOn ? mode : null,
-      modeSlot: modesOn ? modeSlot : null,
+      mode,
+      modeSlot,
     }),
-    [universe, update, status, flush, repo, library, prefs, setPref, nav, go, goBack, toast, undoable, onClose, folder, downloadBackup, source, readOnly, others, remoteRev, kind, hidden, waiting, bookId, setBookId, modesOn, mode, modeSlot],
+    [universe, update, status, flush, repo, library, prefs, setPref, nav, go, goBack, toast, undoable, onClose, folder, downloadBackup, source, readOnly, others, remoteRev, kind, hidden, waiting, bookId, setBookId, mode, modeSlot],
   )
 
   // Arrastar texto selecionado sem querer inicia o "arrastar e soltar" do navegador, e alguns
@@ -658,21 +656,15 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
   // As áreas que aparecem (a aberta sempre aparece; os Ajustes também).
   const visibleItems = ALL_ITEMS.filter((item) => !item.inside && (item.view === 'config' || !hidden.includes(item.view) || nav.view === item.view))
   // A área marcada no menu: o Mapa, por exemplo, fica dentro de Escrever.
-  const area = modesOn
-    ? markedView(nav.view, mode, ALL_ITEMS.find((item) => item.view === nav.view)?.inside, hasWriting(hidden))
-    : nav.view === 'timeline'
-      ? 'tramas'
-      : (ALL_ITEMS.find((item) => item.view === nav.view)?.inside ?? nav.view)
+  const area = markedView(nav.view, mode, ALL_ITEMS.find((item) => item.view === nav.view)?.inside, hasWriting(hidden))
   // Com os modos: as áreas do modo aberto (a aberta sempre aparece) e os modos que aparecem.
   const shownModes = modesShown(hidden, mode)
   const partsOfMode = modeViews(mode, hidden, area)
   const pickMode = (m: Modo) => go(modeHome(m, hidden))
   // O Menu do celular com os mesmos grupos dos modos, cada um com as partes na ordem da barra (plano 08, fase 2).
-  const menuGroups = modesOn ? modeMenuGroups(shownModes, hidden, nav.view) : undefined
+  const menuGroups = modeMenuGroups(shownModes, hidden, nav.view)
   // Alt+1…9: a área nessa posição do menu (com os modos, o Início e as partes do modo aberto).
-  areaOrder.current = modesOn
-    ? ['inicio', ...partsOfMode.filter((v) => v !== 'inicio')]
-    : navFor(kind).flatMap((g) => g.items.filter((item) => !item.inside && (!hidden.includes(item.view) || nav.view === item.view)).map((item) => item.view))
+  areaOrder.current = ['inicio', ...partsOfMode.filter((v) => v !== 'inicio')]
   const modeParts = (phone: boolean) => (
     <ModeParts mode={mode} views={phone ? partsOfMode : partsOfMode.filter((v) => v !== 'inicio')} area={area} phone={phone} onRpg={nav.view === 'rpg'} slotRef={setModeSlot} inboxCount={openInbox} onGo={go} />
   )
@@ -690,13 +682,11 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
             current={area}
             inboxCount={openInbox}
             universeName={universe.name}
-            bar={modesOn ? { node: modeParts(true), views: mode === 'mesa' ? ['rpg'] : partsOfMode } : undefined}
+            bar={{ node: modeParts(true), views: mode === 'mesa' ? ['rpg'] : partsOfMode }}
             groups={menuGroups}
             onOpen={go}
             onGo={(v) => go(v === 'fichas' && universe.maps.length > 0 && nav.view !== 'fichas' && nav.view !== 'atlas' ? 'atlas' : v)}
             onTools={() => go('config', 'ferramentas')}
-            shortcuts={NOVA_PLACES(visibleItems.some((i) => i.view === 'rpg'))}
-            defaults={kind === 'campanha' ? CAMPAIGN_SHORTCUTS : DEFAULT_SHORTCUTS}
             onPlay={canPlayHere ? () => go('rpg') : undefined}
             onSearch={() => setSearchOpen(true)}
             onLibrary={() => void ws.closeUniverse()}
@@ -745,31 +735,13 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
           </button>
 
           <div className="rail-groups">
-            {modesOn && (
-              <>
-                {!hidden.includes('inicio') || area === 'inicio' ? (
-                  <div className="rail-group">
-                    <RailButton item={ALL_ITEMS.find((i) => i.view === 'inicio')!} active={area === 'inicio'} onClick={() => go('inicio')} />
-                  </div>
-                ) : null}
-                <ModeSwitch modes={shownModes} current={mode} onPick={pickMode} />
-                <div className="rail-group rail-mode-group">{modeParts(false)}</div>
-              </>
-            )}
-            {!modesOn && navFor(kind).map((g) => {
-              // Áreas escondidas somem do menu, mas a aberta continua visível.
-              const items = g.items.filter((item) => !item.inside && (!hidden.includes(item.view) || area === item.view))
-              if (!items.length) return null
-              return (
-                <div key={g.group || g.items[0].view} className="rail-group">
-                  {g.group && <span className="rail-group-label rail-label">{g.group}</span>}
-                  {items.map((item) => (
-                    // Na Nova cara, a Trama se chama História em todo lugar (no celular, nos passeios e aqui também).
-                    <RailButton key={item.view} item={item.view === 'tramas' ? { ...item, label: 'História' } : item} active={area === item.view} onClick={() => go(item.view)} />
-                  ))}
-                </div>
-              )
-            })}
+            {!hidden.includes('inicio') || area === 'inicio' ? (
+              <div className="rail-group">
+                <RailButton item={ALL_ITEMS.find((i) => i.view === 'inicio')!} active={area === 'inicio'} onClick={() => go('inicio')} />
+              </div>
+            ) : null}
+            <ModeSwitch modes={shownModes} current={mode} onPick={pickMode} />
+            <div className="rail-group rail-mode-group">{modeParts(false)}</div>
             {canPlayHere && (
               <div className="rail-group">
                 <button type="button" className="rail-item rail-play" title="Usar este mundo numa Mesa de RPG, com as fichas do livro" onClick={() => go('rpg')}>
@@ -845,7 +817,7 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
 
         <main id="conteudo" className="stage" tabIndex={-1}>
           {/* Celular com os modos: no alto, uma linha só, com o modo (um toque troca) e o livro. */}
-          {phone && modesOn && (
+          {phone && (
             <div className="phone-top">
               {/* Sair para a tela inicial (Seus universos): à vista no alto, não escondido no Menu. */}
               <button type="button" className="phone-library" data-tour="universos" aria-label="Sair deste universo" title={`Seus universos (sair de ${universe.name || 'Sem nome'})`} onClick={() => void ws.closeUniverse()}>
@@ -986,7 +958,7 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
             }
           >
             {/* Sem faixa fixa: o livro se escolhe no Início e na lista de cenas; aqui, só um selo quando há um escolhido. */}
-            {!(phone && modesOn) && <BookBand view={nav.view} />}
+            {!phone && <BookBand view={nav.view} />}
             {/* Cada área tem o seu próprio aviso de erro: se uma tela quebrar, o menu e o resto do app continuam. */}
             <ErrorBoundary resetKey={nav.view} label="Esta parte deu erro" onHome={nav.view === 'inicio' ? undefined : () => go('inicio')} copyDetails>
               <ViewSwitch view={nav.view} navId={nav.id ?? null} onOpenOther={onOpenOther} />
@@ -1185,7 +1157,7 @@ function ModeSwitch({ modes, current, onPick }: { modes: Modo[]; current: Modo; 
   )
 }
 
-/** Os nomes das áreas dentro de um modo (no menu de antes, o Mundo e a Trama são uma entrada só). */
+/** Os nomes das áreas dentro de um modo (a lista de áreas, `nav.ts`, junta o Mundo numa entrada só). */
 const MODE_ITEM: Partial<Record<View, Partial<NavItem>>> = {
   fichas: { label: 'Fichas', icon: BookMarked },
   tramas: { label: 'História' },
@@ -1338,38 +1310,15 @@ function modeMenuGroups(modes: Modo[], hidden: View[], open: View): { label: str
   return [...home, ...groups, { label: 'Ferramentas', entries: tools, tools: true }].filter((g) => g.entries.length > 0)
 }
 
-/** O "Mais" do celular em grupos, para achar cada área pelo que ela é (no menu de antes, sem os modos). */
-const MORE_GROUPS: [string, View[]][] = [
-  ['Escrever', ['inicio', 'escrever', 'livro']],
-  ['Mundo e Trama', ['fichas', 'tramas']],
-  ['Mesa de RPG', ['rpg']],
-  ['Organizar', ['arrumar', 'completar', 'nomes', 'trazer']],
-  ['Ferramentas', ['inbox', 'archivist', 'guia', 'config']],
-]
-
-function groupsOf(items: NavItem[]): [string, NavItem[]][] {
-  const known = new Set(MORE_GROUPS.flatMap(([, v]) => v))
-  const groups = MORE_GROUPS.map(([label, views]): [string, NavItem[]] => [novaWords(label, novaOn()), views.flatMap((v) => items.filter((i) => i.view === v))])
-  // O que não está em nenhum grupo (uma área nova) vai para Ferramentas.
-  const rest = items.filter((i) => !known.has(i.view))
-  if (rest.length) groups[groups.length - 1][1].push(...rest)
-  return groups.filter(([, list]) => list.length > 0)
-}
-
 /**
- * Menu do celular: quatro áreas fixas, com nome, e "Mais" com todas. A barra não troca sozinha:
- * aberta uma área que não está nela, o "Mais" acende com o nome dessa área.
+ * Menu do celular: a barra são as partes do modo aberto, e o "Menu" tem todos os modos, com as partes de
+ * cada um, e as Ferramentas. Aberta uma área que não está na barra, o "Menu" acende com o nome dela.
  */
-/** Os lugares grandes da barra de baixo (a Mesa, se o mundo tem; senão, Publicar). */
-const NOVA_PLACES = (mesa: boolean): View[] => ['escrever', 'fichas', 'tramas', mesa ? 'rpg' : 'livro']
-
 function PhoneNav({
   items,
   current,
   inboxCount,
   universeName,
-  shortcuts: chosen,
-  defaults,
   bar,
   groups,
   onPlay,
@@ -1385,14 +1334,10 @@ function PhoneNav({
   current: View
   inboxCount: number
   universeName: string
-  /** Os lugares grandes fixos da barra (até 4). */
-  shortcuts: View[]
-  /** Os atalhos padrão deste tipo de universo (completam a barra quando falta um lugar). */
-  defaults: View[]
-  /** Com os modos: a barra são as partes do modo aberto (e as áreas que elas cobrem). */
-  bar?: { node: ReactNode; views: View[] }
-  /** Com os modos: os grupos do Menu, iguais aos modos (sem eles, os grupos de antes). */
-  groups?: { label: string; entries: MenuEntry[]; tools?: boolean }[]
+  /** A barra: as partes do modo aberto (e as áreas que elas cobrem). */
+  bar: { node: ReactNode; views: View[] }
+  /** Os grupos do Menu, iguais aos modos, e as Ferramentas. */
+  groups: { label: string; entries: MenuEntry[]; tools?: boolean }[]
   /** Num livro sem Mesa: começar uma Mesa neste mesmo mundo. */
   onPlay?: () => void
   onGo: (v: View) => void
@@ -1410,22 +1355,12 @@ function PhoneNav({
   // O "voltar" do aparelho fecha a folha "Mais".
   useBackLayer(() => setOpen(false), open)
   const byView = (v: View) => items.find((i) => i.view === v)
-  // Os escolhidos (que estão visíveis), completados com os padrões até 4. Um atalho antigo para uma
-  // parte (o Atlas, por exemplo) vira a área em que ela mora (o Mundo).
-  const picked = bar
-    ? bar.views
-    : [...chosen, ...defaults]
-        .map((v) => ALL_ITEMS.find((i) => i.view === v)?.inside ?? v)
-        .filter((v, i, all) => all.indexOf(v) === i && byView(v))
-        .slice(0, 4)
-  const shortcuts = picked.map(byView).filter((i): i is NavItem => Boolean(i))
-  // A área aberta fora da barra: o "Mais" mostra o nome dela.
-  const elsewhere = picked.includes(current) ? undefined : (byView(current) ?? ALL_ITEMS.find((i) => i.view === current))
+  // A área aberta fora da barra: o "Menu" mostra o nome dela.
+  const elsewhere = bar.views.includes(current) ? undefined : (byView(current) ?? ALL_ITEMS.find((i) => i.view === current))
   const choose = (v: View) => {
     setOpen(false)
     onGo(v)
   }
-  const grid = items.filter((i) => i.view !== 'oficina')
   const oficina = items.find((i) => i.view === 'oficina')
   // O fundo da área aberta desliza de um botão para o outro.
   const slide = useSlide<HTMLElement>('[aria-current="page"]', `${current}|${elsewhere?.view ?? ''}`)
@@ -1439,11 +1374,7 @@ function PhoneNav({
 
   return (
     <nav ref={slide} className="rail rail-phone" aria-label="Áreas" data-tour="menu">
-      {bar
-        ? bar.node
-        : shortcuts.map((item) => (
-            <RailButton key={item.view} item={item} active={current === item.view} badge={item.view === 'inbox' && inboxCount ? inboxCount : undefined} onClick={() => choose(item.view)} />
-          ))}
+      {bar.node}
       <button
         type="button"
         className={`rail-item rail-more-btn${elsewhere ? ' is-elsewhere' : ''}`}
@@ -1456,7 +1387,7 @@ function PhoneNav({
       >
         <Menu size={18} aria-hidden="true" />
         <span className="rail-label">Menu</span>
-        {inboxCount > 0 && !shortcuts.some((i) => i.view === 'inbox') && <span className="rail-badge" aria-hidden="true" />}
+        {inboxCount > 0 && !bar.views.includes('inbox') && <span className="rail-badge" aria-hidden="true" />}
       </button>
       {open && (
         <>
@@ -1482,7 +1413,7 @@ function PhoneNav({
               </span>
             </button>
             {oficina && <OficinaCard onClick={() => choose('oficina')} />}
-            {groups?.map((g) => (
+            {groups.map((g) => (
               <div key={g.label || 'inicio'} className="rail-more-group" role="group" aria-label={g.label || 'Início'}>
                 {g.label && <p className="rail-more-group-label">{g.label}</p>}
                 {/* Os grupos dos modos em duas colunas, só com o nome (o mesmo da barra); as Ferramentas com a frase. */}
@@ -1499,25 +1430,6 @@ function PhoneNav({
                         if (e.mesa) openMesaPart(e.mesa)
                         onOpen(e.view)
                       }}
-                    />
-                  ))}
-                </div>
-              </div>
-            ))}
-            {!groups && groupsOf(grid).map(([label, list]) => (
-              <div key={label} className="rail-more-group" role="group" aria-label={label}>
-                <p className="rail-more-group-label">{label}</p>
-                <div className="rail-more-grid is-rows">
-                  {list.map((item) => (
-                    // Cada área com o nome e uma frase do que faz.
-                    <MenuItem
-                      key={item.view}
-                      icon={item.icon}
-                      title={item.view === 'inbox' && inboxCount > 0 ? `${item.label} (${inboxCount})` : item.label}
-                      // Quem já está na barra de baixo vai sem a frase: o Menu fica mais curto.
-                      hint={bar?.views.includes(item.view) ? undefined : TOOL_HINTS[item.view]}
-                      pressed={current === item.view}
-                      onClick={() => choose(item.view)}
                     />
                   ))}
                 </div>
@@ -1576,13 +1488,6 @@ function PhoneNav({
       )}
     </nav>
   )
-}
-
-/** A ordem do menu, fixa para cada tipo de universo: numa campanha, a Mesa vem logo depois do Início. */
-function navFor(kind: UniverseKind) {
-  if (kind !== 'campanha') return NAV
-  const mesa = NAV.filter((g) => g.items.some((i) => i.view === 'rpg'))
-  return [NAV[0], ...mesa, ...NAV.slice(1).filter((g) => !mesa.includes(g))]
 }
 
 /** Faixa no topo de um universo de outra pessoa: de quem é e o que dá para fazer. */

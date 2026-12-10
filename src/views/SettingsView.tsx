@@ -352,8 +352,6 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
           <p className="muted small">
             Muda só onde o app começa: quem cria mundos tem os universos novos no Completo, abrindo nas Fichas, e quem mestra abre a Biblioteca nas Campanhas. Os universos que você já tem ficam como estão, e nada some do menu.
           </p>
-          {/* Os modos (dez/2026): desligado, o menu volta a ser o de antes, com todas as áreas juntas. */}
-          <Toggle label="Usar modos: Escrita, Mundo, Mesa e Organizar (o menu mostra só as partes do modo aberto)" checked={prefs.modos !== false} onChange={(v) => setPref('modos', v ? undefined : false)} />
           <p className="muted small">Esconda o que você não usa (vale para todos os universos deste tipo). Tudo continua acessível pela busca, e nada é apagado.</p>
           <div className="area-toggles">
             {[...NAV.flatMap((g) => g.items.filter((item) => !item.inside)), ...TOOLS].map((item) => (

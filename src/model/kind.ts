@@ -27,8 +27,6 @@ export const ORGANIZE_VIEWS: View[] = ['arrumar', 'completar', 'nomes', 'trazer'
 /** Simples ou Completo (o padrão é Completo: quem já usa não vê nada mudar). */
 export const worldLevel = (u: Universe): WorldLevel => (u.settings.worldLevel === 'simples' ? 'simples' : 'completo')
 
-/** Atalhos da barra de baixo no celular, numa campanha. */
-export const CAMPAIGN_SHORTCUTS: View[] = ['rpg', 'fichas', 'tramas', 'inbox']
 
 /**
  * Áreas escondidas do menu neste universo: o que a pessoa escolheu para esse tipo, ou o

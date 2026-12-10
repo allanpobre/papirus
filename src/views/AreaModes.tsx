@@ -29,8 +29,8 @@ const PARTS: Record<'mundo' | 'trama', [View, string, LucideIcon][]> = {
 }
 
 /**
- * Sem os modos (o menu de antes) e na campanha, a Linha do tempo é uma parte da História, como na Nova cara.
- * Com os modos, num universo de escrita, ela mora só no Mundo (plano 08, D3) e a História ganha um atalho.
+ * Na campanha (sem a Escrita), a Linha do tempo é uma parte da História, como na Nova cara. Num universo
+ * de escrita, ela mora só no Mundo (plano 08, D3) e a História ganha um atalho.
  */
 const NOVA_PARTS: typeof PARTS = {
   mundo: PARTS.mundo.filter(([v]) => v !== 'timeline'),
@@ -47,11 +47,11 @@ const partLabel = (view: View) => [...PARTS.mundo, ...PARTS.trama].find(([v]) =>
  */
 export function AreaHead({ current, tour, actions }: { current: View; tour: PageTourId; actions?: ReactNode }) {
   const { go, hiddenViews, waitingViews, showAllParts, mode, universe } = useWorkspace()
-  // Com os modos, as partes do Mundo moram no menu (a barra de baixo, no celular): aqui, só o nome da parte.
+  // As partes do Mundo moram no menu (a barra de baixo, no celular): aqui, só o nome da parte.
   // A Linha do tempo aberta no modo Mundo é do Mundo; na Escrita, é uma parte da História.
   const area = mode === 'mundo' && current === 'timeline' ? 'mundo' : areaOf(current)
-  const inMenu = mode !== null && area === 'mundo'
-  const timelineInWorld = mode !== null && hasWriting(hiddenViews)
+  const inMenu = area === 'mundo'
+  const timelineInWorld = hasWriting(hiddenViews)
   const storyParts = timelineInWorld ? PARTS.trama : NOVA_PARTS.trama
   const all = inMenu ? [...NOVA_PARTS.mundo, NOVA_PARTS.trama.find(([v]) => v === 'timeline')!] : area === 'trama' ? storyParts : NOVA_PARTS[area]
   const parts = all.filter(([v]) => v === current || !hiddenViews.includes(v))
@@ -112,8 +112,8 @@ export function AreaHead({ current, tour, actions }: { current: View; tour: Page
   return (
     <>
       <ViewTop
-        className={mode ? 'area-head is-modes' : 'area-head'}
-        area={inMenu ? partLabel(current) : area === 'mundo' ? 'Mundo' : 'História'}
+        className="area-head is-modes"
+        area={inMenu ? partLabel(current) : 'História'}
         heading={partLabel(current)}
         parts={inMenu ? undefined : parts.map(([v, label, Icon]) => ({ id: v, label, short: v === 'timeline' ? 'Tempo' : undefined, icon: Icon, current: v === current, onPick: () => go(v) }))}
         partsLabel={area === 'mundo' ? 'Partes do mundo' : 'Partes da história'}

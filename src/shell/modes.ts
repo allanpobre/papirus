@@ -5,7 +5,7 @@ import type { View } from '../state/workspace'
  * Os modos do app (dezembro de 2026): Escrita, Mundo, Mesa e Organizar (as partes de arrumar o mundo: o que falta
  * e completar as fichas em rascunho, uma por vez). Cada modo mostra no menu só as
  * partes dele, e o modo segue a tela: abrir uma ficha pelo texto passa para o Mundo, e o "voltar"
- * traz de volta. Dá para desligar em Ajustes › Menu e ajuda ("Usar modos"): o menu volta a ser o de antes.
+ * traz de volta. É o único menu: o de antes, sem os modos, saiu na fase 5 do plano 08.
  */
 
 export type Modo = 'escrita' | 'mundo' | 'mesa' | 'organizar'
@@ -103,7 +103,7 @@ export function modeHome(m: Modo, hidden: View[]): View {
 /** A área marcada no menu em cada modo: a Linha do tempo é a História na Escrita e ela mesma no Mundo. */
 export function markedView(view: View, mode: Modo, inside: View | undefined, writing = true): View {
   if (view === 'timeline') return mode === 'escrita' || !writing ? 'tramas' : 'timeline'
-  // As partes do Mundo são entradas do menu no modo Mundo (no menu de antes, moram dentro das Fichas).
+  // As partes do Mundo são entradas do menu no modo Mundo (nos outros modos, moram dentro das Fichas).
   if (MODE_VIEWS[mode].includes(view)) return view
   return inside ?? view
 }
