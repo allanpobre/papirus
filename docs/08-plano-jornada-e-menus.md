@@ -2,7 +2,7 @@
 
 Escrito em 09/12/2026. É só o plano, sem código: cada fase vira um PR, um por vez.
 
-**Estado (10/12/2026):** as cinco decisões (D1 a D5, seção 8) foram tomadas seguindo as recomendações. A próxima é a fase 0.
+**Estado (10/12/2026):** as cinco decisões (D1 a D5, seção 8) foram tomadas seguindo as recomendações. A **fase 0 está feita** (seção 12 e anexo A); a próxima é a fase 1, os perfis.
 
 ## Resumo
 
@@ -60,11 +60,12 @@ Visto no app (exemplo Terra de Oz, celular de 390 px) e no código, em 09/12/202
 
 | Tela | Toques |
 |---|---|
-| Escrever, História, Publicar, Fichas, Mesa (Painel), Organizar (Arrumar) | 1 |
-| Estrutura, Revisão, Quem sabe o quê, Linha do tempo, Ligações, Mapas, Sessões, Personagens, Codex, Regras, Completar, Nomes, Trazer, Wiki, Ideias, Perguntar ao mundo, Guia, Ajustes, Buscar | 2 |
-| Dados e tabelas; uma categoria dos Ajustes; uma ficha em Editar | 3 |
+| Escrever, História, Publicar, Mundo (Fichas), Mesa (Painel), Organizar (Para arrumar) | 1 |
+| Estrutura, Revisão, Quem sabe o quê, Linha do tempo (pela História ou pelo Mundo), Ligações, Mapas, Wiki, Sessões, Personagens, Codex, Regras, Completar, Nomes, Trazer, Ideias, Guia, Ajustes, Buscar em tudo | 2 |
+| Dados e tabelas | 3 |
+| **Voltar ao Início estando no Mundo, na Mesa ou no Organizar** | **2** (o modo Escrita abre em Escrever, e só depois vem o Início) |
 
-Contado pelo código e pela tela, não cronometrado. A fase 0 confere clicando.
+Conferido clicando no exemplo Terra de Oz, num celular simulado de 390 px, em 10/12/2026: 28 caminhos, todos chegaram. Não conferi Perguntar ao mundo, as categorias dos Ajustes e a ficha em Editar (estimados em 2, 3 e 3).
 
 ### Os problemas
 
@@ -74,10 +75,12 @@ Contado pelo código e pela tela, não cronometrado. A fase 0 confere clicando.
   - Tempo / Linha do tempo;
   - Trama / História;
   - "Escrita" é setor da Biblioteca e também modo;
-  - a aud. 23 (H4.3) ainda lista "Revisão" (aba e janela), "Mais" (menu e mapa), "Ligações" ×4 e "Wiki" ×4.
+  - "Versões guardadas" (Biblioteca) e "Cópias guardadas" (Ajustes) para a mesma coisa;
+  - o item "Organizar" dentro do grupo "Organizar" do Menu;
+  - "Revisão", "Mais", "Ligações" e "Wiki", que a aud. 23 (H4.3) listava, foram conferidos na fase 0: só o "Mais" pede um ajuste pequeno (seção 12).
 - **P3. O Menu não bate com os modos.** A História está no modo Escrita, mas no Menu fica em "Mundo e História". O grupo "Escrever" do Menu não tem a História.
 - **P4. A Linha do tempo mora em dois modos** (Mundo e História).
-- **P5. A barra troca inteira com o modo, e o Início só aparece na Escrita.**
+- **P5. A barra troca inteira com o modo, e o Início só aparece na Escrita.** Fora da Escrita, voltar ao Início custa 2 toques (medido).
 - **P6. A Mesa tem um terceiro nível** (Preparar › Painel/Sessões; Regras › Sistemas/Dados e tabelas). É o único lugar assim.
 - **P7. A busca existe, mas fica escondida e não alcança tudo.** Fica dentro do Menu no celular e não leva às partes da Mesa nem às categorias dos Ajustes (`commands.ts` só lista as áreas).
 - **P8. Dois menus inteiros.** Desligar "Usar modos" traz o menu antigo: o dobro para manter, explicar e testar.
@@ -144,21 +147,23 @@ No alto do Menu ficam "Buscar em tudo" e "Seus universos", como hoje. Compartilh
 
 ### 5.2 Um nome só
 
-Proposta, a conferir na fase 0:
+Conferido na fase 0 (o inventário inteiro está na seção 12):
 
 | Hoje | Fica |
 |---|---|
-| Arrumar / Para arrumar | **Arrumar** (na barra e no título). "Organizar" é só o nome do modo |
-| Tempo / Linha do tempo | **Linha do tempo**. "Tempo" só na barra, se não couber a 360 px (como hoje), com o mesmo ícone |
-| Trama / História | **História** (a aud. 23 viu "Trama" ainda solta; conferir) |
+| Organizar / Para arrumar / Arrumar | **Para arrumar** é o nome da tela (título, passeio, Guia e o item do Menu); "Arrumar" só como nome curto na barra do celular; "Organizar" fica só como nome do modo |
+| Tempo / Linha do tempo | **Linha do tempo**. "Tempo" só como nome curto na barra e nas abas do celular (como hoje) |
+| Trama / História | **História**. "Trama" ainda aparece em 4 textos (passeio, Ajustes e dois avisos): trocar |
 | Setor "Escrita" da Biblioteca | **Histórias** (D4) |
 | Linha do tempo no Mundo e na História | **mora no Mundo**; a História ganha o atalho "Ver na linha do tempo" (D3) |
-| "Revisão", "Mais", "Ligações" ×4, "Wiki" ×4 (aud. 23) | um nome por coisa, decidido na fase 0 com a lista na mão |
+| Cópias guardadas (Ajustes) / Versões guardadas (Biblioteca e faixa) | **Versões guardadas** em todo lugar |
+| "Mais áreas" (dica do botão do celular) | **Menu**, como está escrito no botão |
+| "Revisão", "Ligações", "Wiki", "Mesa", "Oficina" | ficam: o mesmo nome para a mesma coisa, em mais de uma porta (seção 12) |
 
 ### 5.3 Menos camadas e mais à vista
 
 - **Mesa sem o terceiro nível:** Preparar vira uma página (Painel em cima, Sessões embaixo) e Regras também (Sistema em cima, Dados e tabelas embaixo). O modo Jogo da sessão (Roteiro · Palco · Grupo) é outra tela e fica como está.
-- **Início em todos os modos:** tocar no modo que já está aberto volta ao Início. Assim não se perde um lugar na barra. A fase 0 confere se alguém descobre isso sozinho; se não, vira um item no alto do Menu.
+- **Início em todos os modos:** tocar no modo que já está aberto volta ao Início. Assim não se perde um lugar na barra. Hoje o Início custa 2 toques fora da Escrita (medido na fase 0). Se tocar no modo aberto não for descoberto, vira um item no alto do Menu.
 - **Busca à vista e completa:** uma lupa no alto do celular, na faixa do livro, e a busca levando também às partes da Mesa e às categorias dos Ajustes (`commands.ts`, usando as `words` que já existem).
 - **Faixas do alto:** a do exemplo passa a recolher (já sugerido na aud. 24).
 
@@ -168,7 +173,7 @@ Proposta, a conferir na fase 0:
 
 | Fase | O que | Tamanho | Onde mexe | Cuidado |
 |---|---|---|---|---|
-| **0** | **Medir e conferir:** clicar e contar os toques de cada tela; levantar todos os nomes repetidos; fazer o teste da árvore (abaixo). O app não muda | pequeno | este documento | — |
+| **0** | ✅ **Feita em 10/12/2026.** Medir e conferir: toques clicados, nomes repetidos levantados (seção 12) e o teste da árvore preparado (anexo A). O app não mudou | pequeno | este documento | o teste da árvore só vale com pessoas: falta 2 ou 3 amigos responderem |
 | **1** | **Perfis** | médio | `LibraryScreen`, `prefs`, `modes.firstModo`, `kind` (áreas escondidas), Início e Primeiros passos, Ajustes, passeios e Guia | os e2e começam da Biblioteca vazia: a pergunta fica na tela de criar, com "Pular", e o ajudante do e2e pula |
 | **2** | **Menu = modos + um nome só** | médio | `WorkspaceShell` (`MORE_GROUPS`), `nav.ts`, `labels`, `AreaModes`, Biblioteca | `MovedHint` e `moved.ts` em cada coisa que muda de nome ou de lugar |
 | **3** | **Mesa sem o terceiro nível** | médio | `rpg/mesaParts.ts`, `RpgView` | os testes da Mesa (`openPart` e as abas) |
@@ -187,7 +192,7 @@ Proposta, a conferir na fase 0:
 O Papirus não coleta dados de uso, e o plano não muda isso. As medidas:
 
 1. **Toques até cada tela** (a tabela da seção 2), antes e depois.
-2. **Teste da árvore:** uma lista com só os nomes do menu, sem o app, e 10 perguntas do tipo "onde você procuraria…" ("as tabelas de encontros", "o que um personagem sabe", "baixar o livro em PDF", "juntar duas fichas repetidas"…). Conta-se quantas a pessoa acerta de primeira. Dá para fazer com o dono e mais 2 ou 3 amigos, por mensagem.
+2. **Teste da árvore:** uma lista com só os nomes do menu, sem o app, e 10 perguntas do tipo "onde você procuraria…" ("as tabelas de encontros", "o que um personagem sabe", "baixar o livro em PDF", "juntar duas fichas repetidas"…). Conta-se quantas a pessoa acerta de primeira. Vale com **2 ou 3 amigos que nunca viram o app**, por mensagem; o dono já sabe onde tudo fica e acertaria tudo. O texto pronto está no anexo A.
 3. **Personas** (`scripts/personas/rodar.mjs`), comparando com a aud. 26: Lia 17 toques, Rafa 13, Duda 11, Beto 3.
 4. **Primeira vez cronometrada:** do app aberto até a primeira cena escrita (Lia), a primeira ficha (Duda) e a primeira sessão preparada (Rafa).
 
@@ -223,7 +228,89 @@ Cada uma diz como desfazer, caso o uso mostre que estava errada.
 - **O World Anvil, o Notion, o Canva e o Campfire não foram abertos.** O que está aqui vem das páginas de ajuda e de resenhas, que podem estar velhas.
 - **Os números do Canva são de um capítulo de livro escrito por alguém da empresa**, e não de um estudo independente.
 - **A pesquisa sobre menus é de laboratório** (tarefas curtas e isoladas). Uso de verdade é mais bagunçado.
-- **Os toques foram contados, não cronometrados.**
+- **Os toques foram conferidos clicando no exemplo, num celular simulado, e não cronometrados.** Faltam Perguntar ao mundo, as categorias dos Ajustes e a ficha em Editar.
+- **O teste da árvore ainda não foi feito com ninguém.** O anexo A é só o roteiro.
+
+## 12. Resultados da fase 0 (10/12/2026)
+
+### Toques
+
+Nenhuma das 28 telas conferidas passa de **3 toques** a partir do Início (tabela da seção 2). A única surpresa é o **Início**: estando no Mundo, na Mesa ou no Organizar, ele custa 2 toques, porque o modo Escrita abre em Escrever e só depois vem o Início. Isso reforça a fase 4.
+
+### Nomes: o que é problema e o que está certo
+
+O critério: é problema quando **a mesma palavra quer dizer coisas diferentes**, ou quando **uma coisa tem nomes diferentes**. O mesmo nome para a mesma coisa em várias portas está certo (é um nome e vários caminhos).
+
+| Nome | Onde aparece hoje | Veredito |
+|---|---|---|
+| **Organizar / Para arrumar / Arrumar** | modo "Organizar"; no Menu do celular, o grupo "Organizar" tem um item também chamado "Organizar"; a tela se chama "Para arrumar" (título, passeio e Guia) e "Arrumar" (barra do celular) | **Problema.** Três nomes para uma tela, e o item repete o nome do grupo. Fica **Para arrumar**, com "Arrumar" só como nome curto na barra (como "Tempo" é curto de Linha do tempo) |
+| **Trama** | passeio ("A Trama"), Ajustes ("A Trama no menu", na lista do que o Simples esconde) e dois avisos ("Trama apagada" e "Virou pista em Trama › Pistas e mistérios") | **Problema.** A área já se chama História, e "Trama" sobrou em 4 textos. Trocar por "História" ou "Pistas e mistérios", conforme o caso |
+| **Cópias / Versões** | "Cópias guardadas" (Ajustes) e "Versões guardadas" (Biblioteca e a faixa de quando se abre uma) | **Problema.** Fica **Versões guardadas**. A `CopiesCard` trata de outra coisa (cópias de cenas) e não muda |
+| **Escrita** | setor da Biblioteca e modo | **Problema**, já decidido em D4: o setor vira "Histórias" |
+| **Linha do tempo** | no modo Mundo (barra: "Tempo") e na História | **Problema**, já decidido em D3: mora no Mundo, com atalho na História |
+| **Tempo** | nome curto da Linha do tempo; aba "Tempo" da ficha em Editar (arco, fatos, versões); "Tempo de viagem" (mapa); "Tempo de jogo" (sessão) | **Deixar.** Quatro coisas com a mesma palavra, mas cada uma dentro do seu contexto. O teste da árvore diz se confunde |
+| **Mais** | o botão do celular diz "Menu" (a dica, "Mais áreas", diz outra coisa); "Mais ações", "Mais opções", "Mais detalhes" e o "Mais" da sessão da Mesa | **Quase tudo bem:** "Mais…" como menu de três pontos é conhecido. Só a dica do botão do celular passa a dizer "Menu" |
+| **Revisão** | aba de Escrever; janela "Revisão" (da cena); "Margem da Revisão"; trilha da Oficina | **Deixar.** Não confirmei se a aba e a janela são o mesmo recurso em escalas diferentes; o teste da árvore e a fase 2 conferem |
+| **Wiki** | botão no alto do Mundo, a página, o link de leitura e o arquivo baixado | **Está certo:** um nome, várias portas para a mesma coisa |
+| **Ligações** | parte do Mundo (o mapa de ligações) e a lista dentro de cada ficha | **Está certo:** é o mesmo conceito, visto no mundo todo e numa ficha |
+| **Mesa, Oficina** | "Mesa" é modo, área e parte; "Oficina" é setor, cartão do Menu e item de Ferramentas | **Está certo:** mesma coisa, mesmo nome |
+
+### O que a fase 0 mudou no plano
+
+1. **"Arrumar" virou "Para arrumar"** como nome da tela. O plano antes propunha "Arrumar" no título; o inventário mostrou que o título, o passeio e o Guia já dizem "Para arrumar", então a mudança é menor assim.
+2. **Há menos nomes errados do que a aud. 23 temia.** Wiki, Ligações e Revisão não pedem mudança. O trabalho de nomes da fase 2 é pequeno: Para arrumar, Trama (4 textos), Versões guardadas, o setor "Histórias", a dica "Menu" e a Linha do tempo.
+3. **Os toques não são o problema** (no máximo 3). O que confunde é **onde** cada coisa está e **como se chama**, e é isso que o teste da árvore mede.
+
+*Decisão de produto desta fase (nome "Para arrumar"):* *para desfazer*, é trocar o rótulo de volta, uma linha em `nav.ts`.
+
+---
+
+## Anexo A — Teste da árvore (pronto para mandar)
+
+**Para quem:** 2 ou 3 amigos que **nunca viram o Papirus**. Por mensagem, sem abrir o app. O dono não serve de resposta: já sabe onde tudo fica.
+
+**Texto para mandar:**
+
+```
+Teste rápido (3 minutos, sem abrir app nenhum). Abaixo está o menu de um app de escrita e RPG de mesa. Para cada pergunta, me diga onde você tocaria primeiro. Se não souber, diga "não sei": não tem resposta errada, o teste é do menu, não de você.
+
+ESCRITA: Início · Escrever (Estrutura, Página, Revisão) · História (Pistas e mistérios, Quem sabe o quê, Linha do tempo) · Publicar
+MUNDO: Fichas · Ligações · Mapas · Linha do tempo
+MESA: Preparar (Painel, Sessões) · Personagens · Codex · Regras (Sistemas, Dados e tabelas)
+ORGANIZAR: Arrumar · Completar · Nomes · Trazer
+MENU: Buscar em tudo · Ideias · Perguntar ao mundo · Oficina · Guia · Ajustes e dados
+
+Onde você iria para…
+1. baixar o livro em PDF?
+2. ver quem é parente de quem?
+3. ver o que aconteceu em cada ano da história?
+4. saber o que cada personagem sabe sobre um segredo?
+5. rolar uma tabela de encontros aleatórios?
+6. fazer a ficha de jogo do personagem de um jogador?
+7. trazer um mundo que você tinha no Obsidian?
+8. juntar duas fichas que ficaram repetidas?
+9. ver o que ainda falta no seu mundo?
+10. fazer um backup?
+```
+
+**Respostas esperadas** (a árvore é a de hoje, com os nomes de hoje; serve de "antes"):
+
+| # | Pergunta | Lugar certo | O que ela testa |
+|---|---|---|---|
+| 1 | PDF do livro | Publicar | — |
+| 2 | Quem é parente de quem | Mundo › Ligações | — |
+| 3 | O que aconteceu em cada ano | Linha do tempo (vale a do Mundo ou a da História) | D3: se a pessoa hesita entre as duas, é a prova de que duas portas confundem |
+| 4 | O que cada um sabe | História › Quem sabe o quê | o nome é claro? |
+| 5 | Tabela de encontros | Mesa › Regras › Dados e tabelas | o terceiro nível: acham dentro de "Regras"? |
+| 6 | Ficha de jogo | Mesa › Personagens | confunde com Mundo › Fichas? |
+| 7 | Trazer do Obsidian | Organizar › Trazer | "Trazer" fica dentro de "Organizar": faz sentido? |
+| 8 | Juntar fichas repetidas | Organizar › Nomes | o nome "Nomes" diz "juntar"? |
+| 9 | O que falta no mundo | Organizar › Arrumar | Arrumar × Organizar |
+| 10 | Backup | Menu › Ajustes e dados | — |
+
+**Como ler:** conta-se **acerto de primeira** (a pessoa aponta o lugar certo sem hesitar). Anotar também quando ela hesita entre dois lugares, porque é aí que o menu está confuso. Regra de bolso, **minha, sem estudo por trás**: 8 ou mais acertos em média é um menu legível; abaixo de 6, os nomes precisam mudar antes de qualquer outra coisa. Repetir com a árvore nova (nomes e grupos da fase 2) e comparar.
+
+---
 
 ## Fontes
 
