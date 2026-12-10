@@ -2,7 +2,7 @@
 
 Escrito em 09/12/2026. É só o plano, sem código: cada fase vira um PR, um por vez.
 
-**Estado (10/12/2026):** as cinco decisões (D1 a D5, seção 8) foram tomadas seguindo as recomendações. A **fase 0 está feita** (seção 12 e anexo A) as **fases 1 e 2** (seções 13 e 14) também, as **fases 3 e 4** viraram uma só (seção 15) e a **fase 5**, um menu só, também está feita (seção 16); falta a fase 6: personas de novo e fechar.
+**Estado (10/12/2026): plano fechado.** As cinco decisões (D1 a D5, seção 8) seguiram as recomendações, e as fases 0 a 6 estão feitas (seções 12 a 17). **Só uma coisa fica aberta: o teste da árvore com pessoas de verdade** (anexo A), que nenhuma fase podia fazer sozinha.
 
 ## Resumo
 
@@ -179,7 +179,7 @@ Conferido na fase 0 (o inventário inteiro está na seção 12):
 | **3** | ✅ **Decidida em 10/12/2026: a Mesa não empilha** (seção 15). **Mesa sem o terceiro nível** | médio | `rpg/mesaParts.ts`, `RpgView` | os testes da Mesa (`openPart` e as abas) |
 | **4** | ✅ **Feita em 10/12/2026** (seção 15). **Busca à vista e completa + Início em todo modo** | pequeno | `commands.ts`, `PhoneNav`, `ModeSwitch`, `BookBand` | caber a 360 px |
 | **5** | ✅ **Feita em 10/12/2026** (seção 16). **Um menu só** (D2) | médio | `WorkspaceShell` (o menu sem modos, `NOVA_PLACES`), `prefs.modos` | limpar o `modos` guardado sem quebrar |
-| **6** | **Personas de novo, teste da árvore de novo, fechar** | pequeno | este documento e `docs/04` | comparar com a fase 0 e a aud. 26 |
+| **6** | ✅ **Feita em 10/12/2026** (seção 17), menos o teste da árvore, que espera pessoas. **Personas de novo, teste da árvore de novo, fechar** | pequeno | este documento e `docs/04` | comparar com a fase 0 e a aud. 26 |
 
 **Em toda fase:**
 - Guia e passeios atualizados, `MovedHint` no lugar antigo e uma Novidade;
@@ -354,6 +354,34 @@ O critério: é problema quando **a mesma palavra quer dizer coisas diferentes**
 **Desfazer:** reverter o PR desta fase (é um só): a chave e o menu de antes voltam.
 
 **O que não foi testado:** quantas pessoas usavam o menu de antes (o app não mede isso, de propósito). Quem usava vai ver o menu dos modos sem pedir; a Novidade avisa, mas não há como voltar sem reverter.
+
+---
+
+## 17. Fase 6: personas de novo e o fechamento (10/12/2026)
+
+**As personas com o menu novo** (`scripts/personas`, celular de 390 px para a Lia e o Rafa, computador para a Duda):
+
+| Persona | Na fase 0 / aud. 26 | Agora |
+|---|---|---|
+| **Lia** (escreve no celular) | 6 toques do zero à primeira frase; se perdia entre Trama, História e Linha do tempo | **3 toques** até escrever, pelo roteiro de hoje (a aud. 26 contou de outro jeito, do zero à primeira frase, e não dá para comparar um a um; o que este plano garante é que o "Começar a escrever" já responde a pergunta do perfil e não acrescenta toque). No Mundo, só as Fichas e o aviso "Mais partes aparecem com o uso (Ligações, Mapas, Linha do tempo)", com "Mostrar todas" |
+| **Duda** (constrói mundos) | o importador não estava na primeira tela (D2 da aud. 26) | "Já tenho um mundo em outro app" leva ao Trazer; o .zip do Obsidian entra, e a faixa oferece as 5 ligações escritas nas fichas |
+| **Rafa** (mestre) | a Mesa já vinha montada | igual, e agora "Mestrar RPG" e o "Começar a mestrar" levam direto à Mesa; a busca chega em Sessões e em Dados e tabelas |
+| **Beto** (leitor) | o leitor limpo | igual (o menu não mexe no leitor) |
+
+**O que as personas acharam nesta fase:**
+- *Dois roteiros estavam velhos,* não o app: a Duda procurava a janela "Trazer de outro app" (virou página do Organizar antes deste plano) e a Lia procurava a História na barra, que o Simples esconde de propósito. Os roteiros foram acertados: a Lia agora vai ao Mundo, onde a Linha do tempo mora (D3).
+- *Um defeito de verdade, pequeno:* no Mundo, o aviso das partes que esperam o uso esquecia a Linha do tempo (ela é do Mundo desde a fase 2). Agora entra, na ordem da barra, e o teste `primeira-vez` confere o texto. Na campanha, ela continua esperando dentro da História.
+
+**Os toques (seção 12):** continuam no máximo 3 a partir do Início. O Início, estando no Mundo, na Mesa ou no Organizar, custa 2 no celular (Menu › Início), como na fase 0: a fase 4 decidiu não mexer (seção 15).
+
+**O que o plano entregou, em uma linha por fase:**
+1. Perfis na primeira vez, que escolhem só onde se começa (seção 13).
+2. O Menu do celular com os mesmos grupos dos modos e um nome só para cada coisa (seção 14).
+3. e 4. A Mesa mantém as abas (medido: empilhar enterraria as tabelas), e a busca chega nelas e nos Ajustes (seção 15).
+5. Um menu só: saiu o menu sem os modos (seção 16).
+6. Personas de novo, e o aviso da Linha do tempo acertado (esta seção).
+
+**O que fica aberto:** o **teste da árvore** (anexo A) com 2 ou 3 pessoas que nunca viram o app, antes e depois. É o único jeito de saber se o menu ficou mais claro para quem chega: as personas sou eu fazendo de conta, e eu sei onde tudo fica. Se o teste mostrar hesitação, os primeiros candidatos são "Dados e tabelas" dentro de "Regras" (seção 15) e "Nomes" para juntar fichas (anexo A, tarefa 8).
 
 ---
 

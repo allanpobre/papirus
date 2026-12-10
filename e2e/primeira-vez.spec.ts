@@ -23,6 +23,8 @@ test('primeiro universo: as partes do Mundo aparecem conforme o uso', async ({ p
 
   const partes = page.getByRole('navigation', { name: 'Partes do mundo' }).or(page.getByRole('group', { name: 'Partes do mundo' }))
   await expect(page.getByText('Mais partes aparecem com o uso')).toBeVisible()
+  // A Linha do tempo também mora no Mundo (plano 08, D3): o aviso a conta, na ordem da barra.
+  await expect(page.getByText('Mais partes aparecem com o uso (Ligações, Mapas, Linha do tempo).')).toBeVisible()
   await expect(partes.getByRole('button', { name: /Ligações/ })).toHaveCount(0)
 
   // Duas fichas: as Ligações aparecem.

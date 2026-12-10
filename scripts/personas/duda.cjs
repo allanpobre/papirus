@@ -19,7 +19,8 @@ const log = (...a) => console.log(...a)
     'Ilhas/Lugares/Porto Cinza.md': strToU8('# Porto Cinza\nCidade portuária, fundada em 120.'),
   })
   await step('importar zip', async () => {
-    const j = p.getByRole('dialog', { name: 'Trazer de outro app' })
+    // O Trazer é uma página do Organizar (antes, uma janela).
+    const j = p.getByRole('region', { name: 'Trazer de outro app' }).or(p.getByRole('dialog', { name: 'Trazer de outro app' }))
     await j.locator('input[type=file]').setInputFiles({ name: 'ilhas.zip', mimeType: 'application/zip', buffer: Buffer.from(zip) })
     await p.waitForTimeout(800); await shot('duda-1-importar')
     await j.getByRole('button', { name: /^Trazer \d+ fichas/ }).click()
