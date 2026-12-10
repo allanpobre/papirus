@@ -3632,3 +3632,20 @@ body:has(.rail-phone) .live-return {
     padding: 0.7rem 0.8rem;
   }
 }
+
+/* O Menu do celular com os grupos dos modos (plano 08, fase 2): duas colunas, só com o nome de cada parte. */
+.rail-more-grid.is-pairs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.1rem 0.35rem;
+}
+
+.rail-more-grid.is-pairs .menu-item {
+  padding: 0.55rem 0.5rem;
+  min-height: 44px;
+  align-items: center;
+}
+
+.rail-more-grid.is-pairs .menu-item strong {
+  font-weight: 560;
+}

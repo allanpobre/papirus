@@ -2,7 +2,7 @@
 
 Escrito em 09/12/2026. É só o plano, sem código: cada fase vira um PR, um por vez.
 
-**Estado (10/12/2026):** as cinco decisões (D1 a D5, seção 8) foram tomadas seguindo as recomendações. A **fase 0 está feita** (seção 12 e anexo A) e a **fase 1 também** (seção 13); a próxima é a fase 2, o Menu com os grupos dos modos e um nome só.
+**Estado (10/12/2026):** as cinco decisões (D1 a D5, seção 8) foram tomadas seguindo as recomendações. A **fase 0 está feita** (seção 12 e anexo A) a **fase 1** (seção 13) e a **fase 2** (seção 14) também; a próxima é a fase 3, a Mesa sem o terceiro nível.
 
 ## Resumo
 
@@ -175,7 +175,7 @@ Conferido na fase 0 (o inventário inteiro está na seção 12):
 |---|---|---|---|---|
 | **0** | ✅ **Feita em 10/12/2026.** Medir e conferir: toques clicados, nomes repetidos levantados (seção 12) e o teste da árvore preparado (anexo A). O app não mudou | pequeno | este documento | o teste da árvore só vale com pessoas: falta 2 ou 3 amigos responderem |
 | **1** | ✅ **Feita em 10/12/2026** (seção 13). **Perfis** | médio | `LibraryScreen`, `prefs`, `modes.firstModo`, `kind` (áreas escondidas), Início e Primeiros passos, Ajustes, passeios e Guia | os e2e começam da Biblioteca vazia: a pergunta fica na tela de criar, com "Pular", e o ajudante do e2e pula |
-| **2** | **Menu = modos + um nome só** | médio | `WorkspaceShell` (`MORE_GROUPS`), `nav.ts`, `labels`, `AreaModes`, Biblioteca | `MovedHint` e `moved.ts` em cada coisa que muda de nome ou de lugar |
+| **2** | ✅ **Feita em 10/12/2026** (seção 14). **Menu = modos + um nome só** | médio | `WorkspaceShell` (`MORE_GROUPS`), `nav.ts`, `labels`, `AreaModes`, Biblioteca | `MovedHint` e `moved.ts` em cada coisa que muda de nome ou de lugar |
 | **3** | **Mesa sem o terceiro nível** | médio | `rpg/mesaParts.ts`, `RpgView` | os testes da Mesa (`openPart` e as abas) |
 | **4** | **Busca à vista e completa + Início em todo modo** | pequeno | `commands.ts`, `PhoneNav`, `ModeSwitch`, `BookBand` | caber a 360 px |
 | **5** | **Um menu só** (D2) | médio | `WorkspaceShell` (o menu sem modos, `NOVA_PLACES`), `prefs.modos` | limpar o `modos` guardado sem quebrar |
@@ -282,6 +282,34 @@ O critério: é problema quando **a mesma palavra quer dizer coisas diferentes**
 - *"Começar a escrever" responde por quem clica.* Por isso quem chega pela apresentação para criar um mundo entra como escritor; o "Escolher outro caminho" fica à vista até o primeiro universo. Desfazer: tirar o `?escrever` do botão em `landing/Landing.tsx`.
 
 **O que não foi testado:** ninguém de fora viu a pergunta. Não medimos se mais gente chega ao primeiro universo (seção 7). Os textos das quatro opções são palpite, e o teste da árvore ainda espera respostas.
+
+---
+
+## 14. Fase 2 feita: o Menu com a cara dos modos e um nome só (10/12/2026)
+
+**O que entrou:**
+- **O Menu do celular tem os grupos dos modos** (`modeMenuGroups` em `WorkspaceShell.tsx`):
+  - Escrita: Início, Escrever, História e Publicar;
+  - Mundo: Fichas, Ligações, Mapas, Linha do tempo e Wiki;
+  - Mesa: Preparar, Personagens, Codex e Regras (`openMesaPart`);
+  - Organizar: Para arrumar, Completar, Nomes e Trazer;
+  - Ferramentas, no fim.
+
+  Os grupos são montados das mesmas listas da barra (`modeViews`), então não se desencontram. Os grupos dos modos ficam em duas colunas, só com o nome, e as Ferramentas mantêm a frase de cada uma. Escolher "Fichas" no Menu abre as Fichas mesmo quando o mundo tem mapa: a barra ainda troca pelo Atlas, como antes.
+- **A Linha do tempo mora no Mundo (D3).** Com os modos, num universo de escrita, a História mostra só Pistas e mistérios e Quem sabe o quê, mais um botão "Linha do tempo" e, por algumas semanas, a dica de que ela mudou (`MovedHint` `linha-do-tempo`). Abrir a Linha do tempo de qualquer lugar leva ao modo Mundo (`modeOf`). O Guia e os passeios voltaram a dizer "Fichas, Ligações, Linha do tempo e Mapas": saíram as trocas de `novaWords`.
+- **Um nome só:**
+  - "Para arrumar" é o item do Menu, dos Ajustes e da busca;
+  - "História" ficou no lugar de "Trama" (Ajustes, passeio, avisos e busca; a pista apagada diz "Pista apagada");
+  - "Versões guardadas" ficou no lugar de "Cópias guardadas" nos Ajustes ("Abrir como cópia" ficou, porque abre mesmo uma cópia);
+  - o setor "Escrita" da Biblioteca virou "Histórias" (D4), com a dica `setor-historias`;
+  - a dica do botão do celular diz "Menu".
+
+**Decisões desta fase e como desfazer:**
+- *Na campanha e sem os modos, a Linha do tempo continua dentro da História:* lá a História já mora no Mundo, e o menu sem modos sai na fase 5. Desfazer o D3 inteiro: em `AreaModes.tsx`, usar sempre `NOVA_PARTS.trama` e tirar o botão; em `modes.ts`, voltar o `modeOf('timeline')`.
+- *Os grupos dos modos sem a frase de cada parte,* para o Menu não dobrar de tamanho. Desfazer: em `PhoneNav`, passar `hint` também quando o grupo não é o das Ferramentas.
+- *A pista apagada diz "Pista apagada"*, e não "Trama apagada".
+
+**O que não foi testado:** ninguém de fora viu o Menu novo, e o teste da árvore (anexo A) ainda espera respostas para comparar. As dicas "mudou de lugar" só aparecem para quem usava antes, e só as conferi pelo código.
 
 ---
 

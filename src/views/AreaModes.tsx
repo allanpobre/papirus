@@ -7,6 +7,8 @@ import { ViewTop } from '../ui/ViewTop'
 import { WAITING } from '../logic/firstSteps'
 import type { PageTourId } from '../shell/pageTours'
 import { typingOrDialog } from '../shell/keys'
+import { hasWriting } from '../shell/modes'
+import { MovedHint } from '../ui/MovedHint'
 
 /*
  * Mundo e Trama, cada um com as suas partes no alto da tela (como Estrutura · Página · Revisão na
@@ -26,7 +28,10 @@ const PARTS: Record<'mundo' | 'trama', [View, string, LucideIcon][]> = {
   ],
 }
 
-/** Nova cara: a Linha do tempo sai do Mundo e vai para a História (com as pistas e quem sabe o quê). */
+/**
+ * Sem os modos (o menu de antes) e na campanha, a Linha do tempo é uma parte da História, como na Nova cara.
+ * Com os modos, num universo de escrita, ela mora só no Mundo (plano 08, D3) e a História ganha um atalho.
+ */
 const NOVA_PARTS: typeof PARTS = {
   mundo: PARTS.mundo.filter(([v]) => v !== 'timeline'),
   trama: [...PARTS.trama, PARTS.mundo.find(([v]) => v === 'timeline')!],
@@ -46,7 +51,9 @@ export function AreaHead({ current, tour, actions }: { current: View; tour: Page
   // A Linha do tempo aberta no modo Mundo é do Mundo; na Escrita, é uma parte da História.
   const area = mode === 'mundo' && current === 'timeline' ? 'mundo' : areaOf(current)
   const inMenu = mode !== null && area === 'mundo'
-  const all = inMenu ? [...NOVA_PARTS.mundo, NOVA_PARTS.trama.find(([v]) => v === 'timeline')!] : NOVA_PARTS[area]
+  const timelineInWorld = mode !== null && hasWriting(hiddenViews)
+  const storyParts = timelineInWorld ? PARTS.trama : NOVA_PARTS.trama
+  const all = inMenu ? [...NOVA_PARTS.mundo, NOVA_PARTS.trama.find(([v]) => v === 'timeline')!] : area === 'trama' ? storyParts : NOVA_PARTS[area]
   const parts = all.filter(([v]) => v === current || !hiddenViews.includes(v))
   // A wiki do mundo: à mão em todas as partes do Mundo, direto na página com a prévia.
   const [rolling, setRolling] = useState(false)
@@ -83,8 +90,15 @@ export function AreaHead({ current, tour, actions }: { current: View; tour: Page
       </button>
       </>
     ) : null
+  // A Linha do tempo mora no Mundo; da História, um atalho (e, por umas semanas, a dica de que ela mudou).
+  const timelineButton =
+    area === 'trama' && timelineInWorld && !hiddenViews.includes('timeline') ? (
+      <button type="button" className="btn btn-ghost btn-sm area-timeline" aria-label="Linha do tempo" title="A Linha do tempo mora no Mundo: abrir" onClick={() => go('timeline')}>
+        <CalendarRange size={15} aria-hidden="true" /> <span className="area-wiki-label">Linha do tempo</span>
+      </button>
+    ) : null
   // Primeira vez: as partes que ainda esperam o uso, e quando aparecem ("Mostrar todas" desliga).
-  const waiting = WAITING.filter((w) => NOVA_PARTS[area].some(([v]) => v === w.view) && waitingViews.includes(w.view))
+  const waiting = WAITING.filter((w) => (inMenu ? NOVA_PARTS[area] : all).some(([v]) => v === w.view) && waitingViews.includes(w.view))
   const hint =
     waiting.length > 0 ? (
       // Curto (feedback das personas, Lia): o porquê de cada parte fica no “title”, sem um parágrafo no alto da tela.
@@ -105,14 +119,20 @@ export function AreaHead({ current, tour, actions }: { current: View; tour: Page
         partsLabel={area === 'mundo' ? 'Partes do mundo' : 'Partes da história'}
         tour={tour}
         actions={
-          wikiButton || actions ? (
+          wikiButton || timelineButton || actions ? (
             <>
               {wikiButton}
+              {timelineButton}
               {actions}
             </>
           ) : undefined
         }
       />
+      {timelineButton && (
+        <MovedHint id="linha-do-tempo" action={{ label: 'Abrir', run: () => go('timeline') }}>
+          A Linha do tempo agora mora no Mundo, ao lado de Fichas, Ligações e Mapas.
+        </MovedHint>
+      )}
       {hint}
     {rolling && <RollDialog onClose={() => setRolling(false)} />}
     {mural && <RefsMural onClose={() => setMural(false)} />}

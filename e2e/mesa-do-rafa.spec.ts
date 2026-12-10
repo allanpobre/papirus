@@ -59,7 +59,7 @@ test.describe('no celular', () => {
   test('o nome do sistema cabe na tela e o “×” do Codex fica na linha do nome', async ({ page }) => {
     await page.goto('/app/?exemplo')
     await irPara(page, /^(Mais|Menu)/)
-    await page.getByRole('group', { name: 'Mesa de RPG' }).getByRole('button', { name: /^Mesa/ }).click()
+    await page.getByRole('group', { name: 'Mesa', exact: true }).getByRole('button', { name: /^Regras/ }).click()
     await page.getByRole('tab', { name: 'Regras' }).click()
     const nome = page.locator('#system-name')
     const caixa = (await nome.boundingBox())!

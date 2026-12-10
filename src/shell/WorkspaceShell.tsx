@@ -1,5 +1,5 @@
 import { novaOn, novaWords } from './novaWords'
-import { ArrowLeft, ArrowLeftRight, BookMarked, BookOpen, ChevronDown, ChevronsLeft, Dices, LayoutGrid, ChevronsRight, Eye, GraduationCap, Moon, Sparkles, Sun, Library as LibraryIcon, LibraryBig, Menu, Search, Users, X } from 'lucide-react'
+import { ArrowLeft, ArrowLeftRight, BookMarked, BookOpen, ChevronDown, ChevronsLeft, Dices, LayoutGrid, ChevronsRight, Eye, GraduationCap, Moon, Sparkles, Sun, Library as LibraryIcon, LibraryBig, Menu, Search, Users, X, type LucideIcon } from 'lucide-react'
 import { ConfirmButton } from '../ui/ConfirmButton'
 import { ErrorBoundary } from '../ui/ErrorBoundary'
 import { relativeDate } from '../logic/relativeDate'
@@ -69,7 +69,7 @@ import { newlyReady, waitingViews } from '../logic/firstSteps'
 import { firstView, hiddenViewsFor, universeKind, CAMPAIGN_SHORTCUTS, type UniverseKind } from '../model/kind'
 import { ALL_ITEMS, CONFIG_ITEM, DEFAULT_SHORTCUTS, NAV, TOOLS, type NavItem } from './nav'
 import { cleanModo, firstModo, fitModo, hasWriting, markedView, modeHome, modeOf, MODOS, modesShown, modeViews, type Modo } from './modes'
-import { MESA_PARTS, openMesaPart } from '../views/rpg/mesaParts'
+import { MESA_PARTS, openMesaPart, type RpgPart } from '../views/rpg/mesaParts'
 import { CaptureDialog } from './CaptureDialog'
 import { ChangesModal } from '../views/WhatChanged'
 import { deviceKind } from '../logic/device'
@@ -655,10 +655,8 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
   const liveSession = universe.sessions.find((x) => x.status === 'em-andamento')
   // Num livro sem Mesa: o caminho para jogar no mesmo mundo, com as fichas do livro.
   const canPlayHere = kind === 'escrita' && universe.groups.length === 0 && !readOnly && nav.view !== 'rpg'
-  // Nova cara: a Trama vira a História (com a Linha do tempo), e a barra de baixo tem os lugares grandes fixos.
-  const visibleItems = ALL_ITEMS.filter((item) => !item.inside && (item.view === 'config' || !hidden.includes(item.view) || nav.view === item.view)).map((item) =>
-    item.view === 'tramas' ? { ...item, label: 'História' } : item,
-  )
+  // As áreas que aparecem (a aberta sempre aparece; os Ajustes também).
+  const visibleItems = ALL_ITEMS.filter((item) => !item.inside && (item.view === 'config' || !hidden.includes(item.view) || nav.view === item.view))
   // A área marcada no menu: o Mapa, por exemplo, fica dentro de Escrever.
   const area = modesOn
     ? markedView(nav.view, mode, ALL_ITEMS.find((item) => item.view === nav.view)?.inside, hasWriting(hidden))
@@ -669,6 +667,8 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
   const shownModes = modesShown(hidden, mode)
   const partsOfMode = modeViews(mode, hidden, area)
   const pickMode = (m: Modo) => go(modeHome(m, hidden))
+  // O Menu do celular com os mesmos grupos dos modos, cada um com as partes na ordem da barra (plano 08, fase 2).
+  const menuGroups = modesOn ? modeMenuGroups(shownModes, hidden, nav.view) : undefined
   // Alt+1…9: a área nessa posição do menu (com os modos, o Início e as partes do modo aberto).
   areaOrder.current = modesOn
     ? ['inicio', ...partsOfMode.filter((v) => v !== 'inicio')]
@@ -691,6 +691,8 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
             inboxCount={openInbox}
             universeName={universe.name}
             bar={modesOn ? { node: modeParts(true), views: mode === 'mesa' ? ['rpg'] : partsOfMode } : undefined}
+            groups={menuGroups}
+            onOpen={go}
             onGo={(v) => go(v === 'fichas' && universe.maps.length > 0 && nav.view !== 'fichas' && nav.view !== 'atlas' ? 'atlas' : v)}
             onTools={() => go('config', 'ferramentas')}
             shortcuts={NOVA_PLACES(visibleItems.some((i) => i.view === 'rpg'))}
@@ -1306,7 +1308,35 @@ function ViewSwitch({ view, navId, onOpenOther }: { view: View; navId: string | 
   }
 }
 
-/** O "Mais" do celular em grupos, para achar cada área pelo que ela é. */
+/** Uma entrada do Menu do celular: uma área (ou uma parte da Mesa, que mora dentro dela). */
+interface MenuEntry {
+  key: string
+  label: string
+  icon: LucideIcon
+  view: View
+  mesa?: RpgPart
+}
+
+/**
+ * Com os modos: os grupos do Menu são os modos que aparecem, com as partes de cada um na ordem da barra (a Wiki
+ * no fim do Mundo, as quatro partes da Mesa), e as Ferramentas no fim. Os nomes são os da barra (Fichas, História,
+ * Para arrumar). A Oficina tem o cartão dela, no alto.
+ */
+function modeMenuGroups(modes: Modo[], hidden: View[], open: View): { label: string; entries: MenuEntry[]; tools?: boolean }[] {
+  const entry = (v: View): MenuEntry[] => {
+    const item = ALL_ITEMS.find((i) => i.view === v)
+    return item ? [{ key: v, label: MODE_ITEM[v]?.label ?? item.label, icon: MODE_ITEM[v]?.icon ?? item.icon, view: v }] : []
+  }
+  const groups = modes.map((m) => {
+    const views = m === 'mundo' && (!hidden.includes('wiki') || open === 'wiki') ? [...modeViews(m, hidden, open), 'wiki' as View] : modeViews(m, hidden, open)
+    const entries: MenuEntry[] = m === 'mesa' ? MESA_PARTS.map(([p, label, icon]) => ({ key: `mesa-${p}`, label, icon, view: 'rpg' as View, mesa: p })) : views.flatMap(entry)
+    return { label: MODOS.find((x) => x.id === m)!.label, entries }
+  })
+  const tools = [...TOOLS, CONFIG_ITEM].filter((i) => i.view !== 'oficina' && (i.view === 'config' || !hidden.includes(i.view) || open === i.view)).flatMap((i) => entry(i.view))
+  return [...groups, { label: 'Ferramentas', entries: tools, tools: true }].filter((g) => g.entries.length > 0)
+}
+
+/** O "Mais" do celular em grupos, para achar cada área pelo que ela é (no menu de antes, sem os modos). */
 const MORE_GROUPS: [string, View[]][] = [
   ['Escrever', ['inicio', 'escrever', 'livro']],
   ['Mundo e Trama', ['fichas', 'tramas']],
@@ -1339,8 +1369,10 @@ function PhoneNav({
   shortcuts: chosen,
   defaults,
   bar,
+  groups,
   onPlay,
   onGo,
+  onOpen,
   onTools,
   onSearch,
   onLibrary,
@@ -1357,9 +1389,13 @@ function PhoneNav({
   defaults: View[]
   /** Com os modos: a barra são as partes do modo aberto (e as áreas que elas cobrem). */
   bar?: { node: ReactNode; views: View[] }
+  /** Com os modos: os grupos do Menu, iguais aos modos (sem eles, os grupos de antes). */
+  groups?: { label: string; entries: MenuEntry[]; tools?: boolean }[]
   /** Num livro sem Mesa: começar uma Mesa neste mesmo mundo. */
   onPlay?: () => void
   onGo: (v: View) => void
+  /** Abre exatamente a área escolhida no Menu (a barra pode trocar o Mundo pelo Atlas). */
+  onOpen: (v: View) => void
   /** Abre Ajustes › Todas as ferramentas. */
   onTools: () => void
   onSearch: () => void
@@ -1413,7 +1449,7 @@ function PhoneNav({
         aria-controls="menu-mais"
         aria-current={elsewhere ? 'page' : undefined}
         aria-label="Menu"
-        title="Mais áreas"
+        title="Menu"
         onClick={() => setOpen(!open)}
       >
         <Menu size={18} aria-hidden="true" />
@@ -1444,7 +1480,29 @@ function PhoneNav({
               </span>
             </button>
             {oficina && <OficinaCard onClick={() => choose('oficina')} />}
-            {groupsOf(grid).map(([label, list]) => (
+            {groups?.map((g) => (
+              <div key={g.label} className="rail-more-group" role="group" aria-label={g.label}>
+                <p className="rail-more-group-label">{g.label}</p>
+                {/* Os grupos dos modos em duas colunas, só com o nome (o mesmo da barra); as Ferramentas com a frase. */}
+                <div className={`rail-more-grid ${g.tools ? 'is-rows' : 'is-pairs'}`}>
+                  {g.entries.map((e) => (
+                    <MenuItem
+                      key={e.key}
+                      icon={e.icon}
+                      title={e.view === 'inbox' && inboxCount > 0 ? `${e.label} (${inboxCount})` : e.label}
+                      hint={g.tools ? TOOL_HINTS[e.view] : undefined}
+                      pressed={!e.mesa && current === e.view}
+                      onClick={() => {
+                        setOpen(false)
+                        if (e.mesa) openMesaPart(e.mesa)
+                        onOpen(e.view)
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            ))}
+            {!groups && groupsOf(grid).map(([label, list]) => (
               <div key={label} className="rail-more-group" role="group" aria-label={label}>
                 <p className="rail-more-group-label">{label}</p>
                 <div className="rail-more-grid is-rows">

@@ -8,7 +8,7 @@ test.use({ viewport: { width: 1280, height: 800 } })
 test('a primeira tela chama o setor de “Campanhas”; dentro do universo, a Mesa é onde se joga', async ({ page }) => {
   await page.goto('/app/')
   const setores = page.getByRole('navigation', { name: 'Setores' })
-  await expect(setores.getByRole('button')).toHaveText([/Escrita/, /Campanhas/, /Oficina/, /Comunidade/])
+  await expect(setores.getByRole('button')).toHaveText([/Histórias/, /Campanhas/, /Oficina/, /Comunidade/])
   await setores.getByRole('button', { name: 'Campanhas' }).click()
   await page.getByRole('textbox', { name: 'Nome da campanha' }).fill('Sombras de Varn')
   await page.getByRole('button', { name: 'Criar campanha' }).click()
@@ -28,7 +28,7 @@ test('quem traz um mundo pronto vê todas as partes, mesmo na primeira vez', asy
   const janela = page.getByRole('region', { name: 'Trazer de outro app' })
   await janela.locator('input[type=file]').setInputFiles({ name: 'mundo.zip', mimeType: 'application/zip', buffer: Buffer.from(zip) })
   await janela.getByRole('button', { name: /Trazer 2 fichas/ }).click()
-  // Na Nova cara, a Linha do tempo mora na História; sem datas ainda, ela aparece mesmo assim.
-  await irPara(page, 'História', { exact: true })
+  // A Linha do tempo mora no Mundo; sem datas ainda, ela aparece mesmo assim.
+  await irPara(page, 'Mundo', { exact: true })
   await expect(page.locator('[data-tour="partes"]').getByRole('button', { name: /Linha do tempo|Tempo/ })).toBeVisible()
 })

@@ -768,9 +768,9 @@ export const PAGE_TOURS = {
 
   // ─── Fora de um universo ─────────────────────────────────────────
   'hub-escrita': {
-    title: 'Escrita',
+    title: 'Histórias',
     steps: [
-      { target: '.hub-tabs', title: 'Os setores', body: 'Escrita (livros e mundos), Campanhas (RPG), Oficina (aprender) e Comunidade. Cada um com a sua cara.' },
+      { target: '.hub-tabs', title: 'Os setores', body: 'Histórias (livros e mundos), Campanhas (RPG), Oficina (aprender) e Comunidade. Cada um com a sua cara.' },
       { target: '.hub-continue', title: 'Continuar', body: 'O universo em que você mexeu por último, a um toque.', optional: true },
       { target: '.treino-card', title: 'Treino de hoje', body: 'A proposta do dia num sprint com tempo e mínimo de palavras ou caracteres. Seus treinos ficam guardados, e há um placar entre amigos.' },
       {
@@ -790,7 +790,7 @@ export const PAGE_TOURS = {
   'hub-rpg': {
     title: 'Campanhas',
     steps: [
-      { target: '.hub-tabs', title: 'Os setores', body: 'Escrita, Campanhas, Oficina e Comunidade. Aqui ficam as campanhas; dentro de cada uma, a Mesa é onde se joga.' },
+      { target: '.hub-tabs', title: 'Os setores', body: 'Histórias, Campanhas, Oficina e Comunidade. Aqui ficam as campanhas; dentro de cada uma, a Mesa é onde se joga.' },
       { target: '.hub-continue', title: 'Continuar a campanha', body: 'A campanha em que você mexeu por último.', optional: true },
       { target: '.library-list[aria-label="Campanhas"]', title: 'Suas campanhas', body: 'Toque para abrir a Mesa.', optional: true },
       { target: '.start-card, .library-new', title: 'Nova campanha', body: 'Dê um nome e escolha o sistema. A mesa já vem pronta: o sistema, a sessão 1 e uma tabela de rumores.' },
@@ -810,7 +810,7 @@ export const PAGE_TOURS = {
   'hub-oficina': {
     title: 'Oficina',
     steps: [
-      { target: '.hub-tabs', title: 'Os setores', body: 'Escrita, Campanhas, Oficina e Comunidade. Aqui você aprende.' },
+      { target: '.hub-tabs', title: 'Os setores', body: 'Histórias, Campanhas, Oficina e Comunidade. Aqui você aprende.' },
       { target: '.oficina-hero', title: 'Oficina', body: 'Gêneros, técnicas, arquétipos (herói, mentor, sombra…) e guias para mestres: dicas, armadilhas, livros para estudar, curiosidades e exercícios. O seu progresso fica marcado.' },
       { target: '.oficina-tip', title: 'Dica do dia', body: 'Uma dica nova por dia. Toque para abrir o guia dela.' },
       { target: '.oficina-shelf-section', title: 'Os guias', body: 'Toque num gênero ou técnica para abrir o guia.' },

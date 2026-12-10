@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-24v',
+    when: '24 de dezembro',
+    title: 'Menu com a cara dos modos',
+    items: [
+      'No celular, o Menu agora tem os mesmos grupos dos modos do alto: Escrita, Mundo, Mesa e Organizar, cada um com as suas partes (Fichas, Ligações, Mapas… Preparar, Personagens, Codex, Regras), e as Ferramentas no fim.',
+      'A Linha do tempo mora no Mundo, ao lado de Fichas, Ligações e Mapas. Na História, um botão leva até ela.',
+      'Um nome só para cada coisa: “Para arrumar” (no modo Organizar), “História” (onde ainda dizia Trama) e “Versões guardadas” (nos Ajustes, onde dizia Cópias). Na lista de universos, o setor “Escrita” agora se chama “Histórias”.',
+    ],
+  },
+  {
     id: '2026-12-24u',
     when: '24 de dezembro',
     title: 'Por onde começar',

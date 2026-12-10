@@ -18,7 +18,7 @@ function FairPlay({ entityIds, sceneId }: { entityIds: string[]; sceneId: string
   if (!clues && !scenes)
     return (
       <p className="fair-play is-warn small" role="note">
-        <AlertTriangle size={14} aria-hidden="true" /> Nenhuma pista antes desta cena: o leitor não tem como desconfiar. Para preparar, cite antes ou ligue uma pista em Trama › Pistas e mistérios.
+        <AlertTriangle size={14} aria-hidden="true" /> Nenhuma pista antes desta cena: o leitor não tem como desconfiar. Para preparar, cite antes ou ligue uma pista em História › Pistas e mistérios.
       </p>
     )
   return (

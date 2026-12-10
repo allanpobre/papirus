@@ -1,14 +1,10 @@
 /*
- * A Nova cara muda alguns nomes e lugares: a Trama vira “História”, a Linha do tempo sai do Mundo e vai
- * para a História, e o “Mais” do celular vira “Menu”. Os passeios, o Guia e o “O que mudou” foram escritos
- * com os nomes de sempre; com a Nova cara ligada, este texto passa por aqui para dizer o mesmo que a tela.
+ * A Nova cara muda alguns nomes: a Trama vira “História” e o “Mais” do celular vira “Menu”. Os passeios, o
+ * Guia e o “O que mudou” foram escritos com os nomes de sempre; este texto passa por aqui para dizer o mesmo
+ * que a tela. (A Linha do tempo voltou a morar só no Mundo: plano 08, D3.)
  */
 
 const SWAPS: [RegExp, string][] = [
-  [/O mundo em quatro partes/g, 'O mundo em três partes'],
-  [/Fichas, Ligações, Linha do tempo e Mapas/g, 'Fichas, Ligações e Mapas'],
-  [/com as ligações, a linha do tempo e os mapas/g, 'com as ligações, os mapas e a linha do tempo (que também fica na História)'],
-  [/Mundo › Linha do tempo/g, 'História › Linha do tempo'],
   [/menu “Mais”/g, '“Menu”'],
   [/o “Mais” do celular/g, 'o “Menu” do celular'],
   [/A Trama\b/g, 'A História'],

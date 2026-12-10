@@ -11,8 +11,8 @@ describe('modos (Escrita, Mundo, Mesa)', () => {
     expect(modeOf('conhecimento', 'mundo')).toBe('escrita')
     for (const v of ['inicio', 'config', 'guia', 'inbox', 'oficina', 'archivist'] as const) expect(modeOf(v, 'mesa')).toBe('mesa')
   })
-  it('a Linha do tempo fica na Escrita ou no Mundo; vinda da Mesa, vai para o Mundo', () => {
-    expect(modeOf('timeline', 'escrita')).toBe('escrita')
+  it('a Linha do tempo mora no Mundo: de qualquer modo, vai para ele (plano 08, D3)', () => {
+    expect(modeOf('timeline', 'escrita')).toBe('mundo')
     expect(modeOf('timeline', 'mundo')).toBe('mundo')
     expect(modeOf('timeline', 'mesa')).toBe('mundo')
     expect(markedView('timeline', 'escrita', undefined)).toBe('tramas')

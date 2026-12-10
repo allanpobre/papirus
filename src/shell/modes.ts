@@ -51,7 +51,8 @@ const OF: Partial<Record<View, Modo>> = {
  * a Linha do tempo é da História (Escrita) e do Mundo, e fica no que estava (vinda da Mesa, vai para o Mundo).
  */
 export function modeOf(view: View, before: Modo, writing = true): Modo {
-  if (view === 'timeline') return before === 'mesa' ? 'mundo' : before
+  // A Linha do tempo mora no Mundo (plano 08, D3): de qualquer modo, abri-la leva ao Mundo.
+  if (view === 'timeline') return 'mundo'
   const m = OF[view] ?? before
   // Sem a Escrita (numa campanha), a História mora no Mundo; o Início e o resto ficam no modo de antes.
   if (m === 'escrita' && !writing) return view === 'tramas' ? 'mundo' : before

@@ -55,7 +55,7 @@ export const NAV: { group: string; items: NavItem[] }[] = [
       { view: 'timeline', label: 'Linha do tempo', icon: CalendarRange, inside: 'fichas', words: 'timeline eventos calendário eras idades' },
       { view: 'atlas', label: 'Mapas', icon: MapIcon, inside: 'fichas', words: 'atlas lugares marcadores caminho' },
       { view: 'wiki', label: 'Wiki', icon: Globe, inside: 'fichas', words: 'wiki site exportar baixar enciclopédia' },
-      { view: 'tramas', label: 'Trama', icon: Sprout, words: 'pistas e mistérios tramas sementes setup payoff' },
+      { view: 'tramas', label: 'História', icon: Sprout, words: 'trama pistas e mistérios tramas sementes setup payoff' },
       { view: 'conhecimento', label: 'Quem sabe o quê', icon: Lightbulb, inside: 'tramas', words: 'conhecimento segredos fatos' },
     ],
   },
@@ -64,7 +64,7 @@ export const NAV: { group: string; items: NavItem[] }[] = [
     // As partes chatas de arrumar o mundo (modo Organizar): o que falta e completar as fichas em rascunho.
     group: '',
     items: [
-      { view: 'arrumar', label: 'Organizar', icon: ListChecks, words: 'organizar arrumar o que falta pendências tarefas rascunho limpar' },
+      { view: 'arrumar', label: 'Para arrumar', icon: ListChecks, words: 'organizar arrumar o que falta pendências tarefas rascunho limpar' },
       { view: 'completar', label: 'Completar', icon: ClipboardCheck, inside: 'arrumar', words: 'rascunho fichas vazias detalhar uma por uma fila preencher resumo pronta' },
       { view: 'nomes', label: 'Nomes', icon: UserSearch, inside: 'arrumar', words: 'nomes sem ficha texto citados personagens lugares parecidos repetidos duplicados erro de digitação apelido' },
       { view: 'trazer', label: 'Trazer', icon: Import, inside: 'arrumar', words: 'trazer importar obsidian kanka world anvil json markdown zip arquivo colar' },

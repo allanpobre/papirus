@@ -66,7 +66,7 @@ test('setores: campanha abre na mesa e tem menu de mestre; livro não mostra a m
   await expect(page.getByRole('button', { name: /Continuar a campanha/ })).toContainText('Mar')
   // O cartão da campanha vem nas cores do tema da mesa (d20 direto: tempestade).
   await expect(page.locator('.hub-continue.is-themed')).toBeVisible()
-  await setores.getByRole('button', { name: 'Escrita' }).click()
+  await setores.getByRole('button', { name: 'Histórias' }).click()
   await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Livro')
   await page.getByRole('button', { name: 'Criar universo' }).click()
   await expect(nav(page, 'Escrever')).toBeVisible()
@@ -411,7 +411,8 @@ test.describe('no celular', () => {
     const mais = page.getByRole('group', { name: 'Todas as áreas' })
     await expect(mais.getByRole('button', { name: /^Oficina/ })).toContainText('Dicas, livros e exercícios')
     await expect(mais.getByRole('button', { name: 'Buscar em tudo' })).toBeVisible()
-    await mais.getByRole('button', { name: /^Mesa/ }).click()
+    // O Menu tem os grupos dos modos: a Mesa com as quatro partes dela.
+    await mais.getByRole('group', { name: 'Mesa' }).getByRole('button', { name: /^Preparar/ }).click()
     // Na Mesa: as quatro partes dela na barra, e o clima da Mesa.
     await expect(bar.getByRole('tab')).toHaveText(['Preparar', 'Personagens', 'Codex', 'Regras'])
     await expect(page.locator('body')).toHaveAttribute('data-sector', 'mesa')

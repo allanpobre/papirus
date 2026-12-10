@@ -143,7 +143,7 @@ test('no nível Simples o modo Organizar fica escondido (e a lista de ferramenta
   await expect(modos(page).getByRole('button', { name: 'Organizar' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Menu', exact: true }).click()
   await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /Todas as ferramentas/ }).click()
-  await expect(page.getByRole('region', { name: 'Todas as ferramentas' }).getByRole('button', { name: /^Organizar/ })).toContainText('modo Simples')
+  await expect(page.getByRole('region', { name: 'Todas as ferramentas' }).getByRole('button', { name: /^Para arrumar/ })).toContainText('modo Simples')
 })
 
 test('quem chega no Simples com muitas fichas só com o nome ganha o Organizar, e cai no Para arrumar com o resumo do que chegou', async ({ page }) => {

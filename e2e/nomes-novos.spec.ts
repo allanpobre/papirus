@@ -37,7 +37,7 @@ test('um nome que parece lugar já vem como lugar; o que parece gente, como pers
 
   // No Mundo: Vaelor é lugar e Brenn é artefato, como escolhido.
   await irPara(page, 'Menu', { exact: true })
-  await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /^Mundo/ }).click()
+  await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /^Fichas/ }).click()
   await expect(page.locator('.entity-row', { hasText: 'Vaelor' })).toContainText('Lugar')
   await expect(page.locator('.entity-row', { hasText: 'Brenn' })).toContainText('Artefato')
 })
@@ -61,7 +61,7 @@ test('"Criar fichas" para vários nomes usa o tipo sugerido para cada um', async
   await expect(page.getByText('2 fichas criadas')).toBeVisible()
   await page.keyboard.press('Escape')
   await irPara(page, 'Menu', { exact: true })
-  await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /^Mundo/ }).click()
+  await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /^Fichas/ }).click()
   await expect(page.locator('.entity-row', { hasText: 'Vaelor' })).toContainText('Lugar')
   await expect(page.locator('.entity-row', { hasText: 'Kaya' })).toContainText('Personagem')
 })

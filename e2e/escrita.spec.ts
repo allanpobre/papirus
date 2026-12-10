@@ -270,9 +270,9 @@ test('cópia guardada: volta ao estado anterior e guarda o atual', async ({ page
   await page.keyboard.type('Versão um.')
   await irPara(page, 'Ajustes e dados')
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: 'Dados e backup' }).click()
-  await page.getByRole('textbox', { name: 'Nome da cópia' }).fill('Primeira versão')
+  await page.getByRole('textbox', { name: 'Nome da versão' }).fill('Primeira versão')
   await page.getByRole('button', { name: 'Criar', exact: true }).click()
-  await expect(page.getByText('Cópia guardada', { exact: true })).toBeVisible()
+  await expect(page.getByText('Versão guardada', { exact: true })).toBeVisible()
 
   await irPara(page, 'Escrever')
   await editor(page).click()
@@ -286,7 +286,7 @@ test('cópia guardada: volta ao estado anterior e guarda o atual', async ({ page
   await irPara(page, 'Escrever')
   await expect(editor(page)).toContainText('Versão um.')
   await irPara(page, 'Ajustes e dados')
-  await expect(page.getByText('Antes de voltar para a cópia')).toBeVisible()
+  await expect(page.getByText('Antes de voltar para a versão')).toBeVisible()
 })
 
 test('Ideias: captura rápida de qualquer lugar e vira cena solta', async ({ page }) => {

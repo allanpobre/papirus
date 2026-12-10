@@ -16,6 +16,10 @@ export const MOVED = {
   'modelos-rpg': { since: '2026-12-24j', until: '2027-02-07' },
   /** Organizar (#376): o "Trazer de outro app" dos Ajustes virou uma página inteira, no modo Organizar. */
   'trazer-pagina': { since: '2026-12-24p', until: '2027-02-14' },
+  /** Plano 08, fase 2: a Linha do tempo saiu da História e mora só no Mundo (a História tem um atalho). */
+  'linha-do-tempo': { since: '2026-12-24v', until: '2027-02-14' },
+  /** Plano 08, fase 2: o setor "Escrita" da Biblioteca virou "Histórias". */
+  'setor-historias': { since: '2026-12-24v', until: '2027-02-14' },
 } as const
 
 export type MovedId = keyof typeof MOVED

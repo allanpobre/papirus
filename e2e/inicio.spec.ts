@@ -115,7 +115,7 @@ test('um setor guardado que não existe mais (o "Mundos") não derruba o app', a
   })
   await page.goto('/app/')
   await expect(page.getByText('O Papirus encontrou um erro.')).toHaveCount(0)
-  await expect(page.getByRole('navigation', { name: 'Setores' }).getByRole('button', { name: 'Escrita' })).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByRole('navigation', { name: 'Setores' }).getByRole('button', { name: 'Histórias' })).toHaveAttribute('aria-current', 'page')
 })
 
 /*
