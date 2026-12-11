@@ -80,7 +80,22 @@ export function useImageSrc(value: string | null | undefined): string | null {
     }
   }, [id])
   if (!value) return null
-  return id ? (urls.get(id) ?? null) : value
+  return id ? (urls.get(id) ?? null) : appAsset(value)
+}
+
+/**
+ * Imagem do próprio app guardada como "/oz/x.webp": o endereço vale a partir da raiz do site,
+ * que no GitHub Pages é /papirus/ (e não a raiz do domínio). Os arquivos do build ficam em
+ * <raiz>/assets/, então a raiz é a pasta acima deste arquivo; no desenvolvimento, é "/".
+ */
+export function appAsset(value: string): string {
+  if (!value.startsWith('/') || value.startsWith('//')) return value
+  try {
+    const root = import.meta.env.DEV ? new URL('/', location.href) : new URL('../', import.meta.url)
+    return new URL(value.slice(1), root).href
+  } catch {
+    return value
+  }
 }
 
 /** Data URL da imagem (para exportar livro, wiki e backup, que precisam da imagem dentro do arquivo). */
@@ -97,7 +112,7 @@ export async function imageDataUrl(value: string | null | undefined): Promise<st
 /** Uma imagem servida pelo app, em data URL; sem internet (ou se não vier imagem), fica o endereço mesmo. */
 async function appImage(path: string): Promise<string | null> {
   try {
-    const res = await fetch(path)
+    const res = await fetch(appAsset(path))
     const blob = await res.blob()
     return res.ok && blob.type.startsWith('image/') ? await blobToDataUrl(blob) : null
   } catch {
