@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Entity } from '../model/schema'
 import type { Trecho } from '../logic/novela'
 import { Picture } from '../images/Picture'
@@ -35,25 +35,29 @@ export function NovelaStage({
   const atual = trechos[i] as Trecho | undefined
   const quieto = inteiro || matchMedia('(prefers-reduced-motion: reduce)').matches
   const texto = atual && 'text' in atual ? atual.text : ''
-  const [letras, setLetras] = useState(quieto ? texto.length : 0)
+  // O contador vale só para o trecho em que nasceu: trecho novo começa do zero, sem piscar o texto do anterior.
+  const [conta, setConta] = useState({ de: -1, n: 0 })
+  const setLetras = (n: number) => setConta({ de: i, n })
+  const letras = quieto ? texto.length : conta.de === i ? conta.n : 0
   const digitando = letras < texto.length
 
   // Letra por letra, rápido; um toque completa o trecho (e para o relógio, para ele não voltar a contar).
   const relogio = useRef<ReturnType<typeof setInterval> | undefined>(undefined)
   useEffect(() => {
-    if (quieto) return setLetras(texto.length)
-    setLetras(0)
+    if (quieto) return
     let n = 0
     relogio.current = setInterval(() => {
       n += 2
-      setLetras(n)
+      setConta({ de: i, n })
       if (n >= texto.length) clearInterval(relogio.current)
     }, 16)
     return () => clearInterval(relogio.current)
   }, [i, texto, quieto])
 
   const onPosicaoRef = useRef(onPosicao)
-  onPosicaoRef.current = onPosicao
+  useLayoutEffect(() => {
+    onPosicaoRef.current = onPosicao
+  })
   useEffect(() => {
     if (atual) onPosicaoRef.current(atual.par)
   }, [atual])
@@ -73,7 +77,9 @@ export function NovelaStage({
 
   // No teclado: Espaço, Enter e → avançam; ← volta. Botões e campos cuidam das próprias teclas.
   const teclas = useRef({ avancar, voltar })
-  teclas.current = { avancar, voltar }
+  useLayoutEffect(() => {
+    teclas.current = { avancar, voltar }
+  })
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement
