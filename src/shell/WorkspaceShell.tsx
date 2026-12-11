@@ -161,6 +161,8 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
       return from.origin === location.origin && !/\/app(\/|$)/.test(from.pathname)
     })(),
   )
+  // Guardado uma vez: fechar esse leitor volta à apresentação, então vale para a vida da tela.
+  const [veioSoLer] = useState(() => readerFromLink.current)
   useEffect(() => {
     if (readerOpen) remember('abrir-leitor', null)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1081,7 +1083,8 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
             universe={universe}
             bookId={bookId}
             preview={source.kind === 'proprio' || source.kind === 'editar'}
-            onEdit={readOnly ? undefined : write}
+            // Quem veio da apresentação só para ler não vê as ferramentas do autor (o "Quem fala?" da novela).
+            onEdit={readOnly || veioSoLer ? undefined : write}
             onComment={commentSender(source, universe.id, account.server)}
             commenterName={account.user?.email ? shortName(account.user.email) : undefined}
             onClose={() => {

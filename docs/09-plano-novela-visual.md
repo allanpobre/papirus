@@ -1,6 +1,6 @@
 # Plano 09 — Ler o livro como novela visual
 
-**Estado (11/12/2026):** plano aprovado; as decisões D1 a D6 seguem as recomendações (seção 9). Fase 0 feita (seção 13): as regras acertam; nada aparece no app ainda. A próxima é a fase 1. Página de apresentação com uma demonstração: publicada para o dono (privada).
+**Estado (11/12/2026):** **plano completo.** As decisões D1 a D6 seguiram as recomendações (seção 9). As seis fases estão no app (seções 13 e 14). Sobra só o que ficou na fila (seção 14, no fim).
 
 ## Resumo
 
@@ -333,6 +333,27 @@ As outras **66 falas ficam sem rosto**. Ficar sem rosto é aceitável (D3), mas 
 - marcar os presentes da cena também ajuda, porque dá a dupla.
 
 **Limites:** a marcação foi minha, não cega, e a amostra tem só dois livros, os dois traduzidos ou antigos. Um texto de hoje, como o do dono, pode ter outra cara (mais "disse ela", menos inciso com nome).
+
+## 14. Resultado das fases 1 a 5 (11/12/2026)
+
+**O que está no app:**
+- **Fase 1, o leitor** (`reader/NovelaStage.tsx`, `trechosDaCena` e `cortar` em `logic/novela.ts`): o botão "Novela visual" ("Novela" no celular), o palco com o lugar, a caixa com um trecho por toque (até ~320 letras, cortado no fim das frases), os rostos (imagem ou inicial numa cor), a letra por letra (um toque completa; com "menos movimento", o trecho vem inteiro), o teclado, o cartão do fim da cena e o "Texto" no mesmo parágrafo. Passeio, Guia e Novidade.
+- **Fase 2, o autor corrige** (`editor/falaAttr.ts`, prévia em `shell/WorkspaceShell.tsx`): o "Quem fala?" na prévia do autor, guardado no próprio parágrafo (`fala`); segue a ficha ao juntar; a cópia do leitor tira a marca de ficha secreta; a sugestão de apelido ("Pôr “a mulherzinha” nos apelidos de…"); e a chave D4 em Ajustes › Universo (`settings.novela`).
+- **Fase 3, sem as mãos:** "Automático" (o tempo de ler cada trecho, `tempoDeLer`) e "Ouvir" (a voz lê e avança). Um toque em qualquer lugar para; os dois seguem para a próxima cena.
+- **Fase 4, o Oz bonito:** 11 retratos e a paisagem da Cidade das Esmeraldas, das ilustrações de Denslow (1900), em `public/oz/` (115 KB no total, carregam só quando aparecem); 9 apelidos que o texto usa nas falas.
+- **Fase 5, personas:** o Beto lê a cena 2 como novela (rostos da Bruxa do Norte e da Dorothy, com retrato) e volta ao texto no mesmo parágrafo; a Lia corrige uma fala sem rosto e aceita o apelido. Os dois vão até o fim.
+
+**A amostra depois dos apelidos:** 86 rostos e **nenhum errado** (eram 84); 64 falas sem rosto.
+
+**O que as personas acharam (e foi corrigido na fase 5):**
+- no celular, o **Esc com o caderno aberto** (ou com o "Como ler") fechava o leitor inteiro; agora fecha primeiro o que está por cima;
+- quem veio da apresentação **só para ler** ("Ou só ler o livro") via o "Quem fala?", que é do autor; agora não vê.
+
+**Na fila (não feito):**
+- regra 8 (o parágrafo de antes) e "disse ele" depois de narração: a maior parte das falas sem rosto;
+- o itálico se perde nos trechos (texto puro);
+- retratos que mudam com o tempo (a ficha tem um só) e expressões;
+- testar com voz de verdade, num celular de verdade e com outra pessoa.
 
 ## Fontes
 
