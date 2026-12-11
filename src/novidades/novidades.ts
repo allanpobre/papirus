@@ -22,6 +22,7 @@ export const NOVIDADES: Novidade[] = [
       'Quer o trecho inteiro de uma vez, sem letra por letra? Em “Como ler”, com a novela aberta.',
       'Na sua prévia, cada fala tem um “Quem fala?” para corrigir o palpite. A correção fica no próprio parágrafo. Se o texto diz “disse a mulherzinha”, o Papirus oferece pôr “a mulherzinha” nos apelidos da ficha.',
       'Prefere que leiam só o texto? Desligue em Ajustes › Universo (“Deixar ler como novela visual”).',
+      'No exemplo do Oz, os personagens principais têm o retrato das ilustrações de W. W. Denslow para a primeira edição (1900, domínio público), e a Cidade das Esmeraldas tem a sua paisagem. Quem não tem imagem continua com a inicial numa cor.',
       'Sem as mãos: “Automático” avança no tempo de ler cada trecho, e “Ouvir” lê em voz alta e avança quando a voz acaba. Os dois seguem para a próxima cena; um toque em qualquer lugar para.',
     ],
   },

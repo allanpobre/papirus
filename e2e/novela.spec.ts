@@ -17,12 +17,12 @@ test('novela visual: um trecho por toque, o rosto de quem fala e o texto no mesm
   const caixa = leitor.locator('.novela-caixa')
   await expect(caixa).toBeVisible()
   await expect(leitor.locator('.novela-lugar')).toBeVisible()
-  // Sem imagens no exemplo: o rosto é a inicial do nome.
+  // O exemplo tem os retratos de Denslow (1900).
   const avancar = leitor.getByRole('button', { name: 'Avançar' })
   const nome = leitor.locator('.novela-nome')
   for (let i = 0; i < 40 && !(await nome.isVisible()); i++) await avancar.click()
   await expect(nome).toHaveText('Bruxa do Norte')
-  await expect(leitor.locator('.novela-rosto.is-aceso .novela-inicial')).toHaveText('B')
+  await expect(leitor.locator('.novela-rosto.is-aceso img')).toBeVisible()
 
   // Teclado: a seta volta um trecho.
   const contador = leitor.locator('.novela-botoes .tabular')
@@ -53,11 +53,15 @@ test('novela visual: personagem secreto nunca ganha rosto', async ({ page }) => 
   await leitor.getByRole('button', { name: /^Novela/ }).click()
   const avancar = leitor.getByRole('button', { name: 'Avançar' })
   const vistos = new Set<string>()
+  let inicial = false
   for (let i = 0; i < 30 && (await avancar.isEnabled()); i++) {
     await avancar.click()
     for (const n of await leitor.locator('.novela-nome').allTextContents()) vistos.add(n)
+    inicial ||= (await leitor.locator('.novela-inicial').count()) > 0
   }
   expect(vistos.has('Kael')).toBe(true)
+  // Sem imagens: o rosto é a inicial do nome.
+  expect(inicial).toBe(true)
   expect([...vistos]).not.toContain('Vaelor')
   await expect(leitor).not.toContainText('Vaelor')
 })
@@ -71,23 +75,23 @@ test('novela visual: o autor diz quem fala, completa o apelido e pode desligar a
   await leitor.getByRole('button', { name: /^Novela/ }).click()
   const caixa = leitor.locator('.novela-caixa')
   const avancar = leitor.getByRole('button', { name: 'Avançar' })
-  // "— Não há nada a fazer — disse a mulherzinha": "a mulherzinha" não é ficha, então fica sem rosto.
-  for (let i = 0; i < 40 && !(await caixa.textContent())?.includes('Não há nada a fazer'); i++) await avancar.click()
+  // "— O próprio Oz é o Grande Mágico — respondeu a Bruxa": "a Bruxa" não é apelido de ninguém, então fica sem rosto.
+  for (let i = 0; i < 60 && !(await caixa.textContent())?.includes('O próprio Oz é o Grande Mágico'); i++) await avancar.click()
   await expect(leitor.locator('.novela-nome')).toHaveCount(0)
 
   const quem = leitor.getByLabel('Quem fala?')
   await quem.selectOption({ label: 'Bruxa do Norte' })
   await expect(leitor.locator('.novela-nome')).toHaveText('Bruxa do Norte')
-  const sugestao = leitor.getByRole('status').filter({ hasText: 'a mulherzinha' })
-  await expect(sugestao).toContainText('Pôr “a mulherzinha” nos apelidos de Bruxa do Norte?')
+  const sugestao = leitor.getByRole('status').filter({ hasText: 'nos apelidos' })
+  await expect(sugestao).toContainText('Pôr “a Bruxa” nos apelidos de Bruxa do Norte?')
   await sugestao.getByRole('button', { name: 'Pôr' }).click()
   await expect(sugestao).toHaveCount(0)
 
-  // Com o apelido, o palpite já acerta: a marca pode sair, e as outras falas da mulherzinha ganham rosto.
+  // Com o apelido, o palpite já acerta: a marca pode sair, e as outras falas da Bruxa ganham rosto.
   await quem.selectOption({ index: 0 })
   await expect(quem.locator('option').first()).toHaveText('Palpite do Papirus (Bruxa do Norte)')
   await expect(leitor.locator('.novela-nome')).toHaveText('Bruxa do Norte')
-  for (let i = 0; i < 10 && !(await caixa.textContent())?.includes('Era a Bruxa Má do Leste'); i++) await avancar.click()
+  for (let i = 0; i < 40 && !(await caixa.textContent())?.includes('A estrada para a Cidade das Esmeraldas'); i++) await avancar.click()
   await expect(leitor.locator('.novela-nome')).toHaveText('Bruxa do Norte')
 
   // A marca fica no texto: fechar e abrir de novo mantém.
