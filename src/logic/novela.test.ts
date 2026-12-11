@@ -5,7 +5,7 @@ import { MAGICO_DE_OZ } from '../model/ozTexto'
 import { buildSample } from '../model/sample'
 import { ALIENISTA } from '../model/alienistaTexto'
 import { MentionMatcher } from './detection'
-import { quemFala, paragrafosDe, type Paragrafo } from './novela'
+import { quemFala, paragrafosDe, cortar, trechosDaCena, type Paragrafo } from './novela'
 import { AMOSTRA } from './novela.amostra'
 
 const pessoa = (id: string, name: string, aliases: string[] = []) => ({ ...createUniverse('x').entities[0], id, name, aliases, kind: 'personagem' }) as unknown as Entity
@@ -111,5 +111,38 @@ describe('quem fala: a amostra marcada à mão (Oz e Alienista)', () => {
 
   it('nenhuma regra erra 5% ou mais (com pelo menos 10 rostos)', () => {
     for (const [como, c] of conta) if (c.certo + c.errado >= 10) expect(c.errado / (c.certo + c.errado), como).toBeLessThan(0.05)
+  })
+})
+
+describe('trechos da novela', () => {
+  const txt = (text: string) => [{ type: 'text', text }]
+  const doc = (...content: unknown[]) => ({ type: 'doc', content }) as unknown as Parameters<typeof trechosDaCena>[0]
+
+  it('corta só no fim das frases e nunca perde texto', () => {
+    const longo = Array.from({ length: 12 }, (_, i) => `Frase número ${i} um pouco comprida para encher.`).join(' ')
+    const partes = cortar(longo, 120)
+    expect(partes.length).toBeGreaterThan(1)
+    expect(partes.join(' ')).toBe(longo)
+    for (const parte of partes) expect(parte).toMatch(/\.$/)
+    expect(cortar('   ')).toEqual([])
+  })
+
+  it('narração, fala com rosto, título, imagem e pausa, na ordem', () => {
+    const t = trechosDaCena(
+      doc(
+        { type: 'heading', content: txt('Capítulo um') },
+        { type: 'paragraph', content: txt('Lia chegou cedo.') },
+        { type: 'paragraph', content: txt('— Vem — disse Lia.') },
+        { type: 'horizontalRule' },
+        { type: 'image', attrs: { src: 'data:x', alt: 'a casa' } },
+        { type: 'blockquote', content: [{ type: 'paragraph', content: txt('Um bilhete.') }] },
+      ),
+      opcoes(),
+    )
+    expect(t.map((x) => x.tipo)).toEqual(['narra', 'narra', 'fala', 'pausa', 'imagem', 'narra'])
+    expect(t[0]).toMatchObject({ titulo: true, text: 'Capítulo um' })
+    expect(t[2]).toMatchObject({ speakerId: 'lia', como: 'inciso' })
+    expect(t[4]).toMatchObject({ src: 'data:x', alt: 'a casa' })
+    expect(t[5]).toMatchObject({ text: 'Um bilhete.' })
   })
 })

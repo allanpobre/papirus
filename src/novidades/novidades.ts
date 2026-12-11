@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-24y',
+    when: '24 de dezembro',
+    title: 'Ler como novela visual',
+    items: [
+      'No modo leitor, o botão “Novela visual” mostra a cena como nos jogos: o lugar no fundo, o texto numa caixa embaixo, um trecho por toque, e o rosto e o nome de quem fala. “Texto” volta ao livro no mesmo parágrafo.',
+      'Sem imagens, o rosto é a inicial do nome numa cor. Quando o Papirus não tem certeza de quem fala, a fala fica sem rosto: um rosto errado é pior que nenhum.',
+      'Quer o trecho inteiro de uma vez, sem letra por letra? Em “Como ler”, com a novela aberta.',
+    ],
+  },
+  {
     id: '2026-12-24x',
     when: '24 de dezembro',
     title: 'Um menu só',

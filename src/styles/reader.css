@@ -1028,3 +1028,249 @@ button.leitor-found-card {
     line-height: 1.3;
   }
 }
+
+/* ---------------------------------------------------------------- novela visual (plano 09): o palco, os rostos e a caixa */
+
+.novela {
+  --novela-tom: #6b1630;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 0.75rem 16px max(0.75rem, env(safe-area-inset-bottom, 0px));
+  width: 100%;
+}
+
+.novela:focus {
+  outline: none;
+}
+
+.novela-palco {
+  position: relative;
+  flex: 1;
+  min-height: 9rem;
+  overflow: hidden;
+  border-radius: 16px 16px 0 0;
+  /* Sem imagem do lugar: um degradê suave na cor do lugar. */
+  background:
+    radial-gradient(120% 80% at 70% 10%, color-mix(in srgb, var(--novela-tom) 22%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--novela-tom) 14%, var(--paper)), color-mix(in srgb, var(--novela-tom) 32%, var(--paper)));
+  cursor: pointer;
+}
+
+.novela-fundo,
+.novela-figura {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.novela-figura {
+  object-fit: contain;
+  background: color-mix(in srgb, var(--ink) 88%, transparent);
+}
+
+.novela-lugar {
+  position: absolute;
+  top: 0.7rem;
+  left: 0.8rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.novela-rostos {
+  position: absolute;
+  right: 0;
+  bottom: 0.6rem;
+  left: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 clamp(0.8rem, 6vw, 3rem);
+  pointer-events: none;
+}
+
+.novela-rosto {
+  --rosto-tom: #6b1630;
+  display: grid;
+  overflow: hidden;
+  width: clamp(4.6rem, 22vw, 7.5rem);
+  aspect-ratio: 1;
+  place-items: center;
+  border: 4px solid var(--paper);
+  border-radius: 50%;
+  background: var(--rosto-tom);
+  box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.55);
+  opacity: 0.42;
+  transform: scale(0.9);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.novela-rosto.is-direita {
+  margin-left: auto;
+}
+
+.novela-rosto.is-aceso {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.novela-rosto-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.novela-inicial {
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 10vw, 3.4rem);
+  line-height: 1;
+}
+
+.novela-caixa {
+  position: relative;
+  min-height: 9.5rem;
+  padding: 1.4rem 1.1rem 1.6rem;
+  border: 1px solid var(--line);
+  border-top: 0;
+  border-radius: 0 0 16px 16px;
+  background: var(--paper);
+  color: var(--ink-2);
+  font-family: var(--font-text);
+  font-size: var(--leitor-size, 18px);
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+.leitor[data-fonte='sem-serifa'] .novela-caixa {
+  font-family: var(--font-ui);
+}
+
+.novela-caixa.is-fala {
+  color: var(--ink);
+}
+
+.novela-caixa.is-pensa .novela-texto {
+  font-style: italic;
+}
+
+.novela-caixa.is-titulo .novela-texto {
+  font-family: var(--font-display);
+  font-size: 1.3em;
+  text-align: center;
+}
+
+.novela-texto {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.novela-pausa {
+  display: block;
+  color: var(--muted);
+  text-align: center;
+}
+
+.novela-nome {
+  position: absolute;
+  top: -0.95rem;
+  left: 0.9rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.novela-nome.is-direita {
+  right: 0.9rem;
+  left: auto;
+}
+
+.novela-seta {
+  position: absolute;
+  right: 0.9rem;
+  bottom: 0.5rem;
+  color: var(--accent);
+  font-size: 0.8rem;
+  animation: novela-seta 1.2s ease-in-out infinite;
+}
+
+@keyframes novela-seta {
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+.novela-botoes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding-top: 0.6rem;
+}
+
+.novela-botoes .btn {
+  min-height: 44px;
+}
+
+.novela-fim {
+  display: grid;
+  justify-items: center;
+  gap: 0.8rem;
+  padding: 1.4rem 1rem 1.6rem;
+  border: 1px solid var(--line);
+  border-top: 0;
+  border-radius: 0 0 16px 16px;
+  background: var(--paper);
+  text-align: center;
+}
+
+.novela-fim-titulo {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+}
+
+/* Voltou da novela para o texto: o parágrafo onde estava, por um instante. */
+.leitor-text .leitor-aqui {
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  transition: background 0.6s ease;
+}
+
+.leitor-curto {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .leitor-largo {
+    display: none;
+  }
+  .leitor-curto {
+    display: inline;
+  }
+  .novela {
+    padding-top: 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .novela-seta {
+    animation: none;
+  }
+  .novela-rosto {
+    transition: none;
+  }
+}
