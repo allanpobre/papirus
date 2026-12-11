@@ -9,7 +9,7 @@ const SPEEDS = [0.8, 1, 1.2, 1.5] as const
 
 export const canSpeak = () => typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined'
 
-function ptVoice(): SpeechSynthesisVoice | null {
+export function ptVoice(): SpeechSynthesisVoice | null {
   const voices = speechSynthesis.getVoices()
   return voices.find((v) => v.lang === 'pt-BR') ?? voices.find((v) => v.lang.toLowerCase().startsWith('pt')) ?? null
 }
@@ -24,8 +24,8 @@ function markSpeaking(root: HTMLElement | null, el: HTMLElement | null) {
 }
 
 /** Tela acesa enquanto lê (quando o navegador deixa): sem ela, o celular apaga e a voz para. */
-type Sentinel = { release: () => Promise<void> }
-async function keepAwake(): Promise<Sentinel | null> {
+export type Sentinel = { release: () => Promise<void> }
+export async function keepAwake(): Promise<Sentinel | null> {
   try {
     const nav = navigator as Navigator & { wakeLock?: { request: (t: 'screen') => Promise<Sentinel> } }
     return (await nav.wakeLock?.request('screen')) ?? null
