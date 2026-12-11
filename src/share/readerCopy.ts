@@ -62,6 +62,8 @@ export function readerCopy(universe: Universe, showSecrets: boolean): Universe {
     knowledge: base.knowledge.filter((k) => factIds.has(k.factId) && !gone(k.holderId)),
     scenes: base.scenes.map((s) => ({
       ...s,
+      // Quem fala (a correção do autor na novela) não pode apontar para uma ficha secreta.
+      doc: semFalaDe(s.doc, hidden),
       povId: gone(s.povId) ? null : s.povId,
       placeId: gone(s.placeId) ? null : s.placeId,
       presentIds: s.presentIds.filter((id) => !gone(id)),
@@ -74,4 +76,15 @@ export function readerCopy(universe: Universe, showSecrets: boolean): Universe {
 export function sceneWithoutSecrets<T extends { text: string; doc: unknown }>(scene: T): T {
   if (!hasSecretMark(scene.text)) return scene
   return { ...scene, text: stripSecrets(scene.text), doc: stripDeep(scene.doc) }
+}
+
+/** O texto da cena sem as marcas de quem fala que apontam para fichas escondidas. */
+function semFalaDe<T>(doc: T, hidden: ReadonlySet<string>): T {
+  type No = { attrs?: Record<string, unknown>; content?: No[] }
+  const limpa = (n: No): No => {
+    const fala = n.attrs?.fala
+    const out = typeof fala === 'string' && hidden.has(fala) ? { ...n, attrs: { ...n.attrs, fala: undefined } } : n
+    return out.content ? { ...out, content: out.content.map(limpa) } : out
+  }
+  return doc && typeof doc === 'object' ? (limpa(doc as No) as T) : doc
 }

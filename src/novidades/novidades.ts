@@ -20,6 +20,8 @@ export const NOVIDADES: Novidade[] = [
       'No modo leitor, o botão “Novela visual” mostra a cena como nos jogos: o lugar no fundo, o texto numa caixa embaixo, um trecho por toque, e o rosto e o nome de quem fala. “Texto” volta ao livro no mesmo parágrafo.',
       'Sem imagens, o rosto é a inicial do nome numa cor. Quando o Papirus não tem certeza de quem fala, a fala fica sem rosto: um rosto errado é pior que nenhum.',
       'Quer o trecho inteiro de uma vez, sem letra por letra? Em “Como ler”, com a novela aberta.',
+      'Na sua prévia, cada fala tem um “Quem fala?” para corrigir o palpite. A correção fica no próprio parágrafo. Se o texto diz “disse a mulherzinha”, o Papirus oferece pôr “a mulherzinha” nos apelidos da ficha.',
+      'Prefere que leiam só o texto? Desligue em Ajustes › Universo (“Deixar ler como novela visual”).',
     ],
   },
   {

@@ -14,8 +14,8 @@ import { CommentFab, CommentSheet, type SendComment } from './ReaderComment'
 import { useSelectedQuote } from './useSelectedQuote'
 import { Picture } from '../images/Picture'
 import { PageHelp } from '../ui/PageTour'
-import { trechosDaCena } from '../logic/novela'
-import { NovelaStage } from './NovelaStage'
+import { paragrafosDe, trechosDaCena } from '../logic/novela'
+import { NovelaStage, type Autor } from './NovelaStage'
 
 interface DocNode {
   type: string
@@ -108,6 +108,7 @@ export function ReaderView({
   commenterName,
   reactions,
   actions,
+  autorNovela,
 }: {
   universe: Universe
   storageKey: string
@@ -128,6 +129,8 @@ export function ReaderView({
   reactions?: ReactionsApi
   /** Botões a mais no alto (na estante: folhear e ver as páginas do livro diagramado). */
   actions?: ReactNode
+  /** Só o autor, no próprio Papirus: corrigir quem fala na novela e completar apelidos. */
+  autorNovela?: { onFala: (sceneId: string, par: number, fala: string | null) => void; onApelido: (entityId: string, apelido: string) => void }
 }) {
   const book = useMemo(() => readerBook(universe), [universe])
   const total = book.scenes.length
@@ -205,7 +208,10 @@ export function ReaderView({
   const found = useMemo(() => discoveries(book, current), [book, current])
 
   // Novela visual (plano 09): o aparelho lembra se a pessoa prefere assim.
-  const [novela, setNovelaState] = useState(() => recall('leitor-novela') === '1')
+  const [novelaPref, setNovelaState] = useState(() => recall('leitor-novela') === '1')
+  // O autor pode desligar a novela no universo dele (Ajustes › Universo).
+  const novelaPermitida = universe.settings.novela !== false
+  const novela = novelaPref && novelaPermitida
   const novelaScene = book.scenes[current]
   // Quem pode ter rosto: personagens que o leitor já conhece nesta cena (os secretos já ficaram de fora).
   const pessoas = useMemo(
@@ -217,6 +223,19 @@ export function ReaderView({
     () => (novela && novelaScene ? trechosDaCena(novelaScene.doc, { matcher: novelaMatcher, pessoas: new Set(pessoas.keys()), presentes: novelaScene.presentIds }) : []),
     [novela, novelaScene, novelaMatcher, pessoas],
   )
+  // Para o autor: quem pode falar, primeiro os da cena (presentes ou citados), depois os outros que o leitor já conhece.
+  const autorStage = useMemo((): Autor | undefined => {
+    if (!autorNovela || !novela || !novelaScene) return undefined
+    const daCena = new Set(novelaScene.presentIds)
+    for (const p of paragrafosDe(novelaScene.doc)) for (const m of novelaMatcher.find(p.text)) daCena.add(m.entityId)
+    const todas = [...pessoas.values()].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
+    return {
+      nestaCena: todas.filter((e) => daCena.has(e.id)),
+      outras: todas.filter((e) => !daCena.has(e.id)),
+      onFala: (par, fala) => autorNovela.onFala(novelaScene.id, par, fala),
+      onApelido: autorNovela.onApelido,
+    }
+  }, [autorNovela, novela, novelaScene, novelaMatcher, pessoas])
   const setNovela = (on: boolean) => {
     if (on) {
       // Do texto para a novela: começa no primeiro parágrafo que está à vista.
@@ -344,6 +363,7 @@ export function ReaderView({
           <span style={{ width: `${pct}%` }} />
         </div>
         {actions}
+        {novelaPermitida && (
         <button
           type="button"
           className="btn btn-sm btn-ghost leitor-novela-btn"
@@ -353,6 +373,7 @@ export function ReaderView({
           {novela ? <BookOpen size={15} aria-hidden="true" /> : <Drama size={15} aria-hidden="true" />}{' '}
           <span className="leitor-btn-label">{novela ? 'Texto' : <><span className="leitor-largo">Novela visual</span><span className="leitor-curto">Novela</span></>}</span>
         </button>
+        )}
         {!novela && <ReadAloudButton onStart={voice.start} />}
         <div className="leitor-aids-wrap">
           <button type="button" className="btn btn-sm btn-ghost" aria-expanded={aidsOpen} aria-controls="leitor-ajudas" onClick={() => setAidsOpen(!aidsOpen)}>
@@ -390,6 +411,7 @@ export function ReaderView({
             pessoas={pessoas}
             lugar={scene.placeId ? (book.entities.get(scene.placeId) ?? null) : null}
             inicio={inicioDaNovela(trechos, progress.par)}
+            autor={autorStage}
             inteiro={!!look.inteiro}
             onPosicao={(par) => setProgress((p) => (p.par === par ? p : { ...p, par }))}
             fim={

@@ -35,7 +35,7 @@ export const SETTINGS_CATEGORIES: { id: SettingsCategory; label: string; icon: L
     icon: Globe,
     group: 'universo',
     scope: 'Vale só para este universo.',
-    words: 'nome descrição capa tipo escrita campanha ano rótulo calendário meses dias meta palavras prazo e se ramo realidade alternativa campos sugeridos ficha modelo nomes ignorados apagar excluir deletar remover perigo',
+    words: 'nome descrição capa tipo escrita campanha ano rótulo calendário meses dias meta palavras prazo e se ramo realidade alternativa campos sugeridos ficha modelo nomes ignorados novela visual leitor quem fala apagar excluir deletar remover perigo',
   },
   {
     id: 'dados',

@@ -18,6 +18,7 @@ export function NovelaStage({
   inteiro,
   onPosicao,
   fim,
+  autor,
 }: {
   trechos: Trecho[]
   /** Quem pode ter rosto (já filtrado: conhecido do leitor e sem segredo). */
@@ -30,6 +31,8 @@ export function NovelaStage({
   onPosicao: (par: number) => void
   /** O cartão do fim da cena (próxima cena, novidades do caderno). */
   fim: ReactNode
+  /** Só para o autor (prévia no próprio Papirus): corrigir quem fala e completar apelidos. */
+  autor?: Autor
 }) {
   const [i, setI] = useState(() => Math.min(Math.max(0, inicio), trechos.length))
   const atual = trechos[i] as Trecho | undefined
@@ -166,6 +169,8 @@ export function NovelaStage({
         </div>
       )}
 
+      {autor && atual?.tipo === 'fala' && <QuemFala key={i} trecho={atual} pessoas={pessoas} autor={autor} />}
+
       <div className="novela-botoes">
         <button type="button" className="btn btn-ghost btn-sm" disabled={i === 0} onClick={voltar}>
           <ArrowLeft size={15} aria-hidden="true" /> Voltar
@@ -186,5 +191,67 @@ function Rosto({ pessoa, aceso, lado }: { pessoa: Entity; aceso: boolean; lado: 
     <span className={`novela-rosto${aceso ? ' is-aceso' : ''}${lado ? ' is-direita' : ''}`} style={{ '--rosto-tom': coverLook(pessoa.name).tone } as React.CSSProperties}>
       {pessoa.image ? <Picture value={pessoa.image} className="novela-rosto-img" /> : <span className="novela-inicial">{pessoa.name.trim().charAt(0).toUpperCase()}</span>}
     </span>
+  )
+}
+
+export interface Autor {
+  /** Quem pode falar, os da cena primeiro. */
+  nestaCena: Entity[]
+  outras: Entity[]
+  /** `null` devolve ao palpite do Papirus; `ninguem` deixa sem rosto. */
+  onFala: (par: number, fala: string | null) => void
+  onApelido: (entityId: string, apelido: string) => void
+}
+
+/** O "Quem fala?" do autor: a correção fica no próprio parágrafo do texto. */
+function QuemFala({ trecho, pessoas, autor }: { trecho: Extract<Trecho, { tipo: 'fala' }>; pessoas: Map<string, Entity>; autor: Autor }) {
+  const [semApelido, setSemApelido] = useState(false)
+  const valor = trecho.marca ?? ''
+  const marcado = trecho.marca && trecho.marca !== 'ninguem' ? pessoas.get(trecho.marca) : undefined
+  const apelido = trecho.sujeito
+  const jaTem = (e: Entity) => [e.name, ...e.aliases].some((n) => n.toLocaleLowerCase('pt-BR') === apelido?.toLocaleLowerCase('pt-BR'))
+  const sugerir = marcado && apelido && !jaTem(marcado) && !semApelido
+  const palpite = trecho.speakerId && !trecho.marca ? pessoas.get(trecho.speakerId)?.name : undefined
+  return (
+    <div className="novela-quem">
+      <label className="novela-quem-campo small">
+        <span>Quem fala?</span>
+        <select className="input input-sm" value={valor} onChange={(e) => autor.onFala(trecho.par, e.target.value || null)}>
+          <option value="">{palpite ? `Palpite do Papirus (${palpite})` : 'Palpite do Papirus (sem rosto)'}</option>
+          <option value="ninguem">Ninguém (sem rosto)</option>
+          {autor.nestaCena.length > 0 && (
+            <optgroup label="Nesta cena">
+              {autor.nestaCena.map((e) => (
+                <option key={e.id} value={e.id}>
+                  {e.name}
+                </option>
+              ))}
+            </optgroup>
+          )}
+          {autor.outras.length > 0 && (
+            <optgroup label="Outras pessoas">
+              {autor.outras.map((e) => (
+                <option key={e.id} value={e.id}>
+                  {e.name}
+                </option>
+              ))}
+            </optgroup>
+          )}
+        </select>
+      </label>
+      {sugerir && (
+        <p className="novela-apelido small" role="status">
+          Pôr “{apelido}” nos apelidos de {marcado.name}? Assim o Papirus acha sozinho as outras falas.
+          <span className="novela-apelido-botoes">
+            <button type="button" className="btn btn-sm" onClick={() => autor.onApelido(marcado.id, apelido)}>
+              Pôr
+            </button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSemApelido(true)}>
+              Agora não
+            </button>
+          </span>
+        </p>
+      )}
+    </div>
   )
 }

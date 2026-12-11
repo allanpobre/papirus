@@ -51,3 +51,41 @@ describe('colar uma referência', () => {
     expect(guessRef('   ')).toBeNull()
   })
 })
+
+describe('quem fala (novela): marca de ficha secreta não sai', () => {
+  it('a cópia de leitura tira a marca que aponta para ficha secreta e mantém as outras', () => {
+    const u = ostriaUniverse()
+    const secreto = u.entities.find((e) => e.canon === 'secreto')!
+    const kael = u.entities.find((e) => e.name === 'Kael')!
+    const sc = u.scenes[0]
+    const doc = {
+      type: 'doc' as const,
+      content: [
+        { type: 'paragraph', attrs: { fala: secreto.id }, content: [{ type: 'text', text: '— Oi.' }] },
+        { type: 'paragraph', attrs: { fala: kael.id }, content: [{ type: 'text', text: '— Oi.' }] },
+      ],
+    }
+    const copy = readerCopy({ ...u, scenes: u.scenes.map((s) => (s.id === sc.id ? { ...s, doc } : s)) }, false)
+    const txt = JSON.stringify(copy.scenes.find((s) => s.id === sc.id)!.doc)
+    expect(txt).not.toContain(secreto.id)
+    expect(txt).toContain(kael.id)
+  })
+})
+
+describe('a cópia do leitor não tira blocos da cena', () => {
+  it('um parágrafo todo [segredo] fica vazio, mas no mesmo lugar (a correção de quem fala usa a posição)', () => {
+    const u = ostriaUniverse()
+    const sc = u.scenes[0]
+    const doc = {
+      type: 'doc' as const,
+      content: [
+        { type: 'paragraph', content: [{ type: 'text', text: '[segredo]Tudo escondido.[/segredo]' }] },
+        { type: 'paragraph', content: [{ type: 'text', text: '— Oi.' }] },
+      ],
+    }
+    const copy = readerCopy({ ...u, scenes: u.scenes.map((s) => (s.id === sc.id ? { ...s, doc } : s)) }, false)
+    const c = copy.scenes.find((s) => s.id === sc.id)!.doc.content!
+    expect(c).toHaveLength(2)
+    expect(JSON.stringify(c[1])).toContain('— Oi.')
+  })
+})

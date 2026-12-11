@@ -322,6 +322,10 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
               </Field>
             )}
           </div>
+          <label className="check">
+            <input type="checkbox" checked={settings.novela !== false} onChange={(e) => setSetting('novela', e.target.checked ? undefined : false)} /> Deixar ler como novela visual
+          </label>
+          <p className="muted small">No modo leitor, o botão “Novela visual” mostra a cena um trecho por toque, com o rosto de quem fala. Desligado, quem lê só vê o texto.</p>
           <CalendarEditor />
         </section>
         )}

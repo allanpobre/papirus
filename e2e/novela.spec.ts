@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 test.use({ viewport: { width: 390, height: 780 } })
 
@@ -59,6 +60,52 @@ test('novela visual: personagem secreto nunca ganha rosto', async ({ page }) => 
   expect(vistos.has('Kael')).toBe(true)
   expect([...vistos]).not.toContain('Vaelor')
   await expect(leitor).not.toContainText('Vaelor')
+})
+
+test('novela visual: o autor diz quem fala, completa o apelido e pode desligar a novela', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/app/?exemplo')
+  await page.getByRole('button', { name: 'Ler como leitor' }).click()
+  const leitor = page.getByRole('dialog', { name: 'Modo leitor' })
+  await leitor.getByLabel('Ir para a cena').selectOption({ index: 1 })
+  await leitor.getByRole('button', { name: /^Novela/ }).click()
+  const caixa = leitor.locator('.novela-caixa')
+  const avancar = leitor.getByRole('button', { name: 'Avançar' })
+  // "— Não há nada a fazer — disse a mulherzinha": "a mulherzinha" não é ficha, então fica sem rosto.
+  for (let i = 0; i < 40 && !(await caixa.textContent())?.includes('Não há nada a fazer'); i++) await avancar.click()
+  await expect(leitor.locator('.novela-nome')).toHaveCount(0)
+
+  const quem = leitor.getByLabel('Quem fala?')
+  await quem.selectOption({ label: 'Bruxa do Norte' })
+  await expect(leitor.locator('.novela-nome')).toHaveText('Bruxa do Norte')
+  const sugestao = leitor.getByRole('status').filter({ hasText: 'a mulherzinha' })
+  await expect(sugestao).toContainText('Pôr “a mulherzinha” nos apelidos de Bruxa do Norte?')
+  await sugestao.getByRole('button', { name: 'Pôr' }).click()
+  await expect(sugestao).toHaveCount(0)
+
+  // Com o apelido, o palpite já acerta: a marca pode sair, e as outras falas da mulherzinha ganham rosto.
+  await quem.selectOption({ index: 0 })
+  await expect(quem.locator('option').first()).toHaveText('Palpite do Papirus (Bruxa do Norte)')
+  await expect(leitor.locator('.novela-nome')).toHaveText('Bruxa do Norte')
+  for (let i = 0; i < 10 && !(await caixa.textContent())?.includes('Era a Bruxa Má do Leste'); i++) await avancar.click()
+  await expect(leitor.locator('.novela-nome')).toHaveText('Bruxa do Norte')
+
+  // A marca fica no texto: fechar e abrir de novo mantém.
+  await quem.selectOption({ label: 'Dorothy' })
+  await leitor.getByRole('button', { name: 'Voltar ao universo' }).click()
+  await page.getByRole('button', { name: 'Ler como leitor' }).click()
+  await expect(leitor.locator('.novela-nome')).toHaveText('Dorothy')
+
+  // Desligada no universo: o leitor só mostra o texto.
+  await leitor.getByRole('button', { name: 'Voltar ao universo' }).click()
+  await irPara(page, 'Menu', { exact: true })
+  await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /Ajustes/ }).click()
+  await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: /^Universo/ }).click()
+  await page.getByLabel('Deixar ler como novela visual').uncheck()
+  await irPara(page, 'Início', { exact: true })
+  await page.getByRole('button', { name: 'Ler como leitor' }).click()
+  await expect(leitor.locator('.novela')).toHaveCount(0)
+  await expect(leitor.getByRole('button', { name: /^Novela/ })).toHaveCount(0)
 })
 
 for (const scheme of ['light', 'dark'] as const) {

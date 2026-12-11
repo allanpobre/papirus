@@ -6,6 +6,7 @@ import { DialogueDash, ProseBulletList } from './dialogue'
 import { Detection, Mention } from './mention'
 import { SceneImage } from './image'
 import { Search } from './search'
+import { FalaAttr } from './falaAttr'
 
 /**
  * Formatação da prosa: negrito, itálico, tachado, citação, listas e separador de cena.
@@ -27,6 +28,7 @@ export const baseExtensions = [
   Mention,
   Comment,
   SceneImage,
+  FalaAttr,
 ]
 
 export const sceneExtensions = [
