@@ -306,7 +306,12 @@ export function ReaderView({
       if (novela && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) return
       if (e.key === 'ArrowRight') go(current + 1)
       else if (e.key === 'ArrowLeft') go(current - 1)
-      else if (e.key === 'Escape' && onClose) onClose()
+      else if (e.key === 'Escape') {
+        // O Esc fecha primeiro o que está por cima: o "Como ler" (que cuida de si) e, no celular, o caderno.
+        if (aidsOpen) return
+        if (notebookOpen && matchMedia('(max-width: 900px)').matches) return setNotebookOpen(false)
+        onClose?.()
+      }
     }
     addEventListener('keydown', onKey)
     return () => removeEventListener('keydown', onKey)
