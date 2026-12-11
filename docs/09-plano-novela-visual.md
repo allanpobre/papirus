@@ -1,6 +1,6 @@
 # Plano 09 — Ler o livro como novela visual
 
-**Estado (11/12/2026):** plano aprovado; as decisões D1 a D6 seguem as recomendações (seção 9). Nada feito no app ainda; a próxima é a fase 0. Página de apresentação com uma demonstração: publicada para o dono (privada).
+**Estado (11/12/2026):** plano aprovado; as decisões D1 a D6 seguem as recomendações (seção 9). Fase 0 feita (seção 13): as regras acertam; nada aparece no app ainda. A próxima é a fase 1. Página de apresentação com uma demonstração: publicada para o dono (privada).
 
 ## Resumo
 
@@ -303,6 +303,36 @@ Cada fala com rosto guarda a regra que deu o rosto (`marca`, `inciso`, `anuncio`
 - **Não abri nenhum jogo** de novela visual, nem o Hooked ou o Tap. As convenções vêm de blogs de quem faz os jogos, de guias de interface e de reportagens de 2017.
 - Os números de acerto dos estudos são de **romances em inglês**. Em português, com travessão, o caso fácil (o inciso) é ainda mais comum, mas não medi isso fora do Oz.
 - **Ninguém de fora** viu a ideia. As personas vão ver na fase 5.
+
+## 13. Resultado da fase 0 (11/12/2026)
+
+As regras estão em `logic/novela.ts` (`quemFala` e `paragrafosDe`), sem tela. A amostra marcada à mão está em `logic/novela.amostra.ts` e é medida em `logic/novela.test.ts`: se uma mudança nas regras fizer o erro passar de 5%, o teste falha.
+
+**Na amostra (150 falas: 100 do Oz e 50 do Alienista):**
+
+| Regra | Rostos | Errados |
+|---|---|---|
+| Nome no inciso | 78 | 0 |
+| Anúncio com dois-pontos | 3 | 0 |
+| Conversa a dois | 3 | 0 |
+| **Total** | **84 (56% das falas)** | **0** |
+
+As outras **66 falas ficam sem rosto**. Ficar sem rosto é aceitável (D3), mas fica longe do desejável (3 em cada 4 com rosto). Quase todas são de três tipos:
+- **"disse ele", "respondeu ela"** depois de uma narração;
+- **apelidos que faltam na ficha** ("a mulherzinha", "a Voz", "a Fera", "o homenzinho" no Oz);
+- **quem não tem ficha** (um Munchkin, a multidão): aí ficar sem rosto é o certo.
+
+**O que a medição mudou nas regras:**
+- **O Alienista põe o inciso entre vírgulas** ("— A ciência, disse ele, é o meu emprego"), o jeito do século XIX. As regras leem os dois jeitos, e "D." ou "Dr." não acabam a frase.
+- **A conversa a dois errou 5 vezes no começo,** quase sempre com uma terceira pessoa falando com "ele". Agora a alternância só vale quando a dupla aparece **no próprio trecho de falas seguidas**: as duas vozes com nome ali, os dois presentes marcados na cena, ou a narração que abre a conversa (só no primeiro trecho). Fala de grupo ("bradaram todos") quebra a vez.
+- **A regra 8 (o parágrafo de antes) continua desligada:** na amostra, acertou 4 e errou 3.
+
+**Para a fase 1 e seguintes:**
+- os apelidos que faltam no Oz entram com o lugar de cada cena (fase 4);
+- a sugestão de apelido da prévia (fase 2) vai resolver boa parte do resto;
+- marcar os presentes da cena também ajuda, porque dá a dupla.
+
+**Limites:** a marcação foi minha, não cega, e a amostra tem só dois livros, os dois traduzidos ou antigos. Um texto de hoje, como o do dono, pode ter outra cara (mais "disse ela", menos inciso com nome).
 
 ## Fontes
 
