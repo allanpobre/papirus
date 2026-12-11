@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, BookOpen, NotebookPen, RotateCcw, SlidersHorizontal, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, Drama, NotebookPen, RotateCcw, SlidersHorizontal, Sparkles, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { MentionMatcher } from '../logic/detection'
 import { discoveries, readerBook, readerEntities, readerText, type ReaderEntity, type ReaderItem } from '../logic/reader'
@@ -14,6 +14,8 @@ import { CommentFab, CommentSheet, type SendComment } from './ReaderComment'
 import { useSelectedQuote } from './useSelectedQuote'
 import { Picture } from '../images/Picture'
 import { PageHelp } from '../ui/PageTour'
+import { trechosDaCena } from '../logic/novela'
+import { NovelaStage } from './NovelaStage'
 
 interface DocNode {
   type: string
@@ -29,6 +31,8 @@ interface Progress {
   furthest: number
   /** Onde estava a rolagem dentro da cena atual (px). */
   top?: number
+  /** O parágrafo onde estava, para trocar entre o texto e a novela sem perder o lugar. */
+  par?: number
 }
 
 /** Aparência da página: só deste aparelho. */
@@ -37,6 +41,8 @@ interface Look {
   size: number
   tema: 'app' | 'papel' | 'sepia' | 'noite'
   fonte: 'serifa' | 'sem-serifa'
+  /** Novela visual: o trecho aparece inteiro, sem letra por letra. */
+  inteiro?: boolean
 }
 const DEFAULT_LOOK: Look = { size: 18, tema: 'app', fonte: 'serifa' }
 const TEMA_LABEL: Record<Look['tema'], string> = { app: 'Igual ao app', papel: 'Papel', sepia: 'Sépia', noite: 'Noite' }
@@ -131,7 +137,8 @@ export function ReaderView({
       if (saved && Number.isInteger(saved.current) && Number.isInteger(saved.furthest)) {
         const last = Math.max(0, total - 1)
         const current = Math.min(saved.current, last)
-        return { current, furthest: Math.min(Math.max(saved.furthest, current), last), top: current === saved.current ? Math.max(0, Number(saved.top) || 0) : 0 }
+        const mesma = current === saved.current
+        return { current, furthest: Math.min(Math.max(saved.furthest, current), last), top: mesma ? Math.max(0, Number(saved.top) || 0) : 0, par: mesma && Number.isInteger(saved.par) ? saved.par : undefined }
       }
     } catch {
       // Progresso ilegível: começa do início.
@@ -197,6 +204,50 @@ export function ReaderView({
   )
   const found = useMemo(() => discoveries(book, current), [book, current])
 
+  // Novela visual (plano 09): o aparelho lembra se a pessoa prefere assim.
+  const [novela, setNovelaState] = useState(() => recall('leitor-novela') === '1')
+  const novelaScene = book.scenes[current]
+  // Quem pode ter rosto: personagens que o leitor já conhece nesta cena (os secretos já ficaram de fora).
+  const pessoas = useMemo(
+    () => new Map([...book.entities.values()].filter((e) => e.kind === 'personagem' && (book.first.get(e.id) ?? Infinity) <= current).map((e) => [e.id, e])),
+    [book, current],
+  )
+  const novelaMatcher = useMemo(() => new MentionMatcher([...book.entities.values()]), [book])
+  const trechos = useMemo(
+    () => (novela && novelaScene ? trechosDaCena(novelaScene.doc, { matcher: novelaMatcher, pessoas: new Set(pessoas.keys()), presentes: novelaScene.presentIds }) : []),
+    [novela, novelaScene, novelaMatcher, pessoas],
+  )
+  const setNovela = (on: boolean) => {
+    if (on) {
+      // Do texto para a novela: começa no primeiro parágrafo que está à vista.
+      const wrap = pageRef.current
+      const top = wrap?.getBoundingClientRect().top ?? 0
+      const visto = [...(wrap?.querySelectorAll<HTMLElement>('[data-par]') ?? [])].find((el) => el.getBoundingClientRect().bottom > top + 8)
+      const par = visto ? Number(visto.dataset.par) : undefined
+      setProgress((p) => ({ ...p, par: (p.top ?? 0) > 0 ? par : undefined }))
+    }
+    setNovelaState(on)
+    remember('leitor-novela', on ? '1' : '0')
+  }
+  // Da novela para o texto: leva ao mesmo parágrafo e o marca por um instante.
+  const voltouDaNovela = useRef(false)
+  useEffect(() => {
+    if (novela) {
+      voltouDaNovela.current = true
+      return
+    }
+    if (!voltouDaNovela.current) return
+    voltouDaNovela.current = false
+    const el = progress.par !== undefined ? pageRef.current?.querySelector<HTMLElement>(`[data-par="${progress.par}"]`) : null
+    if (!el) return
+    el.scrollIntoView({ block: 'center' })
+    el.classList.add('leitor-aqui')
+    const t = setTimeout(() => el.classList.remove('leitor-aqui'), 2200)
+    return () => clearTimeout(t)
+    // Só quando troca de jeito.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [novela])
+
   const go = (i: number) => {
     if (i < 0 || i >= total) return
     setProgress((p) => {
@@ -227,6 +278,8 @@ export function ReaderView({
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement
       if (t.closest('input, textarea, select, [contenteditable="true"]')) return
+      // Na novela, as setas andam pelos trechos (a própria novela cuida delas).
+      if (novela && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) return
       if (e.key === 'ArrowRight') go(current + 1)
       else if (e.key === 'ArrowLeft') go(current - 1)
       else if (e.key === 'Escape' && onClose) onClose()
@@ -291,12 +344,21 @@ export function ReaderView({
           <span style={{ width: `${pct}%` }} />
         </div>
         {actions}
-        <ReadAloudButton onStart={voice.start} />
+        <button
+          type="button"
+          className="btn btn-sm btn-ghost leitor-novela-btn"
+          title={novela ? 'Voltar ao texto, no mesmo ponto' : 'Ler como novela visual: um trecho por toque, com o rosto de quem fala'}
+          onClick={() => setNovela(!novela)}
+        >
+          {novela ? <BookOpen size={15} aria-hidden="true" /> : <Drama size={15} aria-hidden="true" />}{' '}
+          <span className="leitor-btn-label">{novela ? 'Texto' : <><span className="leitor-largo">Novela visual</span><span className="leitor-curto">Novela</span></>}</span>
+        </button>
+        {!novela && <ReadAloudButton onStart={voice.start} />}
         <div className="leitor-aids-wrap">
           <button type="button" className="btn btn-sm btn-ghost" aria-expanded={aidsOpen} aria-controls="leitor-ajudas" onClick={() => setAidsOpen(!aidsOpen)}>
             <SlidersHorizontal size={15} aria-hidden="true" /> <span className="leitor-btn-label">Como ler</span>
           </button>
-          {aidsOpen && <AidsPanel aids={aids} onChange={setAids} look={look} onLook={setLook} onClose={() => setAidsOpen(false)} />}
+          {aidsOpen && <AidsPanel aids={aids} onChange={setAids} look={look} onLook={setLook} onClose={() => setAidsOpen(false)} novela={novela} />}
         </div>
         {aids.caderno && (
         <button
@@ -321,8 +383,36 @@ export function ReaderView({
       </header>
 
       <div className="leitor-body">
-        <div className="leitor-page-wrap" ref={pageRef} onScroll={onScroll}>
-          {resumed && (
+        {novela && (
+          <NovelaStage
+            key={scene.id}
+            trechos={trechos}
+            pessoas={pessoas}
+            lugar={scene.placeId ? (book.entities.get(scene.placeId) ?? null) : null}
+            inicio={progress.par === undefined ? 0 : Math.max(0, trechos.findIndex((t) => t.par >= progress.par!))}
+            inteiro={!!look.inteiro}
+            onPosicao={(par) => setProgress((p) => (p.par === par ? p : { ...p, par }))}
+            fim={
+              <>
+                <p className="novela-fim-titulo">Fim de “{scene.title || 'Sem título'}”</p>
+                {aids.caderno && aids.novidades && found.entities.length + found.items.length > 0 && (
+                  <button type="button" className="leitor-found-quiet" onClick={() => { setNotebookOpen(true); setFresh(0) }}>
+                    <NotebookPen size={13} aria-hidden="true" /> {found.entities.length + found.items.length} {found.entities.length + found.items.length === 1 ? 'anotação nova' : 'anotações novas'} no caderno
+                  </button>
+                )}
+                {current < total - 1 ? (
+                  <button type="button" className="btn btn-primary" onClick={() => go(current + 1)}>
+                    Próxima cena <ArrowRight size={16} />
+                  </button>
+                ) : (
+                  <span className="leitor-end">Fim, por enquanto.</span>
+                )}
+              </>
+            }
+          />
+        )}
+        <div className="leitor-page-wrap" ref={pageRef} onScroll={onScroll} hidden={novela}>
+          {resumed && !novela && (
             <p className="leitor-resumed" role="status">
               Você voltou para onde parou.{' '}
               <button
@@ -459,20 +549,20 @@ function SceneText({ doc, matcher, onName }: { doc: DocNode; matcher: MentionMat
       {(doc.content ?? []).map((n, i) => {
         if (n.type === 'horizontalRule')
           return (
-            <p key={i} className="leitor-sep" aria-hidden="true">
+            <p key={i} data-par={i} className="leitor-sep" aria-hidden="true">
               ⁂
             </p>
           )
         if (n.type === 'image')
           return (
-            <figure key={i} className="scene-figure">
+            <figure key={i} data-par={i} className="scene-figure">
               <Picture value={String(n.attrs?.src ?? '')} alt={String(n.attrs?.alt ?? '')} />
             </figure>
           )
-        if (n.type === 'blockquote') return <blockquote key={i}>{(n.content ?? []).map((c, j) => <p key={j}>{inline(c, `${i}-${j}`)}</p>)}</blockquote>
+        if (n.type === 'blockquote') return <blockquote key={i} data-par={i}>{(n.content ?? []).map((c, j) => <p key={j}>{inline(c, `${i}-${j}`)}</p>)}</blockquote>
         if (!(n.content ?? []).length) return null
-        if (n.type === 'heading') return <h2 key={i}>{inline(n, `${i}`)}</h2>
-        return <p key={i}>{inline(n, `${i}`)}</p>
+        if (n.type === 'heading') return <h2 key={i} data-par={i}>{inline(n, `${i}`)}</h2>
+        return <p key={i} data-par={i}>{inline(n, `${i}`)}</p>
       })}
     </div>
   )
@@ -692,7 +782,7 @@ function Notebook({
 }
 
 /** "Como ler": quanto o Papirus aparece durante a leitura. */
-function AidsPanel({ aids, onChange, look, onLook, onClose }: { aids: Aids; onChange: (a: Aids) => void; look: Look; onLook: (l: Look) => void; onClose: () => void }) {
+function AidsPanel({ aids, onChange, look, onLook, onClose, novela }: { aids: Aids; onChange: (a: Aids) => void; look: Look; onLook: (l: Look) => void; onClose: () => void; novela: boolean }) {
   const preset = presetOf(aids)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -758,6 +848,15 @@ function AidsPanel({ aids, onChange, look, onLook, onClose }: { aids: Aids; onCh
       {toggle('nomes', 'Nomes no texto abrem o caderno', 'Os nomes ganham um sublinhado leve.')}
       {toggle('novidades', 'Avisar quando o caderno ganha algo', 'Um “+2” no botão do caderno, sem interromper.')}
       {toggle('resumo', 'Quadro ao fim de cada cena', 'Mostra o que entrou no caderno com aquela cena.')}
+      {novela && (
+        <label className="check leitor-aid">
+          <input type="checkbox" checked={!!look.inteiro} onChange={(e) => onLook({ ...look, inteiro: e.target.checked })} />
+          <span>
+            Novela: o trecho inteiro de uma vez
+            <span className="muted tiny">Sem o texto aparecendo letra por letra.</span>
+          </span>
+        </label>
+      )}
     </div>
   )
 }

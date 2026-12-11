@@ -18,6 +18,10 @@ export interface Paragrafo {
   tipo: 'p' | 'outro' | 'separador'
   /** A marcação do autor: o id de quem fala ou `ninguem` (fase 2). */
   fala?: string
+  /** O que é um `outro`: título, citação ou imagem (com `src` e `alt`). */
+  bloco?: 'titulo' | 'citacao' | 'imagem'
+  src?: string
+  alt?: string
 }
 
 export interface Fala {
@@ -79,11 +83,15 @@ const ASPAS = /^\s*["“«]/
 
 /** Os parágrafos de uma cena, na ordem, como a novela os lê. */
 export function paragrafosDe(doc: SceneDoc | null | undefined): Paragrafo[] {
+  type No = { type: string; text?: string; attrs?: Record<string, unknown>; content?: No[] }
+  const texto = (n: No): string => (n.type === 'text' ? (n.text ?? '') : n.type === 'hardBreak' ? ' ' : (n.content ?? []).map(texto).join(n.type === 'blockquote' ? ' ' : ''))
   const out: Paragrafo[] = []
-  for (const node of (doc?.content ?? []) as { type: string; attrs?: Record<string, unknown>; content?: { text?: string }[] }[]) {
-    const text = (node.content ?? []).map((c) => c.text ?? '').join('')
+  for (const node of (doc?.content ?? []) as No[]) {
+    const text = texto(node)
     if (node.type === 'paragraph') out.push({ text, tipo: 'p', fala: typeof node.attrs?.fala === 'string' ? node.attrs.fala : undefined })
-    else out.push({ text, tipo: node.type === 'horizontalRule' ? 'separador' : 'outro' })
+    else if (node.type === 'horizontalRule') out.push({ text, tipo: 'separador' })
+    else if (node.type === 'image') out.push({ text, tipo: 'outro', bloco: 'imagem', src: String(node.attrs?.src ?? ''), alt: String(node.attrs?.alt ?? '') })
+    else out.push({ text, tipo: 'outro', bloco: node.type === 'heading' ? 'titulo' : 'citacao' })
   }
   return out
 }
@@ -377,5 +385,47 @@ export function quemFala(paras: Paragrafo[], o: Opcoes): Fala[] {
       if (quem) Object.assign(f, { speakerId: quem, como: 'antes' as const, dupla: undefined })
     })
   }
+  return out
+}
+
+/** Um trecho da novela: o que aparece na caixa a cada toque. `par` é o parágrafo de onde veio. */
+export type Trecho =
+  | { tipo: 'narra'; par: number; text: string; titulo?: boolean }
+  | { tipo: 'fala'; par: number; text: string; speakerId?: string; como?: Como; pensa?: boolean; dupla?: [string, string] }
+  | { tipo: 'imagem'; par: number; src: string; alt: string }
+  | { tipo: 'pausa'; par: number }
+
+/** Até cerca de 320 letras por trecho, cortando só no fim das frases. */
+const TAMANHO = 320
+export function cortar(text: string, max = TAMANHO): string[] {
+  const t = text.trim()
+  if (t.length <= max) return t ? [t] : []
+  const frases = t.split(FIM_DE_FRASE)
+  const out: string[] = []
+  let atual = ''
+  for (const f of frases) {
+    if (atual && atual.length + f.length + 1 > max) {
+      out.push(atual)
+      atual = f
+    } else atual = atual ? `${atual} ${f}` : f
+  }
+  if (atual) out.push(atual)
+  return out
+}
+
+/** Os trechos de uma cena, na ordem, com quem fala em cada fala. */
+export function trechosDaCena(doc: SceneDoc | null | undefined, o: Opcoes): Trecho[] {
+  const paras = paragrafosDe(doc)
+  const falas = quemFala(paras, o)
+  const out: Trecho[] = []
+  paras.forEach((p, par) => {
+    if (p.tipo === 'separador') return out.push({ tipo: 'pausa', par })
+    if (p.bloco === 'imagem') return p.src ? out.push({ tipo: 'imagem', par, src: p.src, alt: p.alt ?? '' }) : undefined
+    const f = falas[par]
+    for (const text of cortar(p.text)) {
+      if (f.fala) out.push({ tipo: 'fala', par, text, speakerId: f.speakerId, como: f.como, pensa: f.pensa, dupla: f.dupla })
+      else out.push({ tipo: 'narra', par, text, titulo: p.bloco === 'titulo' || undefined })
+    }
+  })
   return out
 }

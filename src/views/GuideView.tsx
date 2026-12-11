@@ -55,6 +55,7 @@ const AREAS: Area[] = [
       { title: 'Revisar nomes', what: 'Os nomes novos do texto, um por um: virar ficha, juntar como apelido ou ignorar.', tour: 'revisao', view: 'escrever' },
       { title: 'Publicar', what: 'Do manuscrito ao livro: revisar, o que os leitores disseram, diagramar, o livro em 3D, folhear e baixar.', tour: 'livro', view: 'livro' },
       { title: 'Diagramar', what: 'O livro como vai sair: fonte, página, capa e capa para gráfica, vendo as páginas de verdade.', tour: 'diagramar', view: 'livro' },
+      { title: 'Ler como leitor', what: 'O livro como o leitor vê, sem spoiler: o caderno, o “Ouvir” e a novela visual (um trecho por toque, com o rosto de quem fala).', tour: 'leitor' },
     ],
   },
   {

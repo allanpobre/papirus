@@ -922,6 +922,7 @@ export const PAGE_TOURS = {
     steps: [
       { target: '.leitor-where', title: 'Onde você está', body: 'O livro e a cena. Escolha outra na lista; a barra mostra quanto já leu.' },
       { target: '.leitor-aids-wrap', title: 'Como ler', body: 'O que aparece durante a leitura (caderno, novidades) e o jeito da página.' },
+      { target: '.leitor-novela-btn', title: 'Novela visual', body: 'Leia como nos jogos de novela visual: um trecho por toque, com o rosto e o nome de quem fala. “Texto” volta ao livro no mesmo ponto.' },
       { target: '.leitor-caderno-btn', title: 'Caderno', body: 'Quem é quem, o que já se sabe, ligações e linha do tempo, só até onde você leu. Sem spoiler.', optional: true },
       { target: '[title="Ouvir o capítulo em voz alta"]', title: 'Ouvir', body: 'O capítulo em voz alta, para revisar de olhos fechados.', optional: true },
       { target: '.leitor-reactions', title: 'Reagir', body: 'Deixe uma reação no capítulo para quem escreveu.', optional: true },
