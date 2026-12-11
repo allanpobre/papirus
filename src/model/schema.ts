@@ -810,6 +810,8 @@ export const universeSettingsSchema = z.object({
   kind: z.enum(['escrita', 'campanha']).optional().catch(undefined),
   /** O jeito do Mundo: Simples mostra o essencial nas fichas e no menu; Completo, tudo. Só esconde, nunca apaga. */
   worldLevel: z.enum(['simples', 'completo']).optional().catch(undefined),
+  /** `false`: o leitor não oferece a novela visual neste universo (o autor desligou). Sem valor, oferece. */
+  novela: z.boolean().optional().catch(undefined),
   /**
    * O que a pessoa disse que está bom assim no Organizar: chaves "ficha:<id>" (a ficha sai do Completar) e
    * "grupo:<chave>" (o aviso some do Para arrumar). Só esconde: nada some do mundo.

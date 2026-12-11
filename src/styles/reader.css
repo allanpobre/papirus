@@ -1274,3 +1274,39 @@ button.leitor-found-card {
     transition: none;
   }
 }
+
+/* Novela, fase 2: o autor corrige quem fala (só na prévia dele). */
+.novela-quem {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 0.6rem;
+}
+
+.novela-quem-campo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+}
+
+.novela-quem-campo select {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+}
+
+.novela-apelido {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink-2);
+}
+
+.novela-apelido-botoes {
+  display: flex;
+  gap: 0.5rem;
+}

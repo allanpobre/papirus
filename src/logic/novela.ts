@@ -33,6 +33,11 @@ export interface Fala {
   pensa?: boolean
   /** Quando se sabe a dupla da conversa, mas não a vez: os dois ficam no palco, apagados. */
   dupla?: [string, string]
+  /**
+   * O sujeito do inciso que não é ficha ("disse a mulherzinha"): um apelido que pode faltar.
+   * Quando o autor diz quem fala, o Papirus oferece pôr isto nos apelidos da ficha.
+   */
+  sujeito?: string
 }
 
 export interface Opcoes {
@@ -158,7 +163,7 @@ function sujeitos(trecho: string, o: Opcoes): Mention[] {
   })
 }
 
-type Local = { como: Como; speakerId?: string; pensa?: boolean } | { para: true } | null
+type Local = { como: Como; speakerId?: string; pensa?: boolean } | { para: true; sujeito?: string } | null
 
 /** O que o próprio inciso diz (regras 2, 4 e 5). */
 function lerInciso(inciso: string, o: Opcoes): Local | 'pronome' | 'segue' {
@@ -185,7 +190,10 @@ function lerInciso(inciso: string, o: Opcoes): Local | 'pronome' | 'segue' {
     if (d0 && PRONOME.has(d0)) return 'pronome'
     if (antesDoVerbo.length && PRONOME.has(antesDoVerbo.at(-1)!)) return 'pronome'
     // Verbo com sujeito que não é ficha ("disse um", "respondeu o guarda"): sem rosto, sem chutar.
-    if (d0 && (ARTIGO.has(d0) || /^\p{Lu}/u.test(frase.slice(verbo.index + verbo[0].length).trim()))) return { para: true }
+    if (d0 && (ARTIGO.has(d0) || /^\p{Lu}/u.test(frase.slice(verbo.index + verbo[0].length).trim()))) {
+      const sujeito = depois[0] === 'o' || depois[0] === 'a' ? apelido(frase.slice(verbo.index + verbo[0].length)) : undefined
+      return sujeito ? { para: true, sujeito } : { para: true }
+    }
     if (antesDoVerbo.length && /^\p{Lu}/u.test(frase.trim()) && !quem.length) return { para: true }
     // Verbo sem sujeito ("— respondeu, rindo"): é a mesma pessoa de antes se o verbo é de continuar.
     const aposVerbo = frase.slice(verbo.index + verbo[0].length).trim()
@@ -232,6 +240,15 @@ function chamados(falas: string[], o: Opcoes): Set<string> {
     }
   }
   return out
+}
+/** "a mulherzinha, sorrindo" → "a mulherzinha": o artigo e até três palavras, parando em pontuação ou preposição. */
+function apelido(resto: string): string | undefined {
+  const m = /^\s*((?:o|a)\s+[\p{L}-]+(?:\s+[\p{L}-]+){0,2})/iu.exec(resto)
+  if (!m) return undefined
+  const ws = m[1].split(/\s+/)
+  const fim = ws.findIndex((w, k) => k > 0 && (ARTIGO.has(fold(w)) || PREPOSICAO.has(fold(w)) || PRONOME.has(fold(w))))
+  const out = (fim < 0 ? ws : ws.slice(0, fim)).join(' ')
+  return out.split(/\s+/).length > 1 ? out.replace(/^[OA]\b/, (x) => x.toLowerCase()) : undefined
 }
 
 interface Item {
@@ -295,12 +312,13 @@ export function quemFala(paras: Paragrafo[], o: Opcoes): Fala[] {
     if (!conversa) conversa = { itens: [], abertura: [] }
     const item: Item = { i, naoE: new Set() }
     const { falas, incisos, antes } = pedacos(p.text)
+    const r = incisos.length ? lerInciso(incisos[0], o) : null
+    if (r && typeof r === 'object' && 'sujeito' in r) out[i].sujeito = r.sujeito
     if (p.fala) {
       if (p.fala === 'ninguem') item.parado = true
       else if (o.pessoas.has(p.fala)) Object.assign(item, { speakerId: p.fala, como: 'marca' })
       else item.parado = true
     } else {
-      const r = incisos.length ? lerInciso(incisos[0], o) : null
       if (r === 'segue') item.segue = true
       else if (r && r !== 'pronome') {
         if ('para' in r) item.parado = true
@@ -391,7 +409,7 @@ export function quemFala(paras: Paragrafo[], o: Opcoes): Fala[] {
 /** Um trecho da novela: o que aparece na caixa a cada toque. `par` é o parágrafo de onde veio. */
 export type Trecho =
   | { tipo: 'narra'; par: number; text: string; titulo?: boolean }
-  | { tipo: 'fala'; par: number; text: string; speakerId?: string; como?: Como; pensa?: boolean; dupla?: [string, string] }
+  | { tipo: 'fala'; par: number; text: string; speakerId?: string; como?: Como; pensa?: boolean; dupla?: [string, string]; sujeito?: string; marca?: string }
   | { tipo: 'imagem'; par: number; src: string; alt: string }
   | { tipo: 'pausa'; par: number }
 
@@ -423,9 +441,40 @@ export function trechosDaCena(doc: SceneDoc | null | undefined, o: Opcoes): Trec
     if (p.bloco === 'imagem') return p.src ? out.push({ tipo: 'imagem', par, src: p.src, alt: p.alt ?? '' }) : undefined
     const f = falas[par]
     for (const text of cortar(p.text)) {
-      if (f.fala) out.push({ tipo: 'fala', par, text, speakerId: f.speakerId, como: f.como, pensa: f.pensa, dupla: f.dupla })
+      if (f.fala) out.push({ tipo: 'fala', par, text, speakerId: f.speakerId, como: f.como, pensa: f.pensa, dupla: f.dupla, sujeito: f.sujeito, marca: p.fala })
       else out.push({ tipo: 'narra', par, text, titulo: p.bloco === 'titulo' || undefined })
     }
   })
   return out
+}
+
+// A marca do autor no texto: o atributo `fala` do parágrafo (o editor o conhece em `editor/falaAttr.ts`).
+type NoDoc = { type?: string; attrs?: Record<string, unknown>; content?: NoDoc[] }
+
+/** Tira o `fala: null` que o editor põe em todo parágrafo: o texto guardado fica como antes. */
+export function semFalaVazia(doc: SceneDoc): SceneDoc {
+  const limpa = (n: NoDoc): NoDoc => {
+    let out = n
+    if (n.attrs && 'fala' in n.attrs && n.attrs.fala == null) {
+      const { fala: _, ...resto } = n.attrs
+      out = { ...n, attrs: Object.keys(resto).length ? resto : undefined }
+      if (!out.attrs) delete out.attrs
+    }
+    return out.content ? { ...out, content: out.content.map(limpa) } : out
+  }
+  return limpa(doc as NoDoc) as SceneDoc
+}
+
+/** O texto da cena com a marca de quem fala no parágrafo `par` (do alto da cena); `null` tira a marca. */
+export function marcarFala(doc: SceneDoc, par: number, fala: string | null): SceneDoc {
+  const d = doc as NoDoc
+  const content = (d.content ?? []).map((n, i) => {
+    if (i !== par || n.type !== 'paragraph') return n
+    const { fala: _, ...resto } = n.attrs ?? {}
+    const attrs = fala ? { ...resto, fala } : resto
+    const out: NoDoc = { ...n, attrs }
+    if (!Object.keys(attrs).length) delete out.attrs
+    return out
+  })
+  return { ...d, content } as SceneDoc
 }

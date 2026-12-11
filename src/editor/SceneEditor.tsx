@@ -11,6 +11,7 @@ import { addImage } from '../images/add'
 import { keyKindOf, playKey, unlockAudio } from './keySounds'
 import { PhoneDock } from './PhoneDock'
 import { useMediaQuery } from '../ui/useMediaQuery'
+import { semFalaVazia } from '../logic/novela'
 
 export interface SelectionInfo {
   text: string
@@ -115,7 +116,7 @@ export function SceneEditor({ doc, onChange, onCursorParagraph, matcher, actions
       // Só o que muda o texto vale: o editor também avisa "update" ao ligar o modo editável, sem mexer em nada,
       // e isso gravava a cena (e a versão do dia) só de abri-la.
       if (!transaction.docChanged) return
-      cb.current.onChange(editor.getJSON() as SceneDoc, editor.getText({ blockSeparator: '\n\n' }))
+      cb.current.onChange(semFalaVazia(editor.getJSON() as SceneDoc), editor.getText({ blockSeparator: '\n\n' }))
     },
     onSelectionUpdate: ({ editor }) => {
       if (cb.current.typewriter && editor.isFocused) centerCursor(editor)

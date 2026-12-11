@@ -5,7 +5,7 @@ import { MAGICO_DE_OZ } from '../model/ozTexto'
 import { buildSample } from '../model/sample'
 import { ALIENISTA } from '../model/alienistaTexto'
 import { MentionMatcher } from './detection'
-import { quemFala, paragrafosDe, cortar, trechosDaCena, type Paragrafo } from './novela'
+import { quemFala, paragrafosDe, cortar, trechosDaCena, marcarFala, semFalaVazia, type Paragrafo } from './novela'
 import { AMOSTRA } from './novela.amostra'
 
 const pessoa = (id: string, name: string, aliases: string[] = []) => ({ ...createUniverse('x').entities[0], id, name, aliases, kind: 'personagem' }) as unknown as Entity
@@ -144,5 +144,33 @@ describe('trechos da novela', () => {
     expect(t[2]).toMatchObject({ speakerId: 'lia', como: 'inciso' })
     expect(t[4]).toMatchObject({ src: 'data:x', alt: 'a casa' })
     expect(t[5]).toMatchObject({ text: 'Um bilhete.' })
+  })
+})
+
+describe('o autor corrige quem fala', () => {
+  it('a marca do autor vence o palpite; "ninguem" deixa sem rosto; ficha que o leitor não vê também', () => {
+    const paras: Paragrafo[] = [
+      { text: '— Vem — disse Lia.', tipo: 'p', fala: 'teo' },
+      { text: '— Vem — disse Lia.', tipo: 'p', fala: 'ninguem' },
+      { text: '— Vem — disse Lia.', tipo: 'p', fala: 'secreto' },
+    ]
+    expect(quem(paras)).toEqual(['teo', '-', '-'])
+  })
+
+  it('o sujeito sem ficha vira sugestão de apelido, só com artigo definido', () => {
+    const f = quemFala(p('— Pode ir — disse a mulherzinha, sorrindo.', '— Pode ir — disse o guarda alto do portão.', '— Pode ir — disse um homem.'), opcoes())
+    expect(f.map((x) => x.sujeito)).toEqual(['a mulherzinha', 'o guarda alto', undefined])
+    expect(f.every((x) => !x.speakerId)).toBe(true)
+  })
+
+  it('marcar e desmarcar no texto; o editor não deixa "fala: null" nos parágrafos', () => {
+    const doc = { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: '— Oi.' }] }, { type: 'horizontalRule' }] } as never
+    const marcado = marcarFala(doc, 0, 'lia') as unknown as { content: { attrs?: Record<string, unknown> }[] }
+    expect(marcado.content[0].attrs).toEqual({ fala: 'lia' })
+    expect(paragrafosDe(marcado as never)[0].fala).toBe('lia')
+    const solto = marcarFala(marcado as never, 0, null) as unknown as { content: { attrs?: unknown }[] }
+    expect(solto.content[0].attrs).toBeUndefined()
+    const doEditor = { type: 'doc', content: [{ type: 'paragraph', attrs: { fala: null }, content: [] }, { type: 'blockquote', content: [{ type: 'paragraph', attrs: { fala: null, x: 1 } }] }] } as never
+    expect(JSON.stringify(semFalaVazia(doEditor))).toBe('{"type":"doc","content":[{"type":"paragraph","content":[]},{"type":"blockquote","content":[{"type":"paragraph","attrs":{"x":1}}]}]}')
   })
 })

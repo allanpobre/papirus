@@ -14,7 +14,8 @@ import { addBook, shelf } from '../export/shelf'
 import { authClient, useAccount } from '../account/auth'
 import { syncedMap } from '../account/cloud'
 import type { Scene, Universe } from '../model/schema'
-import { addScene, draftInbox, insert, manuscriptOrder, updateScene, inBook, bookIdsOf, seriesId, isSeries, bookOnly } from '../model/universe'
+import { addScene, draftInbox, insert, manuscriptOrder, updateScene, patch, inBook, bookIdsOf, seriesId, isSeries, bookOnly } from '../model/universe'
+import { marcarFala } from '../logic/novela'
 import type { Library } from '../persistence/repository'
 import { downloadText, fileNameFor } from '../export/download'
 import { useFolderSync } from '../persistence/useFolderSync'
@@ -1080,6 +1081,7 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
             universe={universe}
             bookId={bookId}
             preview={source.kind === 'proprio' || source.kind === 'editar'}
+            onEdit={readOnly ? undefined : write}
             onComment={commentSender(source, universe.id, account.server)}
             commenterName={account.user?.email ? shortName(account.user.email) : undefined}
             onClose={() => {
@@ -1532,11 +1534,14 @@ function ReaderOverlay({
   universe,
   bookId,
   preview,
+  onEdit,
   onClose,
   onComment,
   commenterName,
 }: {
   universe: Universe
+  /** O autor pode corrigir quem fala na novela (só na prévia, no universo que ele edita). */
+  onEdit?: (fn: (u: Universe) => Universe) => void
   /** O livro escolhido no alto: a leitura abre nele (e guarda onde parou, livro a livro). */
   bookId: string | null
   preview: boolean
@@ -1547,7 +1552,26 @@ function ReaderOverlay({
   // Uma coleção (ou série) é lida por si só: o leitor conhece só o que está nos livros dela, e a leitura não passa para os outros.
   // Um livro só continua no caderno do leitor dos de antes: quem lê o terceiro já leu os dois primeiros.
   const series = isSeries(bookId)
-  const [copy] = useState(() => readerCopy(series ? bookOnly(universe, bookId) : universe, false))
+  // A cópia acompanha o universo enquanto o leitor está aberto: a correção de quem fala aparece na hora.
+  const copy = useMemo(() => readerCopy(series ? bookOnly(universe, bookId) : universe, false), [universe, series, bookId])
+  const autorNovela = useMemo(
+    () =>
+      preview && onEdit
+        ? {
+            onFala: (sceneId: string, par: number, fala: string | null) =>
+              onEdit((u) => {
+                const sc = u.scenes.find((x) => x.id === sceneId)
+                return sc ? updateScene(u, sceneId, { doc: marcarFala(sc.doc, par, fala) }) : u
+              }),
+            onApelido: (entityId: string, apelido: string) =>
+              onEdit((u) => {
+                const e = u.entities.find((x) => x.id === entityId)
+                return e && !e.aliases.includes(apelido) ? patch(u, 'entities', entityId, { aliases: [...e.aliases, apelido] }) : u
+              }),
+          }
+        : undefined,
+    [preview, onEdit],
+  )
   const order = manuscriptOrder(copy)
   const start = bookId && !series ? order.findIndex((s) => inBook(bookId, s.storyId)) : -1
   // O fim do livro: o "Ouvir" para ali (numa coleção, o fim é o fim da leitura).
@@ -1565,6 +1589,7 @@ function ReaderOverlay({
         onComment={onComment}
         commenterName={commenterName}
         closeLabel={preview ? 'Voltar ao universo' : 'Fechar o modo leitor'}
+        autorNovela={autorNovela}
         footer={
           preview ? (
             <p className="leitor-preview-note muted tiny">

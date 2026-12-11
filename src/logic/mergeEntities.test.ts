@@ -266,3 +266,17 @@ describe('Juntar fichas', () => {
     }
   })
 })
+
+describe('juntar fichas e quem fala (novela)', () => {
+  it('a marca de quem fala segue a ficha que fica', () => {
+    let w = createUniverse('Vozes')
+    const [a, ana] = insert(w, 'entities', draftEntity('personagem', 'Ana'))
+    const [b, anna] = insert(a, 'entities', draftEntity('personagem', 'Anna'))
+    w = b
+    const [withStory, story] = addStory(w, 'Livro')
+    const [withScene, sc] = addScene(withStory, story.id, 'Cena')
+    const doc = { type: 'doc', content: [{ type: 'paragraph', attrs: { fala: anna.id }, content: [{ type: 'text', text: '— Oi.' }] }] }
+    const v = mergeEntities(updateScene(withScene, sc.id, { doc } as never), ana.id, anna.id)!.universe
+    expect(JSON.stringify(v.scenes.find((s) => s.id === sc.id)!.doc)).toContain(`"fala":"${ana.id}"`)
+  })
+})
