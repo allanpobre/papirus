@@ -90,6 +90,7 @@ O backup (Ajustes › Dados e backup) leva o universo, as imagens, as versões g
 4. **As personas** (`docs/07-personas.md`): `node scripts/personas/rodar.mjs` faz a Lia, a Duda, o Rafa e o Beto usarem o app desde a apresentação e salva fotos; é o jeito de pedir um novo retorno.
 5. Nos testes e2e, use os ajudantes de `e2e/areas.ts`: `openPart`, `openGraph`, `abrirFiltros`, `fecharCriador`, `abaFicha`, `escolherLivro`.
 6. **Jornada e menus:** o plano (perfis na primeira vez, um nome e um lugar para cada coisa, um menu só) está **fechado** em `docs/08-plano-jornada-e-menus.md` (seção 17). Fica aberto só o **teste da árvore** com pessoas de verdade (anexo A).
+7. **Novela visual:** ler o livro como nos jogos de novela visual (fundo do lugar, caixa de texto, rosto de quem fala). Plano em `docs/09-plano-novela-visual.md`, com a peneira de quem fala (seção 5) e as fases (seção 10).
 
 Ao pedir uma mudança a um assistente, ajuda mandar a foto da tela, dizer a área (“Mundo › Ligações”) e pedir uma coisa por vez.
 
