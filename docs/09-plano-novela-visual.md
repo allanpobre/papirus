@@ -1,6 +1,6 @@
 # Plano 09 — Ler o livro como novela visual
 
-**Estado (11/12/2026):** plano escrito, nada feito no app. Espera as decisões D1 a D6 (seção 9). Página de apresentação com uma demonstração: publicada para o dono (privada).
+**Estado (11/12/2026):** plano aprovado; as decisões D1 a D6 seguem as recomendações (seção 9). Nada feito no app ainda; a próxima é a fase 0. Página de apresentação com uma demonstração: publicada para o dono (privada).
 
 ## Resumo
 
@@ -253,6 +253,8 @@ Cada fala com rosto guarda a regra que deu o rosto (`marca`, `inciso`, `anuncio`
 - Personagem visto pelo ponto de vista (`povId`) como "eu" na caixa.
 
 ## 9. Decisões do dono (com a minha recomendação)
+
+**Decididas em 11/12/2026:** o dono deixou comigo (“o que você achar melhor”), e todas seguem a recomendação abaixo.
 
 - **D1. O nome do botão.**
   - *Recomendo* **"Novela visual"** ("Novela" no celular, se faltar espaço).
