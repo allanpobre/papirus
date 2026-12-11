@@ -54,7 +54,7 @@ const FALA = [
 ]
 const PENSA = ['pensou', 'pensava', 'pensa', 'refletiu', 'imaginou', 'cismou']
 // Verbos no plural: fala de um grupo, sem rosto.
-const GRUPO = ['disseram', 'gritaram', 'responderam', 'perguntaram', 'exclamaram', 'murmuraram', 'bradaram', 'clamaram', 'berraram', 'concordaram', 'repetiram']
+const GRUPO = ['disseram', 'gritaram', 'responderam', 'perguntaram', 'exclamaram', 'murmuraram', 'bradaram', 'clamaram', 'berraram', 'concordaram', 'repetiram', 'soluçaram', 'pensavam', 'diziam', 'bradavam', 'gritavam']
 // Verbos que dizem que a mesma pessoa continua falando.
 const SEGUE = ['continuou', 'continua', 'prosseguiu', 'acrescentou', 'acrescenta', 'ajuntou', 'emendou', 'repetiu', 'insistiu']
 
@@ -64,8 +64,7 @@ const RE_PENSA = verbos(PENSA)
 const RE_GRUPO = verbos(GRUPO)
 const RE_SEGUE = verbos(SEGUE)
 // Para achar o inciso entre vírgulas: qualquer verbo de fala, de pensar ou de grupo.
-const RE_INCISO_G = verbos([...FALA, ...PENSA, ...GRUPO, 'pensavam', 'diziam', 'bradavam', 'gritavam'])
-const RE_INCISO = new RegExp(RE_INCISO_G.source, 'gu')
+const RE_INCISO = new RegExp(verbos([...FALA, ...PENSA, ...GRUPO]).source, 'gu')
 // "D. Evarista", "Dr. Bacamarte": o ponto da abreviação não acaba a frase.
 const ABREV = String.raw`(?<!\b(?:D|Dr|Dra|Sr|Sra|Srs|S|V|Exa|Sto|Sta)\.)`
 
@@ -122,7 +121,8 @@ function pedacos(text: string): { falas: string[]; incisos: string[]; antes: str
   let last = 0
   for (const m of text.matchAll(re)) {
     const fora = text.slice(last, m.index).trim()
-    if (fora) (falas.length ? incisos.push(fora) : (antes = fora))
+    if (fora && falas.length) incisos.push(fora)
+    else if (fora) antes = fora
     falas.push(m[1])
     last = m.index + m[0].length
   }
@@ -238,6 +238,16 @@ interface Item {
   naoE: Set<string>
 }
 
+/** Um trecho de falas seguidas, partido nas falas paradas (grupo, sem ficha, "ninguém"), que ficam de fora. */
+function partir(t: Item[]): Item[][] {
+  const out: Item[][] = [[]]
+  for (const x of t) {
+    if (x.parado) out.push([])
+    else out[out.length - 1].push(x)
+  }
+  return out.filter((p) => p.length)
+}
+
 /** Quem fala em cada parágrafo. A lista tem o mesmo tamanho da entrada. */
 export function quemFala(paras: Paragrafo[], o: Opcoes): Fala[] {
   const out: Fala[] = paras.map((p) => ({ fala: p.tipo === 'p' && (eFala(p.text) || !!p.fala) }))
@@ -303,49 +313,48 @@ export function quemFala(paras: Paragrafo[], o: Opcoes): Fala[] {
   for (const c of conversas) {
     const todos = c.itens.flat()
     const vozes = persons(todos.map((x) => x.speakerId!).filter(Boolean))
-    // A dupla: duas vozes certas; ou uma voz e os presentes (ou a abertura) com exatamente dois.
-    let dupla: [string, string] | undefined
-    if (vozes.length === 2) dupla = [vozes[0], vozes[1]]
-    else if (vozes.length < 2) {
-      for (const grupo of [presentes, c.abertura]) {
-        if (grupo.length === 2 && vozes.every((v) => grupo.includes(v))) {
-          dupla = [grupo[0], grupo[1]]
-          break
-        }
-      }
+    // A dupla que vem de fora das falas: os presentes da cena, ou a narração que abre a conversa, com exatamente dois.
+    // A abertura só vale para o primeiro trecho: mais adiante, outras pessoas podem ter entrado.
+    const deFora = (dentro: string[], primeiro = true): [string, string] | undefined => {
+      for (const grupo of primeiro ? [presentes, c.abertura] : [presentes]) if (grupo.length === 2 && dentro.every((v) => grupo.includes(v))) return [grupo[0], grupo[1]]
+      return undefined
     }
-    if (dupla) {
-      const [a, b] = dupla
+    // Para mostrar no palco: duas vozes certas na conversa, ou a dupla de fora.
+    const dupla: [string, string] | undefined = vozes.length === 2 ? [vozes[0], vozes[1]] : vozes.length < 2 ? deFora(vozes) : undefined
+    // Para dar rosto pela alternância, a dupla tem de valer no próprio trecho de falas seguidas: as duas vozes
+    // com nome ali, ou a dupla de fora. Uma voz de outro trecho não basta (uma terceira pessoa que fala com
+    // "ele" engana). Uma fala de grupo ("bradaram todos") quebra a vez.
+    const trechos = c.itens.flatMap((x) => partir(x))
+    for (const t of trechos) {
+      const aqui = persons(t.map((x) => x.speakerId!).filter(Boolean))
+      const par = aqui.length === 2 ? ([aqui[0], aqui[1]] as [string, string]) : aqui.length < 2 ? deFora(aqui, t === trechos[0]) : undefined
+      if (!par) continue
+      const [a, b] = par
       const outra = (x: string) => (x === a ? b : a)
       // Vocativo: quem é chamado não fala; na dupla, fala o outro.
-      for (const x of todos) {
-        if (x.speakerId || x.parado) continue
+      for (const x of t) {
+        if (x.speakerId) continue
         const chamado = [...x.naoE].find((id) => id === a || id === b)
         if (chamado) Object.assign(x, { speakerId: outra(chamado), como: 'vocativo' })
       }
-      // Conversa a dois: dentro de cada trecho de falas seguidas, as vozes se alternam.
-      for (const t of c.itens) {
-        const passo = (k: number) => (t[k].segue ? 0 : 1) // de k-1 para k
-        const conhecidos = t.map((x, k) => (x.speakerId ? k : -1)).filter((k) => k >= 0)
-        const de = (k: number, alvo: number) => {
-          let quem = t[k].speakerId!
-          if (alvo > k) for (let j = k + 1; j <= alvo; j++) quem = passo(j) ? outra(quem) : quem
-          else for (let j = k; j > alvo; j--) quem = passo(j) ? outra(quem) : quem
-          return quem
-        }
-        t.forEach((x, k) => {
-          if (x.speakerId || x.parado) return
-          const antes = conhecidos.filter((j) => j < k).at(-1)
-          const depois = conhecidos.find((j) => j > k)
-          const p1 = antes !== undefined ? de(antes, k) : undefined
-          const p2 = depois !== undefined ? de(depois, k) : undefined
-          const palpite = p1 && p2 ? (p1 === p2 ? p1 : undefined) : (p1 ?? p2)
-          if (palpite && !x.naoE.has(palpite)) {
-            x.speakerId = palpite
-            x.como = 'conversa'
-          }
-        })
+      // Conversa a dois: as vozes se alternam ("— continuou" mantém a mesma).
+      const passo = (k: number) => (t[k].segue ? 0 : 1) // de k-1 para k
+      const conhecidos = t.map((x, k) => (x.speakerId ? k : -1)).filter((k) => k >= 0)
+      const de = (k: number, alvo: number) => {
+        let quem = t[k].speakerId!
+        if (alvo > k) for (let j = k + 1; j <= alvo; j++) quem = passo(j) ? outra(quem) : quem
+        else for (let j = k; j > alvo; j--) quem = passo(j) ? outra(quem) : quem
+        return quem
       }
+      t.forEach((x, k) => {
+        if (x.speakerId) return
+        const antes = conhecidos.filter((j) => j < k).at(-1)
+        const depois = conhecidos.find((j) => j > k)
+        const p1 = antes !== undefined ? de(antes, k) : undefined
+        const p2 = depois !== undefined ? de(depois, k) : undefined
+        const palpite = p1 && p2 ? (p1 === p2 ? p1 : undefined) : (p1 ?? p2)
+        if (palpite && !x.naoE.has(palpite)) Object.assign(x, { speakerId: palpite, como: 'conversa' })
+      })
     }
     // A mesma pessoa continua ("— continuou"), quando a fala de antes tem rosto.
     for (const t of c.itens) t.forEach((x, k) => {
