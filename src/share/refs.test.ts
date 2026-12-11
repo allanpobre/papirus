@@ -71,3 +71,21 @@ describe('quem fala (novela): marca de ficha secreta não sai', () => {
     expect(txt).toContain(kael.id)
   })
 })
+
+describe('a cópia do leitor não tira blocos da cena', () => {
+  it('um parágrafo todo [segredo] fica vazio, mas no mesmo lugar (a correção de quem fala usa a posição)', () => {
+    const u = ostriaUniverse()
+    const sc = u.scenes[0]
+    const doc = {
+      type: 'doc' as const,
+      content: [
+        { type: 'paragraph', content: [{ type: 'text', text: '[segredo]Tudo escondido.[/segredo]' }] },
+        { type: 'paragraph', content: [{ type: 'text', text: '— Oi.' }] },
+      ],
+    }
+    const copy = readerCopy({ ...u, scenes: u.scenes.map((s) => (s.id === sc.id ? { ...s, doc } : s)) }, false)
+    const c = copy.scenes.find((s) => s.id === sc.id)!.doc.content!
+    expect(c).toHaveLength(2)
+    expect(JSON.stringify(c[1])).toContain('— Oi.')
+  })
+})

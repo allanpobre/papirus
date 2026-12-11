@@ -1558,6 +1558,8 @@ function ReaderOverlay({
     () =>
       preview && onEdit
         ? {
+            // `par` vem da cópia do leitor: tirar segredos esvazia o texto, mas nunca tira um bloco do alto da cena,
+            // então a posição é a mesma no original.
             onFala: (sceneId: string, par: number, fala: string | null) =>
               onEdit((u) => {
                 const sc = u.scenes.find((x) => x.id === sceneId)
