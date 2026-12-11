@@ -92,8 +92,10 @@ export function NovelaStage({
   // Automático: espera o tempo de ler o trecho (mais longo, mais tempo) e avança.
   const acabouAqui = i >= trechos.length
   const fimRef = useRef(onFimSozinho)
+  const pararRef = useRef(onSozinho)
   useLayoutEffect(() => {
     fimRef.current = onFimSozinho
+    pararRef.current = onSozinho
   })
   useEffect(() => {
     if (sozinho === 'nao' || digitando) return
@@ -117,6 +119,10 @@ export function NovelaStage({
     u.rate = Number(recall('voz-velocidade')) || 1
     u.onend = () => {
       if (vivo) setI((n) => n + 1)
+    }
+    // A voz falhou (sem voz, ou o celular bloqueou o som): para, em vez de ficar "lendo" calada.
+    u.onerror = (e) => {
+      if (vivo && e.error !== 'interrupted' && e.error !== 'canceled') pararRef.current?.('nao')
     }
     speechSynthesis.speak(u)
     return () => {
