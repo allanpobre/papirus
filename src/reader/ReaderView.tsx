@@ -389,7 +389,7 @@ export function ReaderView({
             trechos={trechos}
             pessoas={pessoas}
             lugar={scene.placeId ? (book.entities.get(scene.placeId) ?? null) : null}
-            inicio={progress.par === undefined ? 0 : Math.max(0, trechos.findIndex((t) => t.par >= progress.par!))}
+            inicio={inicioDaNovela(trechos, progress.par)}
             inteiro={!!look.inteiro}
             onPosicao={(par) => setProgress((p) => (p.par === par ? p : { ...p, par }))}
             fim={
@@ -859,4 +859,11 @@ function AidsPanel({ aids, onChange, look, onLook, onClose, novela }: { aids: Ai
       )}
     </div>
   )
+}
+
+/** Onde a novela abre: no primeiro trecho do último parágrafo lido (ou antes dele, se ele não virou trecho). */
+function inicioDaNovela(trechos: { par: number }[], par: number | undefined): number {
+  if (par === undefined) return 0
+  const ultimo = trechos.findLastIndex((t) => t.par <= par)
+  return ultimo < 0 ? 0 : trechos.findIndex((t) => t.par === trechos[ultimo].par)
 }
