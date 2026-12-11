@@ -1,9 +1,11 @@
-import { ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Play, RotateCcw, Square, Volume2 } from 'lucide-react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Entity } from '../model/schema'
-import type { Trecho } from '../logic/novela'
+import { tempoDeLer, type Trecho } from '../logic/novela'
 import { Picture } from '../images/Picture'
 import { coverLook } from '../ui/coverLook'
+import { recall } from '../state/prefs'
+import { canSpeak, keepAwake, ptVoice, type Sentinel } from './useReadAloud'
 
 /**
  * Ler a cena como novela visual (plano 09, fase 1): o fundo é o lugar da cena, o texto vem numa caixa
@@ -19,6 +21,9 @@ export function NovelaStage({
   onPosicao,
   fim,
   autor,
+  sozinho = 'nao',
+  onSozinho,
+  onFimSozinho,
 }: {
   trechos: Trecho[]
   /** Quem pode ter rosto (já filtrado: conhecido do leitor e sem segredo). */
@@ -33,10 +38,16 @@ export function NovelaStage({
   fim: ReactNode
   /** Só para o autor (prévia no próprio Papirus): corrigir quem fala e completar apelidos. */
   autor?: Autor
+  /** Avançar sozinho: pelo tempo de leitura (`auto`) ou quando a voz acaba o trecho (`ouvir`). Um toque para. */
+  sozinho?: Sozinho
+  onSozinho?: (s: Sozinho) => void
+  /** No fim da cena, avançando sozinho: vai para a próxima (sem ela, para). */
+  onFimSozinho?: () => void
 }) {
   const [i, setI] = useState(() => Math.min(Math.max(0, inicio), trechos.length))
   const atual = trechos[i] as Trecho | undefined
-  const quieto = inteiro || matchMedia('(prefers-reduced-motion: reduce)').matches
+  // Com a voz, o trecho aparece inteiro (ouvir e ver letra por letra ao mesmo tempo atrapalha).
+  const quieto = inteiro || sozinho === 'ouvir' || matchMedia('(prefers-reduced-motion: reduce)').matches
   const texto = atual && 'text' in atual ? atual.text : ''
   // O contador vale só para o trecho em que nasceu: trecho novo começa do zero, sem piscar o texto do anterior.
   const [conta, setConta] = useState({ de: -1, n: 0 })
@@ -65,13 +76,70 @@ export function NovelaStage({
     if (atual) onPosicaoRef.current(atual.par)
   }, [atual])
 
-  const avancar = () => {
+  const proximo = () => {
     if (digitando) {
       clearInterval(relogio.current)
       return setLetras(texto.length)
     }
     if (i < trechos.length) setI(i + 1)
   }
+  // Avançando sozinho, qualquer toque (ou tecla) só para: é o "um toque para parar" de quem lê (WCAG 2.2.2).
+  const avancar = () => {
+    if (sozinho !== 'nao') return onSozinho?.('nao')
+    proximo()
+  }
+
+  // Automático: espera o tempo de ler o trecho (mais longo, mais tempo) e avança.
+  const acabouAqui = i >= trechos.length
+  const fimRef = useRef(onFimSozinho)
+  useLayoutEffect(() => {
+    fimRef.current = onFimSozinho
+  })
+  useEffect(() => {
+    if (sozinho === 'nao' || digitando) return
+    if (acabouAqui) {
+      const t = setTimeout(() => (fimRef.current ? fimRef.current() : onSozinho?.('nao')), 1500)
+      return () => clearTimeout(t)
+    }
+    if (sozinho !== 'auto' && atual && 'text' in atual && atual.text.trim()) return
+    const t = setTimeout(() => setI((n) => n + 1), sozinho === 'auto' ? tempoDeLer(texto) : 900)
+    return () => clearTimeout(t)
+  }, [sozinho, digitando, acabouAqui, atual, texto, onSozinho])
+
+  // Ouvir: a voz lê o trecho e, quando acaba, vem o próximo.
+  useEffect(() => {
+    if (sozinho !== 'ouvir' || acabouAqui || !texto.trim() || !canSpeak()) return
+    let vivo = true
+    const u = new SpeechSynthesisUtterance(texto)
+    u.lang = 'pt-BR'
+    const v = ptVoice()
+    if (v) u.voice = v
+    u.rate = Number(recall('voz-velocidade')) || 1
+    u.onend = () => {
+      if (vivo) setI((n) => n + 1)
+    }
+    speechSynthesis.speak(u)
+    return () => {
+      // Cancelar a voz dispara o "acabou" em alguns navegadores: o `vivo` impede de pular um trecho.
+      vivo = false
+      speechSynthesis.cancel()
+    }
+  }, [sozinho, i, texto, acabouAqui])
+
+  // Tela acesa enquanto a voz lê (sem isso, o celular apaga e a voz para).
+  useEffect(() => {
+    if (sozinho !== 'ouvir') return
+    let s: Sentinel | null = null
+    let solto = false
+    void keepAwake().then((x) => {
+      if (solto) void x?.release().catch(() => undefined)
+      else s = x
+    })
+    return () => {
+      solto = true
+      void s?.release().catch(() => undefined)
+    }
+  }, [sozinho])
   const voltar = () => i > 0 && setI(i - 1)
 
   // Ao abrir, o foco vem para a novela: assim o Espaço avança (e não aperta de novo o botão "Novela").
@@ -171,6 +239,32 @@ export function NovelaStage({
 
       {autor && atual?.tipo === 'fala' && <QuemFala key={i} trecho={atual} pessoas={pessoas} autor={autor} />}
 
+      {onSozinho && (
+        <div className="novela-sozinho">
+          {sozinho === 'nao' ? (
+            <>
+              <button type="button" className="btn btn-ghost btn-sm" disabled={acabou} onClick={() => onSozinho('auto')} title="Avança sozinho, no tempo de ler cada trecho. Um toque para.">
+                <Play size={14} aria-hidden="true" /> Automático
+              </button>
+              {canSpeak() && (
+                <button type="button" className="btn btn-ghost btn-sm" disabled={acabou} onClick={() => onSozinho('ouvir')} title="A voz lê cada trecho e avança. Um toque para.">
+                  <Volume2 size={14} aria-hidden="true" /> Ouvir
+                </button>
+              )}
+            </>
+          ) : (
+            <>
+              <span className="small muted" role="status">
+                {sozinho === 'ouvir' ? 'Lendo em voz alta.' : 'Avançando sozinho.'} Um toque para.
+              </span>
+              <button type="button" className="btn btn-sm" onClick={() => onSozinho('nao')}>
+                <Square size={13} aria-hidden="true" /> Parar
+              </button>
+            </>
+          )}
+        </div>
+      )}
+
       <div className="novela-botoes">
         <button type="button" className="btn btn-ghost btn-sm" disabled={i === 0} onClick={voltar}>
           <ArrowLeft size={15} aria-hidden="true" /> Voltar
@@ -255,3 +349,5 @@ function QuemFala({ trecho, pessoas, autor }: { trecho: Extract<Trecho, { tipo: 
     </div>
   )
 }
+
+export type Sozinho = 'nao' | 'auto' | 'ouvir'

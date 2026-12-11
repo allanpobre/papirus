@@ -478,3 +478,8 @@ export function marcarFala(doc: SceneDoc, par: number, fala: string | null): Sce
   })
   return { ...d, content } as SceneDoc
 }
+
+/** Quanto tempo o automático espera num trecho: uns 15 caracteres por segundo, entre 2,5 e 18 segundos. */
+export function tempoDeLer(texto: string): number {
+  return Math.min(18000, Math.max(2500, 1000 + texto.trim().length * 55))
+}

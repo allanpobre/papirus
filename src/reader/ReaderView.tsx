@@ -15,7 +15,7 @@ import { useSelectedQuote } from './useSelectedQuote'
 import { Picture } from '../images/Picture'
 import { PageHelp } from '../ui/PageTour'
 import { paragrafosDe, trechosDaCena } from '../logic/novela'
-import { NovelaStage, type Autor } from './NovelaStage'
+import { NovelaStage, type Autor, type Sozinho } from './NovelaStage'
 
 interface DocNode {
   type: string
@@ -236,7 +236,12 @@ export function ReaderView({
       onApelido: autorNovela.onApelido,
     }
   }, [autorNovela, novela, novelaScene, novelaMatcher, pessoas])
+  // Avançar sozinho na novela (automático ou com a voz): vale de uma cena para a outra, até um toque parar.
+  const [sozinho, setSozinho] = useState<Sozinho>('nao')
   const setNovela = (on: boolean) => {
+    setSozinho('nao')
+    // A voz do texto não continua por baixo da novela.
+    if (on && voice.state !== 'parado') voice.stop()
     if (on) {
       // Do texto para a novela: começa no primeiro parágrafo que está à vista.
       const wrap = pageRef.current
@@ -412,6 +417,9 @@ export function ReaderView({
             lugar={scene.placeId ? (book.entities.get(scene.placeId) ?? null) : null}
             inicio={inicioDaNovela(trechos, progress.par)}
             autor={autorStage}
+            sozinho={sozinho}
+            onSozinho={setSozinho}
+            onFimSozinho={current < total - 1 && !(endAt !== undefined && current >= endAt) ? () => go(current + 1) : undefined}
             inteiro={!!look.inteiro}
             onPosicao={(par) => setProgress((p) => (p.par === par ? p : { ...p, par }))}
             fim={

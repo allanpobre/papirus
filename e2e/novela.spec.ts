@@ -108,6 +108,72 @@ test('novela visual: o autor diz quem fala, completa o apelido e pode desligar a
   await expect(leitor.getByRole('button', { name: /^Novela/ })).toHaveCount(0)
 })
 
+test('novela visual: o automático avança sozinho, um toque para e segue na cena seguinte', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.clock.install()
+  await page.goto('/app/?exemplo')
+  await page.getByRole('button', { name: 'Ler como leitor' }).click()
+  const leitor = page.getByRole('dialog', { name: 'Modo leitor' })
+  await leitor.getByLabel('Ir para a cena').selectOption({ index: 1 })
+  await leitor.getByRole('button', { name: /^Novela/ }).click()
+  const contador = leitor.locator('.novela-botoes .tabular')
+  await expect(contador).toHaveText(/^1 \//)
+
+  await leitor.getByRole('button', { name: 'Automático' }).click()
+  await expect(leitor.getByRole('status').filter({ hasText: 'Avançando sozinho' })).toBeVisible()
+  await page.clock.runFor(20_000)
+  await expect(contador).not.toHaveText(/^1 \//)
+  // Um toque na caixa só para (não avança).
+  const parado = await contador.textContent()
+  await leitor.locator('.novela-caixa').click()
+  await expect(leitor.getByRole('button', { name: 'Automático' })).toBeVisible()
+  await expect(contador).toHaveText(parado ?? '')
+  await page.clock.runFor(30_000)
+  await expect(contador).toHaveText(parado ?? '')
+
+  // Até o fim da cena, sozinho: passa para a próxima e continua.
+  await leitor.getByRole('button', { name: 'Automático' }).click()
+  for (let i = 0; i < 80 && (await leitor.getByLabel('Ir para a cena').inputValue()) === '1'; i++) await page.clock.runFor(20_000)
+  await expect(leitor.getByLabel('Ir para a cena')).toHaveValue('2')
+  await expect(leitor.getByRole('button', { name: 'Parar' })).toBeVisible()
+  await leitor.getByRole('button', { name: 'Parar' }).click()
+  await expect(leitor.getByRole('button', { name: 'Automático' })).toBeVisible()
+})
+
+test('novela visual: com o Ouvir, a voz lê cada trecho e avança', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { falas: string[] }
+    w.falas = []
+    const synth = {
+      cancel() {},
+      pause() {},
+      resume() {},
+      getVoices: () => [{ lang: 'pt-BR', name: 'teste' }],
+      speak(u: { text: string; onend?: () => void }) {
+        w.falas.push(u.text)
+        setTimeout(() => u.onend?.(), 30)
+      },
+    }
+    Object.defineProperty(window, 'speechSynthesis', { value: synth })
+    ;(window as unknown as { SpeechSynthesisUtterance: unknown }).SpeechSynthesisUtterance = function (this: { text: string }, t: string) {
+      this.text = t
+    }
+  })
+  await page.goto('/app/?exemplo')
+  await page.getByRole('button', { name: 'Ler como leitor' }).click()
+  const leitor = page.getByRole('dialog', { name: 'Modo leitor' })
+  await leitor.getByLabel('Ir para a cena').selectOption({ index: 1 })
+  await leitor.getByRole('button', { name: /^Novela/ }).click()
+  await leitor.getByRole('button', { name: 'Ouvir' }).click()
+  await expect.poll(() => page.evaluate(() => (window as unknown as { falas: string[] }).falas.length)).toBeGreaterThan(3)
+  const primeira = await page.evaluate(() => (window as unknown as { falas: string[] }).falas[0])
+  await expect(leitor.locator('.novela-caixa')).not.toContainText(primeira.slice(0, 30))
+  await leitor.getByRole('button', { name: 'Parar' }).click()
+  const n = await page.evaluate(() => (window as unknown as { falas: string[] }).falas.length)
+  await page.waitForTimeout(300)
+  expect(await page.evaluate(() => (window as unknown as { falas: string[] }).falas.length)).toBe(n)
+})
+
 for (const scheme of ['light', 'dark'] as const) {
   test(`novela visual: acessível no ${scheme === 'light' ? 'claro' : 'escuro'}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
