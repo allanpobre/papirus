@@ -36,13 +36,14 @@ export const SAMPLE_DESCRIPTION =
 
 /** O exemplo principal: a Terra de Oz (também serve para reconhecê-lo). */
 export const OZ_DESCRIPTION =
-  'Universo de exemplo: O Mágico de Oz, de L. Frank Baum (1900, domínio público), traduzido para o Papirus. O livro inteiro e trechos de mais três, os papéis de cada um na história, os quatro países no mapa, povos, segredos, linha do tempo e uma Mesa.'
+  'Universo de exemplo: O Mágico de Oz, de L. Frank Baum (1900, domínio público), traduzido para o Papirus, com as ilustrações de W. W. Denslow. O livro inteiro e trechos de mais três, os papéis de cada um na história, os quatro países no mapa, povos, segredos, linha do tempo e uma Mesa.'
 
 /**
  * As Terras de Oz de antes (sem os outros livros, com o conto que não era do mesmo mundo, ou sem os papéis na
  * história): ao abrir, viram a atual. Mudou o exemplo? Mude a OZ_DESCRIPTION de leve e ponha a anterior aqui.
  */
 export const OLD_OZ_DESCRIPTIONS = [
+  'Universo de exemplo: O Mágico de Oz, de L. Frank Baum (1900, domínio público), traduzido para o Papirus. O livro inteiro e trechos de mais três, os papéis de cada um na história, os quatro países no mapa, povos, segredos, linha do tempo e uma Mesa.',
   'Universo de exemplo: O Mágico de Oz, de L. Frank Baum (1900, domínio público), traduzido para o Papirus. O livro inteiro, os quatro países no mapa, povos, segredos, linha do tempo e uma Mesa.',
   'Universo de exemplo: O Mágico de Oz, de L. Frank Baum (1900, domínio público), traduzido para o Papirus. O livro inteiro e trechos de mais três, os quatro países no mapa, povos, segredos, linha do tempo e uma Mesa.',
 ]

@@ -20,13 +20,14 @@ test('retrato sem imagem: o desenho do tipo (pessoa, lugar…) com a inicial peq
   await irPara(page, /^Mundo/)
   // Na lista, cada cartão sem imagem tem o desenho do tipo dele.
   await expect(page.locator('.kind-portrait').first()).toBeVisible()
-  await page.getByText('Dorothy', { exact: true }).first().click()
+  // A Dorothy tem o retrato de Denslow; a Tia Em não tem imagem.
+  await page.getByText('Tia Em', { exact: true }).first().click()
   await fichaModo(page, 'Ler')
   const retrato = page.locator('.hero .kind-portrait')
   await expect(retrato).toBeVisible()
   // O desenho de pessoa (a cabeça e os ombros) e a inicial num selo pequeno.
   await expect(retrato.locator('path.kp-art')).toHaveCount(1)
-  await expect(retrato.locator('.kp-letter')).toHaveText('D')
+  await expect(retrato.locator('.kp-letter')).toHaveText('T')
   const tamanho = await retrato.locator('.kp-letter').evaluate((e) => parseFloat(getComputedStyle(e).fontSize))
   expect(tamanho).toBeLessThanOrEqual(10)
 })

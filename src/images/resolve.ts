@@ -86,11 +86,23 @@ export function useImageSrc(value: string | null | undefined): string | null {
 /** Data URL da imagem (para exportar livro, wiki e backup, que precisam da imagem dentro do arquivo). */
 export async function imageDataUrl(value: string | null | undefined): Promise<string | null> {
   if (!value) return null
-  if (!isImageRef(value)) return value
+  // Imagem do próprio app (como os retratos do exemplo do Oz, em /oz/): vai embutida, para abrir sem internet.
+  if (!isImageRef(value)) return value.startsWith('/') && !value.startsWith('//') ? ((await appImage(value)) ?? value) : value
   const url = await imageUrl(refToId(value))
   if (!url) return null
   const blob = await (await fetch(url)).blob()
   return blobToDataUrl(blob)
+}
+
+/** Uma imagem servida pelo app, em data URL; sem internet (ou se não vier imagem), fica o endereço mesmo. */
+async function appImage(path: string): Promise<string | null> {
+  try {
+    const res = await fetch(path)
+    const blob = await res.blob()
+    return res.ok && blob.type.startsWith('image/') ? await blobToDataUrl(blob) : null
+  } catch {
+    return null
+  }
 }
 
 export function blobToDataUrl(blob: Blob): Promise<string> {

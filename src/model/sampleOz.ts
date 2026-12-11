@@ -341,6 +341,29 @@ export function buildOz(chapters: Chapter[], outros?: { terra: Chapter[]; ozma: 
     synopsis: 'Um ciclone leva Dorothy do Kansas para a Terra de Oz. Para voltar, ela segue a estrada de tijolos amarelos até o Grande Mágico, com um Espantalho, um Lenhador de Lata e um Leão Covarde.',
     structure: 'jornada',
   })
+  // Retratos e o fundo da Cidade: as ilustrações de W. W. Denslow para a 1ª edição (1900, domínio público),
+  // recortadas e guardadas em public/oz (só carregam quando aparecem). Mostram-se na novela visual e nas fichas.
+  const RETRATOS: [string, string][] = [
+    [dorothy.id, 'dorothy'], [toto.id, 'toto'], [espantalho.id, 'espantalho'], [lenhador.id, 'lenhador'], [leao.id, 'leao'],
+    [bruxaNorte.id, 'bruxa-norte'], [magico.id, 'magico'], [bruxaOeste.id, 'bruxa-oeste'], [glinda.id, 'glinda'],
+    [reiMacacos.id, 'rei-macacos'], [boq.id, 'boq'], [cidade.id, 'cidade-esmeraldas'],
+  ]
+  for (const [id, arquivo] of RETRATOS) u = patch(u, 'entities', id, { image: `/oz/${arquivo}.webp` })
+  // Apelidos que o texto usa nas falas ("disse a mulherzinha"): com eles, a novela acha quem fala.
+  // Ficam de fora os que o livro também usa para outra coisa ("a Cabeça", "a Voz", "a Dama", "a Bruxa Boa").
+  const APELIDOS: [string, string[]][] = [
+    [bruxaNorte.id, ['a mulherzinha', 'a velha senhora']],
+    [magico.id, ['o homenzinho', 'a Fera']],
+    [guardiao.id, ['o homem verde']],
+    [reiMacacos.id, ['Rei dos Macacos']],
+    [espantalho.id, ['o novo governante']],
+    [gaiato.id, ['o Palhaço']],
+  ]
+  for (const [id, mais] of APELIDOS) {
+    const e = u.entities.find((x) => x.id === id)!
+    u = patch(u, 'entities', id, { aliases: [...e.aliases, ...mais.filter((a) => !e.aliases.includes(a))] })
+  }
+
   const T = [dorothy.id, toto.id]
   const G = [dorothy.id, toto.id, espantalho.id, lenhador.id, leao.id]
   type Meta = { place: string; day: number; present: string[]; synopsis: string }
