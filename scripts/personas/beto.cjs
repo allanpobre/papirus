@@ -17,6 +17,29 @@ const log = (...a) => console.log(...a)
   await p.waitForTimeout(800); await shot('beto-2-caderno')
   log('caderno texto:', (await p.locator('[role=dialog]').last().innerText().catch(() => '-')).slice(0, 300).replace(/\n+/g, ' / '))
   await p.keyboard.press('Escape'); await p.waitForTimeout(300)
+  // Novela visual (plano 09): Beto lê a cena 2 como novela, alguns toques, e volta ao texto.
+  try {
+    // O caderno também tem um "Ir para a cena": o do leitor é o primeiro.
+    await r.getByLabel('Ir para a cena').first().selectOption({ index: 1 })
+    await r.getByRole('button', { name: /^Novela/ }).click()
+    await p.waitForTimeout(600)
+    const nomes = new Set()
+    for (let i = 0; i < 25; i++) {
+      await r.locator('.novela-caixa').click()
+      await p.waitForTimeout(250)
+      await r.locator('.novela-caixa').click() // o segundo toque completa a letra por letra e avança
+      for (const n of await r.locator('.novela-nome').allInnerTexts()) nomes.add(n)
+    }
+    await shot('beto-novela')
+    log('novela: quem falou com rosto:', [...nomes].join(', ') || '(ninguém)')
+    log('novela: retratos com imagem:', await r.locator('.novela-rosto img').count(), '| "Quem fala?" visível:', await r.getByLabel('Quem fala?').isVisible().catch(() => false))
+    await r.getByRole('button', { name: 'Texto' }).click()
+    await p.waitForTimeout(800)
+    log('novela → texto: parágrafo marcado?', await r.locator('.leitor-aqui').count())
+    log('ok novela')
+  } catch (e) {
+    log('FALHOU novela', e.message.split('\n')[0]); await shot('erro-beto-novela')
+  }
   // Fechar o leitor: o que ele vê?
   await p.locator('.leitor-top > .btn-icon').first().click().catch(() => log('sem fechar visível'))
   await p.waitForTimeout(800); await shot('beto-3-depois')
