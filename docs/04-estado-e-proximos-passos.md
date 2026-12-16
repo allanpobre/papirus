@@ -91,7 +91,7 @@ O backup (Ajustes › Dados e backup) leva o universo, as imagens, as versões g
 5. Nos testes e2e, use os ajudantes de `e2e/areas.ts`: `openPart`, `openGraph`, `abrirFiltros`, `fecharCriador`, `abaFicha`, `escolherLivro`.
 6. **Jornada e menus:** o plano (perfis na primeira vez, um nome e um lugar para cada coisa, um menu só) está **fechado** em `docs/08-plano-jornada-e-menus.md` (seção 17). Fica aberto só o **teste da árvore** com pessoas de verdade (anexo A).
 7. **Novela visual (feito):** ler o livro como nos jogos de novela visual (fundo do lugar, caixa de texto, rosto de quem fala), com o autor corrigindo quem fala, Automático e Ouvir, e os retratos de Denslow no Oz. Plano e resultado em `docs/09-plano-novela-visual.md` (seções 13 e 14, com o que ficou na fila).
-8. **Pesquisa de concorrência, psicologia e apps vizinhos** (`docs/10-pesquisa-concorrencia-e-psicologia.md`): 6 achados e 6 ideias para escolher (confiança dita em voz alta, sequência gentil, avanço da história no Início, levar o mundo para a cena, ponte com Spirit/Wattpad e Discord, sessão em 15 minutos). Nada feito ainda.
+8. **Pesquisa de concorrência, psicologia e apps vizinhos** (`docs/10-pesquisa-concorrencia-e-psicologia.md`, em formato de TCC: método, referencial com níveis de prova, concorrentes e preços em reais, contexto brasileiro, apps vizinhos). Termina com 10 propostas (P1 a P10) e como verificar cada uma; a ordem sugerida começa pela confiança dita em voz alta e pela sequência que se conserta. Nada feito ainda.
 
 Ao pedir uma mudança a um assistente, ajuda mandar a foto da tela, dizer a área (“Mundo › Ligações”) e pedir uma coisa por vez.
 
