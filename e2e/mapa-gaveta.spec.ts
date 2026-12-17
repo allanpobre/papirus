@@ -56,3 +56,21 @@ test('mapa no celular: "Ampliar" abre o mapa grande, com os lugares numa gaveta;
   await expect(page.locator('.atlas-places')).toBeVisible()
   expect((await mapa.boundingBox())!.height).toBeLessThan(pequeno.height + 4)
 })
+
+test('mapa: "você parou aqui" mostra o lugar da cena em que se parou, com quem estava nela', async ({ page }) => {
+  await page.goto('/app/?exemplo')
+  await irPara(page, 'Mapas', { exact: true })
+  const faixa = page.locator('.atlas-stopped')
+  await expect(faixa).toContainText('Você parou em “O ciclone”')
+  await expect(faixa).toContainText('Kansas')
+  // Quem estava na cena aparece com o rosto (a Dorothy tem retrato; os outros, a inicial).
+  await expect(faixa.locator('.rosto').first()).toBeVisible()
+  // O marcador do lugar ganha o aviso para quem usa leitor de tela.
+  await expect(page.getByRole('button', { name: /^Kansas.*onde você parou/ })).toBeAttached()
+  // "Ver o lugar" abre a gaveta do lugar.
+  await faixa.getByRole('button', { name: 'Ver o lugar' }).click()
+  await expect(page.getByRole('complementary', { name: /^Lugar: Kansas/ })).toBeVisible()
+  // Marcando um lugar novo, a faixa sai do caminho.
+  await page.getByRole('button', { name: 'Marcar lugar' }).click()
+  await expect(faixa).toHaveCount(0)
+})
