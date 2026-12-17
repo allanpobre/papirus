@@ -12,6 +12,7 @@ import { wordsToday } from '../logic/stats'
 import { universeKind } from '../model/kind'
 import { SESSION_STATUS_LABEL } from '../model/labels'
 import { addScene, bookScenes, byId, sceneTitle } from '../model/universe'
+import { lastSceneOf } from '../logic/lastScene'
 import { recall, remember } from '../state/prefs'
 import { BookChooser } from '../ui/BookShelf'
 import { useWorkspace, type View } from '../state/workspace'
@@ -56,7 +57,7 @@ export default function HomeView() {
   // Onde parou: a cena lembrada; senão, a última editada de verdade (depois de criada); senão, a primeira.
   const lastId = recall(bookId ? `cena:${universe.id}:${bookId}` : `cena:${universe.id}`)
   const edited = scenes.filter((x) => Date.parse(x.updatedAt) - Date.parse(x.createdAt) > 5000).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-  const last = scenes.find((x) => x.id === lastId) || edited[0] || scenes[0]
+  const last = lastSceneOf(scenes, lastId)
   const story = last?.storyId ? byId(universe, 'stories', last.storyId) : undefined
   const others = edited.filter((s) => s.id !== last?.id && s.text.trim()).slice(0, 2)
   const hasText = universe.scenes.some((s) => s.text.trim())

@@ -14,7 +14,10 @@ import { useMediaQuery } from '../ui/useMediaQuery'
 import { rangeText, routeOn } from '../logic/route'
 import { kindLabel, kindPlural } from '../model/labels'
 import type { AtlasMap } from '../model/schema'
-import { byId, draftMap, entityName, insert, newId, patch, remove, chosenBook } from '../model/universe'
+import { byId, draftMap, entityName, insert, newId, patch, remove, chosenBook, bookScenes, sceneTitle } from '../model/universe'
+import { lastSceneOf, stoppedOnMap } from '../logic/lastScene'
+import { Rosto } from '../ui/Rosto'
+import { recall } from '../state/prefs'
 import { CropDialog } from '../images/CropDialog'
 import type { Rect } from '../images/crop'
 import { useWorkspace } from '../state/workspace'
@@ -187,6 +190,11 @@ function MapCanvas({ map }: { map: AtlasMap }) {
   const book = chosenBook(universe, bookId)
   // Lugares novos (que ainda não aparecem em livro nenhum) não ficam apagados: a mesma regra de Fichas e Linha do tempo.
   const scope = useMemo(() => bookScope(universe, bookId), [universe, bookId])
+  // "Você parou aqui": o lugar da cena em que a pessoa parou de escrever (a mesma do Início), com quem estava nela.
+  const stopped = useMemo(() => {
+    const last = lastSceneOf(bookScenes(universe, bookId), recall(bookId ? `cena:${universe.id}:${bookId}` : `cena:${universe.id}`))
+    return stoppedOnMap(universe, map, last)
+  }, [universe, map, bookId])
   const [zoom, setZoom] = useState(1)
   const [placing, setPlacing] = useState<string | null>(null)
   const [pending, setPending] = useState<{ x: number; y: number } | null>(null)
@@ -637,6 +645,22 @@ function MapCanvas({ map }: { map: AtlasMap }) {
           </button>
         </div>
       )}
+      {stopped && placing === null && !routing && !painting && (
+        <p className="atlas-stopped">
+          <span className="atlas-stopped-faces">
+            {stopped.faces.map((f) => (
+              <Rosto key={f.id} ficha={f} size="p" />
+            ))}
+            {stopped.more > 0 && <span className="tiny muted">+{stopped.more}</span>}
+          </span>
+          <span className="atlas-stopped-text">
+            Você parou em “{sceneTitle(stopped.scene)}”, em <strong>{stopped.place.name || 'Sem nome'}</strong>.
+          </span>
+          <button type="button" className="btn btn-sm btn-ghost" onClick={() => choosePin(stopped.pin.id)}>
+            Ver o lugar
+          </button>
+        </p>
+      )}
       <div className="atlas-scroll" ref={scrollRef} {...bind} style={{ aspectRatio: big ? undefined : `${map.width} / ${map.height}` }}>
         <div
           ref={imgRef}
@@ -757,9 +781,9 @@ function MapCanvas({ map }: { map: AtlasMap }) {
               <button
                 key={p.id}
                 type="button"
-                className={`pin kind-${e?.kind ?? 'lugar'}${p.id === selectedPin ? ' selected' : ''}${scope && !scope.belongs(p.entityId) && !scope.inNoBook(p.entityId) ? ' off-book' : ''}`}
+                className={`pin kind-${e?.kind ?? 'lugar'}${p.id === stopped?.pin.id ? ' is-stopped' : ''}${p.id === selectedPin ? ' selected' : ''}${scope && !scope.belongs(p.entityId) && !scope.inNoBook(p.entityId) ? ' off-book' : ''}`}
                 style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%`, '--i': Math.min(pi, 14) } as React.CSSProperties}
-                aria-label={`${p.label || e?.name || 'Marcador'}${e ? `, ${kindLabel(e.kind)}` : ''}`}
+                aria-label={`${p.label || e?.name || 'Marcador'}${e ? `, ${kindLabel(e.kind)}` : ''}${p.id === stopped?.pin.id ? ', onde você parou' : ''}`}
                 {...pinTap(p.id)}
               >
                 <MapPin size={22} aria-hidden="true" />
