@@ -1,7 +1,8 @@
 import { Hourglass, Minus, Plus, X } from 'lucide-react'
 import { useMemo } from 'react'
 import { ageLabel } from '../logic/age'
-import { worldAt, worldBounds } from '../logic/timeMachine'
+import { worldAt, worldBounds, worldSentence } from '../logic/timeMachine'
+import { Rosto } from '../ui/Rosto'
 import { formatYear, kindLabel } from '../model/labels'
 import { useWorkspace } from '../state/workspace'
 import { useChosenYear } from './timeYear'
@@ -68,12 +69,14 @@ export function TimeMachine() {
           <p className="time-machine-year-label">
             <strong>{fy(year!)}</strong>
           </p>
+          <p className="time-machine-sentence">{worldSentence(at)}</p>
           {at.rulers.length > 0 && (
             <div>
               <h3>Quem mandava</h3>
               <ul>
                 {at.rulers.map((r, i) => (
                   <li key={i}>
+                    <Rosto ficha={r.ruler} size="p" className="time-machine-face" />{' '}
                     <button type="button" className="link-btn" onClick={() => go('fichas', r.ruler.id)}>
                       {r.ruler.name}
                     </button>{' '}
@@ -92,6 +95,7 @@ export function TimeMachine() {
               <ul className="time-machine-people">
                 {at.alive.map(({ entity: e, age }) => (
                   <li key={e.id}>
+                    <Rosto ficha={e} size="p" className="time-machine-face" />{' '}
                     <button type="button" className="link-btn" onClick={() => go('fichas', e.id)}>
                       {e.name}
                     </button>

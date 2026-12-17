@@ -17393,3 +17393,30 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
   border-radius: 0;
   border-inline: 0;
 }
+
+/* Plano 11, fase 3d (Linha do tempo): a frase da Máquina do tempo, rostos nas listas e o futuro esmaecido. */
+.time-machine-sentence {
+  margin: 0.15rem 0 0.6rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.time-machine-out li .time-machine-face {
+  vertical-align: middle;
+}
+.tl-faces {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-end: 0.35rem;
+  vertical-align: middle;
+}
+.tl-faces .rosto {
+  margin-inline-end: -6px;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.tl-year.is-after {
+  opacity: 0.45;
+}
+.tl-year.is-after:hover,
+.tl-year.is-after:focus-within {
+  opacity: 0.9;
+}

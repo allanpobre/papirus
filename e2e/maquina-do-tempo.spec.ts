@@ -82,3 +82,23 @@ test('na Máquina do tempo, "Sair do ano" é um botão de verdade e leva ao mund
   await expect(page.getByRole('spinbutton', { name: 'Ir para o ano' })).toHaveValue('')
   await expect(page.locator('.time-machine-out')).toHaveCount(0)
 })
+
+test('Máquina do tempo: a frase do ano abre o resultado, o futuro esmaece e os fatos mostram quem estava lá', async ({ page }) => {
+  await page.goto('/app/?exemplo')
+  await openPart(page, 'Linha do tempo')
+  // Sem ano escolhido, nada esmaecido.
+  await expect(page.locator('.tl-year.is-after')).toHaveCount(0)
+  await page.getByRole('spinbutton', { name: 'Ir para o ano' }).fill('1890')
+  await expect(page.locator('.time-machine-sentence')).toContainText('Neste ano:')
+  await expect(page.locator('.time-machine-sentence')).toContainText('governa')
+  // Quem mandava e quem vivia aparecem com o rosto.
+  await expect(page.locator('.time-machine-out .time-machine-face').first()).toBeVisible()
+  // O que vem depois de 1890 fica esmaecido; o anterior, não.
+  expect(await page.locator('.tl-year.is-after').count()).toBeGreaterThan(0)
+  await expect(page.locator('.tl-year').first()).not.toHaveClass(/is-after/)
+  // Os fatos com gente mostram os rostos de quem estava lá.
+  await expect(page.locator('.tl-faces .rosto').first()).toBeAttached()
+  // Saindo do ano, tudo volta.
+  await page.getByRole('button', { name: 'Sair do ano' }).click()
+  await expect(page.locator('.tl-year.is-after')).toHaveCount(0)
+})
