@@ -40,18 +40,18 @@ test('filtros da lista em duas linhas, vista guardada que volta depois de recarr
   await abrirFiltros(page)
   // As duas medidas depois de abrir (a página pode rolar ao abrir os filtros).
   const busca = (await page.getByRole('textbox', { name: 'Filtrar fichas' }).boundingBox())!
-  const tipo = page.getByRole('combobox', { name: 'Filtrar por tipo' })
-  expect((await tipo.boundingBox())!.y).toBeGreaterThan(busca.y + busca.height - 1)
-  await tipo.selectOption({ label: 'Personagens' })
+  // Plano 11: os tipos ficam à vista, embaixo da busca.
+  const tipos = page.getByRole('group', { name: 'Filtrar por tipo' })
+  expect((await tipos.boundingBox())!.y).toBeGreaterThan(busca.y + busca.height - 1)
+  await tipos.getByRole('button', { name: /^Personagens/ }).click()
   await page.getByRole('button', { name: 'Guardar esta vista' }).click()
   const vista = page.getByRole('group', { name: 'Vistas guardadas' }).getByRole('button', { name: 'Personagens', exact: true })
   await expect(vista).toHaveAttribute('aria-pressed', 'true')
-  await tipo.selectOption({ index: 0 })
+  await tipos.getByRole('button', { name: /^Todas/ }).click()
   await expect(vista).toHaveAttribute('aria-pressed', 'false')
   await page.reload()
   await page.getByRole('group', { name: 'Vistas guardadas' }).getByRole('button', { name: 'Personagens', exact: true }).click()
-  await abrirFiltros(page)
-  await expect(page.getByRole('combobox', { name: 'Filtrar por tipo' })).toHaveValue('personagem')
+  await expect(page.getByRole('group', { name: 'Filtrar por tipo' }).getByRole('button', { name: /^Personagens/ })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('region', { name: 'Lista de fichas' }).getByRole('button', { name: /^Porto de Varn/ })).toHaveCount(0)
 })
 

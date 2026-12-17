@@ -59,6 +59,16 @@
   --radius: 10px;
   --radius-l: 16px;
 
+  /* Rostos sem imagem (plano 11): um tom por pessoa, todos com letra branca legível (contraste 5:1 ou mais). */
+  --face-0: #8e3b46;
+  --face-1: #2f6f8f;
+  --face-2: #6a4c93;
+  --face-3: #3d7a4a;
+  --face-4: #a0522d;
+  --face-5: #5b6b2f;
+  --face-6: #b03a6b;
+  --face-7: #44608c;
+
   --rail-w: 232px;
   --rail-w-collapsed: 64px;
 }

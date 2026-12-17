@@ -25,12 +25,15 @@ test('Mundo pelas fichas, que viram cartas, com os filtros num botão', async ({
   // Em grupos, por tipo: Personagens primeiro, com a protagonista na frente.
   await expect(lista.locator('.entity-group-head h3').first()).toHaveText(/^Personagens/)
   await expect(lista.locator('.entity-list.is-cards .entity-row-name').first()).toHaveText(/^Dorothy/)
-  // Menos controles: o filtro de tipo só aparece ao abrir "Filtros".
-  await expect(lista.getByRole('combobox', { name: 'Filtrar por tipo' })).toHaveCount(0)
-  await lista.getByRole('button', { name: /^Filtros/ }).click()
-  await lista.getByRole('combobox', { name: 'Filtrar por tipo' }).selectOption('personagem')
-  await expect(lista.getByRole('button', { name: /^Filtros •/ })).toBeVisible()
-  // A carta da protagonista tem o selo do papel e abre a ficha.
+  // Plano 11: os tipos ficam à vista, com a contagem; o resto dos filtros, num botão.
+  const tipos = lista.getByRole('group', { name: 'Filtrar por tipo' })
+  await tipos.getByRole('button', { name: /^Personagens \d+/ }).click()
+  await expect(tipos.getByRole('button', { name: /^Personagens/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(lista.getByRole('button', { name: /^Filtros$/ })).toBeVisible()
+  // A carta da protagonista diz o papel e quantas cenas, e abre a ficha.
+  const dorothy = lista.getByRole('button', { name: /^Dorothy/ }).first()
+  await expect(dorothy).toContainText('Protagonista')
+  await expect(dorothy).toContainText(/\d+ cenas/)
   await lista.getByRole('button', { name: /^Dorothy/ }).first().click()
   await fichaModo(page, 'Ler')
   await expect(page.getByRole('region', { name: 'Retrato de Dorothy' })).toBeVisible()

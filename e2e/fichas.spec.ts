@@ -147,8 +147,7 @@ test('selecionar várias no Mundo e pôr uma etiqueta em todas; a tabela compara
   await page.getByRole('textbox', { name: 'Filtrar fichas' }).fill('')
 
   // Tabela: os personagens lado a lado; a célula edita ali mesmo.
-  await abrirFiltros(page)
-  await page.getByRole('combobox', { name: 'Filtrar por tipo' }).selectOption('personagem')
+  await page.getByRole('group', { name: 'Filtrar por tipo' }).getByRole('button', { name: /^Personagens/ }).click()
   await abrirFiltros(page)
   await page.getByRole('radiogroup', { name: 'Vista do Mundo' }).getByRole('radio', { name: 'Tabela' }).click()
   const table = page.getByRole('region', { name: 'Tabela de fichas' })

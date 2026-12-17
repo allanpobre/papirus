@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-24z',
+    when: '24 de dezembro',
+    title: 'Fichas com cara nova',
+    items: [
+      'As fichas viraram cartões: o retrato, o nome, uma linha sobre ela e, embaixo, o papel na história e em quantas cenas aparece.',
+      'Os tipos (Personagens, Lugares…) ficam à vista no alto da lista, com quantas fichas cada um tem. Antes moravam dentro de “Filtros”.',
+      'Sem imagem, cada pessoa ganha uma cor só dela, sempre a mesma, para dois personagens lado a lado não ficarem iguais. Ficha em rascunho tem a borda tracejada.',
+    ],
+  },
+  {
     id: '2026-12-24y',
     when: '24 de dezembro',
     title: 'Ler como novela visual',

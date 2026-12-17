@@ -1,6 +1,6 @@
 # Plano 11 — O ritual de criação (mega rework)
 
-**Estado (17/12/2026):** plano completo, nada programado. A apresentação com os desenhos de todas as telas (hoje e depois) é a referência visual: https://claude.ai/artifact/Uq57JCnddH1B8xZdrEfSX3 (41 slides; privada, o dono compartilha). As decisões D1 a D12 estão na seção 20, cada uma com a recomendação e o jeito de desfazer.
+**Estado (17/12/2026):** plano completo; fase 1 (base visual) feita. A apresentação com os desenhos de todas as telas (hoje e depois) é a referência visual: https://claude.ai/artifact/Uq57JCnddH1B8xZdrEfSX3 (41 slides; privada, o dono compartilha). As decisões D1 a D12 estão na seção 20, cada uma com a recomendação e o jeito de desfazer.
 
 **Pedido do dono:** “Não quero que seja apenas um app. Quero que seja uma experiência nova.” Das três ideias que ofereci (um lugar para entrar, um ritual de criação, a obra ganha vida), ele escolheu **o ritual**, e disse que **tudo pode mudar**, desde que nada do que a pessoa guardou se perca. Depois de ver os desenhos, pediu: “é um rework! Coloque tudo o que for mudar”.
 
@@ -477,7 +477,7 @@ Cada fase é um PR que funciona sozinho; o app nunca fica pela metade. A coluna 
 
 | Fase | O que entra | Modelo | Teste |
 |---|---|---|---|
-| **1. Base visual** | As peças da seção 6 (`Rosto`, `FundoDoLugar`, `TopoUnico`, `BarraDePartes`, `Constelação`, `Bilhete`, `Folha`, `Trilha`), tons de papel e noite, Caveat. Aplicadas primeiro numa tela só (Fichas) para provar | **Opus** | Unidade das peças; e2e das Fichas no celular; acessibilidade claro e escuro |
+| **1. Base visual** | O `Rosto` (retrato ou inicial na cor da pessoa: `ui/Rosto.tsx`, `ui/rosto.ts`, `--face-0` a `--face-7`) e a primeira tela no visual novo: **Fichas** (cartões com o papel e as cenas embaixo, os tipos à vista com a contagem, rascunho de borda tracejada). **Feita.** As outras peças (`FundoDoLugar`, `TopoUnico`, `BarraDePartes`, `Constelação`, `Bilhete`, `Folha`, `Trilha`) e a letra Caveat entram na fase em que uma tela usa a peça pela primeira vez, para não haver peça sem uso | **Opus** | Unidade do rosto; e2e das Fichas no celular e no computador; acessibilidade |
 | **2. Topo único e partes embaixo** | Trocar as três faixas pelo topo em todas as telas; a barra de partes; o chip do universo com a folha de trocar | Opus | e2e de navegação (`areas.ts` vai mudar: `irPara`, `openPart`) |
 | **3. Telas de trabalho, uma por vez** | 3a Fichas e ficha (editar no lugar) · 3b Ligações · 3c Mapas · 3d Linha do tempo · 3e Estrutura e História · 3f Busca · 3g Ficha de jogo | **Sonnet** (com este plano e as peças prontas) | e2e de cada tela; personas Duda e Rafa |
 | **4. Fechar o dia** | O resumo do dia, a página do dia, a frase, o bilhete, a estante. Começa pelo fim porque é o que mais pesa na lembrança | Opus | Unidade do resumo do dia; e2e no celular |
