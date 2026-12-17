@@ -5,7 +5,9 @@ import { ageIn, ageLabel } from '../logic/age'
 import { formatDate } from '../logic/calendar'
 import { placesInRegion, placesWithin, regionChoices } from '../logic/placeScope'
 import { formatYear } from '../model/labels'
-import type { Session, TimelineEvent, Universe } from '../model/schema'
+import type { Entity, Session, TimelineEvent, Universe } from '../model/schema'
+import { Rosto } from '../ui/Rosto'
+import { useChosenYear } from './timeYear'
 import { bookScenes, byId, draftEvent, entityName, insert, patch, remove, sceneTitle } from '../model/universe'
 import { useWorkspace } from '../state/workspace'
 import { CanonBadge, CanonSelect, Empty, Field, Select, YearInput } from '../ui/bits'
@@ -22,6 +24,8 @@ import { TimelineLanes } from './TimelineLanes'
 export default function TimelineView() {
   const { universe, update, nav, go, undoable, bookId } = useWorkspace()
   const suffix = universe.settings.calendarSuffix
+  // Com um ano escolhido na Máquina do tempo, o que vem depois dele fica esmaecido.
+  const [mYear] = useChosenYear(universe.id)
   // Quem participa, com a idade naquele ano (como no Aeon Timeline): "Kael (23 anos)".
   const withAge = (id: string, year: number) => {
     const e = byId(universe, 'entities', id)
@@ -226,7 +230,7 @@ export default function TimelineView() {
       ) : (
         <ol className="timeline">
           {groups.map((g) => (
-            <li key={g.year} className="tl-year">
+            <li key={g.year} className={`tl-year${mYear !== null && g.year > mYear ? ' is-after' : ''}`}>
               <div className="tl-year-label">
                 <span className="tl-year-num">{formatYear(g.year, suffix)}</span>
                 {eraOf(g.year).length > 0 && <span className="tl-era">{eraOf(g.year).join(' · ')}</span>}
@@ -242,6 +246,15 @@ export default function TimelineView() {
                         {r.ev.description && <span className="tl-desc">{r.ev.description}</span>}
                         {(r.ev.entityIds.length > 0 || r.ev.placeId) && (
                           <span className="tl-who">
+                            <span className="tl-faces" aria-hidden="true">
+                              {r.ev.entityIds
+                                .map((id) => byId(universe, 'entities', id))
+                                .filter((e): e is Entity => !!e)
+                                .slice(0, 3)
+                                .map((e) => (
+                                  <Rosto key={e.id} ficha={e} size="p" />
+                                ))}
+                            </span>
                             {[...r.ev.entityIds.map((id) => withAge(id, r.ev.year)), r.ev.placeId ? `em ${entityName(universe, r.ev.placeId)}` : ''].filter(Boolean).join(', ')}
                           </span>
                         )}

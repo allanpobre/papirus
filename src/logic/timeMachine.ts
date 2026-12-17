@@ -72,3 +72,12 @@ export function worldAt(u: Universe, year: number): WorldAt {
   const events = u.events.filter((ev) => (ev.endYear === null ? ev.year === year : ev.year <= year && year <= ev.endYear)).sort((a, b) => a.year - b.year)
   return { alive, notYet, gone, rulers, standing, events }
 }
+
+/** A frase que abre a Máquina do tempo: "como está o mundo neste ano?", montada do que ela já calcula. */
+export function worldSentence(at: WorldAt): string {
+  const parts: string[] = []
+  if (at.rulers.length > 0) parts.push(at.rulers.slice(0, 2).map((r) => `${r.ruler.name || 'Sem nome'} ${r.type} ${r.realm.name || 'Sem nome'}`).join(' e '))
+  if (at.alive.length > 0) parts.push(`${at.alive.length} ${at.alive.length === 1 ? 'pessoa viva' : 'pessoas vivas'}`)
+  if (at.events.length > 0) parts.push(`${at.events.length} ${at.events.length === 1 ? 'acontecimento' : 'acontecimentos'}`)
+  return parts.length > 0 ? `Neste ano: ${parts.join(', ')}.` : 'Nada marcado neste ano.'
+}

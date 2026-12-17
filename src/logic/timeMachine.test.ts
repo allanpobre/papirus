@@ -37,3 +37,19 @@ describe('máquina do tempo', () => {
     expect(worldBounds(createUniverse('W'))).toBeNull()
   })
 })
+
+describe('a frase do ano', () => {
+  it('junta quem manda, quantos vivem e o que acontece; sem nada, diz isso', async () => {
+    const { worldSentence } = await import('./timeMachine')
+    const e = (name: string) => ({ name }) as never
+    const vazio = { alive: [], notYet: [], gone: [], rulers: [], standing: [], events: [] }
+    expect(worldSentence(vazio)).toBe('Nada marcado neste ano.')
+    const cheio = {
+      ...vazio,
+      rulers: [{ ruler: e('Oz'), realm: e('Cidade das Esmeraldas'), type: 'governa' }],
+      alive: [{ entity: e('A'), age: null }],
+      events: [{}, {}] as never,
+    }
+    expect(worldSentence(cheio)).toBe('Neste ano: Oz governa Cidade das Esmeraldas, 1 pessoa viva, 2 acontecimentos.')
+  })
+})
