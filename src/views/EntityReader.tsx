@@ -640,7 +640,7 @@ export function EntityReader({ entity: base, order, modeSwitch, onEdit }: { enti
             disabled={!tools || !quadro}
             onClick={() => quadro && setEditingId(quadro.id)}
           >
-            {e.image ? <Picture key={`foto${swapKey}`} value={e.image} alt={`Imagem de ${e.name || 'Sem nome'}`} className={`hero-portrait${swapKey ? ' swap-in' : ''}`} /> : <KindPortrait key={`foto${swapKey}`} kind={e.kind} name={e.name || '?'} className={`hero-portrait${swapKey ? ' swap-in' : ''}`} />}
+            {e.image ? <Picture key={`foto${swapKey}`} value={e.image} alt={`Imagem de ${e.name || 'Sem nome'}`} className={`hero-portrait${swapKey ? ' swap-in' : ''}`} /> : <KindPortrait key={`foto${swapKey}`} id={e.id} kind={e.kind} name={e.name || '?'} className={`hero-portrait${swapKey ? ' swap-in' : ''}`} />}
           </button>
           {heroStats.map(([k, v], i) => (
             <div key={k} className={`hero-stat hero-stat-${i + 1}${changedKeys.has(fold(k.trim())) ? ' is-changed' : ''}`}>
