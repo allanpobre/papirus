@@ -17173,3 +17173,154 @@ body[data-nova] .entity-list.is-cards .entity-row > :not(.entity-card-face) {
   gap: 0.5rem 1rem;
   margin-top: 0.5rem;
 }
+
+/* Plano 11, base visual: o rosto de uma ficha (ui/Rosto.tsx), igual em toda tela. Sem imagem, a inicial na cor da ficha. */
+.rosto {
+  --rosto-s: 40px;
+  --rosto-fs: 1.1rem;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--rosto-s);
+  height: var(--rosto-s);
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--rosto, var(--accent));
+  color: #fff;
+  font: 700 var(--rosto-fs) / 1 var(--font-display);
+}
+.rosto-p {
+  --rosto-s: 24px;
+  --rosto-fs: 0.75rem;
+}
+.rosto-g {
+  --rosto-s: 64px;
+  --rosto-fs: 1.75rem;
+}
+img.rosto-img {
+  object-fit: cover;
+}
+.rosto-img.picture-empty {
+  background: var(--surface-3);
+}
+.entity-row.is-picking {
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-areas: 'check face name kind';
+}
+.entity-row.is-picking > .rosto {
+  grid-area: face;
+}
+
+/* Os tipos à vista, com a contagem; no celular, rolam de lado. */
+.kind-chips {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.4rem;
+  overflow-x: auto;
+  padding: 0.15rem 0 0.5rem;
+  scrollbar-width: none;
+}
+.kind-chips::-webkit-scrollbar {
+  display: none;
+}
+.kind-chips .chip {
+  flex: none;
+  white-space: nowrap;
+}
+@media (min-width: 761px) {
+  .kind-chips {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+}
+
+/* As fichas em cartões: o retrato em arco dentro do cartão, o nome, uma linha, e embaixo o papel e as cenas. */
+body[data-nova] .entity-list.is-cards {
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 0.9rem;
+}
+body[data-nova] .entity-list.is-cards .entity-row {
+  grid-template-areas:
+    'dot'
+    'name'
+    'summary'
+    'foot';
+  justify-items: stretch;
+  row-gap: 0.15rem;
+  padding: 10px 0 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  text-align: left;
+}
+body[data-nova] .entity-list.is-cards .entity-row > :not(.entity-card-face) {
+  padding-inline: 0.75rem;
+}
+body[data-nova] .entity-list.is-cards .entity-row.is-draft {
+  border-style: dashed;
+  border-color: var(--line-strong);
+}
+body[data-nova] .entity-list.is-cards .entity-row[aria-current='true'],
+body[data-nova] .entity-list.is-cards .entity-row:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), var(--shadow-1);
+}
+body[data-nova] .entity-list.is-cards .entity-card-face,
+body[data-nova] .entity-list.is-cards .entity-row[aria-current='true'] .entity-card-face,
+body[data-nova] .entity-list.is-cards .entity-row:focus-visible .entity-card-face {
+  justify-self: center;
+  width: calc(100% - 20px);
+  aspect-ratio: 1 / 1;
+  border-radius: 999px 999px 10px 10px;
+  box-shadow: none;
+}
+body[data-nova] .entity-list.is-cards .entity-row-name {
+  margin-top: 0.5rem;
+  font-size: 1.05rem;
+  text-align: left;
+}
+body[data-nova] .entity-list.is-cards .entity-row-summary {
+  -webkit-line-clamp: 1;
+}
+.entity-card-foot {
+  grid-area: foot;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-top: 0.3rem;
+  min-width: 0;
+}
+.entity-card-foot .entity-row-kind {
+  text-transform: lowercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+.entity-card-foot .entity-row-count {
+  color: var(--ink-2);
+}
+.entity-card-foot .role-protagonista {
+  color: var(--accent);
+}
+.entity-card-foot .role-antagonista {
+  color: color-mix(in srgb, var(--kind-cultura) 72%, var(--ink));
+}
+.entity-card-foot .role-secundario {
+  color: color-mix(in srgb, var(--kind-personagem) 78%, var(--ink));
+}
+@media (max-width: 760px) {
+  body[data-nova] .entity-list.is-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  body[data-nova] .entity-list.is-cards .entity-row-summary:not(:empty) {
+    display: -webkit-box;
+  }
+}
+/* Com a ficha aberta no computador, a lista é estreita: só o retrato e o nome. */
+body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot {
+  display: none;
+}

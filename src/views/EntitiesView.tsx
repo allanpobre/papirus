@@ -68,6 +68,8 @@ import { findRanges } from '../editor/find'
 import { openBookReplace } from './write/replaceEvents'
 import { BulkCreateDialog, NewEntityDialog } from './EntityCreate'
 import { KindPortrait } from '../ui/KindPortrait'
+import { Rosto } from '../ui/Rosto'
+import { MovedHint } from '../ui/MovedHint'
 import { TreeDialog } from './TreeDialog'
 import { TablesDialog } from './TablesDialog'
 import { SameNameHint } from './SameName'
@@ -176,6 +178,11 @@ export default function EntitiesView() {
   const kinds = useMemo(() => {
     const all = new Set([...ENTITY_KINDS.filter((k) => universe.entities.some((e) => e.kind === k)), ...universe.entities.map((e) => e.kind)])
     return [...all]
+  }, [universe.entities])
+  const kindCounts = useMemo(() => {
+    const m = new Map<string, number>()
+    for (const e of universe.entities) m.set(e.kind, (m.get(e.kind) ?? 0) + 1)
+    return m
   }, [universe.entities])
 
   // Em quantas cenas cada ficha aparece: o que a história usa e o que está só nas notas (sem cobrança).
@@ -328,16 +335,11 @@ export default function EntitiesView() {
           <input className="input" data-livre aria-label="Filtrar fichas" placeholder="Procurar…" title="Procura no nome, nos campos e na descrição" value={query} onChange={(e) => setQuery(e.target.value)} />
           {/* Nova cara: menos controles à vista; tipo, papel, ordem e vista ficam num botão. */}
           <button type="button" className="btn btn-ghost list-filters-btn" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>
-            <SlidersHorizontal size={16} aria-hidden="true" /> Filtros{kind !== 'todos' || roleFilter ? ' •' : ''}
+            <SlidersHorizontal size={16} aria-hidden="true" /> Filtros{roleFilter ? ' •' : ''}
           </button>
           {filtersOpen && (
           <>
-          <Select
-            label="Filtrar por tipo"
-            value={kind}
-            onChange={setKind}
-            options={[{ value: 'todos', label: `Todas (${onlyBook ? inScenes : universe.entities.length})` },...kinds.map((k) => ({ value: k, label: kindPlural(k) }))]}
-          />
+          <MovedHint id="tipos-a-vista">Os tipos (Personagens, Lugares…) agora ficam à vista, logo abaixo da busca.</MovedHint>
           {universe.entities.some((e) => roleIn(e, bookId)) && (
             <Select
               label="Filtrar por papel"
@@ -364,6 +366,19 @@ export default function EntitiesView() {
           </>
           )}
         </div>
+        {/* Plano 11: os tipos à vista, com quantas fichas cada um tem (antes ficavam escondidos em "Filtros"). */}
+        {kinds.length > 1 && (
+          <div className="kind-chips" role="group" aria-label="Filtrar por tipo">
+            <button type="button" className="chip" aria-pressed={kind === 'todos'} onClick={() => setKind('todos')}>
+              Todas <span className="chip-count">{onlyBook ? inScenes : universe.entities.length}</span>
+            </button>
+            {kinds.map((k) => (
+              <button key={k} type="button" className="chip" aria-pressed={kind === k} onClick={() => setKind(kind === k ? 'todos' : k)}>
+                {kindPlural(k)} <span className="chip-count">{kindCounts.get(k) ?? 0}</span>
+              </button>
+            ))}
+          </div>
+        )}
         {(savedViews.length > 0 || kind !== 'todos' || roleFilter || query.trim()) && (
           <div className="saved-views" role="group" aria-label="Vistas guardadas">
             {savedViews.map((v, i) => (
@@ -472,31 +487,37 @@ export default function EntitiesView() {
                 {picked ? (
                   <label className={`entity-row is-picking${picked.has(e.id) ? ' is-picked' : ''}`}>
                     <input type="checkbox" checked={picked.has(e.id)} onChange={() => togglePick(e.id)} aria-label={`Marcar ${e.name || 'Sem nome'}`} />
+                    <Rosto ficha={e} size="p" />
                     <span className="entity-row-name">{e.name || 'Sem nome'}</span>
                     <span className="entity-row-kind">{kindLabel(e.kind)}</span>
                   </label>
                 ) : (
-                <button type="button" className="entity-row" aria-current={e.id === selectedId ? 'true' : undefined} onClick={() => go('fichas', e.id)}>
+                <button type="button" className={`entity-row${e.editorial === 'rascunho' ? ' is-draft' : ''}`} aria-current={e.id === selectedId ? 'true' : undefined} onClick={() => go('fichas', e.id)}>
                   {
                     <span className="entity-card-face" aria-hidden="true">
                       {e.image ? (
                         <Picture value={e.image} className="entity-card-img" />
                       ) : (
-                        // Sem imagem: o desenho do tipo na cor dele, com a inicial pequena (igual para o mesmo tipo, sem sorteio).
-                        <KindPortrait kind={e.kind} name={e.name} />
+                        // Sem imagem: o desenho do tipo, com a inicial; cada pessoa no seu tom (sempre o mesmo, sem sorteio).
+                        <KindPortrait kind={e.kind} name={e.name} id={e.id} />
                       )}
-                      {roleIn(e, bookId) && <span className="entity-card-role">{ROLE_LABEL[roleIn(e, bookId)!]}</span>}
                     </span>
                   }
                   <span className="entity-row-name">
                     {e.name || 'Sem nome'}
                     <OriginChip item={e} />
                   </span>
-                  {hasScenes ? <SceneCount n={counts.get(e.id) ?? 0} /> : <span className="entity-row-kind">{roleIn(e, bookId) ? ROLE_LABEL[roleIn(e, bookId)!] : kindLabel(e.kind)}</span>}
                   <span className="entity-row-summary">
-                    {hasScenes && <span className="entity-row-kindtext">{kindLabel(e.kind)}{roleIn(e, bookId) ? ` · ${ROLE_LABEL[roleIn(e, bookId)!]}` : ''}</span>}
-                    {hasScenes && e.summary && ' · '}
                     {e.summary}
+                  </span>
+                  {/* Plano 11: embaixo, o papel (na cor dele) ou o tipo, e em quantas cenas aparece. */}
+                  <span className="entity-card-foot">
+                    {roleIn(e, bookId) ? (
+                      <span className={`entity-row-kind role-${roleIn(e, bookId)}`}>{ROLE_LABEL[roleIn(e, bookId)!]}</span>
+                    ) : (
+                      <span className="entity-row-kind">{kindLabel(e.kind)}</span>
+                    )}
+                    {hasScenes && <SceneCount n={counts.get(e.id) ?? 0} />}
                   </span>
                 </button>
                 )}

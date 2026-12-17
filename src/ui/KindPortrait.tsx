@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { faceColor } from './rosto'
 
 /*
  * O retrato de uma ficha sem imagem: um desenho simples do tipo dela (pessoa, lugar, reino…) na cor do tipo, com a
@@ -34,7 +35,8 @@ const FALLBACK = 'M30 8L52 30L30 52L8 30Z'
 /** A cor do tipo. Tipos próprios têm nome livre ("Língua falada"): só um nome simples vira variável; o resto usa a cor de destaque. */
 export const kindVar = (kind: string): string => (/^[a-z][a-z0-9-]*$/.test(kind) ? `var(--kind-${kind}, var(--accent))` : 'var(--accent)')
 
-export function KindPortrait({ kind, name, className = '' }: { kind: string; name: string; className?: string }) {
+/** Com `id`, uma pessoa ganha o tom dela (plano 11: dois personagens lado a lado não ficam iguais); sem, a cor do tipo. */
+export function KindPortrait({ kind, name, id, className = '' }: { kind: string; name: string; id?: string; className?: string }) {
   const letter = (name.trim()[0] ?? '?').toLocaleUpperCase('pt-BR')
   const stroke = kind === 'especie' || kind === 'documento'
   return (
@@ -42,7 +44,7 @@ export function KindPortrait({ kind, name, className = '' }: { kind: string; nam
       className={`kind-portrait ${className}`.trim()}
       viewBox="0 0 60 60"
       preserveAspectRatio="xMidYMid meet"
-      style={{ '--k': kindVar(kind) } as CSSProperties}
+      style={{ '--k': id ? faceColor(id, kind) : kindVar(kind) } as CSSProperties}
       aria-hidden="true"
       focusable="false"
     >

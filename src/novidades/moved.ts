@@ -20,6 +20,8 @@ export const MOVED = {
   'linha-do-tempo': { since: '2026-12-24v', until: '2027-02-14' },
   /** Plano 08, fase 2: o setor "Escrita" da Biblioteca virou "Histórias". */
   'setor-historias': { since: '2026-12-24v', until: '2027-02-14' },
+  /** Plano 11, fase 1: o filtro de tipo das Fichas saiu de “Filtros” e ficou à vista, no alto da lista. */
+  'tipos-a-vista': { since: '2026-12-24z', until: '2027-02-21' },
 } as const
 
 export type MovedId = keyof typeof MOVED
