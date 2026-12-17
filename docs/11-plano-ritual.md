@@ -1,10 +1,12 @@
 # Plano 11 — O ritual de criação (mega rework)
 
-**Estado (17/12/2026):** plano escrito, nada feito. As decisões D1 a D7 estão no fim, cada uma com a recomendação e o jeito de desfazer.
+**Estado (17/12/2026):** plano completo, nada programado. A apresentação com os desenhos de todas as telas (hoje e depois) é a referência visual: https://claude.ai/artifact/Uq57JCnddH1B8xZdrEfSX3 (41 slides; privada, o dono compartilha). As decisões D1 a D12 estão na seção 20, cada uma com a recomendação e o jeito de desfazer.
 
-**Pedido do dono:** “Não quero que seja apenas um app. Quero que seja uma experiência nova.” Das três ideias que ofereci (um lugar para entrar, um ritual de criação, a obra ganha vida), ele escolheu **o ritual**, e disse que **tudo pode mudar**, desde que nada do que a pessoa guardou se perca.
+**Pedido do dono:** “Não quero que seja apenas um app. Quero que seja uma experiência nova.” Das três ideias que ofereci (um lugar para entrar, um ritual de criação, a obra ganha vida), ele escolheu **o ritual**, e disse que **tudo pode mudar**, desde que nada do que a pessoa guardou se perca. Depois de ver os desenhos, pediu: “é um rework! Coloque tudo o que for mudar”.
 
 Este plano parte da pesquisa do `docs/10` (perder pesa mais que avançar, sequência que se conserta, presente no começo, prêmios com cuidado) e acrescenta o que se sabe sobre **rituais**, **sessões com começo e fim** e **jogos calmos**.
+
+**Como ler:** as seções 1 a 6 dizem o que é o rework e as regras que valem para tudo; as seções 7 a 17 descrevem cada tela (o que muda, de onde vêm os dados e onde mora no código hoje); a seção 18 diz em que ordem fazer e qual modelo cabe em cada fase.
 
 ---
 
@@ -14,7 +16,15 @@ Hoje o Papirus é uma **ferramenta**: abre num painel com cartões, e a pessoa d
 
 > **Chegar → Aquecer → Mergulhar → Fechar o dia**
 
-Parece um jogo calmo, não um painel. Nada some: tudo o que o app faz hoje continua a um toque, na **Bancada** (o nome provisório para "todas as ferramentas").
+E **todas as telas mudam de cara**: não é uma camada a mais por cima do app, é o app inteiro com outra aparência e outro jeito de entrar e sair. O que **não** muda é o que cada ferramenta faz e tudo o que está guardado.
+
+O ritual tem três sabores, um por uso (o mesmo esqueleto, outro assunto):
+
+| Quem | Chegar | Mergulhar | O que cresce |
+|---|---|---|---|
+| Quem escreve | O bilhete e a última cena | O texto | **A estante** (um livro por dia) |
+| Quem cria mundos | O mapa e a última ficha | Uma ficha em foco | **O atlas** (lugares que se acendem) |
+| Quem mestra | Quanto falta para a sessão e o que ficou | Preparar ou jogar | **A estrada** (um trecho por sessão) |
 
 O que não muda: o texto mora no aparelho, a nuvem é opcional, não há IA escondida, não há número de "saúde" e ninguém é punido por sumir.
 
@@ -107,144 +117,433 @@ Fontes: [stoic.](https://apps.apple.com/us/app/stoic/id1312926037); [Finch (Deco
 5. **Nada morre, nada pune.** O que cresce nunca murcha; sumir uma semana não apaga nada (Forest ao contrário; `docs/10`).
 6. **Celebrar o que se fez, não o número.** Palavras e medalhas viram detalhe; a cena, a ficha e a fala viram o destaque.
 7. **Calmo durante o trabalho.** No mergulho, só a periferia (Weiser e Brown).
-8. **Tudo no aparelho.** O ritual não manda nada para lugar nenhum; a retrospectiva só sai se a pessoa compartilhar (e sem segredos).
-9. **Sem IA no ritual.** As perguntas do aquecer saem das regras do mundo (`worldGaps`, `tidy`), como no Organizar.
+8. **Calmo não é vazio.** A riqueza vem da obra da própria pessoa: o lugar da cena no fundo, os rostos, o mapa, a frase que ela escreveu. A primeira versão dos desenhos “parecia app para idosos” porque confundiu calma com tela vazia; os jogos calmos são cheios de detalhe.
+9. **Tudo no aparelho.** O ritual não manda nada para lugar nenhum; a carta e a retrospectiva só saem se a pessoa compartilhar (e sem segredos).
+10. **Sem IA no ritual.** As perguntas do aquecer saem das regras do mundo (`worldGaps`, `tidy`), como no Organizar.
 
 ---
 
-## 4. Como fica a experiência
+## 4. O rework inteiro: o que muda, o que entra, o que sai, o que fica
 
-### 4.1 Chegar (substitui o Início como primeira tela do universo)
+### 4.1 Muda a cara (substitui o que existe)
 
-Tela cheia, calma, com a capa do universo ao fundo e a **luz da hora do dia** (manhã clara, noite escura e quente).
+| Hoje | Depois | Seção |
+|---|---|---|
+| Biblioteca (formulário de criar no alto; Histórias e Campanhas separadas) | **A Casa**: “Continuar” no alto, universos como objetos, uma casa só | 13 |
+| Início do universo (painel de cartões) | **A Chegada** | 7.1 |
+| Menu dos modos | **A Bancada** (mesmos grupos do plano 08) | 5.2 |
+| Trocar de universo pelo Menu › Seus universos › Biblioteca | **Uma folha** que sobe do nome do universo, de qualquer tela | 13.2 |
+| Sessão sem fim | **Fechar o dia** | 7.4 |
+| Três faixas no alto de cada tela (modos, livro, aviso) | **Um topo só** + partes embaixo | 6 |
+| Fichas em lista | **Cartões** com retrato e “o que quer” | 11.1 |
+| Ficha em abas e formulário de Editar | **Retrato grande, blocos curtos, editar no lugar** | 11.2 |
+| Ligações em grafo de pontos | **Constelação** em volta da ficha | 11.3 |
+| Mapa com ferramentas à vista | **Mapa em tela cheia**, “você parou aqui” | 11.4 |
+| Linha do tempo com a Máquina no meio | **Eras como faixas**, a Máquina no alto | 11.5 |
+| Estrutura em lista | **Capítulos em cartões** com a cor do lugar e os rostos | 11.6 |
+| Quem sabe o quê em três abas | **Uma tabela de rostos** | 11.7 |
+| Ficha de jogo em campos | **Painel de botões**: tocar para rolar | 12.3 |
+| Busca de fichas e telas | Busca que acha também **trechos do livro**, com atalhos | 11.8 |
+| Publicar (lista de saídas) | **O seu livro**: a capa, a trilha e o próximo passo | 8 |
+| Diagramação por formulário | **Escolher vendo a página** | 8.3 |
+| Revisão numa janela longa | **Uma cena por vez**, com “Parar por hoje” | 8.4 |
+| Organizar como lista de avisos | **Cuidar do mundo**: três coisas pequenas, uma por vez | 14.1 |
+| Trazer como lista longa | **A mudança**: caixas por tipo | 14.2 |
+| Oficina (trilhas e técnicas) | **O treino do dia**, com os seus personagens | 13.3 |
+| Comunidade | **A estante dos amigos** | 13.4 |
+| Mundo que cresce (Vila, Império, Continente) | **Estante, atlas e estrada** | 7.5, 10.3, 12.4 |
 
-- **"Bom te ver."** e, logo abaixo, **o bilhete que a pessoa deixou** ("Amanhã: Dorothy encontra o Espantalho") e as últimas linhas da cena.
+### 4.2 Novo de verdade
+
+- **Aquecer:** uma pergunta por dia, tirada do próprio mundo.
+- **Fechar o dia**, com o que se fez, a frase do dia e o bilhete.
+- **Estante, atlas e estrada.**
+- **Estrelas e desejos** no fim da sessão da mesa; **Preparar em 15 minutos**.
+- **Carta da semana** e **retrospectiva do ano**.
+- **Ajustes › O seu ritual** e o **convite** para quem já usa.
+
+### 4.3 Sai do caminho (continua existindo, na Bancada ou na busca)
+
+- O painel de cartões do Início (vira a primeira página da Escrita na Bancada).
+- As três faixas do alto.
+- Vila, Império e Continente (`WorldStage`, `continentCanvas`).
+- Medalhas, nível e pontos em destaque (vão para “Seu ritmo”).
+- Histórias e Campanhas como setores separados (o tipo do universo continua existindo).
+
+### 4.4 Fica igual
+
+- O que cada ferramenta faz e todos os dados guardados (nenhum campo novo obrigatório; nada é migrado à força).
+- Os modos e grupos do plano 08 (Escrita, Mundo, Mesa, Organizar).
+- Segredos fora de tudo que se publica; o livro igual à diagramação; RPG sem nome de jogo comercial; Desfazer em tudo.
+- Sem IA no texto nem no Organizar.
+
+---
+
+## 5. Navegação: duas portas, nenhum labirinto
+
+### 5.1 As duas portas
+
+1. **Ao abrir o universo:** Casa → toque no universo → **Chegada** (uma vez por sessão) → “Hoje é dia de…” → trabalhando. **No máximo 2 toques** da Casa ao texto.
+2. **De qualquer tela:** o botão da **Bancada**, sempre no mesmo canto → um dos 4 blocos → a parte. **Qualquer tela a 2 toques**, ou pela busca (a lupa e Ctrl+K).
+
+### 5.2 Regras
+
+- **A Chegada aparece uma vez por sessão:** na primeira abertura do dia, ou depois de algumas horas fora (proposta: 4 horas; D9). No resto do tempo, o universo abre **onde a pessoa estava**.
+- **Ritual desligado:** o universo abre direto na Bancada (ou na tela do perfil, como hoje).
+- **A Bancada é o Menu de hoje** com outra cara: os 4 blocos grandes (Escrita, Mundo, Mesa, Organizar), cada um com os seus números; embaixo, “Seu ritmo” e os atalhos. O bloco do Mundo usa o mapa do universo como fundo (sem mapa, a cor do Mundo). Nada fica mais fundo do que hoje.
+- **Os nomes do plano 08 não mudam.** “Cuidar do mundo” é o nome do **dia** no ritual; o modo continua sendo **Organizar** (um nome para cada coisa).
+- **Para medir:** repetir o teste da árvore do plano 08 (anexo A do `docs/08`) com o ritual ligado.
+
+**No código hoje:** `shell/WorkspaceShell.tsx` (barra, Menu, `modeMenuGroups`), `shell/modes.ts`, `shell/nav.ts`, `views/AreaModes.tsx` (`NOVA_PARTS`), `shell/SearchPalette.tsx` + `shell/commands.ts` (busca), `views/AllTools.tsx`.
+
+---
+
+## 6. A base visual (vale para todas as telas)
+
+Esta é a peça que as outras usam. **Fazer primeiro**, com cuidado: um erro aqui se repete em cada tela.
+
+### 6.1 Quatro regras das telas de trabalho
+
+1. **Um topo só:** o chip do universo (“Oz ▾”, que também troca de universo e de livro), o nome da tela, a lupa e o botão da Bancada. Substitui as três faixas de hoje (modos, `BookBand`, aviso do exemplo). Na foto de hoje, as faixas ocupam um quarto da tela do celular.
+2. **As partes do bloco embaixo**, numa barra de pílulas ao alcance do polegar (hoje são as partes de `NOVA_PARTS` no alto).
+3. **Rostos e a cor do lugar** em toda lista, mapa e linha: o retrato da ficha ou, sem imagem, **a inicial com a cor da ficha** (sempre a mesma para cada um); o lugar da cena dá a cor do cartão.
+4. **Editar no lugar:** tocar no bloco abre a edição ali mesmo; o formulário que troca a ficha inteira sai.
+
+### 6.2 Peças comuns (componentes)
+
+| Peça | O que é | Base de hoje |
+|---|---|---|
+| `Rosto` | Retrato redondo ou inicial colorida, em 3 tamanhos | `ui/KindPortrait.tsx`, `social/Avatar.tsx` |
+| `FundoDoLugar` | A imagem do lugar; sem imagem, um fundo gerado do nome e do tipo (janelas acesas, lanternas, padrão pela cor) | `ui/GeneratedCover.tsx`, `ui/coverLook.ts` |
+| `TopoUnico` | A barra fina do alto (6.1) | `ui/ViewTop.tsx`, `BookBand` |
+| `BarraDePartes` | As pílulas de baixo | `AreaModes.tsx` |
+| `Constelação` | Ficha no centro, ligações em volta, com o nome de cada fio | `ui/MiniGraph.tsx`, `views/GraphView.tsx` |
+| `Bilhete` | O papel escrito à mão (letra Caveat), usado na Chegada, no Fechar, na Casa | `views/NextNote.tsx` |
+| `Folha` | Painel que sobe de baixo (trocar universo, lugar no mapa) | `shell/PeekDrawer.tsx` |
+| `Trilha` | Passos em fila com o atual destacado (livro, preparar) | `ui/StoryPointBar.tsx` |
+
+### 6.3 Cores, letras e luz
+
+- **Letras:** as de hoje continuam (`Young Serif` nos títulos, `Instrument Sans` na interface, `Literata` no texto) e entra a **Caveat** só para bilhetes e anotações à mão (D10).
+- **Cores:** as de `tokens.css` continuam (`--area-*`, `--kind-*`); entram tons de **papel** e de **noite** para a Chegada e o Fechar, com versão escura.
+- **Luz da hora do dia** só na Chegada e no Fechar (manhã clara, noite quente); o resto segue o tema escolhido (D5).
+- **Movimento:** transições curtas entre os passos; tudo respeita “reduzir movimento” do aparelho.
+- **Celular primeiro:** cada tela desenhada para 360–390 px; letras de no mínimo 16 px no texto corrido.
+
+---
+
+## 7. O ritual de quem escreve
+
+### 7.1 Chegar (substitui o Início como primeira tela do universo)
+
+Tela cheia, com o **lugar da última cena** ao fundo (a imagem do lugar, ou o fundo gerado) e a **luz da hora do dia**.
+
+- **"Bom te ver."** e, logo abaixo, **o bilhete que a pessoa deixou** ("Amanhã: Dorothy encontra o Espantalho"), as últimas linhas da cena e **os rostos de quem estava nela**.
 - **"Hoje é dia de…"**, com 3 escolhas grandes, conforme o perfil e o universo:
   - **Escrever** (continua a cena do bilhete);
-  - **Cuidar do mundo** (abre o aquecer com o mundo);
+  - **Cuidar do mundo** (abre o aquecer ou o dia de cuidar, seção 14);
   - **Preparar a mesa** ou **Jogar** (numa campanha).
   - e uma linha pequena: **"Só quero olhar"** → Bancada.
-- Na primeira vez num universo novo, a chegada vira a **primeira página** (o "presente no começo" do `docs/10`: o universo já criado aparece como passo feito).
 
-### 4.2 Aquecer (opcional, 30 segundos)
+**Dados:** o lugar da cena (`placeId`), os presentes, `NextNote` (o bilhete de hoje), o perfil (`prefs.perfil`). **Hoje:** `views/HomeView.tsx`, `CreateToday.tsx`, `NextNote.tsx`, `FocusMural.tsx`.
+
+### 7.2 Aquecer (opcional, 30 segundos)
 
 Uma pergunta só, que **sai do próprio mundo**:
-- "Do que a **Bruxa do Oeste** tem medo?" (ficha só com o nome) → a resposta vai para a ficha.
+- "Do que a **Bruxa do Oeste** tem medo?" (ficha muito citada com pouco escrito) → a resposta vai para a ficha, marcada como “entrou hoje”.
 - "Onde **Dorothy** dormiu na noite passada?" (cena sem lugar) → liga o lugar.
 - Para a mesa: "O que os jogadores lembram da última sessão?" → vira o resumo "Da última vez…".
 
-Botões: **Responder**, **Outra pergunta**, **Pular**. A resposta conta como avanço do dia.
+Botões: **Responder**, **Outra pergunta**, **Pular**. A resposta conta como avanço do dia. Uma pergunta respondida ou pulada não volta por 30 dias. **Dados:** `logic/worldGaps.ts`, `logic/tidy.ts`, segredos fora (`canon: 'secreto'` não vira pergunta).
 
-### 4.3 Mergulhar
+### 7.3 Mergulhar
 
-O editor (ou as Fichas, ou a Mesa) **em modo foco**, com:
+O editor em **modo foco**, com:
 - uma **linha fina** na beirada que enche com o avanço da sessão (sem número no meio da tela);
-- o sprint de 15 minutos, que já existe, como opção ("Mergulho de 15 minutos");
-- o botão **"Fechar o dia"** sempre no mesmo lugar.
+- o sprint de 15 minutos, que já existe, como "Mergulho de 15 minutos";
+- o botão **"Fechar o dia"** sempre no mesmo lugar;
+- o topo único (6.1) e a Bancada a um toque.
 
-A Bancada continua a um toque, para quem quer as ferramentas.
+**Hoje:** `views/write/`, o modo Foco e o sprint do `HomeView`.
 
-### 4.4 Fechar o dia
+### 7.4 Fechar o dia
 
 Ao tocar em "Fechar o dia" (ou ao sair depois de trabalhar):
-1. **O que você fez hoje**, em frases, não em números: "Escreveu 1 cena (Dorothy e o Espantalho)", "Deu vida a 2 fichas", "Ligou o Leão à Floresta".
-2. **A frase do dia:** o app mostra uma frase da sessão (a pessoa troca por outra, se quiser). É o pico.
-3. **O bilhete para amanhã:** "O que acontece depois?" (Hemingway; Leroy). Com um atalho "Ainda não sei".
-4. **O universo cresceu:** a imagem que acumula ganha um pedaço (ver 4.5).
-5. **"Por hoje está ótimo."** e o app volta à capa.
+1. **O que você fez hoje**, em frases e rostos: "Escreveu 1 cena (Dorothy e o Espantalho)", "Deu vida a 2 fichas", "Ligou o Leão à Floresta", com os rostos de quem apareceu.
+2. **"Hoje virou 3 páginas"**, com a página já diagramada (seção 8.3).
+3. **A frase do dia:** uma frase da sessão (a pessoa troca, se quiser). É o pico.
+4. **O bilhete para amanhã:** "O que acontece depois?" (Hemingway; Leroy), com "Ainda não sei".
+5. **O que cresceu:** a estante ganha um livro (ou o atlas acende, ou a estrada anda).
+6. **"Por hoje está ótimo."**
 
-### 4.5 O universo que cresce
+**Dados:** as mudanças da sessão (cenas tocadas, fichas que ganharam resumo, ligações novas), comparando o universo no começo e no fim da sessão; a página vem da mesma diagramação do PDF (`book/pagedDocument.ts`). **Novo:** `logic/dayClose.ts` (o resumo do dia) e a tela.
 
-Uma imagem por universo que **acumula** cada dia de trabalho e **nunca murcha**. Opções (D4):
-- **A estante:** cada dia vira uma lombada de livro na estante do universo;
-- **O mapa que se acende:** cada lugar citado na sessão ganha luz;
-- **A árvore** (cuidado com o Forest: ela nunca seca).
+### 7.5 A estante
 
-Recomendo **a estante**: combina com o livro, funciona para escrita, mundo e mesa, e não lembra a culpa do Forest.
-
-### 4.6 Estações
-
-- **Recomeços** (`docs/10`, P10): no começo do mês ou depois de uma pausa longa, a chegada diz "Começo de mês: quer escolher um objetivo pequeno?". Sem cobrar a pausa.
-- **A carta da semana:** no domingo, um resumo curto da semana do universo (o que nasceu, quem apareceu mais).
-- **A retrospectiva do ano** (Wrapped, mas local): em dezembro, "O ano de Oz": cenas, fichas que nasceram, o personagem mais citado, a frase do ano. Dá para compartilhar como imagem, **sem segredos**.
-
-### 4.7 O ritual da mesa
-
-- **Abrir a sessão:** "Da última vez…", montado com as notas e o aquecer, para o mestre ler em voz alta ou mostrar no celular dos jogadores (o canal da mesa já existe).
-- **Fechar a sessão:** **Estrelas e desejos**, que cada jogador responde no celular; vira nota da sessão.
-- **Preparar em 15 minutos** (`docs/10`, P8) entra como o "aquecer" do mestre.
-
-### 4.8 A Bancada (onde mora todo o resto)
-
-O que hoje é o menu dos modos (Escrita, Mundo, Mesa, Organizar) vira a **Bancada**: a mesma organização do plano 08, sem perder nada. Ela abre por um botão fixo e pela busca. O cartão de ritmo (calendário, prazo, nível, medalhas) vai para uma página "Seu ritmo" na Bancada, com `MovedHint`.
+Cada dia de trabalho vira **um livro na estante** do universo, com a cor do lugar da cena do dia; o livro terminado entra **maior** que os livros dos dias. Nunca murcha: uma pausa só deixa a estante como está. **Guardado no aparelho** (como as versões automáticas), por universo; **substitui** o mundo que cresce (`ui/WorldStage.tsx`, Vila/Império/Continente) no destaque.
 
 ---
 
-## 5. O que muda em relação a hoje
+## 8. O livro e a diagramação
 
-| Hoje | Depois |
-|---|---|
-| Abre no Início, um painel com cartões | Abre na **Chegada**, uma tela calma com o bilhete e "Hoje é dia de…" |
-| "Onde você parou", bilhete, sprint e meta espalhados no Início | Viram os passos **Chegar**, **Mergulhar** e **Fechar o dia** |
-| A sessão não acaba | **Fechar o dia** com o que se fez, a frase do dia e o bilhete |
-| Sequência de dias e medalhas em destaque | A **estante que cresce** em destaque; números ficam em "Seu ritmo" |
-| Organizar é um modo à parte | As perguntas do **Aquecer** levam o Organizar para o dia a dia (sem tirar o modo) |
-| Mesa sem começo nem fim | **"Da última vez…"** e **Estrelas e desejos** |
-| Menus dos modos na frente | **Bancada**, a um toque |
+O livro aparece **todo dia**, não só no fim.
 
-Nada é apagado: o Início atual vira a primeira página da Bancada.
+### 8.1 Ver no livro
+
+Ao fechar o dia, a cena de hoje aparece **na página**, já com a cara escolhida.
+
+### 8.2 O seu livro (substitui a tela Publicar)
+
+- A **capa em 3D** (a do `BookView` de hoje, com a capa gerada quando não há uma), as páginas, os capítulos e a série.
+- A **trilha** com os quatro passos que o Publicar já mostra em “Antes de publicar”: **Texto → Revisar → Leitores → Diagramar**, com o atual destacado.
+- **"Hoje é dia de…"** Revisar, Folhear ou escolher a cara.
+
+### 8.3 A cara: escolher vendo a página
+
+Em vez de um formulário, a **mesma página trocando de estilo** (Romance clássico, Fantasia, Contemporâneo, Livro de bolso, Manuscrito para editora, os que já existem) e o tamanho em etiquetas (14 × 21, A5, bolso, para editora). O que se vê é o que sai: igual no PDF, no EPUB e no Folhear. **Hoje:** `book/BookLooks.tsx`, `export/bookDesign.ts`.
+
+### 8.4 Revisar e terminar
+
+- A revisão de hoje (“O Papirus arruma” e “Vale olhar”) vira uma **fila calma, uma cena por vez**, com progresso e **“Parar por hoje”**; cada apontamento tem **“É de propósito”**. **Hoje:** `book/ReviewDialog.tsx`.
+- **O livro pronto** ganha a tela mais bonita da jornada: a capa brilhando, os dias que levou e as saídas (PDF, EPUB, link de leitura, novela visual). “Pôr na estante” fecha. Segredos fora de todas as saídas, como hoje.
 
 ---
 
-## 6. Fases (um PR por vez)
+## 9. A Bancada
 
-| Fase | O que entra | Teste |
+Descrita em 5.2. Ela **substitui o Menu e o Início-painel juntos**. O painel de hoje (meta, Para quando der, O seu mundo) vira a primeira página da Escrita dentro da Bancada; o cartão de ritmo (calendário, prazo, nível, medalhas) vai para **“Seu ritmo”**, com `MovedHint`. **Hoje:** `WorkspaceShell` (Menu), `HomeView`, `PlayCards.tsx`, `WritingCalendar.tsx`.
+
+---
+
+## 10. O ritual de quem cria mundos
+
+Para o perfil “Criar um mundo” ou um universo sem cenas. Quem escreve e cria mundo escolhe no “Hoje é dia de…”.
+
+### 10.1 Chegar e fechar
+
+- **Chegar:** o **mapa** do universo ao fundo, “onde você parou” é a **última ficha mexida**, e o “Hoje é dia de…” oferece **Explorar o mapa**, **Uma ficha nova**, **Ligar fichas** ou **Linha do tempo**.
+- **Fechar o dia:** “Hoje Oz ganhou 3 fichas e 2 ligações. A Bruxa do Oeste agora tem medo de água.”
+
+### 10.2 Uma ficha em foco (o mergulho)
+
+A ficha abre como uma página: o **retrato grande**, **“Quem é” em etiquetas** no alto (Espécie, onde mora), **o que entrou pelo Aquecer marcado**, e as **ligações numa pequena constelação** (ficha sem imagem vira inicial colorida). Nada sai da ficha de hoje: os campos, o “Mostrar tudo” e o Editar continuam. **Hoje:** `views/EntityReader.tsx`, `views/WhoIs.tsx`.
+
+### 10.3 O atlas que se acende (no lugar da estante)
+
+- Um lugar **acende** quando tem resumo **e** aparece numa cena ou ligação (a mesma regra do Organizar), e não apaga mais.
+- O que falta fica **em névoa**, com “Começar por uma?”: convite, nunca cobrança (lógica de `worldGaps`). No Oz, o norte e o sul ficam em névoa.
+- **Sem mapa desenhado,** o atlas vira uma **planta**: lugares dentro de lugares, pelo “fica em” (`parentId`), como no Alienista (Rua Nova, Botica, Câmara e Matriz em Itaguaí).
+
+**Hoje:** `views/AtlasView.tsx`, `logic/regions.ts`, `MapGlimpse.tsx`.
+
+---
+
+## 11. As telas de trabalho
+
+Todas seguem a base visual (seção 6). Nenhuma perde função.
+
+### 11.1 Fichas (a lista)
+Os tipos à vista com contagem (Personagens 33, Lugares 18…); cada cartão com o **rosto**, o nome, **o que a pessoa quer** (o campo que muitas fichas já têm; sem ele, o resumo) e em quantas cenas aparece; os rascunhos marcados de leve. **Hoje:** `views/EntitiesView.tsx`, `EntityTable.tsx`.
+
+### 11.2 A ficha
+O **retrato grande** no alto (arco dourado, imagem inteira, sem cortar), as abas de hoje (**Visão, Ligações, Trajetória**) mais **“No livro”**, “Quem é” e as ligações em blocos curtos, e uma **faixa colorida das cenas** onde a pessoa aparece. **Editar no lugar** substitui o botão Editar que troca a ficha inteira por formulário. **Hoje:** `EntityReader.tsx`, `DescriptionFields.tsx`, `ContentBlocks.tsx`.
+
+### 11.3 Ligações
+A **constelação** com a ficha escolhida no centro e o nome de cada fio, sobre fundo escuro. As abas de hoje (Mural, Família, Árvores, Diplomacia) continuam **como filtros**. **Hoje:** `GraphView.tsx`, `GraphParts.tsx`, `FamilyTree.tsx`.
+
+### 11.4 Mapas
+O mapa em **tela cheia**; as ferramentas de desenhar num **botão de lápis**; tocar num lugar sobe uma **folha** com o cartão do lugar; **“você parou aqui”** mostra o retrato de quem está na cena em que você parou. **Hoje:** `AtlasView.tsx` e o editor de mapas.
+
+### 11.5 Linha do tempo
+A **Máquina do tempo vira a pergunta principal**, no alto: “como está o mundo neste ano?”, com uma frase montada do que ela já calcula (quem está vivo, quem governa). As **eras como faixas coloridas**, os fatos com o **rosto de quem estava lá**, e o que vem depois do ano escolhido **esmaecido**. As festas continuam como filtro. **Hoje:** `TimelineView.tsx`, `TimelineLanes.tsx`, `TimeMachine.tsx`, `logic/timeMachine.ts`.
+
+### 11.6 Estrutura
+Modos de ver: **capítulos, mural, por lugar, por pessoa**; cada capítulo em cartão com a **cor do lugar**, os **rostos** e as palavras; “você está aqui” no capítulo atual. **Hoje:** `OrganizeView.tsx` (a Estrutura) e `views/write/`.
+
+### 11.7 História (Quem sabe o quê, Pistas)
+**Quem sabe o quê vira uma tabela de rostos:** os fatos nas linhas, as pessoas (e o leitor) nas colunas; as três visões de hoje (Fatos, Por personagem, O que o leitor sabe) cabem de uma vez. As sementes e pistas ganham o mesmo cartão. **Hoje:** `KnowledgeView.tsx`, `SeedsView.tsx`.
+
+### 11.8 Busca
+A lupa e o Ctrl+K acham **fichas, telas e trechos do livro** num lugar só; cada resultado traz atalhos (ligações, mapa, “quem sabe”) e o trecho com a palavra marcada. **Hoje:** `SearchPalette.tsx`, `commands.ts`.
+
+---
+
+## 12. O ritual de quem mestra
+
+### 12.1 Chegar
+“Bom te ver, mestre. **A sessão 2 é sábado.**” O resumo da última vez, as **pistas que o grupo ainda não achou** e o bilhete. O “Hoje é dia de…” vira **Preparar**, **Jogar** ou **Mundo**. Personagens dos jogadores sem retrato aparecem como iniciais coloridas.
+
+### 12.2 Preparar em 15 minutos
+Seis passos curtos, um embaixo do outro, com um **relógio que não cobra**: um começo forte e as cenas possíveis em etiquetas; segredos e pistas (de Pistas e mistérios); quem aparece, os lugares e os monstros (fichas, atlas e bestiário, com retrato). Os campos já existem na parte Preparar da Mesa, soltos; o ritual os põe em ordem e marca o que foi feito. Os **desejos** da sessão passada aparecem aqui. **Hoje:** `views/rpg/Roteiro.tsx`, `Secrets.tsx`, `Bestiary.tsx`, `GmTab.tsx`.
+
+### 12.3 Jogar: três telas, uma mesa
+- **Todos:** o “Da última vez…” no celular de cada um.
+- **Mestre:** a cena, a **ordem de ação** com quem está na vez, o dado e o botão **Revelar**, numa tela mais enxuta.
+- **Jogador:** a própria ficha como **painel de botões** (atributos em peças, PV e CA no alto, cada ataque e perícia é um botão que rola) e o que o mestre mostrou, que vai para o Codex. O bônus “Do mundo” (`worldBonuses`) aparece marcado.
+
+Revelar passa pelo mesmo filtro de segredos. **Hoje:** `LiveTable.tsx`, `InitiativeTracker.tsx`, `RevealControl.tsx`, `SheetPlay.tsx`, `player/`.
+
+### 12.4 Fechar e a estrada
+Fechar a sessão começa pelas **Estrelas e desejos**, no celular de cada um. Cada sessão desenha **um trecho da estrada** no mapa da campanha (data, tempo, pistas achadas, a estrela da noite); sem mapa, uma linha das sessões. Faltou sessão? A estrada só espera. **Hoje:** `SessionsTab.tsx`, `Journal.tsx`, `Attendance.tsx`.
+
+---
+
+## 13. A Casa e os lugares de fora do universo
+
+### 13.1 A Casa (substitui a Biblioteca)
+- O primeiro cartão é sempre **“Continuar”**: o fundo do lugar da última cena, os rostos e “Entrar em Oz”.
+- Cada universo tem a cara do que é: **um livro** com a capa (história), **um atlas** com os lugares acesos (mundo), **o dado** com as iniciais do grupo e o dia da sessão (campanha).
+- **Histórias e Campanhas viram uma casa só** (D8), com **Oficina** e **Comunidade** ao lado. Criar um universo novo fica no fim da fila e no “Trocar”.
+
+**Hoje:** `shell/LibraryScreen.tsx`, `ui/BookShelf.tsx`, `ui/sectorClimate.ts`. O setor guardado em `prefs` precisa ser limpo ao ler (lição do setor "Mundos").
+
+### 13.2 Trocar de universo
+Um toque no chip do universo, de qualquer tela, sobe uma **folha** com os universos e onde cada um parou. Antes de sair, um **bilhete opcional** para o que fica (o mesmo bilhete para amanhã). O outro universo abre com a Chegada dele, ou onde se estava, se for o mesmo dia. A campanha avisa o que vem (“Sessão 3 é sábado · preparar?”).
+
+### 13.3 Oficina: o treino do dia
+A Oficina já tem trilhas, técnicas e arquétipos; muda a entrada: **um treino por dia**, com um minuto de leitura e dez de escrita, **usando os personagens do seu universo** (“Dorothy pede algo ao Mágico, sem nenhum disse”). O que se escreveu pode virar uma ideia no universo. **Hoje:** `oficina/OficinaHome.tsx`, `craft.ts`, `guides.ts`.
+
+### 13.4 Comunidade: a estante dos amigos
+A mesma estante do ritual, com as lombadas de cada amigo. Continua **sem curtidas e sem mostrar quem leu**. **Hoje:** `social/CommunityParts.tsx`, `ShelfBook.tsx`.
+
+---
+
+## 14. Organizar e Trazer
+
+### 14.1 Cuidar do mundo
+Um dia por semana (escolhido em Ajustes) pode ser **“dia de cuidar de Oz”**: **dez minutos, três coisas pequenas**, tiradas dos avisos de hoje em ordem de utilidade (um nome sem ficha, uma ficha solta, um lugar fora do mapa). Os **Nomes um por vez**, com o trecho de onde o nome saiu (como o Completar). A **constelação** de Oz ganha um fio a cada ligação. O Organizar inteiro (Para arrumar, Completar, Nomes, Trazer) continua na Bancada. Sem nota de saúde e sem IA, como hoje. **Hoje:** `TidyView.tsx`, `CompleteQueue.tsx`, `NamesView.tsx`, `logic/tidy.ts`.
+
+### 14.2 A mudança (Trazer)
+Trazer do World Anvil, do Kanka ou do Obsidian vira **desempacotar caixas, uma por tipo de ficha**: cada caixa diz o que traz (novas, só com o nome, iguais); “parece com…” pede um olhar; uma caixa inteira pode ficar de fora. As regras de hoje ficam: nada escrito é trocado, com Desfazer. O cartão “Chegou do arquivo” vira o convite para o Cuidar do mundo. **Hoje:** `TrazerView.tsx`, `ForeignImport.tsx`, `WorldList.tsx`, `import/worldJson.ts`.
+
+---
+
+## 15. Casos de borda
+
+### 15.1 A primeira vez
+Um universo vazio também tem Chegada: o **fundo nasce do nome** do universo (como a capa gerada), e há **um passo só, com três portas**: a primeira frase, um nome, um lugar (o perfil escolhe qual vem primeiro). “Passear por Oz” abre o exemplo. O primeiro Fechar o dia termina com **um livro na estante** e o primeiro bilhete. **Hoje:** `FirstSteps.tsx`, `BirthFlow.tsx`, `shell/ProfileQuestion.tsx`.
+
+### 15.2 Sem nenhuma imagem
+É o caso da maioria. O fundo é **desenhado a partir do lugar** (a Casa Verde vira janelas acesas; lugar sem forma conhecida ganha um padrão pela cor do tipo); os rostos viram **iniciais com a cor da ficha**; o atlas vira **planta**. Referência: O Alienista, que não tem nenhum retrato.
+
+| Na tela | De onde vem | Sem imagem |
 |---|---|---|
-| **0. Protótipo** | Uma página navegável (fora do app) com Chegar, Aquecer, Mergulhar e Fechar no celular, para o dono usar e mostrar a 2 ou 3 pessoas | O dono e as pessoas dizem se dá vontade de voltar |
-| **1. Fechar o dia** | Botão "Fechar o dia", o que se fez hoje (em frases), a frase do dia e o bilhete. Começa pelo fim porque é o que mais pesa na lembrança | Unidade do resumo do dia; e2e no celular |
-| **2. Chegar** | A Chegada como primeira tela do universo, com luz da hora do dia; o Início vira página da Bancada (`MovedHint`) | Personas Lia, Duda e Rafa |
-| **3. A estante** | A imagem que cresce por universo, guardada no aparelho; nunca murcha | Unidade (dias contados, pausa não apaga) |
-| **4. Aquecer** | Perguntas do mundo a partir de `worldGaps`/`tidy`, com resposta que vai para a ficha | Unidade das perguntas; sem segredos vazando |
-| **5. Mergulho calmo** | Linha de avanço na beirada, sprint como "mergulho", modo foco unificado | e2e no celular |
-| **6. Ritual da mesa** | "Da última vez…", Estrelas e desejos no celular dos jogadores, preparar em 15 min | e2e da Mesa com dois aparelhos simulados |
-| **7. Estações** | Recomeços, carta da semana, retrospectiva do ano (local, sem segredos) | Unidade das datas e dos resumos |
-| **8. Fechamento** | Personas de novo, comparar com antes, escrever o resultado | Personas; teste com pessoas reais (se der) |
+| O fundo | A imagem do lugar da última cena | A cor do lugar, com textura |
+| Os rostos | O retrato de cada ficha | A inicial com a cor da ficha |
+| O mapa | O mapa do universo | Uma lista ou planta dos lugares |
+| A frase do dia | O que se escreveu hoje | Igual |
+| A estante | Os dias e o lugar de cada cena | A cor do tipo de lugar |
 
-**Como saber se funcionou, sem coletar dados:** contas guardadas só no aparelho, que a própria pessoa vê em "Seu ritmo": dias com sessão fechada, sessões que começaram pelo bilhete, voltas depois de uma pausa. E as personas e pessoas reais.
+### 15.3 Quem só lê e quem só joga
+- **O leitor** (link de leitura, sem conta, sem segredos): onde parou, ler **como livro ou como novela**, e “quem é quem até aqui”, sem spoiler. **Hoje:** `reader/`, `share/`.
+- **O jogador entre as sessões:** a próxima sessão, “da última vez”, o Codex e um **diário que só ele e o mestre leem**. **Hoje:** `player/`.
 
-**Custo:** é o maior pacote até hoje (8 fases, várias telas novas). Recomendo fazer **a fase 0 primeiro e decidir depois**: o protótipo é barato e mostra se o ritual dá a sensação que você quer antes de mexer no app.
+### 15.4 Quem já usa
+Recebe o ritual **como convite, uma vez** (Novidade): “Nada saiu do lugar, nada foi apagado, dá para voltar.” Duas respostas: **Experimentar** ou **Continuar como antes** (abre direto na Bancada). Tudo o que muda de lugar ganha `MovedHint` e entrada em `novidades/moved.ts`.
 
----
+### 15.5 Ajustes › O seu ritual
+A Chegada (ligada ou não), o **dia de cuidar do mundo**, a **pausa sem culpa** (uma folga por semana não quebra a sequência; a “sequência gentil” do `docs/10`), o lembrete (vem desligado) e a luz da hora do dia. As metas e os sons já existem e só mudam de lugar. **Hoje:** `SettingsView.tsx`, `settingsCategories.ts`, `state/prefs.ts`.
 
-## 7. Riscos
+### 15.6 No computador
+A Bancada **fica aberta à esquerda**, o texto no meio, e o ritual vira **uma coluna “Hoje” à direita** (o bilhete, quem está na cena, o botão de fechar o dia). A Chegada e o Fechar continuam telas inteiras. O modo Foco esconde as duas colunas.
 
-- **Virar mais uma camada.** O ritual tem de **substituir** o Início, não somar a ele. Se a pessoa precisar passar por 3 telas para escrever, o rework falhou. Meta: do toque no universo ao texto, **no máximo 2 toques**.
-- **Cansar quem já usa.** Quem gosta do painel desliga o ritual em Ajustes e abre direto na Bancada (D2).
-- **Virar culpa.** Nenhuma frase do ritual fala do dia perdido. Revisão de texto na fase 1.
-- **Repetição.** Perguntas do aquecer que se repetem cansam (queixa do stoic.). Uma pergunta respondida ou pulada não volta por 30 dias.
-- **Celular.** Tudo desenhado primeiro para 360–390 px.
-- **Testes e2e.** A primeira tela muda; o ajudante dos testes precisará pular a Chegada (como faz com o perfil).
+### 15.7 Tablet
+Fica para depois (pedido do dono).
 
 ---
 
-## 8. Decisões (recomendação entre parênteses)
+## 16. Estações
 
-- **D1. Nome do ritual** para a pessoa: "Sessão", "Ritual" ou nenhum nome visível? (**"Ritual" só no Ajustes e no Guia; nas telas, os nomes dos passos**: Chegar, Aquecer, Fechar o dia. Brooks mostra que chamar de ritual ajuda; o Guia explica.) Desfazer: trocar os rótulos.
-- **D2. Ligado para quem já usa?** (**Ligado para quem chega; para quem já usa, um convite único** "Experimentar o novo jeito de abrir o universo", com volta em Ajustes.) Desfazer: inverter o padrão.
-- **D3. O nome "Bancada"** para o lugar das ferramentas. (**Sim**, é curto e diz "onde se trabalha".) Desfazer: trocar o rótulo.
-- **D4. A imagem que cresce:** estante, mapa ou árvore? (**Estante.**) Desfazer: trocar o desenho; os dias contados são os mesmos.
-- **D5. Luz da hora do dia** na Chegada? (**Sim, só na Chegada e no Fechar**; o editor segue o tema escolhido.) Desfazer: um item de Ajustes.
-- **D6. Medalhas e nível** saem do Início para "Seu ritmo"? (**Sim.** Continuam existindo; só deixam de ser o destaque.) Desfazer: devolver o cartão.
-- **D7. Começar pela fase 0 (protótipo)?** (**Sim.**) Desfazer: pular para a fase 1.
+- **Recomeços** (`docs/10`, P10): no começo do mês ou depois de uma pausa longa, a Chegada diz "Começo de mês: quer escolher um objetivo pequeno?". Sem cobrar a pausa.
+- **A carta da semana:** no primeiro acesso de domingo, um cartão-postal do que nasceu no universo e uma sugestão de onde começar (a mesma lógica do Organizar: uma ficha muito citada com pouco escrito). Some com um toque.
+- **A retrospectiva do ano** (como o Wrapped, mas local): em dezembro, "O ano de Oz": quem mais apareceu, os dias, as palavras, a frase do ano. Compartilhar como imagem passa pelo filtro de segredos da wiki.
 
 ---
 
-## 9. Limites deste plano
+## 17. O que muda nos dados
+
+Pouco, e nada obrigatório (regra de campo novo opcional; enums com `.catch(undefined)`):
+
+- **No aparelho, não no universo:** os dias da estante/atlas/estrada, a última Chegada, as perguntas do aquecer já feitas, a carta da semana vista (como `completar:<universo>` e as versões automáticas). Vão no backup.
+- **No universo (opcional):** a frase do dia guardada por dia, as estrelas e desejos da sessão (na nota da sessão que já existe) e a marca “entrou pelo aquecer” (pode ser só local).
+- **Nas preferências:** `prefs.ritual` (ligado, dia de cuidar, pausa, lembrete, luz) e o convite visto. Os setores Histórias/Campanhas guardados viram a Casa ao ler (`prefs.ts`).
+- **Gravação:** sempre por `storedFile`/`repo.toFile`.
+
+---
+
+## 18. Fases (um PR por vez)
+
+Cada fase é um PR que funciona sozinho; o app nunca fica pela metade. A coluna **Modelo** segue a regra do `CLAUDE.md`: produto, desenho e análise no Opus; trabalho repetitivo no Sonnet.
+
+| Fase | O que entra | Modelo | Teste |
+|---|---|---|---|
+| **1. Base visual** | As peças da seção 6 (`Rosto`, `FundoDoLugar`, `TopoUnico`, `BarraDePartes`, `Constelação`, `Bilhete`, `Folha`, `Trilha`), tons de papel e noite, Caveat. Aplicadas primeiro numa tela só (Fichas) para provar | **Opus** | Unidade das peças; e2e das Fichas no celular; acessibilidade claro e escuro |
+| **2. Topo único e partes embaixo** | Trocar as três faixas pelo topo em todas as telas; a barra de partes; o chip do universo com a folha de trocar | Opus | e2e de navegação (`areas.ts` vai mudar: `irPara`, `openPart`) |
+| **3. Telas de trabalho, uma por vez** | 3a Fichas e ficha (editar no lugar) · 3b Ligações · 3c Mapas · 3d Linha do tempo · 3e Estrutura e História · 3f Busca · 3g Ficha de jogo | **Sonnet** (com este plano e as peças prontas) | e2e de cada tela; personas Duda e Rafa |
+| **4. Fechar o dia** | O resumo do dia, a página do dia, a frase, o bilhete, a estante. Começa pelo fim porque é o que mais pesa na lembrança | Opus | Unidade do resumo do dia; e2e no celular |
+| **5. Chegar e Bancada** | A Chegada (luz da hora, rostos, “Hoje é dia de…”), a regra de uma vez por sessão, o Menu vira Bancada, o Início vira página, “Seu ritmo”, `MovedHint` | Opus | Personas Lia, Duda e Rafa; teste da árvore |
+| **6. A Casa** | Casa com “Continuar”, universos como objetos, Histórias e Campanhas juntas, Oficina e Comunidade ao lado | Opus | e2e da Biblioteca; `perfis.spec.ts` |
+| **7. Aquecer e Cuidar do mundo** | As perguntas, o dia de cuidar, os Nomes um por vez, a constelação que ganha fio | Opus | Unidade das perguntas; nada secreto vira pergunta |
+| **8. Ritual do Mundo** | Chegar e Fechar do mundo, a ficha em foco, o atlas (com mapa e em planta) | Opus | Personas Duda; exemplo Ostria e Alienista |
+| **9. O seu livro** | A trilha, a cara vendo a página, a revisão uma cena por vez, a festa do fim | Sonnet | e2e de Publicar; o PDF igual à página |
+| **10. Ritual da Mesa** | Chegar do mestre, Preparar em 15 min, a tela enxuta do mestre, a ficha de botões, Estrelas e desejos, a estrada | Opus | e2e da Mesa com dois aparelhos simulados; **teste com duas pessoas de verdade** |
+| **11. Bordas** | Primeira vez, convite para quem já usa, Ajustes › O seu ritual, computador | Sonnet | `perfis.spec.ts`; e2e dos Ajustes |
+| **12. Trazer, Oficina, Comunidade, leitor e jogador** | A mudança em caixas, o treino do dia, a estante dos amigos, “onde parou” do leitor, o jogador entre sessões | Sonnet | e2e de cada um |
+| **13. Estações** | Recomeços, carta da semana, retrospectiva | Sonnet | Unidade das datas e dos resumos |
+| **14. Fechamento** | Personas de novo, comparar com antes, teste da árvore, escrever o resultado | Opus | Personas; pessoas reais, se der |
+
+**Ordem:** a base (1 e 2) vem antes de tudo, porque toda tela depende dela. As telas de trabalho (3) vêm antes do ritual porque são o que a pessoa mais usa: o app fica mais bonito já, mesmo sem o ritual. O ritual começa pelo **fim** (4), depois a porta (5).
+
+**Protótipo tocável (a antiga fase 0):** dispensado. O dono viu e aprovou os desenhos; a fase 1 já prova a base no app de verdade (D7).
+
+**Como saber se funcionou, sem coletar dados:** contas guardadas só no aparelho, que a própria pessoa vê em "Seu ritmo": dias com sessão fechada, sessões que começaram pelo bilhete, voltas depois de uma pausa. E as personas, o teste da árvore e pessoas reais.
+
+**Custo:** é o maior pacote até hoje: 14 fases, quase todas as telas. Um pacote por vez, como manda o `CLAUDE.md`.
+
+---
+
+## 19. Riscos
+
+- **Virar mais uma camada.** O ritual tem de **substituir** o Início, não somar a ele. Meta: do toque no universo ao texto, **no máximo 2 toques**.
+- **Cansar quem já usa.** Convite, não surpresa; “Continuar como antes” deixa tudo como está (D2).
+- **Bonito no Oz, feio no resto.** Todo desenho tem de funcionar sem imagem (15.2). Cada fase testa também no Alienista.
+- **O rework quebrar os testes.** O topo único muda como os e2e chegam às telas (`e2e/areas.ts`); a fase 2 ajusta os ajudantes antes de mexer nas telas. A Chegada precisa de um jeito de ser pulada no e2e (como o perfil).
+- **Virar culpa.** Nenhuma frase do ritual fala do dia perdido. Revisão de texto na fase 4.
+- **Repetição.** Perguntas do aquecer não voltam por 30 dias.
+- **Desempenho.** Fundos, rostos e constelações em listas longas: imagens pequenas, carregar só o que aparece.
+- **Celular.** Tudo desenhado primeiro para 360–390 px; conferir em aparelho de verdade (nunca foi feito).
+- **Escopo.** 14 fases são muitas. Se o dono quiser parar no meio, cada fase entregue já vale sozinha.
+
+---
+
+## 20. Decisões (recomendação entre parênteses)
+
+Decididas pelas recomendações; o dono pode trocar qualquer uma. Cada uma diz como desfazer.
+
+- **D1. Nome do ritual** para a pessoa. (**"Ritual" só nos Ajustes e no Guia; nas telas, os nomes dos passos**: Chegar, Aquecer, Fechar o dia.) Desfazer: trocar os rótulos.
+- **D2. Ligado para quem já usa?** (**Ligado para quem chega; para quem já usa, um convite único**, com volta em Ajustes.) Desfazer: inverter o padrão.
+- **D3. O nome "Bancada"** para o lugar das ferramentas. (**Sim.**) Desfazer: trocar o rótulo.
+- **D4. O que cresce:** (**estante para quem escreve, atlas para quem cria mundos, estrada para a campanha**; os dias contados são os mesmos.) Desfazer: usar a estante para todos.
+- **D5. Luz da hora do dia** (**só na Chegada e no Fechar**; o editor segue o tema.) Desfazer: um item de Ajustes.
+- **D6. Medalhas e nível** saem do destaque para "Seu ritmo". (**Sim**, continuam existindo.) Desfazer: devolver o cartão.
+- **D7. Protótipo tocável antes?** (**Não**: os desenhos foram aprovados; a fase 1 prova a base no app.) Desfazer: fazer o protótipo antes da fase 3.
+- **D8. Histórias e Campanhas viram uma casa só.** (**Sim**; o tipo do universo continua.) Desfazer: devolver as abas da Casa.
+- **D9. Quando a Chegada aparece de novo.** (**Primeira abertura do dia, ou depois de 4 horas fora.**) Desfazer: mudar o número ou deixar só “uma vez por dia”.
+- **D10. Letra à mão (Caveat)** só nos bilhetes. (**Sim.**) Desfazer: usar a letra da interface.
+- **D11. Editar no lugar** em vez do formulário de Editar. (**Sim**, com o Editar completo ainda à mão para campos raros.) Desfazer: voltar o botão Editar como padrão.
+- **D12. Ordem: telas de trabalho antes do ritual.** (**Sim**: é o que mais se usa, e a base precisa ser provada em telas de verdade.) Desfazer: trocar as fases 3 e 4–5 de lugar.
+
+---
+
+## 21. Limites deste plano
 
 - Rituais foram estudados em canto, prova de matemática e comida; a ponte com escrever é minha.
 - Muitas fontes sobre apps e jogos são textos de designers ou estimativas de terceiros (nível **D**).
-- Ninguém de fora foi ouvido. A fase 0 existe para isso.
+- Ninguém de fora foi ouvido; os desenhos foram vistos só pelo dono.
+- Os desenhos são de celular (e uma tela de computador); o tablet ficou de fora.
+- Alguns números dos desenhos são ilustrativos (outros tipos de ficha, PV atuais da Tila, palavras por capítulo, a mudança, os amigos da Comunidade); os nomes e trechos do Oz e do Alienista são reais.
 - Não abri o Finch, o stoic., o Forest nem os jogos citados; li sobre eles.
+- A mesa ao vivo com duas pessoas nunca foi testada; a fase 10 depende disso.
 
 ## Fontes
 
