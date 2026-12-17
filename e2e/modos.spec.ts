@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts'
-import { irPara } from './areas.ts'
+import { irPara, sairDoUniverso } from './areas.ts'
 
 /*
  * Os modos (dezembro de 2026): Escrita, Mundo e Mesa. Cada modo mostra no menu só as partes dele, o modo
@@ -69,7 +69,7 @@ test.describe('campanha, no celular', () => {
     await expect(modos.getByRole('button', { name: 'Mundo' })).toHaveAttribute('aria-current', 'true')
 
     // "Seus universos" à vista no alto: um toque e está na tela inicial.
-    await page.getByRole('button', { name: 'Sair deste universo', exact: true }).click()
+    await sairDoUniverso(page)
     await expect(page.getByRole('navigation', { name: 'Setores' })).toBeVisible()
   })
 })

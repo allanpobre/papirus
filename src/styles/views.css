@@ -17286,6 +17286,7 @@ body[data-nova] .entity-list.is-cards .entity-row-summary {
 .entity-card-foot {
   grid-area: foot;
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 0.4rem;

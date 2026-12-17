@@ -51,10 +51,32 @@ export async function irPara(page: Page, nome: string | RegExp, { exact = false 
   await area.click()
 }
 
-/** Escolhe o livro pela faixa do alto ("Trocar livro"), em qualquer tela. */
+/**
+ * Escolhe o livro: no computador, pela faixa do alto ("Trocar livro"); no celular, pelo botão do universo no
+ * alto (plano 11, fase 2: a faixa do livro mora na folha do universo).
+ */
 export async function escolherLivro(page: Page, nome: RegExp) {
-  await page.getByRole('region', { name: 'Livro atual' }).getByRole('button', { name: 'Trocar livro' }).click()
-  await page.getByRole('dialog', { name: 'Trocar de livro' }).getByRole('radio', { name: nome }).first().click()
+  const faixa = page.getByRole('region', { name: 'Livro atual' })
+  if (await faixa.isVisible()) {
+    await faixa.getByRole('button', { name: 'Trocar livro' }).click()
+    await page.getByRole('dialog', { name: 'Trocar de livro' }).getByRole('radio', { name: nome }).first().click()
+    return
+  }
+  await abrirUniverso(page)
+  await page.getByRole('dialog').getByRole('radio', { name: nome }).first().click()
+}
+
+/** No celular: abre a folha do universo (o botão com a capa, no alto). */
+export async function abrirUniverso(page: Page) {
+  await page.locator('.universe-chip').click()
+  await page.getByRole('dialog').waitFor()
+}
+
+/** Sai do universo para Seus universos: no celular, pela folha do universo; no computador, pelo botão à vista. */
+export async function sairDoUniverso(page: Page) {
+  const direto = page.getByRole('button', { name: /^Sair (deste universo|do exemplo)$/ })
+  if (!(await direto.first().isVisible())) await abrirUniverso(page)
+  await page.getByRole('button', { name: /^Sair (deste universo|do exemplo)$/ }).first().click()
 }
 
 /** A ficha de personagem que acabou de nascer abre no criador (cartas): "Pronto" leva à página; depois, Editar abre o formulário. */
@@ -118,4 +140,11 @@ export async function abrirRegua(page: Page) {
   const olho = page.getByRole('button', { name: 'Até onde e como o leitor' }).first()
   await olho.waitFor()
   if ((await olho.getAttribute('aria-expanded')) === 'false') await olho.click()
+}
+
+/** "Ler como livro" do exemplo: no computador, no aviso do alto; no celular, na folha do universo. */
+export async function lerComoLivro(page: Page) {
+  const direto = page.getByRole('button', { name: 'Ler como livro' })
+  if (!(await direto.first().isVisible())) await abrirUniverso(page)
+  await page.getByRole('button', { name: 'Ler como livro' }).first().click()
 }

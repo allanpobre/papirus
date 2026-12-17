@@ -96,7 +96,7 @@ export function BookChooser({ compact = false }: { compact?: boolean }) {
 
 /** A faixa fixa no alto: onde se está (mundo › livro) e "Trocar livro". */
 /** Onde o livro escolhido não muda nada do que se vê (a Mesa, a Oficina, o Guia, as Ideias): a faixa nem aparece. */
-const BAND_HIDDEN = ['rpg', 'oficina', 'guia', 'inbox', 'config']
+export const BAND_HIDDEN = ['rpg', 'oficina', 'guia', 'inbox', 'config']
 
 export function BookBand({ view }: { view?: string }) {
   const { universe, bookId } = useWorkspace()

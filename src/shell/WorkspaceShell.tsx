@@ -14,14 +14,14 @@ import { addBook, shelf } from '../export/shelf'
 import { authClient, useAccount } from '../account/auth'
 import { syncedMap } from '../account/cloud'
 import type { Scene, Universe } from '../model/schema'
-import { addScene, draftInbox, insert, manuscriptOrder, updateScene, patch, inBook, bookIdsOf, seriesId, isSeries, bookOnly } from '../model/universe'
+import { addScene, draftInbox, insert, manuscriptOrder, updateScene, patch, inBook, bookIdsOf, seriesId, isSeries, bookOnly, chosenBook } from '../model/universe'
 import { marcarFala } from '../logic/novela'
 import type { Library } from '../persistence/repository'
 import { downloadText, fileNameFor } from '../export/download'
 import { useFolderSync } from '../persistence/useFolderSync'
 import { useUniverse, type SaveStatus } from '../persistence/useUniverse'
 import { recall, remember, type usePrefs } from '../state/prefs'
-import { WorkspaceContext, type Nav, type ToastOptions, type View, type Workspace } from '../state/workspace'
+import { WorkspaceContext, useWorkspace, type Nav, type ToastOptions, type View, type Workspace } from '../state/workspace'
 import { useMediaQuery } from '../ui/useMediaQuery'
 import { useCodexSync } from '../share/useCodexSync'
 import { setOutsideSession } from '../rpg/sessionFocus'
@@ -55,7 +55,10 @@ import { Brand } from './Brand'
 import { WritingGate } from './WritingGate'
 import { useMesaSector } from '../rpg/useMesaSector'
 import { useNovaFlag, useWorldClimate } from '../ui/useWorldClimate'
-import { BookBand } from '../ui/BookShelf'
+import { BAND_HIDDEN, BookBand, BookCovers } from '../ui/BookShelf'
+import { GeneratedCover } from '../ui/GeneratedCover'
+import { MovedHint } from '../ui/MovedHint'
+import { Modal } from '../ui/Modal'
 import { MenuItem } from '../ui/MenuItem'
 import { TOOL_HINTS } from './toolsList'
 import { NovidadesDialog } from '../novidades/NovidadesDialog'
@@ -652,6 +655,8 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
   const [mediumOpen, setMediumOpen] = useState(false)
   const collapsed = medium ? !mediumOpen : prefs.railCollapsed
   const phone = useMediaQuery('(max-width: 760px)')
+  // A folha do universo (celular): o livro, o exemplo e a saída para Seus universos.
+  const [chipOpen, setChipOpen] = useState(false)
   // Uma sessão de RPG ao vivo: de qualquer área, um toque volta para ela.
   const liveSession = universe.sessions.find((x) => x.status === 'em-andamento')
   // Num livro sem Mesa: o caminho para jogar no mesmo mundo, com as fichas do livro.
@@ -822,15 +827,25 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
           {/* Celular com os modos: no alto, uma linha só, com o modo (um toque troca) e o livro. */}
           {phone && (
             <div className="phone-top">
-              {/* Sair para a tela inicial (Seus universos): à vista no alto, não escondido no Menu. */}
-              <button type="button" className="phone-library" data-tour="universos" aria-label="Sair deste universo" title={`Seus universos (sair de ${universe.name || 'Sem nome'})`} onClick={() => void ws.closeUniverse()}>
-                <LibraryBig size={20} aria-hidden="true" />
-              </button>
+              {/* Plano 11, fase 2: um topo só. O universo vira um botão pequeno, que abre a folha com o livro,
+                  o exemplo e a saída (antes eram três faixas: os modos, o livro e o aviso do exemplo). */}
+              <UniverseChip open={() => setChipOpen(true)} view={nav.view} />
               <ModeSwitch modes={shownModes} current={mode} onPick={pickMode} />
-              <BookBand view={nav.view} />
             </div>
           )}
-          {phone && <MobileSaveStatus status={status} saveError={saveError} cloud={!!userId && !isLocalOnly(universe)} onFreeSpace={() => go('config')} />}
+          {phone && (
+            <MovedHint id="topo-unico" action={{ label: 'Mostrar', run: () => setChipOpen(true) }}>
+              O livro, o aviso do exemplo e “Sair” agora ficam no botão com a capa, à esquerda dos modos.
+            </MovedHint>
+          )}
+          {phone && chipOpen && (
+            <UniverseSheet
+              onClose={() => setChipOpen(false)}
+              onRead={() => (setChipOpen(false), setReaderOpen(true))}
+              onLeave={() => (setChipOpen(false), void ws.closeUniverse())}
+            />
+          )}
+          {phone && !chipOpen && <MobileSaveStatus status={status} saveError={saveError} cloud={!!userId && !isLocalOnly(universe)} onFreeSpace={() => go('config')} />}
           {parked && (
             <div className="tab-parked" role="alert">
               <p>
@@ -887,7 +902,8 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
               </button>
             </div>
           )}
-          {isSample(universe) && !sampleNoteClosed && (
+          {/* No celular, o aviso do exemplo mora na folha do universo (o botão no alto). */}
+          {isSample(universe) && !sampleNoteClosed && !phone && (
             <div className="sample-banner" role="status">
               <span className="sample-banner-text">
                 <strong>Mundo de exemplo</strong>
@@ -1148,6 +1164,83 @@ function RailButton({ item, active, onClick, badge, short }: { item: NavItem; ac
 }
 
 /** Os modos (Escrita, Mundo, Mesa): um toque troca o modo e abre a tela dele. */
+/**
+ * O universo no alto (celular): a capa pequena e o nome. Num universo com vários livros, mostra o livro e é a
+ * região "Livro atual" (o que era a faixa do livro). Um toque abre a folha do universo.
+ */
+function UniverseChip({ open, view }: { open: () => void; view: View }) {
+  const { universe, bookId } = useWorkspace()
+  const book = chosenBook(universe, bookId)
+  const name = universe.name || 'Sem nome'
+  const multi = universe.stories.length > 1 && !BAND_HIDDEN.includes(view)
+  const shown = multi ? (book?.title ?? 'Todos os livros') : shortUniverseName(name)
+  const button = (
+    <button
+      type="button"
+      className="universe-chip"
+      data-tour="universos"
+      aria-haspopup="dialog"
+      aria-label={multi ? `Trocar livro (${name} › ${shown}) ou sair do universo` : `${name}: sair do universo`}
+      title={multi ? `${name} › ${shown}` : name}
+      onClick={open}
+    >
+      <span className="universe-chip-cover" aria-hidden="true">
+        {multi && book ? <GeneratedCover name={book.title} /> : <GeneratedCover name={name} />}
+      </span>
+      <span className="universe-chip-name" aria-hidden="true">
+        {shown}
+      </span>
+      <ChevronDown size={14} aria-hidden="true" />
+    </button>
+  )
+  return multi ? (
+    <div className="universe-chip-wrap" role="region" aria-label="Livro atual" data-tour="livro-atual">
+      {button}
+    </div>
+  ) : (
+    button
+  )
+}
+
+/** "Exemplo — Terra de Oz" vira "Terra de Oz": no botão pequeno, só o nome do mundo. */
+function shortUniverseName(name: string): string {
+  const parts = name.split(/\s+[—–-]\s+/)
+  return parts[parts.length - 1] || name
+}
+
+/** A folha do universo (celular): em qual livro se está, o aviso do exemplo e a saída para Seus universos. */
+function UniverseSheet({ onClose, onRead, onLeave }: { onClose: () => void; onRead: () => void; onLeave: () => void }) {
+  const { universe } = useWorkspace()
+  const sample = isSample(universe)
+  const books = universe.stories.length > 1
+  return (
+    <Modal title={books ? 'Trocar de livro' : universe.name || 'Sem nome'} size="sm" onClose={onClose} className="universe-sheet">
+      {books && <p className="universe-sheet-name">{universe.name || 'Sem nome'}</p>}
+      {sample && (
+        <p className="universe-sheet-note">
+          <strong>Mundo de exemplo.</strong> Mexa à vontade: nada aqui é seu.
+        </p>
+      )}
+      {books && (
+        <section className="universe-sheet-books" aria-label="Em qual livro você está">
+          <h3 className="section-label">Em qual livro você está</h3>
+          <BookCovers onPicked={onClose} />
+        </section>
+      )}
+      <div className="universe-sheet-actions">
+        {sample && (
+          <button type="button" className="btn btn-primary" onClick={onRead}>
+            <BookOpen size={16} aria-hidden="true" /> Ler como livro
+          </button>
+        )}
+        <button type="button" className="btn btn-ghost" onClick={onLeave}>
+          <LibraryBig size={16} aria-hidden="true" /> {sample ? 'Sair do exemplo' : 'Sair deste universo'}
+        </button>
+      </div>
+    </Modal>
+  )
+}
+
 function ModeSwitch({ modes, current, onPick }: { modes: Modo[]; current: Modo; onPick: (m: Modo) => void }) {
   if (modes.length < 2) return null
   return (

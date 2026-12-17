@@ -1,5 +1,6 @@
 import { createFakeSupabase, PASSWORD, PEOPLE, SERVER } from './fakeSupabase.ts'
 import { expect, test, type Page } from './fixtures.ts'
+import { sairDoUniverso } from './areas.ts'
 
 // A cara nova de entrar: o "Entrar" com texto no celular, o convite da tela inicial, ?entrar e ?criar, e
 // "Esqueci a senha" que diz o que fazer quando falta o e-mail.
@@ -29,7 +30,7 @@ test('sem conta, o “Entrar” tem texto no celular; o convite abre “Criar co
 
   await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Ostria')
   await page.getByRole('button', { name: 'Criar universo' }).click()
-  await page.getByRole('button', { name: /Sair deste universo/ }).click()
+  await sairDoUniverso(page)
   await expect(convite).toBeVisible()
   await convite.getByRole('button', { name: 'Criar conta' }).click()
 

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
+import { lerComoLivro } from './areas.ts'
 
 /*
  * Ouvir o livro com um livro escolhido, no celular: começa no livro certo, passa de cena sozinho, para no fim
@@ -42,7 +43,7 @@ test('com um livro escolhido: começa nele, passa de cena e para no fim dele', a
   await fakeVoice(page, true)
   await page.goto('/app/?exemplo')
   await escolherLivro(page, /^Ozma de Oz/)
-  await page.getByRole('button', { name: 'Ler como livro' }).first().click()
+  await lerComoLivro(page)
   const leitor = page.getByRole('dialog', { name: 'Modo leitor' })
   const cena = leitor.locator('#leitor-cena')
   const inicio = Number(await cena.inputValue())
@@ -60,7 +61,7 @@ test('lembra o parágrafo onde a voz parou, depois de fechar', async ({ page }) 
   await fakeVoice(page, false)
   await page.goto('/app/?exemplo')
   await escolherLivro(page, /^Ozma de Oz/)
-  await page.getByRole('button', { name: 'Ler como livro' }).first().click()
+  await lerComoLivro(page)
   const leitor = page.getByRole('dialog', { name: 'Modo leitor' })
   await leitor.getByRole('button', { name: 'Ouvir' }).click()
   for (let i = 0; i < 3; i++) await page.evaluate(() => (window as unknown as { proxima: () => void }).proxima())
@@ -69,7 +70,7 @@ test('lembra o parágrafo onde a voz parou, depois de fechar', async ({ page }) 
   await leitor.getByRole('button', { name: 'Parar de ouvir' }).click()
 
   await page.reload()
-  await page.getByRole('button', { name: 'Ler como livro' }).first().click()
+  await lerComoLivro(page)
   await page.getByRole('dialog', { name: 'Modo leitor' }).getByRole('button', { name: 'Ouvir' }).click()
   // Volta do parágrafo em que parou (o quarto), não do começo.
   await expect.poll(async () => (await falas(page))[0]).toBe(lidas[3])

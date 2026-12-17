@@ -3649,3 +3649,91 @@ body:has(.rail-phone) .live-return {
 .rail-more-grid.is-pairs .menu-item strong {
   font-weight: 560;
 }
+
+/* Plano 11, fase 2: o topo só. O universo num botão pequeno (capa e nome) à esquerda dos modos; um toque abre
+   a folha do universo (o livro, o aviso do exemplo e a saída). */
+.phone-top {
+  flex-wrap: nowrap;
+}
+.universe-chip {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 34%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 44px;
+  padding: 0 0.45rem 0 0.3rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-3, var(--surface));
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.universe-chip-cover {
+  flex: none;
+  width: 26px;
+  height: 32px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.universe-chip-cover .gen-cover {
+  width: 100%;
+  height: 100%;
+}
+.universe-chip-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.universe-chip > svg {
+  flex: none;
+  opacity: 0.8;
+}
+.phone-top .app-mode {
+  flex-direction: column;
+  gap: 1px;
+  padding-inline: 0.1rem;
+  font-size: 0.68rem;
+}
+.universe-sheet-note {
+  margin: 0 0 0.9rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-s);
+  background: var(--accent-faint);
+}
+.universe-sheet-books {
+  margin-bottom: 1rem;
+}
+.universe-sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.universe-chip-wrap {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 34%;
+  display: flex;
+}
+.universe-chip-wrap > .universe-chip {
+  max-width: 100%;
+}
+.universe-sheet-name {
+  margin: -0.4rem 0 0.8rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+/* Celulares comuns (até 430 px): o chip fica só com a capa, para os quatro modos caberem inteiros. */
+@media (max-width: 430px) {
+  .universe-chip-name {
+    display: none;
+  }
+  .universe-chip {
+    padding-inline: 0.3rem 0.2rem;
+  }
+}
