@@ -515,7 +515,7 @@ export default function EntitiesView() {
                     {roleIn(e, bookId) ? (
                       <span className={`entity-row-kind role-${roleIn(e, bookId)}`}>{ROLE_LABEL[roleIn(e, bookId)!]}</span>
                     ) : (
-                      <span className="entity-row-kind">{e.editorial === 'rascunho' ? 'Rascunho' : kindLabel(e.kind)}</span>
+                      <span className="entity-row-kind">{kindLabel(e.kind)}</span>
                     )}
                     {hasScenes && <SceneCount n={counts.get(e.id) ?? 0} />}
                   </span>
