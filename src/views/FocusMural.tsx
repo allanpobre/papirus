@@ -10,7 +10,7 @@ import { StoryPointBar, useRulerEye } from '../ui/StoryPointBar'
 import type { Entity } from '../model/schema'
 import { useWorkspace } from '../state/workspace'
 import { Picture } from '../images/Picture'
-import { GeneratedCover } from '../ui/GeneratedCover'
+import { faceColor, initialOf } from '../ui/rosto'
 
 /*
  * O mural em foco (Nova cara): uma ficha no centro e só as ligações dela em volta, com o nome da ligação no
@@ -135,5 +135,16 @@ export function FocusMural({ centerId, onCenter, onFullGraph }: { centerId: stri
 }
 
 function Face({ e }: { e: Entity }) {
-  return <span className="focus-face">{e.image ? <Picture value={e.image} className="focus-img" /> : <GeneratedCover name={e.name || '?'} />}</span>
+  // Sem imagem, a inicial na cor da pessoa (a mesma das Fichas), no lugar da capa gerada.
+  return (
+    <span className="focus-face">
+      {e.image ? (
+        <Picture value={e.image} className="focus-img" />
+      ) : (
+        <span className="focus-initial" style={{ '--rosto': faceColor(e.id, e.kind) } as React.CSSProperties} aria-hidden="true">
+          {initialOf(e.name)}
+        </span>
+      )}
+    </span>
+  )
 }

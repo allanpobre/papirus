@@ -17325,3 +17325,19 @@ body[data-nova] .entity-list.is-cards .entity-row-summary {
 body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot {
   display: none;
 }
+
+/* Plano 11, fase 3 (Ligações): no mural, quem não tem imagem mostra a inicial na cor da pessoa (a das Fichas). */
+.focus-initial {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--rosto, var(--accent));
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.4rem;
+}
+.focus-node.is-center .focus-initial {
+  font-size: 2.1rem;
+}

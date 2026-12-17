@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import { useImageSrc } from '../images/resolve'
 import { kindLabel } from '../model/labels'
+import { faceColor } from '../ui/rosto'
 
 /**
  * As peças do mapa de Ligações: cada bolinha e cada linha é um componente que só se desenha de novo
@@ -73,7 +74,7 @@ export const NodeShape = memo(function NodeShape(p: NodeShapeProps) {
   return (
     <g
       className={`node kind-${p.kind}${p.selected ? ' selected' : ''}${p.dim ? ' dim' : ''}${p.isNew ? ' is-new' : ''}${p.hl ? ' hl' : ''}${p.found ? ' found' : ''}`}
-      style={{ ['--i' as string]: p.index }}
+      style={{ ['--i' as string]: p.index, ['--k' as string]: faceColor(id, p.kind) }}
       transform={`translate(${p.x} ${p.y})`}
       tabIndex={0}
       role="button"

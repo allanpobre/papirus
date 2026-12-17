@@ -35,3 +35,17 @@ test('mural em foco: a protagonista no centro, trocar o centro e ir ao grafo com
   await expect(page.getByRole('combobox', { name: 'Ficha no centro do mural' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
+
+test('mural: quem não tem imagem mostra a inicial na cor da pessoa, cada uma com a sua', async ({ page }) => {
+  await page.goto('/app/?exemplo')
+  await irPara(page, 'Mundo', { exact: true })
+  await page.locator('[data-tour="partes"]').getByRole('button', { name: /Ligações/ }).click()
+  const mural = page.getByRole('group', { name: 'Mural de Dorothy' })
+  await expect(mural).toBeVisible()
+  const tia = mural.getByRole('button', { name: /^Tia Em:/ })
+  await expect(tia.locator('.focus-initial')).toHaveText('T')
+  // Cada um tem a sua cor: no mural há mais de uma inicial e elas não são todas iguais.
+  const cores = await mural.locator('.focus-initial').evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor))
+  expect(cores.length).toBeGreaterThan(1)
+  expect(new Set(cores).size).toBeGreaterThan(1)
+})
