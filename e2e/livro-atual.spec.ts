@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { openPart, irPara } from './areas.ts'
+import { openPart, irPara, lerComoLivro } from './areas.ts'
 
 /** A faixa fixa no alto: em que livro se está. */
 const band = (page: Page) => page.getByRole('region', { name: 'Livro atual' })
@@ -132,7 +132,7 @@ test.describe('o livro escolhido no alto', () => {
   test('Ler como livro começa no livro escolhido', async ({ page }) => {
     await page.goto('/app/?exemplo')
     await pick(page, OZMA)
-    await page.getByRole('button', { name: 'Ler como livro' }).first().click()
+    await lerComoLivro(page)
     const reader = page.getByRole('dialog', { name: 'Modo leitor' })
     await expect(reader.locator('.leitor-title')).toHaveText('A menina no galinheiro')
   })

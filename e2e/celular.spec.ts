@@ -39,7 +39,8 @@ test('escrever no celular: barra acima do teclado, sem menu flutuante por cima d
   await page.getByRole('button', { name: 'Fechar o teclado' }).tap()
   await expect(dock).toBeHidden()
   await expect(page.getByRole('navigation', { name: 'Áreas' })).toBeVisible()
-  await expect(page.getByText('Mundo de exemplo', { exact: true })).toBeVisible()
+  // No celular, o aviso do exemplo mora na janela do universo; o topo fino volta.
+  await expect(page.locator('.universe-chip')).toBeVisible()
 })
 
 test('Revisão no celular: a margem numa gaveta, sem cobrir o texto nem as abas', async ({ page }) => {

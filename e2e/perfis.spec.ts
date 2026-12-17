@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from './fixtures.ts'
-import { irPara } from './areas.ts'
+import { irPara, sairDoUniverso } from './areas.ts'
 
 /*
  * A pergunta da primeira vez (plano 08, fase 1): Escrever, Criar um mundo, Mestrar ou Só conhecer.
@@ -106,7 +106,7 @@ test('Só quero conhecer abre o exemplo; de volta, a opção leva a ele de novo'
   await genteNova(page)
   await pergunta(page).getByRole('button', { name: /Só quero conhecer/ }).click()
   await expect(page.getByRole('heading', { name: 'Exemplo — Terra de Oz' })).toBeVisible()
-  await page.getByRole('button', { name: 'Sair deste universo' }).click()
+  await sairDoUniverso(page)
   await expect(pergunta(page).getByRole('button', { name: /Voltar ao exemplo/ })).toBeVisible()
 })
 

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { irPara } from './areas.ts'
+import { irPara, sairDoUniverso } from './areas.ts'
 
 // Entrar num universo, abrir uma cena e sair, sem mexer em nada, não pode mudar o que está guardado.
 // Antes o editor avisava "mudou" só por ficar editável, e isso gravava uma versão "Guardada sozinha" e a data da cena:
@@ -44,7 +44,7 @@ test('abrir a cena e sair não grava nada', async ({ page }) => {
     await irPara(page, /^Escrever/)
     await expect(page.getByRole('textbox', { name: 'Texto da cena' })).toBeVisible()
     await page.waitForTimeout(1500)
-    await page.getByRole('button', { name: 'Sair deste universo', exact: true }).click()
+    await sairDoUniverso(page)
     await expect(page.getByRole('navigation', { name: 'Setores' })).toBeVisible()
     await page.waitForTimeout(800)
     if (volta === 0) {

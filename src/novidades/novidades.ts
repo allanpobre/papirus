@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-25a',
+    when: '25 de dezembro',
+    title: 'Um alto só no celular',
+    items: [
+      'No celular, o alto da tela virou uma linha só: o botão do universo, com a capa, e os modos. Sobra mais espaço para o texto.',
+      'Tocar no botão do universo abre o que antes ocupava duas faixas: trocar de livro, o aviso do exemplo, “Ler como livro” e “Sair”.',
+    ],
+  },
+  {
     id: '2026-12-24z',
     when: '24 de dezembro',
     title: 'Fichas com cara nova',

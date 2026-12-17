@@ -22,6 +22,8 @@ export const MOVED = {
   'setor-historias': { since: '2026-12-24v', until: '2027-02-14' },
   /** Plano 11, fase 1: o filtro de tipo das Fichas saiu de “Filtros” e ficou à vista, no alto da lista. */
   'tipos-a-vista': { since: '2026-12-24z', until: '2027-02-21' },
+  /** Plano 11, fase 2: no celular, o livro, o aviso do exemplo e a saída foram para o botão do universo, no alto. */
+  'topo-unico': { since: '2026-12-25a', until: '2027-02-21' },
 } as const
 
 export type MovedId = keyof typeof MOVED
