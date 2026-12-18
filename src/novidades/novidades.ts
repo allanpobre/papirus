@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-01-10a',
+    when: '18 de dezembro',
+    title: 'A Mesa ao vivo com cara nova',
+    items: [
+      'Durante a sessão, a Mesa fica no escuro, com um ponto verde de “ao vivo”.',
+      'A cena atual vira um cartão grande e quente, e a vez de quem joga brilha em dourado no combate.',
+    ],
+  },
+  {
     id: '2027-01-09a',
     when: '18 de dezembro',
     title: 'Fechar o dia com cara nova',

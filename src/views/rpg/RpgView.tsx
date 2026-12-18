@@ -123,7 +123,6 @@ function MesaView() {
   const system = group?.systemId ? universe.systems.find((s) => s.id === group.systemId) : undefined
   const activeSession = group ? universe.sessions.find((s) => s.groupId === group.id && s.status === 'em-andamento') : undefined
   const theme = mesaTheme(group?.theme, system)
-  useMesaSector(theme, dark)
 
   const choose = (t: RpgTab) => {
     setTab(t)
@@ -249,6 +248,8 @@ function MesaView() {
   }, [activeSession])
   const enterSession = useCallback(() => setOutsideSession(null), [])
   const focused = Boolean(activeSession && group && outside !== activeSession.id)
+  // Ao vivo (a nova cara, plano 11): a sessão aberta fica sempre no escuro, como a mesa à noite; fora dela, o tema de sempre.
+  useMesaSector(theme, dark || focused)
 
   const ctx: RpgState | null = useMemo(
     () => (group ? { group, system, activeSession, report, logText, startSession, endSession, invite, enterSession } : null),
