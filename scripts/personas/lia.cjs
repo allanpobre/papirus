@@ -35,7 +35,11 @@ const log = (...a) => console.log(...a)
   await p.waitForTimeout(800); await shot('lia-4-revisao')
   // Linha do tempo: mora no Mundo (plano 08, D3). A História fica escondida no Simples, o nível do primeiro universo.
   // Nos Primeiros passos, ela só aparece quando houver uma data: o aviso do alto tem de dizer isso.
-  await step('Mundo', () => tap(p.getByRole('navigation', { name: 'Modos' }).getByRole('button', { name: 'Mundo' })))
+  // No celular, os modos moram na folha do universo (o botão com a capa, no alto).
+  await step('Mundo', async () => {
+    await tap(p.locator('.phone-top .universe-chip'))
+    await tap(p.getByRole('dialog').getByRole('navigation', { name: 'Modos' }).getByRole('button', { name: 'Mundo' }))
+  })
   await p.waitForTimeout(800); await shot('lia-5-mundo')
   log('barra no Mundo:', await p.getByRole('navigation', { name: 'Áreas' }).getByRole('button').allInnerTexts())
   log('aviso das partes:', await p.locator('.first-steps-hint').innerText().catch(() => '(nenhum)'))
