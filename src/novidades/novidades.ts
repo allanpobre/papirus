@@ -13,6 +13,48 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-01-11a',
+    when: '18 de dezembro',
+    title: 'O “Continuar” da biblioteca com cara nova',
+    items: ['O cartão para voltar de onde parou ficou escuro, com a capa do universo ao fundo e a última frase em destaque.'],
+  },
+  {
+    id: '2027-01-10a',
+    when: '18 de dezembro',
+    title: 'A Mesa ao vivo com cara nova',
+    items: [
+      'Durante a sessão, a Mesa fica no escuro, com um ponto verde de “ao vivo”.',
+      'A cena atual vira um cartão grande e quente, e a vez de quem joga brilha em dourado no combate.',
+    ],
+  },
+  {
+    id: '2027-01-09a',
+    when: '18 de dezembro',
+    title: 'Fechar o dia com cara nova',
+    items: [
+      'O que você fez hoje vira uma frase grande, com os rostos e os nomes de quem apareceu.',
+      'Mostra onde foi hoje, a frase do dia num cartão e o bilhete para amanhã num papel amarelo.',
+    ],
+  },
+  {
+    id: '2027-01-08a',
+    when: '18 de dezembro',
+    title: 'Boas-vindas com cara nova',
+    items: [
+      'Ao abrir o universo no outro dia, o lugar da cena aparece ao fundo, com quem estava nela.',
+      'O seu bilhete vem num papel amarelo, e o “Hoje é dia de…” virou botões grandes.',
+    ],
+  },
+  {
+    id: '2027-01-07a',
+    when: '18 de dezembro',
+    title: 'A ficha com cara nova',
+    items: [
+      'No celular, o retrato fica ao lado do nome, com as etiquetas logo embaixo.',
+      'O resumo da ficha virou um cartão “O que se sabe”, no alto da leitura.',
+    ],
+  },
+  {
     id: '2027-01-06a',
     when: '18 de dezembro',
     title: 'Escrever com quem está na cena',

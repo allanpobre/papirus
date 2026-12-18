@@ -36,7 +36,9 @@ export function Modal({ title, onClose, children, footer, size = 'md', side = fa
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null
     // O primeiro campo ou botão que se vê (um seletor de arquivo escondido não recebe o foco).
+    // Quem marca data-autofocus ganha o foco antes (o React não deixa o atributo autofocus no documento).
     const first = [
+      ...(ref.current?.querySelectorAll<HTMLElement>('[data-autofocus]') ?? []),
       ...(ref.current?.querySelectorAll<HTMLElement>('[autofocus], input:not([type=hidden]), textarea, select, button:not(.modal-close):not(.page-help):not(.modal-about-btn)') ?? []),
     ].find((el) => el.offsetParent !== null)
     ;(first ?? ref.current)?.focus()

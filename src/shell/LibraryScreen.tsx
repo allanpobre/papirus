@@ -991,6 +991,12 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
   /** O cartão grande do começo: voltar para onde parou. */
   const continueCard = (e: LibraryEntry, label: string, view?: View) => (
     <button type="button" className={`hub-continue${themeStyle(e) ? ' is-themed' : ''}`} style={themeStyle(e)} onClick={() => onOpen(e.id, view)}>
+      {/* A nova cara (plano 11): a capa vira o fundo do cartão, como o lugar no alto do Início. */}
+      {e.cover && (
+        <span className="hub-continue-bg" aria-hidden="true">
+          <Picture value={e.cover} alt="" />
+        </span>
+      )}
       {e.cover ? <Picture value={e.cover} className="hub-continue-cover" /> : <GeneratedCover name={coverName(e)} tone={themeStyle(e) ? 'var(--accent)' : undefined} className="hub-continue-cover" />}
       <span className="hub-continue-text">
         <span className="hub-kicker">{label}</span>

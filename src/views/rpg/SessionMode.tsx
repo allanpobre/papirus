@@ -166,7 +166,10 @@ export function SessionMode({ session, diceMode, onTheme, onLeave }: { session: 
         </span>
         <div className="sm-title">
           <p className="sm-kicker">
-            {group.name} · Sessão {session.number}
+            <span className="sm-live" aria-hidden="true" />
+            <span className="sm-kicker-text">
+              {group.name} · Sessão {session.number} · ao vivo
+            </span>
           </p>
           <h1 className="sm-name">{name ?? `Sessão ${session.number}`}</h1>
         </div>

@@ -17533,157 +17533,296 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
 
 /* A Chegada (plano 11, fase 5a): cores fixas por hora do dia, para o contraste não depender do tema */
 .arrival {
-  --arr-bg: #f8ecd8;
-  --arr-ink: #2b1b1f;
-  --arr-soft: #5a4046;
-  --arr-btn: #fffaf0;
-  --arr-line: #d9c3a3;
-  --arr-accent: #7a2433;
+  /* A nova cara (plano 11): escuro, com o lugar ao fundo. Os tokens do app mudam aqui dentro, e os cartões herdam. */
+  --ink: #fbeede;
+  --ink-2: #efdfd2;
+  --muted: #d9c6cc;
+  --paper: rgb(255 255 255 / 8%);
+  --surface: #2e1f32;
+  --surface-2: #3a2a3e;
+  --surface-3: #46354a;
+  --line: rgb(255 255 255 / 18%);
+  --line-strong: rgb(255 255 255 / 32%);
+  --accent: #f2c879;
+  --accent-hover: #f6d79a;
+  --accent-ink: #2b1b1f;
+  --accent-soft: rgb(242 200 121 / 20%);
+  --accent-faint: rgb(242 200 121 / 10%);
+  --arr-ink: var(--ink);
+  --arr-soft: var(--muted);
+  --arr-line: var(--line);
+  --arr-accent: var(--accent);
   position: fixed;
   inset: 0;
   z-index: 60;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
+  isolation: isolate;
   overflow-y: auto;
-  background: linear-gradient(170deg, var(--arr-bg), color-mix(in srgb, var(--arr-bg) 70%, #e9c98f));
-  color: var(--arr-ink);
+  color: var(--ink);
+  background-color: #24162a;
+  background-image: linear-gradient(178deg, #3a2b3c 0%, #24162a 46%, #170e19 100%);
 }
-.arrival[data-light='tarde'] {
-  --arr-bg: #f6dfb8;
-  --arr-btn: #fff6e2;
-}
-.arrival[data-light='noite'] {
-  --arr-bg: #241528;
-  --arr-ink: #fbeede;
-  --arr-soft: #d9c3cc;
-  --arr-btn: #3a2640;
-  --arr-line: #5c4262;
-  --arr-accent: #f2c879;
-  background: linear-gradient(170deg, #241528, #3a1f34);
+.arrival[data-light='manha'] {
+  background-image: linear-gradient(178deg, #4a3a48 0%, #2a1a2e 46%, #170e19 100%);
 }
 .arrival-bg {
   position: absolute;
-  inset: 0;
-  opacity: 0.22;
+  inset: 0 0 auto;
+  height: min(62vh, 560px);
+  z-index: -1;
+  pointer-events: none;
 }
 .arrival-bg img,
 .arrival-bg .picture-empty {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  opacity: 0.55;
+}
+.arrival-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(36 22 42 / 35%) 0%, rgb(36 22 42 / 55%) 55%, #24162a 100%);
 }
 .arrival-card {
   position: relative;
   width: 100%;
-  max-width: 460px;
+  max-width: 480px;
+  margin: 0 auto;
   display: grid;
   gap: 0.9rem;
+  padding: max(1.1rem, env(safe-area-inset-top)) 1.25rem max(1.4rem, env(safe-area-inset-bottom));
 }
-.arrival-hello {
-  margin: 0;
-  font-size: 0.95rem;
-  color: var(--arr-soft);
-}
-.arrival-title {
-  margin: -0.4rem 0 0;
-  font-family: var(--font-display);
-  font-size: 2.2rem;
-  line-height: 1.1;
-  color: var(--arr-ink);
+.arrival-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  min-width: 0;
 }
 .arrival-universe {
   margin: 0;
-  color: var(--arr-soft);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.arrival-hello {
+  margin: 0;
+  flex: none;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.arrival-title {
+  margin: clamp(2.5rem, 16vh, 9rem) 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.3rem, 11vw, 3rem);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-shadow: 0 2px 18px rgb(0 0 0 / 35%);
+}
+.arrival-where {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.95rem 1.05rem 1.05rem;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: rgb(43 27 48 / 62%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.arrival-where-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.arrival-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.arrival-faces {
+  display: flex;
+  flex: none;
+}
+.arrival-faces > * {
+  box-shadow: 0 0 0 2px #2b1b30;
+  border-radius: 50%;
+}
+.arrival-faces > * + * {
+  margin-left: -8px;
+}
+.arrival-where-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+.arrival-excerpt {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.arrival-stopped {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  font-size: 1rem;
 }
 .arrival-note {
-  margin: 0;
-  padding: 0.8rem 1rem;
-  background: var(--arr-btn);
-  border: 1px solid var(--arr-line);
-  border-radius: 12px;
+  margin: 0.2rem 0.3rem;
+  padding: 0.8rem 1rem 0.9rem;
+  color: #2b1b1f;
+  background: #f6d878;
+  border-radius: 4px;
   font-family: var(--font-display);
+  font-style: italic;
   font-size: 1.1rem;
   line-height: 1.4;
-  transform: rotate(-0.6deg);
+  transform: rotate(-0.8deg);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 40%);
 }
 .arrival-note-label {
   display: block;
   margin-bottom: 0.2rem;
   font-family: var(--font-ui, inherit);
-  font-size: 0.74rem;
+  font-style: normal;
+  font-size: 0.7rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--arr-soft);
-}
-.arrival-excerpt {
-  margin: 0;
-  font-size: 1rem;
-  line-height: 1.5;
-  color: var(--arr-soft);
-  font-style: italic;
-}
-.arrival-faces {
-  display: flex;
-  gap: 0.4rem;
+  letter-spacing: 0.1em;
+  color: #6b4a2c;
 }
 .arrival-h {
-  margin: 0.4rem 0 0;
-  font-size: 0.78rem;
+  margin: 0.6rem 0 0;
+  font-size: 0.75rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--arr-soft);
+  letter-spacing: 0.12em;
+  color: var(--muted);
 }
 .arrival-choices {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-auto-flow: column;
   gap: 0.55rem;
 }
 .arrival-choice {
   display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-areas: 'ico label' 'ico hint';
-  column-gap: 0.8rem;
-  align-items: center;
+  align-content: space-between;
+  justify-items: start;
+  gap: 0.6rem;
+  min-width: 0;
+  min-height: 104px;
   text-align: left;
-  padding: 0.85rem 1rem;
-  background: var(--arr-btn);
-  color: var(--arr-ink);
-  border: 1px solid var(--arr-line);
-  border-radius: 14px;
+  padding: 0.85rem 0.85rem 0.9rem;
+  background: rgb(58 42 62 / 85%);
+  color: var(--ink);
+  border: 1px solid transparent;
+  border-radius: 16px;
   cursor: pointer;
-  min-height: 56px;
+}
+.arrival-choice:first-child {
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 .arrival-choice svg {
-  grid-area: ico;
-  color: var(--arr-accent);
+  color: inherit;
 }
 .arrival-choice-label {
-  grid-area: label;
-  font-weight: 700;
-  font-size: 1.05rem;
+  font-weight: 750;
+  font-size: 1.02rem;
 }
 .arrival-choice-hint {
-  grid-area: hint;
-  font-size: 0.86rem;
-  color: var(--arr-soft);
+  margin-top: -0.45rem;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  opacity: 0.8;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .arrival-choice:hover,
 .arrival-choice:focus-visible {
-  border-color: var(--arr-accent);
+  border-color: var(--line-strong);
+}
+.arrival-choice:first-child:hover,
+.arrival-choice:first-child:focus-visible {
+  background: var(--accent-hover);
+}
+.arrival-more {
+  display: grid;
+  gap: 0.75rem;
+}
+.arrival-more:empty {
+  display: none;
+}
+.arrival-more > section,
+.arrival-more > div {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgb(46 31 50 / 80%);
+}
+.arrival-more .arrival-h {
+  margin-top: 0;
 }
 .arrival-look {
   justify-self: start;
   background: none;
   border: 0;
   padding: 0.5rem 0;
-  color: var(--arr-soft);
+  color: var(--muted);
   text-decoration: underline;
+  text-underline-offset: 3px;
   cursor: pointer;
   font-size: 0.95rem;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .arrival-card {
-    animation: rise 0.25s ease-out;
+  .arrival-card > * {
+    animation: rise 0.45s ease-out both;
+  }
+  .arrival-card > :nth-child(n + 3) {
+    animation-delay: 80ms;
+  }
+  .arrival-card > :nth-child(n + 5) {
+    animation-delay: 160ms;
+  }
+  .arrival-bg img {
+    animation: home-hero-in 1.2s var(--ease-out) both;
+  }
+}
+@media (max-width: 360px) {
+  .arrival-choices {
+    grid-auto-flow: row;
+    grid-template-columns: 1fr;
+  }
+  .arrival-choice {
+    min-height: 0;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+  }
+  .arrival-choice-hint {
+    grid-column: 2;
+    margin-top: -0.55rem;
   }
 }
 
@@ -17694,8 +17833,8 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
   gap: 0.25rem 0.9rem;
   margin: 0.4rem 0 0;
   padding-top: 0.6rem;
-  border-top: 1px solid var(--arr-line, rgba(127, 127, 127, 0.3));
-  color: var(--arr-soft);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
   font-size: 0.9rem;
 }
 
@@ -18123,4 +18262,243 @@ body[data-nova] .home-hero .home-desc {
     font-size: 0.82rem;
     white-space: nowrap;
   }
+}
+
+/* A nova cara da ficha no celular (plano 11, desenho "ficha"): o retrato à esquerda, o nome e as etiquetas ao lado, e o
+   resumo num cartão "O que se sabe". A primeira tela mostra quem é a pessoa, não só a moldura. Nada muda de lugar no código. */
+@media (max-width: 560px) {
+  .entity-reader.is-hero .hero {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    grid-template-areas:
+      'pic name'
+      'pic tags'
+      'pic seals';
+    grid-template-rows: auto auto 1fr;
+    column-gap: 0.95rem;
+    row-gap: 0.35rem;
+    align-items: start;
+    text-align: left;
+    padding: 0.3rem 0 0.6rem;
+  }
+  .entity-reader.is-hero .hero-stage {
+    grid-area: pic;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+    min-height: 0;
+    margin: 0;
+  }
+  .entity-reader.is-hero .hero-frame {
+    width: 112px;
+    height: 140px;
+    border-width: 2px;
+    border-color: var(--ochre-line);
+    border-radius: 18px;
+    box-shadow: 0 0 0 3px var(--paper), 0 0 0 4.5px var(--ochre-line), 0 10px 22px -12px rgb(0 0 0 / 55%);
+  }
+  .entity-reader.is-hero .hero-stat {
+    position: static;
+    width: auto;
+    text-align: left;
+  }
+  .entity-reader.is-hero .hero-stat b {
+    font-size: 0.88rem;
+  }
+  .entity-reader.is-hero .hero-name {
+    grid-area: name;
+    margin: 0.35rem 0 0;
+    font-size: clamp(1.45rem, 6.6vw, 1.8rem);
+    text-wrap: balance;
+  }
+  .entity-reader.is-hero .hero-tags {
+    grid-area: tags;
+    justify-content: flex-start;
+  }
+  .entity-reader.is-hero .hero-seals {
+    grid-area: seals;
+    justify-content: flex-start;
+  }
+}
+/* O resumo vira o cartão "O que se sabe" (no celular e no computador). */
+.entity-reader.is-hero .reader-title.is-under-hero .reader-lede {
+  margin: 0.4rem 0 0;
+  padding: 0.75rem 0.9rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--paper);
+  box-shadow: var(--shadow-1);
+  font-style: normal;
+  text-align: left;
+}
+.entity-reader.is-hero .reader-title.is-under-hero .reader-lede::before {
+  content: 'O que se sabe';
+  display: block;
+  margin-bottom: 0.3rem;
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* Fechar o dia com a nova cara (plano 11): escuro, rostos com nome, onde foi hoje, a frase num cartão e o bilhete em papel. */
+.modal.is-dayclose {
+  --ink: #fbeede;
+  --ink-2: #efdfd2;
+  --muted: #d9c6cc;
+  --paper: #241628;
+  --surface: #2e1f32;
+  --surface-2: #3a2a3e;
+  --surface-3: #46354a;
+  --line: rgb(255 255 255 / 18%);
+  --line-strong: rgb(255 255 255 / 32%);
+  --accent: #f2c879;
+  --accent-hover: #f6d79a;
+  --accent-ink: #2b1b1f;
+  --accent-soft: rgb(242 200 121 / 20%);
+  --accent-faint: rgb(242 200 121 / 10%);
+  color: var(--ink);
+  background-color: #24162a;
+  background-image: radial-gradient(120% 60% at 20% 0%, #44213b 0%, #24162a 55%, #170e19 100%);
+  border-color: var(--line);
+}
+.modal.is-dayclose .modal-header h2 {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.modal.is-dayclose .modal-footer {
+  background: transparent;
+  border-top: 0;
+}
+.modal.is-dayclose .modal-footer .btn-primary {
+  flex: 1;
+  min-height: 48px;
+  border-radius: 14px;
+  font-size: 1.02rem;
+}
+.is-dayclose .dayclose {
+  gap: 1rem;
+}
+.is-dayclose .dayclose-h {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+}
+.is-dayclose section[aria-label='O que você fez hoje'] > .dayclose-h {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.dayclose-head {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 7vw, 2rem);
+  line-height: 1.12;
+  color: var(--ink);
+}
+.is-dayclose .dayclose-lines {
+  color: var(--ink-2);
+  font-size: 0.95rem;
+}
+.is-dayclose .dayclose-faces {
+  gap: 0.7rem;
+  margin-top: 0.9rem;
+}
+.dayclose-face {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.dayclose-face > :first-child {
+  box-shadow: 0 0 0 2px var(--accent);
+  border-radius: 50%;
+}
+.dayclose-place {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.dayclose-place-pic {
+  width: 88px;
+  height: 64px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.dayclose-place-pic img,
+.dayclose-place-pic .picture-empty {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dayclose-place .dayclose-h {
+  margin-bottom: 0.15rem;
+}
+.dayclose-place-name {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.dayclose-card {
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.is-dayclose .dayclose-quote {
+  border-left: 0;
+  padding: 0;
+  font-size: 1.35rem;
+  line-height: 1.3;
+}
+.dayclose-paper {
+  --ink: #2b1b1f;
+  --ink-2: #3d2a2f;
+  --muted: #5a4046;
+  --accent: #7a2433;
+  --line: #d9b65a;
+  --surface: #fbe7a8;
+  margin: 0.2rem 0.2rem;
+  padding: 0.75rem 0.9rem 0.8rem;
+  color: var(--ink);
+  background: #f6d878;
+  border-radius: 4px;
+  transform: rotate(-0.6deg);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 40%);
+}
+.is-dayclose .dayclose-paper .dayclose-h {
+  color: #6b4a2c;
+}
+.dayclose-paper .textarea {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px dashed #b8913f;
+  border-radius: 0;
+  padding: 0.2rem 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.08rem;
+  color: var(--ink);
+  box-shadow: none;
+}
+.dayclose-paper .textarea::placeholder {
+  color: #7a5c3e;
+}
+.dayclose-paper .muted {
+  color: #6b4a2c;
 }

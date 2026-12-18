@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { lastFicha } from '../logic/atlas'
 import { arrivalChoices, greetingOf, lightOf, tailOf, type ChoiceId } from '../logic/arrival'
 import { lastSceneOf } from '../logic/lastScene'
+import { worldFaceImage } from '../logic/worldFace'
 import { nextNoteOf } from '../logic/homeToday'
 import { Picture } from '../images/Picture'
 import { universeKind } from '../model/kind'
@@ -38,9 +39,13 @@ export function ArrivalScreen({ onClose, lastSeen = null }: { onClose: () => voi
   const place = last?.placeId ? byId(universe, 'entities', last.placeId) : undefined
   const faces = [...new Set([last?.povId, ...(last?.presentIds ?? [])].filter((x): x is string => !!x))]
     .map((id) => universe.entities.find((e) => e.id === id))
-    .filter((e) => !!e)
+    .filter((e): e is NonNullable<typeof e> => !!e && e.canon !== 'secreto')
     .slice(0, 4)
   const note = nextNoteOf(universe)
+  // O fundo (como no Início): o lugar da cena, a capa ou o rosto do mundo.
+  const worldImage = useMemo(() => worldFaceImage(universe), [universe])
+  const bg = (place?.canon !== 'secreto' ? place?.image : null) ?? universe.settings.cover ?? worldImage
+  const sceneNo = last ? scenes.findIndex((s) => s.id === last.id) + 1 : 0
   const excerpt = last?.text.trim() ? tailOf(last.text, phone ? 150 : 260) : ''
   // Sem cena com texto (quem cria mundos): onde se parou é a ficha mexida por último.
   const stopped = useMemo(() => (excerpt ? null : lastFicha(universe)), [excerpt, universe])
@@ -69,38 +74,52 @@ export function ArrivalScreen({ onClose, lastSeen = null }: { onClose: () => voi
 
   return (
     <div className="arrival" data-light={light} role="dialog" aria-modal="true" aria-label="Boas-vindas">
-      {place?.image && (
+      {bg && (
         <div className="arrival-bg" aria-hidden="true">
-          <Picture value={place.image} alt="" />
+          <Picture value={bg} alt="" />
         </div>
       )}
       <div className="arrival-card">
-        <p className="arrival-hello">{greetingOf(now)}</p>
-        <h2 className="arrival-title">Bom te ver.</h2>
-        <p className="arrival-universe">{universe.name}</p>
+        <div className="arrival-top">
+          <p className="arrival-universe">{universe.name}</p>
+          <p className="arrival-hello">{greetingOf(now)}</p>
+        </div>
+        <h2 className="arrival-title">Bom te ver de volta.</h2>
+
+        {excerpt && last && (
+          <section className="arrival-where" aria-label="Onde você parou">
+            <div className="arrival-where-head">
+              <span className="arrival-eyebrow">Onde você parou{sceneNo > 0 ? ` · cena ${sceneNo}` : ''}</span>
+              {faces.length > 0 && (
+                <span className="arrival-faces" role="img" aria-label={`Estavam na cena: ${faces.map((e) => e.name || 'Sem nome').join(', ')}`}>
+                  {faces.map((e) => (
+                    <Rosto key={e.id} ficha={e} size="p" />
+                  ))}
+                </span>
+              )}
+            </div>
+            <p className="arrival-where-title">{sceneTitle(last)}</p>
+            <p className="arrival-excerpt">{excerpt}</p>
+          </section>
+        )}
+        {stopped && stoppedEntity && (
+          <section className="arrival-where" aria-label="Onde você parou">
+            <span className="arrival-eyebrow">Onde você parou</span>
+            <p className="arrival-stopped">
+              <Rosto ficha={stoppedEntity} size="m" /> <span>Você parou na ficha de <strong>{stopped.name}</strong>.</span>
+            </p>
+          </section>
+        )}
 
         {note && (
           <p className="arrival-note">
-            <span className="arrival-note-label">O seu bilhete</span>
+            <span className="arrival-note-label">Seu bilhete para hoje</span>
             {note.text}
           </p>
         )}
-        {excerpt && <p className="arrival-excerpt">{excerpt}</p>}
-        {stopped && stoppedEntity && (
-          <p className="arrival-excerpt arrival-stopped">
-            <Rosto ficha={stoppedEntity} size="p" /> Você parou na ficha de <strong>{stopped.name}</strong>.
-          </p>
-        )}
-        {faces.length > 0 && (
-          <div className="arrival-faces" role="img" aria-label={`Estavam na cena: ${faces.map((e) => e.name || 'Sem nome').join(', ')}`}>
-            {faces.map((e) => (
-              <Rosto key={e.id} ficha={e} size="m" />
-            ))}
-          </div>
-        )}
 
         <h3 className="arrival-h">Hoje é dia de…</h3>
-        <div className="arrival-choices">
+        <div className="arrival-choices" data-count={choices.length}>
           {choices.map((c, i) => {
             const Icon = ICON[c.id]
             return (
@@ -112,12 +131,14 @@ export function ArrivalScreen({ onClose, lastSeen = null }: { onClose: () => voi
             )
           })}
         </div>
-        <MesaCard onLeave={onClose} />
-        <FreshStartCard lastSeen={lastSeen} />
-        <YearReviewCard />
-        <WeekLetterCard />
-        <DailyQuestionCard />
-        <CareCard onLeave={onClose} />
+        <div className="arrival-more">
+          <MesaCard onLeave={onClose} />
+          <FreshStartCard lastSeen={lastSeen} />
+          <YearReviewCard />
+          <WeekLetterCard />
+          <DailyQuestionCard />
+          <CareCard onLeave={onClose} />
+        </div>
         <button type="button" className="arrival-look" onClick={onClose}>
           Só quero olhar
         </button>

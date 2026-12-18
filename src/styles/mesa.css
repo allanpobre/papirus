@@ -2882,3 +2882,78 @@ body[data-sector='mesa'][data-mesa-tema] .rail {
     display: none;
   }
 }
+
+/* A nova cara da Mesa ao vivo (plano 11, "Jogar"): escuro, a cena atual num cartão quente e grande, o ponto "ao vivo"
+   e a vez de quem joga brilhando em dourado. */
+.sm-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--accent);
+  font-weight: 700;
+}
+.sm-live {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: #3ecf7a;
+  box-shadow: 0 0 0 3px rgb(62 207 122 / 25%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sm-live {
+    animation: sm-live-pulse 2.4s ease-in-out infinite;
+  }
+}
+@keyframes sm-live-pulse {
+  50% {
+    box-shadow: 0 0 0 6px rgb(62 207 122 / 8%);
+  }
+}
+.session-mode-view .stage-card:not(.is-empty) {
+  min-height: 8.5rem;
+  padding: 1.1rem 1.15rem 1.2rem;
+  border: 0;
+  border-radius: 20px;
+  color: #fbeede;
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgb(255 230 170 / 18%), transparent 60%),
+    linear-gradient(160deg, #7a6038 0%, #5a4327 55%, #3d2c1a 100%);
+  background-color: #5a4327;
+  box-shadow: 0 14px 34px -14px rgb(0 0 0 / 70%);
+}
+.session-mode-view .stage-card:not(.is-empty) .stage-kick {
+  color: #f6d878;
+}
+.session-mode-view .stage-card:not(.is-empty) .stage-title {
+  font-size: clamp(1.6rem, 7vw, 2.1rem);
+  letter-spacing: 0.01em;
+}
+.session-mode-view .stage-card:not(.is-empty) .stage-mood {
+  color: #efdfd2;
+  font-style: normal;
+}
+.session-mode-view .fight-row.current {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  box-shadow:
+    inset 3px 0 0 var(--accent),
+    0 0 22px -6px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.session-mode-view .fight-row.current .tq-face {
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--accent), 0 0 14px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.session-mode-view .fight-row .tq-face {
+  border-radius: 50%;
+}
+.sm-kicker {
+  max-width: 100%;
+  min-width: 0;
+}
+.sm-kicker-text {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

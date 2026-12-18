@@ -6,6 +6,7 @@ import { useWorkspace } from '../state/workspace'
 import { Modal } from '../ui/Modal'
 import { Estante } from '../ui/Estante'
 import { Rosto } from '../ui/Rosto'
+import { Picture } from '../images/Picture'
 
 export function DayCloseDialog({ onClose }: { onClose: () => void }) {
   const { universe, update, toast, readOnly } = useWorkspace()
@@ -19,7 +20,12 @@ export function DayCloseDialog({ onClose }: { onClose: () => void }) {
     () => (day.empty ? shelf : addToShelf(shelf, { day: day.day, words: day.words, colorId: day.colorId, quote })),
     [shelf, day, quote],
   )
-  const faces = day.faceIds.map((id) => universe.entities.find((e) => e.id === id)).filter((e) => !!e)
+  const faces = day.faceIds
+    .map((id) => universe.entities.find((e) => e.id === id))
+    .filter((e): e is NonNullable<typeof e> => !!e && e.canon !== 'secreto')
+  // Onde foi hoje: o lugar da cena mais recente (nunca um segredo), com a imagem dele quando tem.
+  const place = universe.entities.find((e) => e.id === day.colorId && e.kind === 'lugar' && e.canon !== 'secreto')
+  const [head, ...rest] = day.lines
 
   const finish = () => {
     if (!readOnly) {
@@ -36,9 +42,10 @@ export function DayCloseDialog({ onClose }: { onClose: () => void }) {
   return (
     <Modal
       title="Fechar o dia"
+      className="is-dayclose"
       onClose={onClose}
       footer={
-        <button type="button" className="btn btn-primary" onClick={finish}>
+        <button type="button" className="btn btn-primary" data-autofocus onClick={finish}>
           Por hoje está ótimo
         </button>
       }
@@ -50,21 +57,40 @@ export function DayCloseDialog({ onClose }: { onClose: () => void }) {
           <>
             <section aria-label="O que você fez hoje">
               <h3 className="dayclose-h">O que você fez hoje</h3>
-              <ul className="dayclose-lines">
-                {day.lines.map((l) => (
-                  <li key={l}>{l}</li>
-                ))}
-              </ul>
+              {head && <p className="dayclose-head">{head}.</p>}
+              {rest.length > 0 && (
+                <ul className="dayclose-lines">
+                  {rest.map((l) => (
+                    <li key={l}>{l}</li>
+                  ))}
+                </ul>
+              )}
               {faces.length > 0 && (
                 <div className="dayclose-faces" role="img" aria-label={`Quem apareceu: ${faces.map((e) => e.name || 'Sem nome').join(', ')}`}>
                   {faces.map((e) => (
-                    <Rosto key={e.id} ficha={e} size="p" />
+                    <span key={e.id} className="dayclose-face">
+                      <Rosto ficha={e} size="m" />
+                      <span aria-hidden="true">{(e.name || 'Sem nome').split(/\s+/)[0]}</span>
+                    </span>
                   ))}
                 </div>
               )}
             </section>
+            {place && (
+              <section className="dayclose-place" aria-label="Onde foi hoje">
+                {place.image && (
+                  <div className="dayclose-place-pic" aria-hidden="true">
+                    <Picture value={place.image} alt="" />
+                  </div>
+                )}
+                <div>
+                  <h3 className="dayclose-h">Onde foi hoje</h3>
+                  <p className="dayclose-place-name">{place.name}</p>
+                </div>
+              </section>
+            )}
             {quote && (
-              <section aria-label="A frase do dia">
+              <section className="dayclose-card" aria-label="A frase do dia">
                 <h3 className="dayclose-h">A frase do dia</h3>
                 <blockquote className="dayclose-quote">{quote}</blockquote>
                 {day.quotes.length > 1 && (
@@ -75,7 +101,7 @@ export function DayCloseDialog({ onClose }: { onClose: () => void }) {
               </section>
             )}
             {!readOnly && (
-              <section aria-label="Bilhete para amanhã">
+              <section className="dayclose-paper" aria-label="Bilhete para amanhã">
                 <h3 className="dayclose-h">Bilhete para amanhã</h3>
                 <label className="sr-only" htmlFor="dayclose-note">
                   O que acontece depois?

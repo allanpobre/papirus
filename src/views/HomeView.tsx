@@ -23,6 +23,7 @@ import { MoreMenu } from '../ui/MoreMenu'
 import { StorageNotice } from '../ui/StorageNotice'
 import { PageHelp } from '../ui/PageTour'
 import { GeneratedCover } from '../ui/GeneratedCover'
+import { worldFaceImage } from '../logic/worldFace'
 import { Rosto } from '../ui/Rosto'
 import { useMediaQuery } from '../ui/useMediaQuery'
 import { FirstSteps } from './FirstSteps'
@@ -69,13 +70,7 @@ export default function HomeView() {
   // O alto do Início (plano 11, a nova cara): o lugar da cena onde se parou vira o fundo, e quem estava nela aparece no cartão.
   const heroPlace = last?.placeId ? byId(universe, 'entities', last.placeId) : undefined
   // Sem imagem no lugar da cena: a capa do universo; sem capa, o lugar com imagem mais visitado nas cenas (o rosto do mundo).
-  const worldImage = useMemo(() => {
-    const visits = new Map<string, number>()
-    for (const s of universe.scenes) if (s.placeId) visits.set(s.placeId, (visits.get(s.placeId) ?? 0) + 1)
-    return universe.entities
-      .filter((e) => e.kind === 'lugar' && e.image && e.canon !== 'secreto')
-      .sort((a, b) => (visits.get(b.id) ?? 0) - (visits.get(a.id) ?? 0))[0]?.image ?? null
-  }, [universe.scenes, universe.entities])
+  const worldImage = useMemo(() => worldFaceImage(universe), [universe])
   const heroImage = (heroPlace?.canon !== 'secreto' ? heroPlace?.image : null) ?? cover ?? worldImage
   const heroFaces = [...new Set([last?.povId, ...(last?.presentIds ?? [])].filter((x): x is string => !!x))]
     .map((id) => universe.entities.find((e) => e.id === id && e.canon !== 'secreto'))
