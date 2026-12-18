@@ -19141,3 +19141,96 @@ body[data-nova] .home-hero .home-desc {
     padding-inline: 0.4rem;
   }
 }
+
+/* O mapa no celular estreito (desenho "w-mapa"): ocupa a tela, de ponta a ponta, e começa cobrindo a área. */
+@media (max-width: 520px) {
+  .atlas:not(.is-big) .atlas-scroll {
+    height: min(64vh, 560px);
+    max-height: none;
+  }
+}
+
+/* Publicar no celular (desenho "b-livro"): os números do livro ao lado da capa e o caminho em quatro passos lado a lado. */
+.book-hero-stats,
+.book-path-next {
+  display: none;
+}
+@media (max-width: 520px) {
+  .book-hero-stats {
+    display: grid;
+    gap: 0.15rem;
+    margin: 0.5rem 0 0;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .book-hero-stats strong {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .book-path-wrap {
+    padding: 0.8rem 0.6rem 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background-color: var(--surface);
+  }
+  .book-path-title {
+    margin: 0 0 0.6rem 0.25rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .book-path {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.2rem;
+  }
+  .book-path .book-step,
+  .book-path .book-step + .book-step {
+    border: 0;
+  }
+  .book-path .book-step.is-today .book-step-row {
+    box-shadow: none;
+  }
+  .book-path .book-step.is-today strong {
+    color: var(--accent);
+  }
+  .book-path-next {
+    display: block;
+    margin: 0.55rem 0.25rem 0;
+    font-size: 0.85rem;
+    color: var(--ink-2);
+  }
+  .book-path .book-step-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    width: 100%;
+    min-height: 64px;
+    padding: 0.3rem 0.1rem;
+    text-align: center;
+    border: 0;
+    background: none;
+  }
+  .book-path .book-step-text {
+    display: block;
+  }
+  .book-path .book-step-text strong {
+    font-size: 0.78rem;
+  }
+  .book-path .book-step-text > span,
+  .book-path .book-step-go {
+    display: none;
+  }
+  .book-path .book-step-dot {
+    width: 30px;
+    height: 30px;
+  }
+  .book-path .book-step.is-today .book-step-dot {
+    width: 36px;
+    height: 36px;
+  }
+}

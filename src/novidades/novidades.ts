@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-01-24a',
+    when: '18 de dezembro',
+    title: 'Mapa e Publicar no celular',
+    items: [
+      'Nos Mapas, o mapa agora ocupa a tela do celular e já abre aproximado, com os nomes dos lugares à vista. Dois dedos afastam para ver o mapa inteiro.',
+      'No Publicar do celular, os números do livro (capítulos e palavras) ficam ao lado da capa, e o caminho até publicar mostra os quatro passos lado a lado, com o próximo logo embaixo.',
+    ],
+  },
+  {
     id: '2027-01-23a',
     when: '18 de dezembro',
     title: 'Busca, Ligações e Linha do tempo no celular',

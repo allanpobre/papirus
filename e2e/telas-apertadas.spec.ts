@@ -15,8 +15,8 @@ test('Mapas no celular: ferramentas em poucas linhas, nomes na lista de Lugares,
   await expect(page.getByText('Adicionar mapa', { exact: true })).toBeHidden()
   // O nome do mapa só aparece em “Mais”.
   await expect(page.getByRole('textbox', { name: 'Nome do mapa' })).toBeHidden()
-  // O nome do marcador não fica em cima do mapa inteiro; sai da lista.
-  await expect(page.locator('.atlas-image .pin-label').first()).toBeHidden()
+  // O mapa começa aproximado (ocupa a tela, como no desenho), então os nomes dos marcadores já aparecem.
+  await expect(page.locator('.atlas-image')).not.toHaveClass(/is-far/)
   await lugares.getByText('Cidade das Esmeraldas').click()
   await expect(lugares.getByText('Cidade das Esmeraldas')).toBeVisible()
   await expect(page.locator('.pin.selected .pin-label')).toBeVisible()

@@ -18,10 +18,10 @@ export interface PathStep {
 const plural = (n: number, one: string, many: string) => `${n.toLocaleString('pt-BR')} ${n === 1 ? one : many}`
 
 /** O texto: quantos capítulos e palavras, e o que fica de fora ou sem título. */
-export function textStep(universe: Universe, design: BookDesign, issues: ReviewIssue[]): PathStep & { chapters: number } {
+export function textStep(universe: Universe, design: BookDesign, issues: ReviewIssue[]): PathStep & { chapters: number; words: number } {
   const { parts, words } = bookContent(universe, design)
   const chapters = parts.reduce((n, p) => n + p.chapters.length, 0)
-  if (!chapters) return { state: 'olhar', detail: 'Ainda sem texto: escreva a primeira cena.', chapters }
+  if (!chapters) return { state: 'olhar', detail: 'Ainda sem texto: escreva a primeira cena.', chapters, words }
   const empty = issues.filter((i) => i.kind === 'cena-vazia').length
   const untitled = issues.filter((i) => i.kind === 'sem-titulo').length
   const detail = [
@@ -32,7 +32,7 @@ export function textStep(universe: Universe, design: BookDesign, issues: ReviewI
   ]
     .filter(Boolean)
     .join(' · ')
-  return { state: untitled ? 'olhar' : 'ok', detail, chapters }
+  return { state: untitled ? 'olhar' : 'ok', detail, chapters, words }
 }
 
 /** Os tipos que o Papirus corrige sozinho (tipografia) e os que são para o autor olhar. */

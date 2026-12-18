@@ -451,6 +451,16 @@ function BookHero({ book, books, hasText, onImport, onReview, onReaders, onNextV
           <p className="eyebrow">{books.length > 1 ? `Livro ${books.indexOf(book) + 1} de ${books.length}` : 'Seu livro'}</p>
           <h2>{title}</h2>
           {author && <p className="book-hero-author">{author}</p>}
+          {chapters && (
+            <p className="book-hero-stats">
+              <span>
+                <strong>{text.chapters}</strong> {text.chapters === 1 ? 'capítulo' : 'capítulos'}
+              </span>
+              <span>
+                <strong>{text.words.toLocaleString('pt-BR')}</strong> {text.words === 1 ? 'palavra' : 'palavras'}
+              </span>
+            </p>
+          )}
         </div>
         <div className="book-hero-actions" data-tour="livro-acoes">
           {baixar}
@@ -552,6 +562,11 @@ function BookHero({ book, books, hasText, onImport, onReview, onReaders, onNextV
               )
             })}
           </ol>
+          {todayStep && (
+            <p className="book-path-next">
+              Próximo: <strong>{todayStep.title}</strong>. {todayStep.detail}
+            </p>
+          )}
         </div>
       </div>
     </section>
