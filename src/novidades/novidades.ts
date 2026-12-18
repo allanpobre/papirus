@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-01-07a',
+    when: '18 de dezembro',
+    title: 'A ficha com cara nova',
+    items: [
+      'No celular, o retrato fica ao lado do nome, com as etiquetas logo embaixo.',
+      'O resumo da ficha virou um cartão “O que se sabe”, no alto da leitura.',
+    ],
+  },
+  {
     id: '2027-01-06a',
     when: '18 de dezembro',
     title: 'Escrever com quem está na cena',
