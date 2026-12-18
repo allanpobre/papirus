@@ -13,7 +13,6 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
-<<<<<<< HEAD
     id: '2026-12-31a',
     when: '18 de dezembro',
     title: 'Cuidar do mundo, uma coisa por vez',
@@ -21,7 +20,9 @@ export const NOVIDADES: Novidade[] = [
       'Nas boas-vindas, o cartão “Cuidar do mundo” traz até três coisas pequenas, uma por vez: um nome do texto que ainda não tem ficha, uma ficha solta e um lugar fora do mapa.',
       'Você decide cada uma: criar a ficha, dizer que é outro nome de alguém, ignorar, abrir ou pular. Tudo desfaz, e nada é feito sem o seu toque.',
       'Em Ajustes › Menu e ajuda, escolha o “Dia de cuidar do mundo”: nesse dia o cartão vem em destaque. O Organizar continua inteiro no Menu.',
-=======
+    ],
+  },
+  {
     id: '2026-12-30a',
     when: '18 de dezembro',
     title: 'Recomeços e o ano em dezembro',
@@ -30,7 +31,6 @@ export const NOVIDADES: Novidade[] = [
       'Em dezembro, uma vez por ano e por universo, aparece “O ano de…”: palavras e dias escritos, fichas e ligações novas, quem mais apareceu nas cenas e uma frase sua.',
       'No domingo, “A sua semana” também diz por onde começar: a ficha mais citada que ainda não tem resumo.',
       'Tudo isso fica só no seu aparelho. Fichas secretas e trechos marcados como segredo não entram.',
->>>>>>> origin/main
     ],
   },
   {
