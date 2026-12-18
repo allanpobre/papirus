@@ -17790,25 +17790,6 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
   line-height: 1.4;
 }
 
-/* Cuidar do mundo (plano 11, fase 7b): o cartão das boas-vindas. */
-.arrival-care {
-  display: grid;
-  gap: 0.5rem;
-}
-.arrival-care p {
-  margin: 0;
-}
-.arrival-care.is-today {
-  padding: 0.8rem 0.9rem;
-  border: 1px solid var(--arr-accent);
-  border-radius: 14px;
-}
-.arrival-care-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem 0.8rem;
-
 /* Estações (plano 11, fase 13): recomeço e retrospectiva do ano nas boas-vindas. */
 .arrival-season {
   display: grid;
@@ -17845,4 +17826,24 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
 .arrival-week-start {
   margin: 0;
   font-size: 0.95rem;
+}
+
+/* Cuidar do mundo (plano 11, fase 7b): o cartão das boas-vindas. */
+.arrival-care {
+  display: grid;
+  gap: 0.5rem;
+}
+.arrival-care p {
+  margin: 0;
+}
+.arrival-care.is-today {
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--arr-accent);
+  border-radius: 14px;
+}
+.arrival-care-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
 }
