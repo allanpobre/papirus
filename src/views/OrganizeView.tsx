@@ -7,7 +7,12 @@ import { longestAbsence, presenceMatrix } from '../logic/stats'
 import { SCENE_STATUS_LABEL, SEED_STATUS_LABEL } from '../model/labels'
 import { SCENE_STATUSES, STORY_STRUCTURES, type SceneStatus } from '../model/schema'
 import { byId, entityName, manuscriptOrder, moveScene, patch, placeScene, sceneTitle, scenesOf, updateScene } from '../model/universe'
-import { countWords } from '../persistence/repository'
+import { countWords, wordCount } from '../persistence/repository'
+import type { Entity } from '../model/schema'
+import { lastSceneOf } from '../logic/lastScene'
+import { faceTone } from '../ui/rosto'
+import { Rosto } from '../ui/Rosto'
+import { recall } from '../state/prefs'
 import { useBookUniverse, useWorkspace } from '../state/workspace'
 import { Empty, Select } from '../ui/bits'
 import { PageHelp } from '../ui/PageTour'
@@ -68,8 +73,10 @@ export default function OrganizeView() {
 }
 
 function Corkboard() {
-  const { update, go } = useWorkspace()
+  const { update, go, bookId } = useWorkspace()
   const universe = useBookUniverse()
+  // "Você está aqui": a cena em que se parou de escrever (a mesma do Início e do mapa).
+  const hereId = useMemo(() => lastSceneOf(manuscriptOrder(universe), recall(bookId ? `cena:${universe.id}:${bookId}` : `cena:${universe.id}`))?.id ?? null, [universe, bookId])
   const groups = [...universe.stories.map((s) => ({ id: s.id, title: s.title || 'Sem título' })), { id: null as string | null, title: 'Sem capítulo' }]
   // Arrastar pela alça (mouse ou dedo): mostra onde a cena vai cair e solta lá.
   const [drag, setDrag] = useState<{ id: string; story: string | null; before: string | null } | null>(null)
@@ -169,6 +176,12 @@ function Corkboard() {
     const g = { id: s.storyId }
     const scenes = scenesOf(universe, s.storyId)
     const card = s.want.trim() || s.obstacle.trim() || s.outcome.trim()
+    // Quem está na cena (o ponto de vista primeiro), até 3 rostos, e quantas palavras ela tem.
+    const faces = [...new Set([s.povId, ...s.presentIds].filter((id): id is string => !!id))]
+      .map((id) => byId(universe, 'entities', id))
+      .filter((e): e is Entity => !!e)
+      .slice(0, 3)
+    const words = wordCount(s.text)
     return (
       <li
         key={s.id}
@@ -213,6 +226,7 @@ function Corkboard() {
         <button type="button" className="cork-title" onClick={() => go('escrever', s.id)}>
           {sceneTitle(s)}
         </button>
+        {s.id === hereId && <span className="cork-here">Você está aqui</span>}
         {m.beats.length > 0 && (
           <p className="cork-beats">
             {m.beats.map((b) => (
@@ -225,8 +239,21 @@ function Corkboard() {
         {!card && s.synopsis && <p className="cork-synopsis">{s.synopsis}</p>}
         <SceneFrame scene={s} />
         <div className="cork-meta">
+          {faces.length > 0 && (
+            <span className="cork-faces" aria-hidden="true">
+              {faces.map((e) => (
+                <Rosto key={e.id} ficha={e} size="p" />
+              ))}
+            </span>
+          )}
           {s.povId && <span>POV {entityName(universe, s.povId)}</span>}
-          {s.placeId && <span>{entityName(universe, s.placeId)}</span>}
+          {s.placeId && (
+            <span className="cork-place">
+              <i className="cork-place-dot" style={{ background: `var(--face-${faceTone(s.placeId)})` }} aria-hidden="true" />
+              {entityName(universe, s.placeId)}
+            </span>
+          )}
+          {words > 0 && <span className="cork-words">{words.toLocaleString('pt-BR')} palavras</span>}
         </div>
         <div className="cork-foot">
           <ShiftPicker scene={s} compact />

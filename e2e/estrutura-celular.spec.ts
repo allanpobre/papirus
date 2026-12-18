@@ -79,3 +79,20 @@ test('Ritmo: as cenas com o tamanho de cada uma cabem na tela', async ({ page })
   await expect(page.getByRole('heading', { name: 'Tamanho das cenas' })).toBeVisible()
   await semRolagemDeLado(page, 'Ritmo')
 })
+
+test('cartão da cena: rostos de quem está, a cor do lugar, as palavras e "você está aqui" numa cena só', async ({ page }) => {
+  await abrirEstrutura(page)
+  const cartao = page.locator('.cork-card').filter({ has: page.locator('.cork-place-dot') }).first()
+  await expect(cartao.locator('.cork-faces .rosto').first()).toBeAttached()
+  await expect(cartao.locator('.cork-words')).toContainText('palavras')
+  await expect(page.locator('.cork-here')).toHaveCount(1)
+  await semRolagemDeLado(page, 'estrutura com rostos')
+})
+
+test('Quem sabe o quê: cada etiqueta de quem sabe leva o rosto da pessoa', async ({ page }) => {
+  await page.goto('/app/?exemplo')
+  await irPara(page, 'História', { exact: true })
+  await page.getByRole('button', { name: 'Quem sabe o quê' }).click()
+  await expect(page.locator('.knows-chip .rosto').first()).toBeAttached()
+  await semRolagemDeLado(page, 'quem sabe o quê')
+})

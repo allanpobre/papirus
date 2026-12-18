@@ -13,6 +13,7 @@ import { ConfirmButton } from '../ui/ConfirmButton'
 import { EntityPicker } from '../ui/EntityPicker'
 import { FactDialog } from '../ui/FactDialog'
 import { AreaHead } from './AreaModes'
+import { Rosto } from '../ui/Rosto'
 
 type Tab = 'fatos' | 'leitor' | 'pov' | 'divergencias'
 
@@ -162,6 +163,7 @@ function FactsTab() {
                 <div className="fact-who">
                   {holders.map((k) => (
                     <span key={k.id} className={`chip knows-chip knows-${k.state}`}>
+                      {byId(universe, 'entities', k.holderId) && <Rosto ficha={byId(universe, 'entities', k.holderId)!} size="p" />}
                       {entityName(universe, k.holderId)} {KNOWLEDGE_VERB[k.state]}
                     </span>
                   ))}
