@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-01-06a',
+    when: '18 de dezembro',
+    title: 'Escrever com quem está na cena',
+    items: [
+      'No alto da página, os rostos de quem está na cena (o ponto de vista e os presentes).',
+      'A barra de baixo flutua e ganhou “Fechar o dia”, à mão enquanto se escreve.',
+      'O “Onde você parou” ficou mais discreto, para o texto vir primeiro.',
+    ],
+  },
+  {
     id: '2027-01-05a',
     when: '18 de dezembro',
     title: 'O Início com cara nova',
