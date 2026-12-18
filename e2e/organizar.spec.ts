@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { irPara } from './areas.ts'
+import { fecharModos, irPara, verModos } from './areas.ts'
 
 /*
  * O modo Organizar: "Para arrumar" (os avisos em grupos) e "Completar" (as fichas em rascunho, uma por vez).
@@ -31,7 +31,6 @@ async function trazerSoNome(page: Page) {
   await expect(page.getByRole('status', { name: 'Chegou do arquivo' })).toContainText('2 fichas novas')
 }
 
-const modos = (page: Page) => page.getByRole('navigation', { name: 'Modos' })
 
 test('Para arrumar mostra o que falta e o Completar leva as fichas uma por vez: Pronta, Desfazer, Pular, Está bom assim e retomar', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
@@ -119,28 +118,31 @@ test('um aviso do Para arrumar se esconde e volta', async ({ page }) => {
   await expect(page.locator('[data-group="rascunho"]')).toBeVisible()
 })
 
-test('com quatro modos, o alto do celular cabe em 360 px', async ({ page }) => {
+test('com quatro modos, o celular cabe em 360 px (os modos na folha do universo)', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 })
   await page.goto('/app/?exemplo=ostria')
   await page.getByRole('navigation', { name: 'Áreas' }).first().waitFor()
-  const barra = modos(page)
-  for (const nome of ['Escrita', 'Mundo', 'Mesa', 'Organizar']) await expect(barra.getByRole('button', { name: nome, exact: true })).toBeVisible()
-  // Nada passa da largura da tela e nenhum nome fica cortado.
+  // Nada passa da largura da tela (o alto tem só a capa; os modos moram na folha do universo).
   const sobra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(sobra).toBeLessThanOrEqual(0)
-  const cortados = await page.locator('.phone-top .app-mode-label').evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent))
+  const barra = await verModos(page)
+  for (const nome of ['Escrita', 'Mundo', 'Mesa', 'Organizar']) await expect(barra.getByRole('button', { name: nome, exact: true })).toBeVisible()
+  // Na folha, nenhum nome de modo fica cortado.
+  const cortados = await page.locator('.universe-sheet .app-mode-label').evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent))
   expect(cortados).toEqual([])
 })
 
 test('no nível Simples o modo Organizar fica escondido (e a lista de ferramentas diz por quê)', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
   await page.getByRole('navigation', { name: 'Áreas' }).first().waitFor()
-  await expect(modos(page).getByRole('button', { name: 'Organizar' })).toBeVisible()
+  await expect((await verModos(page)).getByRole('button', { name: 'Organizar' })).toBeVisible()
+  await fecharModos(page)
   await page.getByRole('button', { name: 'Menu', exact: true }).click()
   await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /Ajustes e dados/ }).click()
   await page.getByRole('button', { name: /^Universo/ }).click()
   await page.getByRole('radio', { name: 'Simples' }).click()
-  await expect(modos(page).getByRole('button', { name: 'Organizar' })).toHaveCount(0)
+  await expect((await verModos(page)).getByRole('button', { name: 'Organizar' })).toHaveCount(0)
+  await fecharModos(page)
   await page.getByRole('button', { name: 'Menu', exact: true }).click()
   await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /Todas as ferramentas/ }).click()
   await expect(page.getByRole('region', { name: 'Todas as ferramentas' }).getByRole('button', { name: /^Para arrumar/ })).toContainText('modo Simples')
@@ -159,7 +161,8 @@ test('quem chega no Simples com muitas fichas só com o nome ganha o Organizar, 
   await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Chegada')
   await page.getByRole('button', { name: 'Criar universo' }).click()
   await expect(page.getByRole('heading', { name: 'Comece o mundo' })).toBeVisible()
-  await expect(modos(page).getByRole('button', { name: 'Organizar' })).toHaveCount(0)
+  await expect((await verModos(page)).getByRole('button', { name: 'Organizar' })).toHaveCount(0)
+  await fecharModos(page)
 
   await page.getByRole('region', { name: /mundo/ }).getByRole('button', { name: 'Trazer de outro app' }).click()
   const pagina = page.getByRole('region', { name: 'Trazer de outro app' })
@@ -168,7 +171,8 @@ test('quem chega no Simples com muitas fichas só com o nome ganha o Organizar, 
 
   // Cai no Para arrumar (6 só com o nome: o Organizar aparece), com o cartão e o próximo passo em destaque.
   await expect(page.getByRole('heading', { name: 'Para arrumar' })).toBeVisible()
-  await expect(modos(page).getByRole('button', { name: 'Organizar' })).toBeVisible()
+  await expect((await verModos(page)).getByRole('button', { name: 'Organizar' })).toBeVisible()
+  await fecharModos(page)
   await expect(page.getByRole('status', { name: 'Chegou do arquivo' })).toContainText('6 fichas novas, 1 ligação.')
   const proximo = page.locator('.tidy-next')
   await expect(proximo).toContainText('6 fichas nasceram só com o nome')
@@ -200,8 +204,9 @@ test('no Simples, com poucas fichas só com o nome, o Organizar continua escondi
   // Com poucas fichas só com o nome ele não leva ao Para arrumar: fica no Trazer (que é do modo Organizar, por isso o botão aparece ali).
   await expect(page.getByRole('heading', { name: 'Trazer' })).toBeVisible()
   // Ao sair para outro modo, o Organizar some do alto (continua escondido no Simples).
-  await modos(page).getByRole('button', { name: 'Mundo' }).click()
-  await expect(modos(page).getByRole('button', { name: 'Organizar' })).toHaveCount(0)
+  await (await verModos(page)).getByRole('button', { name: 'Mundo' }).click()
+  await expect((await verModos(page)).getByRole('button', { name: 'Organizar' })).toHaveCount(0)
+  await fecharModos(page)
 })
 
 test('Desfazer o trazer tira o cartão "Chegou do arquivo": ele não conta o que não chegou', async ({ page }) => {
@@ -234,8 +239,9 @@ test('no Simples, depois que o Organizar aparece ele fica, mesmo com menos de 5 
     await page.getByRole('button', { name: 'Pronta', exact: true }).click()
   }
   // Sair do modo não faz o Organizar sumir no meio do trabalho.
-  await modos(page).getByRole('button', { name: 'Mundo' }).click()
-  await expect(modos(page).getByRole('button', { name: 'Organizar' })).toBeVisible()
+  await (await verModos(page)).getByRole('button', { name: 'Mundo' }).click()
+  await expect((await verModos(page)).getByRole('button', { name: 'Organizar' })).toBeVisible()
+  await fecharModos(page)
 })
 
 test('o Completar em modo foco: frase no alto, "Ver tudo", "Mais detalhes" fechado e a barra fixa à vista', async ({ page }) => {

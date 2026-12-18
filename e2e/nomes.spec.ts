@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
+import { verModos } from './areas.ts'
 
 /*
  * Organizar › Nomes: o que as cenas citam e não tem ficha (criar a ficha, "É outro nome de…", Ignorar, tudo com
@@ -40,7 +41,7 @@ async function abrirNomes(page: Page) {
   await pagina.getByRole('button', { name: 'Trazer o mundo' }).click()
   await expect(page.getByText(/Mundo trazido/)).toBeVisible()
   // Um mundo com ligações abre as Ligações: o modo Organizar se escolhe no alto (e abre no Para arrumar).
-  await page.getByRole('navigation', { name: 'Modos' }).getByRole('button', { name: 'Organizar' }).click()
+  await (await verModos(page)).getByRole('button', { name: 'Organizar' }).click()
   await expect(page.getByRole('heading', { name: 'Para arrumar' })).toBeVisible()
 }
 

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
+import { verModos } from './areas.ts'
 
 /*
  * O Organizar no computador (o dono viu o Tales of Papilio numa tela de 1366 px): os avisos do Para arrumar em linha (não
@@ -30,7 +31,7 @@ async function trazer(page: Page) {
   await pagina.locator('input[type=file]').setInputFiles({ name: 'mundo.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(mundo)) })
   await pagina.getByRole('button', { name: 'Trazer o mundo' }).click()
   await expect(page.getByText(/Mundo trazido/)).toBeVisible()
-  await page.getByRole('navigation', { name: 'Modos' }).getByRole('button', { name: 'Organizar' }).click()
+  await (await verModos(page)).getByRole('button', { name: 'Organizar' }).click()
   await expect(page.getByRole('heading', { name: 'Para arrumar' })).toBeVisible()
 }
 

@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { openPart, openGraph, irPara } from './areas.ts'
+import { fecharModos, irPara, openGraph, openPart, verModos } from './areas.ts'
 import { expect, test, type Page } from './fixtures.ts'
 
 const nav = (page: Page, name: string) => page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: new RegExp(`^${name}`) }).first()
@@ -73,7 +73,8 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
     await page.goto('/app/?exemplo')
-    await expect(page.getByRole('navigation', { name: 'Modos' }).getByRole('button', { name: 'Mundo' })).toBeVisible()
+    await expect((await verModos(page)).getByRole('button', { name: 'Mundo' })).toBeVisible()
+    await fecharModos(page)
     const found: string[] = []
 
     // O seletor de livro do Início: tem nome, e o teclado chega nele.

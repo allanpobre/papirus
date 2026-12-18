@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { fichaModo } from './areas.ts'
+import { fichaModo, verModos } from './areas.ts'
 
 /*
  * A primeira hora, no celular: o primeiro universo de escrita de quem chega começa no Simples. A seleção no texto
@@ -76,7 +76,7 @@ test('quem chega começa no Simples: o essencial à vista, e "Mostrar tudo" traz
   await expect(page.getByText('Tudo à vista. Para voltar ao Simples: Ajustes › Universo.')).toBeVisible()
   await expect(passos).not.toContainText('No Simples')
   // (A barra de baixo segue o modo: volta à Escrita, que veio do Mundo.)
-  await page.getByRole('navigation', { name: 'Modos' }).getByRole('button', { name: 'Escrita' }).click()
+  await (await verModos(page)).getByRole('button', { name: 'Escrita' }).click()
   await expect(barra(page).getByRole('button', { name: 'História' })).toBeVisible()
   await page.reload()
   await expect(barra(page).getByRole('button', { name: 'História' })).toBeVisible()

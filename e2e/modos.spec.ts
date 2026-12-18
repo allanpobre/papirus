@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts'
-import { irPara, sairDoUniverso } from './areas.ts'
+import { fecharModos, irPara, sairDoUniverso, verModos } from './areas.ts'
 
 /*
  * Os modos (dezembro de 2026): Escrita, Mundo e Mesa. Cada modo mostra no menu só as partes dele, o modo
@@ -12,8 +12,8 @@ test.describe('no celular', () => {
 
   test('o modo segue a tela: a ficha aberta pela busca leva ao Mundo, e o voltar traz de volta', async ({ page }) => {
     await page.goto('/app/?exemplo=ostria')
-    const modos = page.getByRole('navigation', { name: 'Modos' })
-    await expect(modos.getByRole('button', { name: 'Escrita' })).toHaveAttribute('aria-current', 'true')
+    await expect((await verModos(page)).getByRole('button', { name: 'Escrita' })).toHaveAttribute('aria-current', 'true')
+    await fecharModos(page)
     await irPara(page, 'Escrever')
 
     // Uma ficha aberta pela busca: o modo passa para o Mundo, com as partes dele na barra.
@@ -21,12 +21,14 @@ test.describe('no celular', () => {
     const busca = page.getByRole('dialog', { name: 'Buscar' })
     await busca.getByRole('combobox').or(busca.getByRole('textbox')).first().fill('Kael')
     await busca.getByRole('option', { name: /Kael/ }).first().click()
-    await expect(modos.getByRole('button', { name: 'Mundo' })).toHaveAttribute('aria-current', 'true')
+    await expect((await verModos(page)).getByRole('button', { name: 'Mundo' })).toHaveAttribute('aria-current', 'true')
+    await fecharModos(page)
     await expect(page.getByRole('navigation', { name: 'Partes do mundo' })).toBeVisible()
 
     // O voltar do aparelho: de volta ao Escrever, no modo Escrita.
     await page.goBack()
-    await expect(modos.getByRole('button', { name: 'Escrita' })).toHaveAttribute('aria-current', 'true')
+    await expect((await verModos(page)).getByRole('button', { name: 'Escrita' })).toHaveAttribute('aria-current', 'true')
+    await fecharModos(page)
     await expect(page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Escrever' })).toHaveAttribute('aria-current', 'page')
   })
 
@@ -42,7 +44,8 @@ test.describe('no celular', () => {
     // Os Ajustes são de todos os modos: a Mesa continua aberta no menu.
     await irPara(page, 'Menu')
     await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /^Ajustes/ }).click()
-    await expect(page.getByRole('navigation', { name: 'Modos' }).getByRole('button', { name: 'Mesa' })).toHaveAttribute('aria-current', 'true')
+    await expect((await verModos(page)).getByRole('button', { name: 'Mesa' })).toHaveAttribute('aria-current', 'true')
+    await fecharModos(page)
     await barra.getByRole('group', { name: 'Partes da Mesa' }).getByRole('button', { name: 'Codex' }).click()
     await expect(barra.getByRole('tab', { name: 'Codex' })).toHaveAttribute('aria-selected', 'true')
   })
@@ -57,16 +60,20 @@ test.describe('campanha, no celular', () => {
     await page.getByRole('textbox', { name: 'Nome da campanha' }).fill('Mar')
     await page.getByRole('button', { name: 'Criar campanha' }).click()
     await expect(page.locator('.mesa-bar')).toBeVisible()
-    const modos = page.getByRole('navigation', { name: 'Modos' })
-    await expect(modos.getByRole('button')).toHaveText(['Mundo', 'Mesa', 'Organizar'])
-    await expect(modos.getByRole('button', { name: 'Mesa' })).toHaveAttribute('aria-current', 'true')
-    await expect(modos.getByRole('button', { name: 'Escrita' })).toHaveCount(0)
+    await expect((await verModos(page)).getByRole('button')).toHaveText(['Mundo', 'Mesa', 'Organizar'])
+    await fecharModos(page)
+    await expect((await verModos(page)).getByRole('button', { name: 'Mesa' })).toHaveAttribute('aria-current', 'true')
+    await fecharModos(page)
+    await expect((await verModos(page)).getByRole('button', { name: 'Escrita' })).toHaveCount(0)
+    await fecharModos(page)
 
     // A História (do Menu) abre no Mundo, sem trazer a Escrita de volta.
     await irPara(page, 'Menu')
     await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /^História/ }).click()
-    await expect(modos.getByRole('button', { name: 'Escrita' })).toHaveCount(0)
-    await expect(modos.getByRole('button', { name: 'Mundo' })).toHaveAttribute('aria-current', 'true')
+    await expect((await verModos(page)).getByRole('button', { name: 'Escrita' })).toHaveCount(0)
+    await fecharModos(page)
+    await expect((await verModos(page)).getByRole('button', { name: 'Mundo' })).toHaveAttribute('aria-current', 'true')
+    await fecharModos(page)
 
     // "Seus universos" à vista no alto: um toque e está na tela inicial.
     await sairDoUniverso(page)
@@ -76,7 +83,6 @@ test.describe('campanha, no celular', () => {
 
 test('o app lembra o modo de cada universo, e o “Usar modos” desligado de antes não volta o menu de antes', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
-  const modos = page.getByRole('navigation', { name: 'Modos' })
   const menu = page.getByRole('navigation', { name: 'Áreas' })
   await irPara(page, 'Mundo')
   await expect(menu.getByRole('button', { name: 'Ligações' })).toBeVisible()
@@ -85,7 +91,8 @@ test('o app lembra o modo de cada universo, e o “Usar modos” desligado de an
   // O Início é de todos os modos: abrir o Início não tira do Mundo, nem depois de recarregar.
   await menu.getByRole('button', { name: 'Início' }).click()
   await page.reload()
-  await expect(modos.getByRole('button', { name: 'Mundo' })).toHaveAttribute('aria-current', 'true')
+  await expect((await verModos(page)).getByRole('button', { name: 'Mundo' })).toHaveAttribute('aria-current', 'true')
+  await fecharModos(page)
 
   // Quem tinha desligado os modos (o menu de antes, que saiu): o valor guardado é limpo, e o app abre com os modos.
   await page.evaluate(() => {
@@ -93,7 +100,8 @@ test('o app lembra o modo de cada universo, e o “Usar modos” desligado de an
     localStorage.setItem('papirus:prefs', JSON.stringify({ ...prefs, modos: false }))
   })
   await page.reload()
-  await expect(modos.getByRole('button', { name: 'Mundo' })).toHaveAttribute('aria-current', 'true')
+  await expect((await verModos(page)).getByRole('button', { name: 'Mundo' })).toHaveAttribute('aria-current', 'true')
+  await fecharModos(page)
   await expect(menu.getByRole('button', { name: 'Ligações' })).toBeVisible()
   expect(await page.evaluate(() => 'modos' in JSON.parse(localStorage.getItem('papirus:prefs') ?? '{}'))).toBe(false)
   // E a chave "Usar modos" não existe mais em Ajustes › Menu e ajuda.
