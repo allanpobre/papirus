@@ -13,6 +13,12 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-01-18a',
+    when: '18 de dezembro',
+    title: 'Início: “Hoje é dia de…”',
+    items: ['No celular, o Início ganhou botões grandes para os outros caminhos do dia: Mundo, Ler e Mesa. O “Ler” saiu da linha de cima e virou um deles.'],
+  },
+  {
     id: '2027-01-17a',
     when: '18 de dezembro',
     title: 'Biblioteca no escuro e Publicar arrumado, no celular',

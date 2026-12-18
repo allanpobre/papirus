@@ -18932,3 +18932,37 @@ body[data-nova] .home-hero .home-desc {
     width: 100%;
   }
 }
+
+/* Início no celular: "Hoje é dia de…" em botões grandes, como no desenho das Boas-vindas. */
+@media (max-width: 760px) {
+  .home-today-tiles {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0.5rem 0 0;
+  }
+  .home-tiles-h {
+    margin: 0;
+    font-size: 0.74rem;
+    font-weight: 750;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .home-today-tiles .arrival-choice {
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.6rem 0.75rem;
+    background: #2f2033;
+    color: var(--ink);
+  }
+  .home-today-tiles .arrival-choice:first-child {
+    background: #2f2033;
+    color: var(--ink);
+  }
+  .home-today-tiles .arrival-choice:hover,
+  .home-today-tiles .arrival-choice:focus-visible {
+    background: #3a2a3e;
+  }
+}
