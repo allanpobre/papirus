@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-01-01a',
+    when: '18 de dezembro',
+    title: 'O livro pronto vai para a estante',
+    items: [
+      'Quando a página Publicar não pede mais nada, o livro ganha um aviso de que está pronto e o botão “Pôr na estante”.',
+      'Ele entra na estante do Início como um livro maior que os livros de cada dia. Fica ao lado deles, nunca no lugar, e a estante só cresce.',
+    ],
+  },
+  {
     id: '2026-12-29a',
     when: '18 de dezembro',
     title: 'A sua semana',
