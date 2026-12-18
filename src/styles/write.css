@@ -2460,3 +2460,81 @@ body.escrevendo-no-celular .shared-banner {
     border-radius: 18px;
   }
 }
+
+/*
+ * O Escrever no celular igual ao desenho ("mergulhar", plano 11): a página é a tela toda, sem cartão, e a moldura
+ * (barra de cima e de baixo) toma a cor do papel, em vez do vinho. Segue o tema: no escuro, o papel é escuro.
+ */
+@media (max-width: 760px) {
+  .shell[data-view='escrever'] {
+    --frame: var(--paper);
+    --frame-2: var(--bg);
+    --frame-3: var(--surface-3, var(--bg));
+    --frame-ink: var(--ink);
+    --frame-muted: var(--muted);
+    --frame-line: var(--line);
+    --frame-hi: var(--accent);
+    --frame-hi-ink: var(--accent-ink);
+  }
+  /* As cores de cada parte e modo, as do tema (feitas para o papel), guardadas antes que a moldura vinho as troque. */
+  .shell[data-view='escrever'] {
+    --papel-area-inicio: var(--area-inicio);
+    --papel-area-escrever: var(--area-escrever);
+    --papel-area-livro: var(--area-livro);
+    --papel-area-fichas: var(--area-fichas);
+    --papel-area-tramas: var(--area-tramas);
+    --papel-area-rpg: var(--area-rpg);
+    --papel-area-inbox: var(--area-inbox);
+    --papel-area-archivist: var(--area-archivist);
+    --papel-area-oficina: var(--area-oficina);
+    --papel-area-config: var(--area-config);
+  }
+  :root:not([data-accent]) body:is(:not([data-clima]), [data-clima='caderno']) .shell[data-view='escrever'] :is(.phone-top, .rail) {
+    --area-inicio: var(--papel-area-inicio);
+    --area-escrever: var(--papel-area-escrever);
+    --area-livro: var(--papel-area-livro);
+    --area-fichas: var(--papel-area-fichas);
+    --area-tramas: var(--papel-area-tramas);
+    --area-rpg: var(--papel-area-rpg);
+    --area-inbox: var(--papel-area-inbox);
+    --area-archivist: var(--papel-area-archivist);
+    --area-oficina: var(--papel-area-oficina);
+    --area-config: var(--papel-area-config);
+    --modo-escrita: var(--papel-area-escrever);
+    --modo-mundo: var(--papel-area-fichas);
+    --modo-mesa: var(--papel-area-rpg);
+    --modo-organizar: var(--papel-area-tramas);
+  }
+  .shell[data-view='escrever'] .phone-top {
+    border-bottom-color: transparent;
+  }
+  .view.write {
+    background: var(--paper);
+  }
+  .view.write .page-scroll {
+    padding: 0 0 3rem;
+  }
+  .view.write .page {
+    min-height: 100%;
+    padding: 1rem 1.25rem 3rem;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .view.write .page::before {
+    display: none;
+  }
+  /* O título fica pequeno, como a linha do alto do desenho: quem manda na tela é o texto. */
+  .view.write .page #scene-title {
+    font-size: 1.35rem;
+    line-height: 1.2;
+  }
+  /* "Onde você parou" vira uma linha só, com o botão: sem a frase repetida. */
+  .view.write .resume {
+    padding: 0.35rem 0.5rem 0.35rem 0.75rem;
+    border: 0;
+    background: var(--accent-faint);
+  }
+  .view.write .resume-text {
+    display: none;
+  }
+}

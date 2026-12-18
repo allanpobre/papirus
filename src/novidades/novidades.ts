@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-01-13a',
+    when: '18 de dezembro',
+    title: 'O Início e o Escrever com a cara nova no celular',
+    items: [
+      'No celular, o Início ficou escuro de ponta a ponta, com o lugar da sua última cena ao fundo e um “Boa tarde.” grande.',
+      'O Escrever virou só papel: a página ocupa a tela, as barras de cima e de baixo tomam a cor do papel e o título fica menor.',
+    ],
+  },
+  {
     id: '2027-01-12a',
     when: '18 de dezembro',
     title: 'Para arrumar com cara nova',
