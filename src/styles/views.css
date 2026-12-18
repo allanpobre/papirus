@@ -18122,3 +18122,83 @@ body[data-nova] .home-hero .home-desc {
     white-space: nowrap;
   }
 }
+
+/* A nova cara da ficha no celular (plano 11, desenho "ficha"): o retrato à esquerda, o nome e as etiquetas ao lado, e o
+   resumo num cartão "O que se sabe". A primeira tela mostra quem é a pessoa, não só a moldura. Nada muda de lugar no código. */
+@media (max-width: 560px) {
+  .entity-reader.is-hero .hero {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    grid-template-areas:
+      'pic name'
+      'pic tags'
+      'pic seals';
+    grid-template-rows: auto auto 1fr;
+    column-gap: 0.95rem;
+    row-gap: 0.35rem;
+    align-items: start;
+    text-align: left;
+    padding: 0.3rem 0 0.6rem;
+  }
+  .entity-reader.is-hero .hero-stage {
+    grid-area: pic;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+    min-height: 0;
+    margin: 0;
+  }
+  .entity-reader.is-hero .hero-frame {
+    width: 112px;
+    height: 140px;
+    border-width: 2px;
+    border-color: var(--ochre-line);
+    border-radius: 18px;
+    box-shadow: 0 0 0 3px var(--paper), 0 0 0 4.5px var(--ochre-line), 0 10px 22px -12px rgb(0 0 0 / 55%);
+  }
+  .entity-reader.is-hero .hero-stat {
+    position: static;
+    width: auto;
+    text-align: left;
+  }
+  .entity-reader.is-hero .hero-stat b {
+    font-size: 0.88rem;
+  }
+  .entity-reader.is-hero .hero-name {
+    grid-area: name;
+    margin: 0.35rem 0 0;
+    font-size: clamp(1.45rem, 6.6vw, 1.8rem);
+    text-wrap: balance;
+  }
+  .entity-reader.is-hero .hero-tags {
+    grid-area: tags;
+    justify-content: flex-start;
+  }
+  .entity-reader.is-hero .hero-seals {
+    grid-area: seals;
+    justify-content: flex-start;
+  }
+}
+/* O resumo vira o cartão "O que se sabe" (no celular e no computador). */
+.entity-reader.is-hero .reader-title.is-under-hero .reader-lede {
+  margin: 0.4rem 0 0;
+  padding: 0.75rem 0.9rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--paper);
+  box-shadow: var(--shadow-1);
+  font-style: normal;
+  text-align: left;
+}
+.entity-reader.is-hero .reader-title.is-under-hero .reader-lede::before {
+  content: 'O que se sabe';
+  display: block;
+  margin-bottom: 0.3rem;
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
