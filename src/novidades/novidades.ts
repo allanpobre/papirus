@@ -23,6 +23,34 @@ export const NOVIDADES: Novidade[] = [
     ],
   },
   {
+    id: '2027-01-03a',
+    when: '18 de dezembro',
+    title: 'O atlas que se acende',
+    items: [
+      'Para quem escolheu “Crio mundos”, o Início ganha “O seu atlas”: cada lugar com resumo que aparece numa cena ou ligação acende. Os outros ficam em névoa, e tocar abre a ficha.',
+      'O que acendeu nunca apaga. Lugares secretos ficam de fora.',
+      'Nas boas-vindas, quando o universo ainda não tem cena escrita, o app diz em que ficha você parou e “Cuidar do mundo” volta a ela.',
+    ],
+  },
+  {
+    id: '2027-01-02a',
+    when: '18 de dezembro',
+    title: 'Uma folga por semana não quebra a sequência',
+    items: [
+      'Se faltar um dia, a sua sequência de dias escrevendo continua. O dia de folga não conta como escrito, e só vale uma folga a cada 7 dias.',
+      'Vale para a frase do Início e para o calendário de escrita. Em Ajustes › Menu e ajuda dá para desligar.',
+    ],
+  },
+  {
+    id: '2027-01-01a',
+    when: '18 de dezembro',
+    title: 'O livro pronto vai para a estante',
+    items: [
+      'Quando a página Publicar não pede mais nada, o livro ganha um aviso de que está pronto e o botão “Pôr na estante”.',
+      'Ele entra na estante do Início como um livro maior que os livros de cada dia. Fica ao lado deles, nunca no lugar, e a estante só cresce.',
+    ],
+  },
+  {
     id: '2026-12-31a',
     when: '18 de dezembro',
     title: 'Cuidar do mundo, uma coisa por vez',

@@ -15,6 +15,7 @@ import { SESSION_STATUS_LABEL } from '../model/labels'
 import { addScene, bookScenes, byId, sceneTitle } from '../model/universe'
 import { lastSceneOf } from '../logic/lastScene'
 import { recall, remember } from '../state/prefs'
+import { AtlasCard } from './AtlasCard'
 import { BookChooser } from '../ui/BookShelf'
 import { Estante } from '../ui/Estante'
 import { useWorkspace, type View } from '../state/workspace'
@@ -75,7 +76,7 @@ export default function HomeView() {
   const week = weekDots(universe)
   // Com um livro escolhido: as palavras dele e quanto falta para a meta (se houver prazo).
   const goal = useMemo(() => bookGoal(universe, bookId), [universe, bookId])
-  const streak = streakLine(universe)
+  const streak = streakLine(universe, new Date(), prefs.folga !== false)
   const questions = useMemo(() => continuityQuestions(universe, prefs.continuity).filter(isOpen), [universe, prefs.continuity])
   const inbox = universe.inbox.filter((i) => i.status === 'aberto').length
   const world = worldCounts(universe, hiddenViews, showRpg)
@@ -378,6 +379,9 @@ export default function HomeView() {
         )}
 
         {shown('fichas') && <WorldCard />}
+
+        {/* O que cresce para quem cria mundos: o atlas. Quem escreve tem a estante. */}
+        {shown('fichas') && prefs.perfil === 'mundo' && <AtlasCard />}
 
         {shelf.length > 0 && (
           <section className="home-card home-shelf" aria-label="A sua estante">

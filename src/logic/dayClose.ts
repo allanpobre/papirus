@@ -90,6 +90,10 @@ export interface ShelfBook {
   words: number
   colorId: string | null
   quote: string
+  /** Um livro pronto (a festa do fim): fica maior que os livros de cada dia e nunca troca o livro do dia. */
+  done?: boolean
+  /** Qual livro ficou pronto (só com `done`): dois livros prontos no mesmo dia não se trocam. */
+  bookId?: string
 }
 
 /** Lê a estante guardada no aparelho; qualquer coisa estranha vira estante vazia (nunca derruba a tela). */
@@ -100,7 +104,7 @@ export function readShelf(raw: string | null): ShelfBook[] {
     if (!Array.isArray(list)) return []
     return list
       .filter((b) => b && typeof b.day === 'string' && typeof b.words === 'number')
-      .map((b) => ({ day: b.day, words: b.words, colorId: typeof b.colorId === 'string' ? b.colorId : null, quote: typeof b.quote === 'string' ? b.quote : '' }))
+      .map((b) => ({ day: b.day, words: b.words, colorId: typeof b.colorId === 'string' ? b.colorId : null, quote: typeof b.quote === 'string' ? b.quote : '', ...(b.done === true ? { done: true, ...(typeof b.bookId === 'string' ? { bookId: b.bookId } : {}) } : {}) }))
       .sort((a, b) => a.day.localeCompare(b.day))
   } catch {
     return []
@@ -109,7 +113,7 @@ export function readShelf(raw: string | null): ShelfBook[] {
 
 /** Põe o livro do dia (o do mesmo dia é trocado, não repetido). Nunca tira livro: a estante só cresce. */
 export function addToShelf(shelf: ShelfBook[], book: ShelfBook): ShelfBook[] {
-  return [...shelf.filter((b) => b.day !== book.day), book].sort((a, b) => a.day.localeCompare(b.day)).slice(-730)
+  return [...shelf.filter((b) => !(b.day === book.day && !!b.done === !!book.done && b.bookId === book.bookId)), book].sort((a, b) => a.day.localeCompare(b.day)).slice(-730)
 }
 
 /** Onde a estante de cada universo mora no aparelho. */

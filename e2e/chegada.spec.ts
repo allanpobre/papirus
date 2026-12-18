@@ -301,6 +301,9 @@ test('Cuidar do mundo: no dia escolhido vem em destaque, uma coisa por vez, e "P
   const chegada = page.getByRole('dialog', { name: 'Boas-vindas' })
   const cuidar = chegada.getByRole('region', { name: 'Cuidar do mundo' })
   await expect(cuidar).toContainText('Hoje é dia de cuidar de Cuidar')
+  // Sem cena com texto, onde se parou é a ficha mexida por último, e "Cuidar do mundo" volta a ela.
+  await expect(chegada).toContainText('Você parou na ficha de Homem de Lata')
+  await expect(chegada.getByRole('button', { name: /Voltar à ficha de Homem de Lata/ })).toBeVisible()
   const { violations } = await new AxeBuilder({ page }).include('[role="dialog"]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   expect(violations.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
   await cuidar.getByRole('button', { name: 'Começar' }).click()

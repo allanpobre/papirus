@@ -39,6 +39,8 @@ export interface Prefs {
   pergunta?: boolean
   /** O dia da semana de cuidar do mundo (0 = domingo … 6 = sábado). Sem valor: nenhum dia em especial. */
   cuidar?: number
+  /** A pausa sem culpa: uma folga a cada 7 dias não quebra a sequência. Sem valor ou true: ligada; false: desligada. */
+  folga?: boolean
   /** Já viu a apresentação da primeira vez. */
   onboarded: boolean
   /** Primeira vez mais curta: partes que esperam o uso no primeiro universo (sem valor: nunca ligou). */
@@ -159,6 +161,7 @@ function read(): Prefs {
     // A Chegada: só verdadeiro ou falso (qualquer outra coisa volta ao padrão, ligada).
     if ('chegada' in saved && typeof saved.chegada !== 'boolean') delete saved.chegada
     if ('pergunta' in saved && typeof saved.pergunta !== 'boolean') delete saved.pergunta
+    if ('folga' in saved && typeof saved.folga !== 'boolean') delete saved.folga
     if ('cuidar' in saved) {
       const dia = saved.cuidar
       if (typeof dia !== 'number' || !Number.isInteger(dia) || dia < 0 || dia > 6) delete saved.cuidar
