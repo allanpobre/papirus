@@ -60,8 +60,17 @@ test('trocar o tema faz um fade curto, e na abertura não', async ({ page }) => 
   await page.goto('/app/?exemplo=ostria')
   const html = page.locator('html')
   await expect(html).not.toHaveClass(/theme-fade/)
+  // O fade dura uns 320 ms: conferir a classe com consultas repetidas perde a janela quando a máquina está ocupada (no CI).
+  // Um observador instalado antes do clique garante que a classe foi vista, mesmo que por pouco tempo.
+  await page.evaluate(() => {
+    const w = window as unknown as { __fade?: boolean }
+    w.__fade = false
+    new MutationObserver(() => {
+      if (document.documentElement.classList.contains('theme-fade')) w.__fade = true
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+  })
   await page.getByRole('button', { name: /Usar tema (claro|escuro)/ }).click()
-  await expect(html).toHaveClass(/theme-fade/)
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __fade?: boolean }).__fade)).toBe(true)
   await expect(html).not.toHaveClass(/theme-fade/, { timeout: 2000 })
 })
 
