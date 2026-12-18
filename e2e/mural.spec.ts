@@ -28,7 +28,7 @@ test('mural em foco: a protagonista no centro, trocar o centro e ir ao grafo com
   // Tocar no Espantalho o traz para o centro.
   await mural.getByRole('button', { name: /^Espantalho:/ }).click()
   await expect(page.getByRole('group', { name: 'Mural do Espantalho' }).or(page.getByRole('group', { name: 'Mural de Espantalho' }))).toBeVisible()
-  await expect(page.getByRole('combobox', { name: 'Ficha no centro do mural' }).locator('option:checked')).toHaveText('Espantalho')
+  await expect(page.getByRole('combobox', { name: 'Ficha no centro do mural' }).locator('option:checked')).toHaveText('Ao redor de Espantalho')
   // O grafo completo continua a um toque, e volta ao mural.
   await page.getByRole('button', { name: 'Grafo completo' }).click()
   await page.getByRole('button', { name: 'Voltar ao mural' }).click()
