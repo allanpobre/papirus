@@ -5775,7 +5775,7 @@ button.arc-dot {
   height: 44px;
   border-radius: 50%;
   background: var(--accent);
-  color: var(--on-accent, #fff);
+  color: var(--accent-ink);
   font-family: var(--font-display);
   font-size: 1.3rem;
 }
@@ -17419,4 +17419,56 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
 .tl-year.is-after:hover,
 .tl-year.is-after:focus-within {
   opacity: 0.9;
+}
+
+/* Plano 11, fase 3e (Estrutura): a cena com os rostos, a cor do lugar, as palavras e "você está aqui". */
+.cork-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.6rem;
+}
+.cork-faces {
+  display: inline-flex;
+  align-items: center;
+}
+.cork-faces .rosto {
+  margin-inline-end: -6px;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.cork-place {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.cork-place-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+}
+.cork-words {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.cork-here {
+  display: inline-block;
+  margin-inline-start: 0.4rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.72rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+/* Plano 11, fase 3e (Quem sabe o quê): o rosto de quem sabe, dentro da etiqueta. */
+.knows-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.knows-chip .rosto {
+  margin-inline-start: -0.3rem;
 }
