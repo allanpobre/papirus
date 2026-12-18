@@ -13,6 +13,17 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-30a',
+    when: '18 de dezembro',
+    title: 'Recomeços e o ano em dezembro',
+    items: [
+      'Ao abrir um universo no começo de um mês, ou depois de duas semanas fora, as boas-vindas oferecem uma meta pequena: 100, 300 ou 500 palavras por dia. “Agora não” deixa tudo como estava.',
+      'Em dezembro, uma vez por ano e por universo, aparece “O ano de…”: palavras e dias escritos, fichas e ligações novas, quem mais apareceu nas cenas e uma frase sua.',
+      'No domingo, “A sua semana” também diz por onde começar: a ficha mais citada que ainda não tem resumo.',
+      'Tudo isso fica só no seu aparelho. Fichas secretas e trechos marcados como segredo não entram.',
+    ],
+  },
+  {
     id: '2026-12-29a',
     when: '18 de dezembro',
     title: 'A sua semana',

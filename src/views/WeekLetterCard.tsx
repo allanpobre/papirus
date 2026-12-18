@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { dailyQuestions } from '../logic/dailyQuestion'
 import { isLetterDay, letterKey, letterSeen, weekLetter } from '../logic/weekLetter'
 import { todayKey } from '../logic/stats'
 import { recall, remember } from '../state/prefs'
@@ -13,6 +14,8 @@ export function WeekLetterCard() {
   const key = letterKey(universe.id)
   const [seen, setSeen] = useState(() => letterSeen(recall(key)))
   const letter = useMemo(() => (isLetterDay() ? weekLetter(universe) : null), [universe])
+  // Por onde começar: a ficha mais citada que ainda não tem resumo (a mesma regra da Pergunta do dia).
+  const start = useMemo(() => (letter ? dailyQuestions(universe)[0]?.name : undefined), [letter, universe])
 
   if (seen || !letter) return null
   return (
@@ -23,6 +26,7 @@ export function WeekLetterCard() {
           <li key={l}>{l}</li>
         ))}
       </ul>
+      {start && <p className="arrival-week-start">Por onde começar: {start}, que ainda não tem resumo.</p>}
       <button
         type="button"
         className="arrival-look"

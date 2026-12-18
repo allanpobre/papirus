@@ -17789,3 +17789,41 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
   font-size: 0.98rem;
   line-height: 1.4;
 }
+
+/* Estações (plano 11, fase 13): recomeço e retrospectiva do ano nas boas-vindas. */
+.arrival-season {
+  display: grid;
+  gap: 0.5rem;
+}
+.arrival-season p {
+  margin: 0;
+}
+.arrival-season-goals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.arrival-season-goal {
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  background: var(--arr-btn);
+  color: var(--arr-ink);
+  border: 1px solid var(--arr-line);
+  border-radius: 12px;
+  font: inherit;
+  cursor: pointer;
+}
+.arrival-season-goal[aria-pressed='true'] {
+  border-color: var(--arr-accent);
+}
+.arrival-year-quote {
+  margin: 0;
+  padding-left: 0.8rem;
+  border-left: 3px solid var(--arr-line);
+  font-family: var(--font-display);
+  line-height: 1.45;
+}
+.arrival-week-start {
+  margin: 0;
+  font-size: 0.95rem;
+}
