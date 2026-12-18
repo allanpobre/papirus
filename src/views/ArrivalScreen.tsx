@@ -1,5 +1,6 @@
 import { Feather, Globe2, Dices } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { lastFicha } from '../logic/atlas'
 import { arrivalChoices, greetingOf, lightOf, tailOf, type ChoiceId } from '../logic/arrival'
 import { lastSceneOf } from '../logic/lastScene'
 import { nextNoteOf } from '../logic/homeToday'
@@ -40,12 +41,16 @@ export function ArrivalScreen({ onClose, lastSeen = null }: { onClose: () => voi
     .slice(0, 4)
   const note = nextNoteOf(universe)
   const excerpt = last?.text.trim() ? tailOf(last.text, phone ? 150 : 260) : ''
+  // Sem cena com texto (quem cria mundos): onde se parou é a ficha mexida por último.
+  const stopped = useMemo(() => (excerpt ? null : lastFicha(universe)), [excerpt, universe])
+  const stoppedEntity = stopped ? universe.entities.find((e) => e.id === stopped.id) : undefined
   const choices = arrivalChoices({
     hasText: universe.scenes.some((s) => s.text.trim()),
     hasGroups: universe.groups.length > 0,
     campaign: universeKind(universe) === 'campanha',
     perfil: prefs.perfil,
     sceneTitle: last ? sceneTitle(last) : null,
+    entityName: stopped?.name ?? null,
   })
 
   useEffect(() => {
@@ -57,7 +62,7 @@ export function ArrivalScreen({ onClose, lastSeen = null }: { onClose: () => voi
   const choose = (id: ChoiceId) => {
     onClose()
     if (id === 'escrever') go('escrever', last?.id ?? null)
-    else if (id === 'mundo') go('fichas')
+    else if (id === 'mundo') go('fichas', stopped?.id ?? null)
     else go('rpg')
   }
 
@@ -80,6 +85,11 @@ export function ArrivalScreen({ onClose, lastSeen = null }: { onClose: () => voi
           </p>
         )}
         {excerpt && <p className="arrival-excerpt">{excerpt}</p>}
+        {stopped && stoppedEntity && (
+          <p className="arrival-excerpt arrival-stopped">
+            <Rosto ficha={stoppedEntity} size="p" /> Você parou na ficha de <strong>{stopped.name}</strong>.
+          </p>
+        )}
         {faces.length > 0 && (
           <div className="arrival-faces" role="img" aria-label={`Estavam na cena: ${faces.map((e) => e.name || 'Sem nome').join(', ')}`}>
             {faces.map((e) => (

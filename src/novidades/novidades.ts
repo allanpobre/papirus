@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-01-03a',
+    when: '18 de dezembro',
+    title: 'O atlas que se acende',
+    items: [
+      'Para quem escolheu “Crio mundos”, o Início ganha “O seu atlas”: cada lugar com resumo que aparece numa cena ou ligação acende. Os outros ficam em névoa, e tocar abre a ficha.',
+      'O que acendeu nunca apaga. Lugares secretos ficam de fora.',
+      'Nas boas-vindas, quando o universo ainda não tem cena escrita, o app diz em que ficha você parou e “Cuidar do mundo” volta a ela.',
+    ],
+  },
+  {
     id: '2026-12-31a',
     when: '18 de dezembro',
     title: 'Cuidar do mundo, uma coisa por vez',

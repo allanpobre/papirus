@@ -46,9 +46,9 @@ export interface ArrivalChoice {
  * As escolhas do "Hoje é dia de…" (até 3), pela ordem que o universo e o perfil pedem: quem escreve começa por
  * Escrever, quem cria mundos por Cuidar do mundo, quem mestra (ou uma campanha) pela mesa. Só entra o que existe.
  */
-export function arrivalChoices(opts: { hasText: boolean; hasGroups: boolean; campaign: boolean; perfil?: string | null; sceneTitle?: string | null }): ArrivalChoice[] {
+export function arrivalChoices(opts: { hasText: boolean; hasGroups: boolean; campaign: boolean; perfil?: string | null; sceneTitle?: string | null; entityName?: string | null }): ArrivalChoice[] {
   const escrever: ArrivalChoice = { id: 'escrever', label: 'Escrever', hint: opts.sceneTitle ? `Continuar “${opts.sceneTitle}”` : 'Uma cena de cada vez' }
-  const mundo: ArrivalChoice = { id: 'mundo', label: 'Cuidar do mundo', hint: 'Fichas, ligações e mapas' }
+  const mundo: ArrivalChoice = { id: 'mundo', label: 'Cuidar do mundo', hint: opts.entityName ? `Voltar à ficha de ${opts.entityName}` : 'Fichas, ligações e mapas' }
   const mesa: ArrivalChoice = { id: 'mesa', label: 'A mesa', hint: 'Preparar ou jogar a próxima sessão' }
   const all: ArrivalChoice[] = []
   if (!opts.campaign || opts.hasText) all.push(escrever)
