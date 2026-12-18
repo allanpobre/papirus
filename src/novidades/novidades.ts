@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-29a',
+    when: '18 de dezembro',
+    title: 'A sua semana',
+    items: [
+      'No primeiro acesso de cada domingo, as boas-vindas mostram o que nasceu no universo nos últimos 7 dias: palavras escritas, fichas novas e ligações.',
+      '“Entendi” tira o cartão até o próximo domingo. Se a semana foi parada, o cartão não aparece, e nada é cobrado.',
+      'Tudo é contado no seu aparelho e só aparece para você. Quem desligou as boas-vindas em Ajustes não vê o cartão.',
+    ],
+  },
+  {
     id: '2026-12-28a',
     when: '18 de dezembro',
     title: 'Pergunta do dia',

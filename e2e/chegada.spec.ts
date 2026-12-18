@@ -185,6 +185,44 @@ test('a Pergunta do dia: pergunta pela ficha sem resumo, a resposta vira o resum
   await expect(chegada.getByRole('region', { name: 'Pergunta do dia' })).toHaveCount(0)
 })
 
+test('A sua semana: no domingo, as boas-vindas contam o que nasceu na semana, e "Entendi" tira o cartão', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 390, height: 780 })
+  await page.clock.setFixedTime(new Date('2026-12-20T10:00:00')) // um domingo
+  await page.goto('/app/')
+  await ligarChegada(page)
+  await page.evaluate(() => {
+    const prefs = JSON.parse(localStorage.getItem('papirus:prefs') ?? '{}')
+    localStorage.setItem('papirus:prefs', JSON.stringify({ ...prefs, perfil: 'mundo' }))
+  })
+  await page.reload()
+  await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Semana')
+  await page.getByRole('button', { name: 'Criar universo' }).click()
+  await expect(page.getByRole('navigation', { name: 'Áreas' })).toBeVisible()
+  await page.getByRole('button', { name: 'Nova ficha', exact: true }).click()
+  const criar = page.getByRole('dialog', { name: 'Nova ficha' })
+  await criar.getByRole('textbox', { name: 'Nome' }).fill('Espantalho')
+  await criar.getByRole('button', { name: 'Criar e abrir' }).click()
+  await expect(criar).toHaveCount(0)
+
+  await estiveAquiHaDoisDias(page)
+  await page.reload()
+  const chegada = page.getByRole('dialog', { name: 'Boas-vindas' })
+  const semana = chegada.getByRole('region', { name: 'A sua semana' })
+  await expect(semana).toContainText('Deu vida a 1 ficha')
+  const { violations } = await new AxeBuilder({ page }).include('[role="dialog"]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+  expect(violations.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
+  await semana.getByRole('button', { name: 'Entendi' }).click()
+  await expect(semana).toHaveCount(0)
+
+  // Na próxima abertura do mesmo domingo, o cartão não volta.
+  await chegada.getByRole('button', { name: 'Só quero olhar' }).click()
+  await page.evaluate(() => sessionStorage.clear())
+  await page.reload()
+  await expect(chegada).toBeVisible()
+  await expect(chegada.getByRole('region', { name: 'A sua semana' })).toHaveCount(0)
+})
+
 test('Ajustes: dá para desligar só a pergunta do dia, e as boas-vindas continuam', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 390, height: 780 })
