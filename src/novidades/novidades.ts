@@ -15,10 +15,11 @@ export const NOVIDADES: Novidade[] = [
   {
     id: '2027-01-22a',
     when: '18 de dezembro',
-    title: 'A ficha de jogo cabe no celular',
+    title: 'A Mesa no celular: ficha de jogo e preparar em 15 minutos',
     items: [
       'Na Mesa, a ficha do personagem mostra o retrato redondo ao lado do nome, os seis atributos numa linha só e as perícias em duas colunas.',
       'A barra do grupo ficou numa linha: o convite virou só o ícone.',
+      'Novo: “Preparar em 15 minutos”, no cartão da próxima sessão. Seis passos (começo forte, cenas, pistas, quem aparece, lugares e monstros), um de cada vez, com um relógio que só dá ritmo.',
     ],
   },
   {

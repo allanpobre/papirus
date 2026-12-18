@@ -1,4 +1,4 @@
-import { Eye, EyeOff, Play, Plus, Swords, Trash2, UserPlus } from 'lucide-react'
+import { Clock, Eye, EyeOff, Play, Plus, Swords, Trash2, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { codexFor } from '../../logic/codex'
 import { kindLabel, SESSION_STATUS_LABEL } from '../../model/labels'
@@ -12,12 +12,15 @@ import { isPool } from '../../rpg/sheets'
 import { attendanceOf } from '../../rpg/sessionLife'
 import { formulaText } from '../../rpg/formulaText'
 import { useRpg } from './rpgContext'
+import { PrepQuick } from './PrepQuick'
+import { prepSteps } from '../../rpg/prep15'
 
 /** Visão rápida do mestre: sistema, grupo, próxima sessão, segredos guardados, mistérios, elenco. */
 export function GmTab({ onGo }: { onGo: (t: RpgTab) => void }) {
   const { universe, update, go, peek, undoable, readOnly } = useWorkspace()
   const { group, system, startSession, invite, enterSession } = useRpg()
   const [newGroup, setNewGroup] = useState('')
+  const [prepping, setPrepping] = useState(false)
   const sessions = universe.sessions.filter((s) => s.groupId === group.id).sort((a, b) => a.number - b.number)
   const next = sessions.find((s) => s.status !== 'encerrada')
   const last = [...sessions].reverse().find((s) => s.status === 'encerrada')
@@ -78,6 +81,16 @@ export function GmTab({ onGo }: { onGo: (t: RpgTab) => void }) {
                 Abrir sessão
               </button>
             </div>
+            {!readOnly && next.status === 'planejada' && (
+              <button type="button" className="gm-prep15" onClick={() => setPrepping(true)}>
+                <Clock size={16} aria-hidden="true" />
+                <span>
+                  <strong>Preparar em 15 minutos</strong>
+                  <span className="muted small"> · {prepSteps(universe, next).filter((s) => s.done).length} de 6 passos</span>
+                </span>
+              </button>
+            )}
+            {prepping && <PrepQuick session={next} onClose={() => setPrepping(false)} />}
           </>
         ) : (
           <>
