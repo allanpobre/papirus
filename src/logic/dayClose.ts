@@ -68,7 +68,8 @@ export function dayClose(u: Universe, now = new Date()): DayClose {
   for (const s of scenes) {
     const sentences = (s.text || '').split(/(?<=[.!?…])\s+/).map((t) => t.replace(/\s+/g, ' ').trim())
     for (const t of sentences.reverse()) {
-      if (t.length >= 40 && t.length <= 200 && !quotes.includes(t)) quotes.push(t)
+      // Trecho marcado como segredo nunca vira a frase do dia (ela fica na estante e pode aparecer em foto de tela).
+      if (t.length >= 40 && t.length <= 200 && !t.includes('[segredo') && !quotes.includes(t)) quotes.push(t)
     }
   }
 
