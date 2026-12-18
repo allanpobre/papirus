@@ -305,6 +305,11 @@ export default function HomeView() {
                     <Feather size={16} /> Começar a escrever
                   </button>
                 )}
+                {!readOnly && (
+                  <button type="button" className="btn btn-ghost home-close-btn" onClick={openDayClose}>
+                    <MoonStar size={15} aria-hidden="true" /> Fechar o dia
+                  </button>
+                )}
               </div>
             </>
           ) : last && hasText ? (
@@ -336,6 +341,11 @@ export default function HomeView() {
                     </button>
                   </>
                 )}
+                {!readOnly && (
+                  <button type="button" className="btn btn-ghost home-close-btn" onClick={openDayClose}>
+                    <MoonStar size={15} aria-hidden="true" /> Fechar o dia
+                  </button>
+                )}
               </div>
               {others.length > 0 && (
                 <p className="home-others small">
@@ -358,16 +368,12 @@ export default function HomeView() {
                   <button type="button" className="btn btn-primary" onClick={() => (last ? go('escrever', last.id) : newScene())}>
                     <Feather size={16} /> Começar a escrever
                   </button>
+                  <button type="button" className="btn btn-ghost home-close-btn" onClick={openDayClose}>
+                    <MoonStar size={15} aria-hidden="true" /> Fechar o dia
+                  </button>
                 </div>
               )}
             </>
-          )}
-          {!readOnly && (
-            <p className="home-close">
-              <button type="button" className="btn btn-ghost btn-sm" onClick={openDayClose}>
-                <MoonStar size={15} aria-hidden="true" /> Fechar o dia
-              </button>
-            </p>
           )}
         </section>
       </div>

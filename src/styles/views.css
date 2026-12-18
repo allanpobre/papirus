@@ -18080,3 +18080,45 @@ body[data-nova] .home-hero .home-quick {
 body[data-nova] .home-hero .home-desc {
   margin-inline: 0;
 }
+/* No celular, o alto escuro fica enxuto: o resto do Início ainda cabe em duas telas. */
+@media (max-width: 760px) {
+  .home-hero {
+    gap: 0.5rem;
+    padding: 0.75rem 0.75rem 0.8rem;
+  }
+  body[data-nova] .home-hero .home-id h1 {
+    font-size: clamp(1.4rem, 6vw, 1.7rem);
+  }
+  body[data-nova] .home-hero .home-desc {
+    display: none;
+  }
+  .home-hero .home-next {
+    gap: 0.5rem;
+    padding: 0.8rem 0.85rem;
+  }
+  .home-hero .home-close {
+    margin: 0;
+  }
+  .home-hero .home-excerpt {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+  .home-hero .next-note {
+    padding: 0.45rem 0.7rem;
+    font-size: 0.9rem;
+  }  .home-hero .home-next-actions {
+    gap: 0.4rem;
+  }
+  .home-hero .home-next-actions .btn-primary {
+    flex: 1 1 100%;
+  }
+  .home-hero .home-next-actions .btn:not(.btn-primary) {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0.4rem 0.45rem;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+}
