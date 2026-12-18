@@ -104,3 +104,21 @@ export function didYouMean(universe: Universe, query: string, limit = 3): Search
   }
   return out.sort((a, b) => b.score - a.score).slice(0, limit)
 }
+
+/**
+ * Parte um texto em antes / achado / depois para marcar a palavra buscada (sem acento e sem maiúscula).
+ * Só marca quando o texto sem acento tem o mesmo tamanho do original; senão devolve o texto inteiro, sem marca.
+ */
+export function markHit(text: string, query: string): { before: string; hit: string; after: string } {
+  const q = fold(query.trim())
+  const plain = fold(text)
+  const i = q && plain.length === text.length ? plain.indexOf(q) : -1
+  if (i < 0) return { before: text, hit: '', after: '' }
+  return { before: text.slice(0, i), hit: text.slice(i, i + q.length), after: text.slice(i + q.length) }
+}
+
+/** Mapa onde a ficha tem marcador (o primeiro), para o atalho "No mapa" da busca. */
+export function mapOfEntity(universe: Universe, entityId: string): { id: string; name: string } | null {
+  const m = universe.maps.find((mp) => mp.pins.some((p) => p.entityId === entityId))
+  return m ? { id: m.id, name: m.name } : null
+}
