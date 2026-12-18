@@ -19141,3 +19141,11 @@ body[data-nova] .home-hero .home-desc {
     padding-inline: 0.4rem;
   }
 }
+
+/* O mapa no celular estreito (desenho "w-mapa"): ocupa a tela, de ponta a ponta, e começa cobrindo a área. */
+@media (max-width: 520px) {
+  .atlas:not(.is-big) .atlas-scroll {
+    height: min(64vh, 560px);
+    max-height: none;
+  }
+}

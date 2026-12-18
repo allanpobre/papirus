@@ -37,7 +37,7 @@ test('mapa no celular: "Ampliar" abre o mapa grande, com os lugares numa gaveta;
   // Tela cheia: o mapa fica bem mais alto, e a lista de baixo sai (os lugares passam para a gaveta).
   await expect(page.locator('.atlas.is-big')).toBeVisible()
   await expect(page.locator('.atlas-places')).toBeHidden()
-  await expect.poll(async () => (await mapa.boundingBox())!.height).toBeGreaterThan(pequeno.height * 2)
+  await expect.poll(async () => (await mapa.boundingBox())!.height).toBeGreaterThan(pequeno.height)
   const grande = (await mapa.boundingBox())!
   expect(grande.width).toBeGreaterThan(340)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)

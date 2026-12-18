@@ -13,6 +13,14 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-01-24a',
+    when: '18 de dezembro',
+    title: 'O mapa ocupa a tela do celular',
+    items: [
+      'Nos Mapas, o mapa agora ocupa a tela do celular e já abre aproximado, com os nomes dos lugares à vista. Dois dedos afastam para ver o mapa inteiro.',
+    ],
+  },
+  {
     id: '2027-01-23a',
     when: '18 de dezembro',
     title: 'Busca, Ligações e Linha do tempo no celular',

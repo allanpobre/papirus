@@ -7,7 +7,7 @@ import { tensionsOf } from '../logic/power'
 import { centroid, inside, regionIn, type Region } from '../logic/regions'
 import { coverLook } from '../ui/coverLook'
 import { tabListKeys } from '../ui/keys'
-import { useMemo, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useScrollPinch } from '../ui/useScrollPinch'
 import { useMediaQuery } from '../ui/useMediaQuery'
@@ -214,6 +214,24 @@ function MapCanvas({ map }: { map: AtlasMap }) {
   const [bigOn, setBigOn] = useState(false)
   const [listOpen, setListOpen] = useState(false)
   const big = bigOn && phone
+  // Celular estreito (plano 11, desenho "w-mapa"): o mapa ocupa a tela, já cobrindo a área, e no meio.
+  const narrow = useMediaQuery('(max-width: 520px)')
+  useLayoutEffect(() => {
+    if (!narrow || big) return
+    const sc = scrollRef.current
+    if (!sc || !sc.clientWidth) return
+    const cover = sc.clientHeight / (sc.clientWidth * (map.height / map.width))
+    setZoom(Number.isFinite(cover) ? Math.min(3, Math.max(1, cover)) : 1)
+    const frame = requestAnimationFrame(() => {
+      const img = imgRef.current
+      if (!img) return
+      sc.scrollLeft = (img.offsetWidth - sc.clientWidth) / 2
+      sc.scrollTop = (img.offsetHeight - sc.clientHeight) / 2
+    })
+    return () => cancelAnimationFrame(frame)
+    // Só ao abrir o mapa (ou trocar de mapa, ou sair da tela cheia): depois, o zoom é de quem usa.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [narrow, big, map.id])
   const [painting, setPainting] = useState<{ entityId: string | null; points: [number, number][] } | null>(null)
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null)
   const setRegions = (regions: Region[]) => update((u) => patch(u, 'maps', map.id, { regions }))
@@ -661,7 +679,7 @@ function MapCanvas({ map }: { map: AtlasMap }) {
           </button>
         </p>
       )}
-      <div className="atlas-scroll" ref={scrollRef} {...bind} style={{ aspectRatio: big ? undefined : `${map.width} / ${map.height}` }}>
+      <div className="atlas-scroll" ref={scrollRef} {...bind} style={{ aspectRatio: big || narrow ? undefined : `${map.width} / ${map.height}` }}>
         <div
           ref={imgRef}
           className={`atlas-image${zoom < 1.6 ? ' is-far' : ''}${placing !== null || moving || painting?.entityId ? ' placing' : ''}${painting?.entityId ? ' painting' : ''}${routing ? ' routing' : ''}`}
