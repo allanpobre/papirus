@@ -10,10 +10,10 @@ export function Estante({ books, today }: { books: ShelfBook[]; today: string })
       <ul className="dayclose-books">
         {shown.map((b) => (
           <li
-            key={b.day}
-            className={`dayclose-book${b.day === today ? ' is-today' : ''}`}
-            style={{ '--livro': faceColor(b.colorId ?? b.day, 'personagem'), '--alto': `${Math.min(64, 34 + Math.round(Math.sqrt(b.words) / 1.4))}px` } as React.CSSProperties}
-            title={`${b.day.split('-').reverse().join('/')} · ${b.words.toLocaleString('pt-BR')} palavras${b.quote ? ` · “${b.quote}”` : ''}`}
+            key={`${b.day}${b.done ? `-pronto-${b.bookId ?? ''}` : ''}`}
+            className={`dayclose-book${b.day === today && !b.done ? ' is-today' : ''}${b.done ? ' is-done' : ''}`}
+            style={{ '--livro': faceColor(b.colorId ?? b.day, 'personagem'), '--alto': `${b.done ? 78 : Math.min(64, 34 + Math.round(Math.sqrt(b.words) / 1.4))}px` } as React.CSSProperties}
+            title={`${b.done ? 'Livro pronto · ' : ''}${b.day.split('-').reverse().join('/')} · ${b.words.toLocaleString('pt-BR')} palavras${b.quote ? ` · “${b.quote}”` : ''}`}
           />
         ))}
       </ul>
