@@ -107,6 +107,8 @@ test('revisar antes de publicar: aponta e corrige a tipografia com desfazer', as
   // O caminho diz o que o Papirus arruma sozinho.
   const path = page.getByRole('list', { name: 'Antes de publicar' })
   await expect(path).toContainText('Reticências: o Papirus arruma sozinho')
+  // A faixa do dia sugere o passo que pede olhar.
+  await expect(page.getByRole('region', { name: 'Hoje é dia de…' })).toContainText('Revisar')
   await path.getByRole('button', { name: 'Revisar' }).click()
   const review = page.getByRole('dialog', { name: /^Revisar/ })
   const fix = review.getByRole('region', { name: 'O Papirus arruma' })
