@@ -14,7 +14,7 @@ export interface Novidade {
 export const NOVIDADES: Novidade[] = [
   {
     id: '2026-12-25a',
-    when: '25 de dezembro',
+    when: '17 de dezembro',
     title: 'Um alto só no celular',
     items: [
       'No celular, o alto da tela virou uma linha só: o botão do universo, com a capa, e os modos. Sobra mais espaço para o texto.',
@@ -23,7 +23,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-24z',
-    when: '24 de dezembro',
+    when: '17 de dezembro',
     title: 'Fichas com cara nova',
     items: [
       'As fichas viraram cartões: o retrato, o nome, uma linha sobre ela e, embaixo, o papel na história e em quantas cenas aparece.',
@@ -33,7 +33,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-24y',
-    when: '24 de dezembro',
+    when: '11 de dezembro',
     title: 'Ler como novela visual',
     items: [
       'No modo leitor, o botão “Novela visual” mostra a cena como nos jogos: o lugar no fundo, o texto numa caixa embaixo, um trecho por toque, e o rosto e o nome de quem fala. “Texto” volta ao livro no mesmo parágrafo.',
@@ -47,7 +47,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-24x',
-    when: '24 de dezembro',
+    when: '10 de dezembro',
     title: 'Um menu só',
     items: [
       'O menu de antes, com todas as áreas juntas (que voltava ao desligar “Usar modos”), saiu: agora o Papirus tem um menu só, o dos modos: Escrita, Mundo, Mesa e Organizar. Nada sumiu: toda área continua no Menu e na busca.',
@@ -56,7 +56,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-24w',
-    when: '24 de dezembro',
+    when: '10 de dezembro',
     title: 'A busca leva mais longe',
     items: [
       'A busca (a lupa no alto de cada tela, ou Ctrl+K) agora leva direto às abas da Mesa: escreva “tabelas” e caia em Dados e tabelas, ou “sessões” e caia nas Sessões, sem passar por Preparar ou Regras.',
@@ -65,7 +65,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-24v',
-    when: '24 de dezembro',
+    when: '10 de dezembro',
     title: 'Menu com a cara dos modos',
     items: [
       'No celular, o Menu agora tem os mesmos grupos dos modos do alto: Escrita, Mundo, Mesa e Organizar, cada um com as suas partes (Fichas, Ligações, Mapas… Preparar, Personagens, Codex, Regras), e as Ferramentas no fim.',
@@ -75,7 +75,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-24u',
-    when: '24 de dezembro',
+    when: '10 de dezembro',
     title: 'Por onde começar',
     items: [
       'Quem chega pela primeira vez escolhe o que quer fazer: escrever uma história, criar um mundo, mestrar RPG ou só conhecer. O app abre no lugar certo, e nada fica trancado.',
@@ -84,7 +84,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-24t',
-    when: '24 de dezembro',
+    when: '9 de dezembro',
     title: 'Completar mais leve',
     items: [
       'No Completar, o nome e o campo da frase vêm logo no alto, e “O que já se sabe” mostra três linhas, com “Ver tudo”. Tipo, onde fica e “Quem é” ficam em “Mais detalhes”, fechado.',
@@ -94,7 +94,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-24s',
-    when: '24 de dezembro',
+    when: '9 de dezembro',
     title: 'Organizar: por onde começar',
     items: [
       'Ao trazer um mundo, o app agora leva para o “Para arrumar”, com um cartão dizendo o que chegou e um destaque “Por onde começar” (por exemplo, completar as fichas que nasceram só com o nome, começando pela mais citada).',
@@ -104,7 +104,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-24r',
-    when: '24 de dezembro',
+    when: '9 de dezembro',
     title: 'Juntar duas fichas que são a mesma',
     items: [
       'Nos “Nomes parecidos” do Organizar, o botão “Juntar…” deixa você escolher qual das duas fichas fica. O que estava ligado à outra (ligações, cenas, datas, fatos, mapa, ficha de jogo) passa para ela, o nome da que sai vira apelido e o que estava escrito não se perde.',
@@ -113,7 +113,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-24q',
-    when: '24 de dezembro',
+    when: '9 de dezembro',
     title: 'Organizar: nomes sem ficha e nomes parecidos',
     items: [
       'Uma nova parte do Organizar, “Nomes”: mostra os nomes que as suas cenas citam e ainda não têm ficha, dos mais citados para os menos. Em cada um você cria a ficha (com o tipo que o texto sugere), diz que é outro nome de alguém ou ignora. Dá para marcar vários e resolver de uma vez.',
@@ -123,7 +123,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-24p',
-    when: '24 de dezembro',
+    when: '9 de dezembro',
     title: 'Trazer, numa página só, com a lista antes',
     items: [
       'O “Trazer de outro app” virou uma página do modo Organizar. Antes de trazer, você vê a lista das fichas do arquivo por tipo: as novas, as que nascem só com o nome e as que já existem e ganham o que falta.',
@@ -133,7 +133,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-24o',
-    when: '24 de dezembro',
+    when: '9 de dezembro',
     title: 'Organizar: as partes chatas num lugar só',
     items: [
       'Um quarto modo no alto, “Organizar”, para cuidar do mundo sem se perder. No nível Simples ele fica escondido; no Completo aparece sozinho.',
@@ -144,7 +144,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-24n',
-    when: '24 de dezembro',
+    when: '9 de dezembro',
     title: 'O mundo em JSON não perde mais nada',
     items: [
       'Quando o arquivo cita alguém que não tem ficha (o protagonista que a IA esqueceu, ou uma parte que ainda não veio), o Papirus cria a ficha só com o nome, com o tipo tirado de onde ela aparece. Assim as ligações e os fatos com ela não ficam de fora. Dá para desmarcar, e aí a tela diz quanto fica de fora.',
@@ -155,7 +155,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-24m',
-    when: '24 de dezembro',
+    when: '8 de dezembro',
     title: 'O mundo em JSON, mais à mão',
     items: [
       'No Início, o cartão do mundo ganhou o botão “Mundo em JSON”: um toque abre a janela já na parte de baixar o mundo, baixar um modelo para preencher e copiar o pedido para uma IA.',
@@ -164,7 +164,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-24l',
-    when: '24 de dezembro',
+    when: '8 de dezembro',
     title: 'O mundo em JSON',
     items: [
       'Em “Trazer de outro app” (no cartão do mundo, no Início), um arquivo .json cria tudo de uma vez: fichas, ligações, linha do tempo, o “Quem é”, histórias e cenas (até com o texto), pistas e mistérios, fatos e quem sabe cada um, e o bestiário. Os nomes ligam as coisas (“Mira” é “membro de” “Ordem da Maré”).',
@@ -174,7 +174,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-24k',
-    when: '24 de dezembro',
+    when: '7 de dezembro',
     title: 'Sincronizar mais leve',
     items: [
       'Cada envio para a nuvem pesa bem menos: o texto da cena não vai mais em dobro, e as versões que a cena guarda sozinha (uma por dia) ficam neste aparelho e no backup. No exemplo de Oz, cada envio caiu de 748 kB para 487 kB; com duas semanas de versões do dia, de 9 MB para menos de meio.',
@@ -184,7 +184,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-24j',
-    when: '24 de dezembro',
+    when: '7 de dezembro',
     title: 'Modelos de RPG com o nome do jeito de rolar',
     items: [
       'Os modelos de sistema agora se chamam pelo jeito de rolar: “d20 com modificador”, “d20 direto”, “Vários d20, fica o maior”, “Porcentagem (d100)” e “Parada de dados (d10)”. Trazem só a estrutura (atributos, perícias, fórmulas), sem texto de livro, e servem para muitos jogos de mesa.',
@@ -194,7 +194,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-24i',
-    when: '24 de dezembro',
+    when: '7 de dezembro',
     title: 'Mural do universo',
     items: [
       'No alto do Mundo, “Mural” junta as referências de todas as fichas num lugar só, ficha por ficha. Toque em “personalidade”, “voz” ou “clima” para ver só o que pegou de cada uma.',
@@ -204,7 +204,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-24h',
-    when: '24 de dezembro',
+    when: '7 de dezembro',
     title: 'Digitar mais leve',
     items: [
       'Em capítulos longos, num celular mais simples, cada letra aparece mais rápido: o resto da tela (contagem, “Salvo”, margem) se arruma sem segurar a tecla.',
@@ -214,7 +214,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-24g',
-    when: '24 de dezembro',
+    when: '7 de dezembro',
     title: 'Para quem chega: começar no Simples',
     items: [
       'O primeiro universo de escrita de quem chega começa no Simples: o essencial à vista. Nos Primeiros passos do Início, “Mostrar tudo” traz o resto (e Ajustes › Universo troca quando quiser).',
@@ -224,7 +224,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-24f',
-    when: '24 de dezembro',
+    when: '5 de dezembro',
     title: 'Fichas no computador',
     items: [
       'No computador, as fichas ocupam a tela: vários retratos por linha, e o resumo do mundo numa coluna ao lado. Abrindo uma ficha, a lista fica estreita, com três retratos por linha.',
@@ -233,7 +233,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-24e',
-    when: '24 de dezembro',
+    when: '5 de dezembro',
     title: 'Capa das músicas nas Referências',
     items: [
       'Um link do Spotify, do SoundCloud ou do Vimeo nas Referências agora mostra a capa e o nome da música ou do vídeo, em vez do endereço.',
@@ -242,7 +242,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-24d',
-    when: '24 de dezembro',
+    when: '5 de dezembro',
     title: 'Comunidade para quem chega',
     items: [
       'A Comunidade já mostra os livros abertos para ler e quem escreve aqui, mesmo sem conta: dá para ler e ver os perfis antes de entrar. Com conta, as abas vazias (Atividade, Lendo, Pessoas) mostram o mesmo, em vez de só um aviso.',
@@ -252,7 +252,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-24c',
-    when: '24 de dezembro',
+    when: '5 de dezembro',
     title: 'Referências com cara de mural',
     items: [
       'As Referências da ficha viraram um mural em colunas, como num Pinterest: as imagens aparecem inteiras, sem corte, e os trechos ganham cartão próprio.',
@@ -261,7 +261,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-24b',
-    when: '24 de dezembro',
+    when: '5 de dezembro',
     title: 'Tudo vai para a nuvem',
     items: [
       'Com a conta, algumas mudanças ficavam só no aparelho mesmo com o aviso “Sincronizado”: o nome e a descrição do universo, os ajustes, as coleções, quase tudo da Mesa, as Ideias e as listas. Agora toda mudança vai para a nuvem e chega aos seus outros aparelhos.',
@@ -270,7 +270,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-24a',
-    when: '24 de dezembro',
+    when: '5 de dezembro',
     title: 'Publicar, mais simples',
     items: [
       'A tela de Publicar ficou mais curta, principalmente no celular: a capa pequena fica ao lado do título e o botão principal é “Baixar o livro”, com todos os formatos (PDF, e-book, Word, texto, capa para gráfica e a wiki).',
@@ -281,7 +281,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-23a',
-    when: '23 de dezembro',
+    when: '4 de dezembro',
     title: 'Entrar com o código do e-mail',
     items: [
       'Ao pedir “Entrar sem senha”, “Esqueci a senha” ou criar uma conta, a janela agora tem o campo “Código do e-mail”. Se o e-mail trouxer um código de 6 números, é só digitar ali: dá para entrar sem abrir o link.',
@@ -291,7 +291,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-22a',
-    when: '22 de dezembro',
+    when: '4 de dezembro',
     title: 'Entrar e criar conta, de cara nova',
     items: [
       'A janela de entrar ficou mais simples e bonita: no celular ela ocupa a tela toda, e “Entrar” e “Crie sua conta” trocam com um toque. Para criar conta basta o e-mail, a senha e, se quiser, o seu nome: o perfil já fica pronto, sem segundo passo.',
@@ -301,7 +301,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-21a',
-    when: '21 de dezembro',
+    when: '4 de dezembro',
     title: 'Arrume as cópias “(versão de …)”',
     items: [
       'Quando dois aparelhos mudavam a mesma coisa, antes o app guardava a outra versão ao lado, com “(versão de …)” no nome. Hoje ele junta sozinho o que mudou em campos diferentes, mas as cópias antigas ficaram (e ainda nasce uma quando os dois mudam o mesmo campo de uma ficha). Em Ajustes › Lixeira e histórico, o cartão “Cópias de conflitos” mostra cada uma com o que difere da original.',
@@ -310,7 +310,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-20a',
-    when: '20 de dezembro',
+    when: '4 de dezembro',
     title: 'O que mudou, tipo GitHub',
     items: [
       'Em Ajustes › Lixeira e histórico, “O que mudou” mostra quem mudou o quê, de que aparelho (celular, tablet ou computador) e quando. Toque numa mudança para ver as palavras que entraram (sublinhadas) e as que saíram (riscadas), ou, nas fichas, o antes e o depois de cada campo. Dali você pode voltar a como estava.',
@@ -319,7 +319,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-19a',
-    when: '19 de dezembro',
+    when: '4 de dezembro',
     title: 'Cada parte e cada modo com a sua cor',
     items: [
       'Na barra de baixo (e no menu do lado), Ligações, Mapas e Tempo no Mundo, e Preparar, Personagens, Codex e Regras na Mesa, ganharam cada um a sua cor, como a Escrita já tinha. No tema Vinho e ouro, a barra também passou a ter cores (antes os ícones eram todos claros).',
@@ -328,7 +328,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-18a',
-    when: '18 de dezembro',
+    when: '4 de dezembro',
     title: 'Entrar e sair não mexe mais no seu texto',
     items: [
       'Abrir uma cena e sair, sem escrever nada, não grava mais nada. Antes isso podia fazer dois aparelhos “discordarem” sozinhos e criar itens “(versão de …)” à toa.',
@@ -338,7 +338,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-17a',
-    when: '17 de dezembro',
+    when: '4 de dezembro',
     title: 'Mudança pequena também fica guardada',
     items: [
       'Se o app fecha logo depois de mudar só o nome do universo ou um ajuste, essa mudança agora também é recuperada na próxima vez que você abrir.',
@@ -346,7 +346,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-16a',
-    when: '16 de dezembro',
+    when: '4 de dezembro',
     title: 'Mapa grande no celular',
     items: [
       'Em Mapas, o botão “Ampliar” abre o mapa em tela cheia, já aproximado. “Lugares” abre uma gaveta com todos os nomes: tocar num deles leva o mapa até o lugar. “Reduzir” volta ao mapa inteiro.',
@@ -354,7 +354,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-15a',
-    when: '15 de dezembro',
+    when: '4 de dezembro',
     title: 'Menos formulário no alto, no celular',
     items: [
       'Em Pistas e mistérios e na Linha do tempo, a lista vem primeiro: “Nova trama” e “Novo evento” viram um botão, que abre o campo na hora de criar. Sem nada ainda, o campo já aparece.',
@@ -363,7 +363,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-14a',
-    when: '14 de dezembro',
+    when: '3 de dezembro',
     title: 'Mais seguro ao fechar',
     items: [
       'Fechar ou recarregar o app bem na hora em que ele está salvando não perde mais a última mudança: ela fica guardada à parte e volta quando você abre de novo.',
@@ -372,7 +372,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-13a',
-    when: '13 de dezembro',
+    when: '3 de dezembro',
     title: 'Oficina: arquétipos, enredo e motivação',
     items: [
       'A Oficina ganhou uma prateleira de Arquétipos: “Herói e quem o guia” (herói, mentor, guardião do limiar, arauto e aliado) e “Quem complica” (sombra, trapaceiro, camaleão…). Cada lição tem um exemplo de “O Mágico de Oz” ou “O Alienista”, uma pergunta para a ficha e um exercício que vira cena.',
@@ -382,7 +382,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-12a',
-    when: '12 de dezembro',
+    when: '3 de dezembro',
     title: 'Campanha mais simples, e Seus universos à vista',
     items: [
       'Numa campanha, os modos agora são só Mundo e Mesa: a Escrita sai do alto, já que a campanha não tem Escrever nem Publicar. A História (com a Linha do tempo dentro) passa para o Mundo. Mostrar o Escrever em Ajustes › Menu e ajuda traz a Escrita de volta.',
@@ -392,7 +392,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-11a',
-    when: '11 de dezembro',
+    when: '3 de dezembro',
     title: 'Faxina: menos coisa na tela',
     items: [
       'Fichas: a lista vem primeiro. A grade “O que vamos criar hoje?” agora mora no “+” (no computador, no botão de grade ao lado de “Nova ficha…”), junto com árvore, tabela, mapa, linha do tempo e várias fichas de uma vez.',
@@ -403,7 +403,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-10a',
-    when: '10 de dezembro',
+    when: '3 de dezembro',
     title: 'Cara de livro',
     items: [
       'O Início virou uma folha de rosto: o nome do universo no centro, com um florão embaixo.',
@@ -414,7 +414,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-09a',
-    when: '9 de dezembro',
+    when: '3 de dezembro',
     title: 'Modos: Escrita, Mundo e Mesa',
     items: [
       'O menu agora tem três modos. Cada um mostra só as partes dele: Escrita (Início, Escrever, História e Publicar), Mundo (Fichas, Ligações, Mapas e Linha do tempo) e Mesa (Preparar, Personagens, Codex e Regras). Um toque troca de modo.',
@@ -424,7 +424,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-08a',
-    when: '8 de dezembro',
+    when: '3 de dezembro',
     title: 'Cara nova: Vinho e ouro',
     items: [
       'As cores do Papirus agora são vinho e amarelo. No claro, o papel é creme e as barras (o menu, a barra de baixo e a faixa do livro) são vinho, com a tela aberta em amarelo. No escuro, o app inteiro fica vinho.',
@@ -434,7 +434,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-07a',
-    when: '7 de dezembro',
+    when: '2 de dezembro',
     title: 'A verdade da ficha, e a aba Trajetória',
     items: [
       'Ao editar uma ficha, abaixo da descrição, o campo “A verdade” guarda o que só você sabe. Você escolhe a cena em que o leitor descobre e, se quiser, escreve o que se conta até lá.',
@@ -444,7 +444,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-06a',
-    when: '6 de dezembro',
+    when: '28 de novembro',
     title: 'Telas mais limpas, retratos por tipo e quadros mais bonitos',
     items: [
       'O topo ficou mais baixo: a faixa do livro atual é de uma linha só e some onde o livro não muda nada (Mesa, Oficina, Guia, Ideias e Ajustes).',
@@ -458,7 +458,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-05c',
-    when: '5 de dezembro',
+    when: '28 de novembro',
     title: 'Ler como livro, por coleção',
     items: [
       'Com uma coleção escolhida no alto, “Ler como livro” lê só os livros dela: começa no primeiro, termina no último e o leitor só conhece o que está neles (nada dos outros livros do universo).',
@@ -467,7 +467,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-05b',
-    when: '5 de dezembro',
+    when: '28 de novembro',
     title: 'O nível do mundo',
     items: [
       'No Início, o cartão do mundo ganhou um desenho que cresce com ele: de Semente a Lenda (vilarejo, cidade, reino, império, continente). Conta o que você constrói: fichas com resumo, ligações, datas, lugares no mapa, cenas escritas e sessões de jogo encerradas.',
@@ -476,7 +476,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-05a',
-    when: '5 de dezembro',
+    when: '28 de novembro',
     title: 'Criar e ver o mundo ficou mais à mão',
     items: [
       'Em Mundo › Fichas, a grade “O que vamos criar hoje?” cria personagem, facção, reino, item, lugar, espécie, árvore, tabela, mapa ou linha do tempo num toque. No celular ela começa fechada.',
@@ -487,7 +487,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-04a',
-    when: '4 de dezembro',
+    when: '27 de novembro',
     title: 'Wiki só de uma coleção',
     items: [
       'Na página Wiki, Personalizar › O que entra › “Só os livros de uma coleção” faz a wiki (site, .md, .json e o link) trazer só o que é daqueles livros: quem aparece neles e o que é do mundo todo, como lugares e povos sem livro. Quem aparece nos dois lados (crossover) entra nos dois.',
@@ -496,7 +496,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-03b',
-    when: '3 de dezembro',
+    when: '27 de novembro',
     title: 'Poderes na wiki',
     items: [
       'A wiki do mundo (site, .md e .json, e também a do link) agora traz os poderes: a ficha do sistema mostra a árvore nível por nível, com o que cada poder faz, o custo e o que pede antes.',
@@ -505,7 +505,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-03a',
-    when: '3 de dezembro',
+    when: '27 de novembro',
     title: 'Coleções em Publicar',
     items: [
       'Em Publicar › Novo livro, “Com os livros de uma coleção” cria o volume já com as histórias dela (as das coleções de dentro também) e o nome da coleção como título: “Tales of Malkai” vira um volume em um passo.',
@@ -514,7 +514,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-02b',
-    when: '2 de dezembro',
+    when: '27 de novembro',
     title: 'Mesa mais clara e leitor mais limpo',
     items: [
       'Na Mesa, a aba “Grupo” passou a se chamar “Personagens” (é onde ficam as fichas de jogo), e a lista de grupos virou “Grupos de jogo”.',
@@ -523,7 +523,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-02a',
-    when: '2 de dezembro',
+    when: '27 de novembro',
     title: 'Ajustes pedidos por quem usa',
     items: [
       'Trouxe um mundo de outro app e as notas já diziam “irmão de [[Mira]]”? O app leva direto para Ligações, e o Início avisa quantas ligações escritas esperam um toque.',
@@ -535,7 +535,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-12-01a',
-    when: '1 de dezembro',
+    when: '27 de novembro',
     title: 'Coleções de livros',
     items: [
       'Em “Trocar livro” (a faixa do alto), “Agrupar em coleções” junta os livros do universo em coleções, uma dentro da outra: o “Tales of Malkai” dentro do “Tales of Papilio”, por exemplo. Cada livro fica em uma coleção só.',
@@ -544,7 +544,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-11-30e',
-    when: '30 de novembro',
+    when: '26 de novembro',
     title: 'Abas perto do polegar e o Codex na sessão',
     items: [
       'No celular, Ajustes › Aparência tem uma opção nova: as partes de cada área (Fichas, Ligações, Mapas…) ficam embaixo, logo acima da barra, perto do polegar.',
@@ -553,7 +553,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-11-30d',
-    when: '30 de novembro',
+    when: '26 de novembro',
     title: 'Atalhos de teclado',
     items: [
       'No computador, aperte “?” para ver todos os atalhos (eles também estão no fim do Guia e na busca, Ctrl+K).',
@@ -563,7 +563,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-11-30c',
-    when: '30 de novembro',
+    when: '26 de novembro',
     title: 'Letra que se lê e nada só por cor',
     items: [
       'Ajustes › Aparência › “Tamanho da letra do app”: Normal, Grande ou Maior, para menus, listas e fichas (o texto da cena continua no “Aa”).',
@@ -573,7 +573,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-11-30b',
-    when: '30 de novembro',
+    when: '26 de novembro',
     title: 'Cada coisa num lugar',
     items: [
       'Na primeira tela, o setor das campanhas se chama “Campanhas”; dentro de cada campanha, a Mesa é onde se joga.',
@@ -583,7 +583,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-11-30a',
-    when: '30 de novembro',
+    when: '26 de novembro',
     title: 'A Nova cara é a de todos',
     items: [
       'O que era “Nova cara (teste)” agora vale para todo mundo: a barra de baixo com os lugares grandes (Escrever, Mundo, História, Mesa ou Publicar, Menu), a História com as pistas, quem sabe o quê e a linha do tempo, e o clima de cada mundo no app inteiro.',
@@ -592,7 +592,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-11-29d',
-    when: '29 de novembro',
+    when: '26 de novembro',
     title: 'Mesa: preparar e jogar com menos fita adesiva',
     items: [
       'Na sessão, “Nesta sessão” junta os NPCs, lugares e pistas que devem aparecer, à mão (e o Painel mostra quem está na próxima).',
@@ -602,7 +602,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-11-29c',
-    when: '29 de novembro',
+    when: '26 de novembro',
     title: 'Para quem traz um mundo pronto',
     items: [
       'Anos escritos nas fichas (“a tempestade de 340”) viram propostas de evento na Linha do tempo, ligadas à ficha. Você troca o título e escolhe quais entram.',
@@ -612,7 +612,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-11-29b',
-    when: '29 de novembro',
+    when: '26 de novembro',
     title: 'Seu livro, guardado e com histórico à mão',
     items: [
       'Quando o livro passa de mil palavras e ainda só existe neste aparelho (sem conta), o Início avisa com todas as letras e oferece guardar na sua conta ou baixar uma cópia. “Agora não” some por duas semanas.',
@@ -621,7 +621,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-11-29a',
-    when: '29 de novembro',
+    when: '26 de novembro',
     title: 'Para quem escreve, mestra e constrói mundos',
     items: [
       'Mesa: todo NPC criado no Grupo já ganha a ficha no Mundo, então dá para revelá-lo no Codex sem criar nada à mão. Fichas de jogo antigas ganharam “Criar a ficha no mundo”.',
@@ -632,7 +632,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-11-28e',
-    when: '28 de novembro',
+    when: '26 de novembro',
     title: 'Lista de Lugares do mapa, no celular',
     items: [
       'Com muitos marcadores no mapa, a lista de “Lugares” embaixo dele agora tem altura própria e rola por dentro, em vez de empurrar a tela.',
@@ -640,7 +640,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-11-28d',
-    when: '28 de novembro',
+    when: '26 de novembro',
     title: 'Barra lateral mais calma e uma cor para cada área',
     items: [
       'No computador, “Ideias”, “Perguntar ao mundo”, “Oficina” e “Guia” ficam num grupo chamado “Ferramentas”, que se recolhe (e o app lembra). A Oficina deixou de ser um cartão colorido: é um item como os outros.',
@@ -649,7 +649,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-11-28c',
-    when: '28 de novembro',
+    when: '26 de novembro',
     title: 'Pequenos movimentos com sentido',
     items: [
       'A ficha troca o nome, o retrato e o resumo com um fade curto quando eles mudam ao longo da história (e ao trocar de versão).',
@@ -658,7 +658,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-11-28b',
-    when: '28 de novembro',
+    when: '26 de novembro',
     title: 'O app responde mais suave ao toque',
     items: [
       'O fundo da aba aberta desliza de uma parte para a outra (Fichas, Ligações, Mapas; Estrutura, Página, Revisão; e a barra de baixo do celular), em vez de pular.',
@@ -668,7 +668,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-11-28a',
-    when: '28 de novembro',
+    when: '26 de novembro',
     title: 'Telas do celular menos apertadas',
     items: [
       'Mapas: as ferramentas ocupam menos linhas, os nomes dos marcadores saem de cima do mapa inteiro e ficam numa lista de “Lugares” logo abaixo (toque para abrir), e os rótulos de região e de rota ficam menores.',
@@ -678,7 +678,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-11-27i',
-    when: '27 de novembro',
+    when: '26 de novembro',
     title: 'Botões com nome e um (?) em cada janela',
     items: [
       'Na ficha, “Editar” e “E se sumir?” aparecem com o nome também no celular, o lápis de cada bloco diz “Editar”, e “Arrumar a página” foi para o “Mais da ficha”. Os ícones que ficaram sozinhos estão maiores para o dedo.',
@@ -687,7 +687,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-11-27h',
-    when: '27 de novembro',
+    when: '26 de novembro',
     title: 'Ligações mais legíveis no celular',
     items: [
       'No mapa de Ligações, menos linhas passam por cima dos nomes: o nome procura mais lugares em volta da bolinha, e a bolinha pode se afastar um pouco mais para sair do caminho.',
@@ -696,7 +696,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-11-27g',
-    when: '27 de novembro',
+    when: '26 de novembro',
     title: 'Tocar logo depois de arrastar',
     items: [
       'No celular, tocar num marcador do mapa ou numa pessoa da Árvore da família logo depois de arrastar o desenho às vezes não abria nada. Agora abre na hora.',
@@ -704,7 +704,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-11-27f',
-    when: '27 de novembro',
+    when: '25 de novembro',
     title: 'Editar a ficha por partes',
     items: [
       'Em Editar, a ficha agora vem em abas: Básico, Ligações, Mundo, Tempo e Referências, em vez de uma página enorme. “Tudo” mostra o formulário inteiro, como antes, e o app lembra a última aba.',
@@ -713,7 +713,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-11-27e',
-    when: '27 de novembro',
+    when: '25 de novembro',
     title: 'O exemplo de Oz mostra as oficinas do mundo',
     items: [
       'Os povos de Oz agora são culturas: os Munchkins têm costumes, a Festa da libertação e uma língua; os Winkies, o seu feriado.',
@@ -723,7 +723,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-11-27d',
-    when: '27 de novembro',
+    when: '25 de novembro',
     title: 'Nova cara: a ajuda com os mesmos nomes da tela',
     items: [
       'Com a Nova cara ligada, os passeios (?), o Guia e esta lista falam “História” (e não Trama), põem a Linha do tempo dentro da História e chamam o “Mais” do celular de “Menu”, como a barra de baixo.',
@@ -731,7 +731,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-11-27c',
-    when: '27 de novembro',
+    when: '25 de novembro',
     title: 'A Comunidade não começa vazia',
     items: [
       'Na primeira visita, em vez de só “procure o @ de alguém”, aparecem os livros que estão abertos para todo mundo ler, com um toque para abrir, e o atalho para os desafios da semana.',
@@ -739,7 +739,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-11-27b',
-    when: '27 de novembro',
+    when: '25 de novembro',
     title: '“Perguntar ao mundo” explica antes de pedir a chave',
     items: [
       'A tela agora começa dizendo o que a ferramenta faz, com perguntas de exemplo usando os nomes do seu mundo. A chave da Anthropic só aparece quando você toca em “Ligar com uma chave”.',
@@ -747,7 +747,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-11-27a',
-    when: '27 de novembro',
+    when: '25 de novembro',
     title: 'Nomes mais simples',
     items: [
       '“Snapshots” agora se chama “Cópias guardadas”, e “Restaurar” virou “Voltar para esta”.',
@@ -756,7 +756,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-11-26d',
-    when: '26 de novembro',
+    when: '25 de novembro',
     title: 'A busca entende erro de digitação',
     items: [
       'Buscou “doroti”? A busca pergunta “Você quis dizer Dorothy?” antes de oferecer criar uma ficha nova.',
@@ -765,7 +765,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-11-26c',
-    when: '26 de novembro',
+    when: '25 de novembro',
     title: 'Imagem que não abre agora avisa',
     items: [
       'Escolher um arquivo de imagem estragado (no retrato ou no mapa) não falha mais calado: aparece “Não consegui abrir esta imagem. Tente outro arquivo (JPG, PNG ou WebP).”',
@@ -773,7 +773,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-11-26b',
-    when: '26 de novembro',
+    when: '25 de novembro',
     title: 'Aviso de nome repetido',
     items: [
       'Ao criar uma ficha com um nome (ou apelido) que já existe, aparece “Já existe Kael (personagem). Abrir essa?”. Dá para criar mesmo assim, se for de propósito.',
@@ -781,7 +781,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-11-26a',
-    when: '26 de novembro',
+    when: '25 de novembro',
     title: 'Universo apagado tem volta',
     items: [
       'Apagar um universo agora manda para “Apagados recentemente”, no fim de Seus universos, onde ele fica por 30 dias.',
@@ -991,7 +991,7 @@ export const NOVIDADES: Novidade[] = [
   },
   {
     id: '2026-11-18',
-    when: '18 de novembro',
+    when: '19 de novembro',
     title: 'A ficha acompanha a história',
     items: [
       'Régua “Até onde na história”: veja a ficha como ela está numa cena, e “Ver como o leitor” esconde o que ele ainda não sabe.',
