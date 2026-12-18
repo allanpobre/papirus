@@ -357,9 +357,9 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
             Muda só onde o app começa: quem cria mundos tem os universos novos no Completo, abrindo nas Fichas, e quem mestra abre a Biblioteca nas Campanhas. Os universos que você já tem ficam como estão, e nada some do menu.
           </p>
           <label className="check">
-            <input type="checkbox" checked={prefs.chegada !== false} onChange={(e) => setPref('chegada', e.target.checked)} /> Mostrar a Chegada ao abrir um universo
+            <input type="checkbox" checked={prefs.chegada !== false} onChange={(e) => setPref('chegada', e.target.checked)} /> Mostrar as boas-vindas ao abrir um universo
           </label>
-          <p className="muted small">Uma tela de boas-vindas na primeira abertura do dia, ou depois de algumas horas fora: o bilhete de ontem, onde você parou e “Hoje é dia de…”. Desligada, o universo abre direto onde você estava.</p>
+          <p className="muted small">Uma tela de recepção na primeira abertura do dia, ou depois de algumas horas fora: o bilhete de ontem, onde você parou e “Hoje é dia de…”. Desligada, o universo abre direto onde você estava.</p>
           <p className="muted small">Esconda o que você não usa (vale para todos os universos deste tipo). Tudo continua acessível pela busca, e nada é apagado.</p>
           <div className="area-toggles">
             {[...NAV.flatMap((g) => g.items.filter((item) => !item.inside)), ...TOOLS].map((item) => (

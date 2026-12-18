@@ -15,11 +15,11 @@ export const NOVIDADES: Novidade[] = [
   {
     id: '2026-12-27a',
     when: '18 de dezembro',
-    title: 'A Chegada',
+    title: 'Boas-vindas ao abrir o universo',
     items: [
       'Ao abrir um universo pela primeira vez no dia (ou depois de umas horas fora), aparece uma tela de boas-vindas: o seu bilhete, o fim da cena onde você parou, quem estava nela e “Hoje é dia de…”.',
       'A luz muda com a hora: manhã clara, tarde dourada, noite quente. “Só quero olhar” fecha e volta para onde você estava.',
-      'Não gostou? Desligue em Ajustes › Menu e ajuda › “Mostrar a Chegada ao abrir um universo”. Nos exemplos e depois de criar um universo novo, ela não aparece.',
+      'Não gostou? Desligue em Ajustes › Menu e ajuda › “Mostrar as boas-vindas ao abrir um universo”. Nos exemplos e depois de criar um universo novo, ela não aparece.',
     ],
   },
   {
