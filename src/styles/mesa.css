@@ -2974,3 +2974,81 @@ body[data-sector='mesa'][data-mesa-tema] .rail {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+
+/* A ficha de jogo no celular, como no desenho: retrato redondo e nome numa linha, os seis atributos numa fileira
+   e as perícias em pares, para tocar e rolar sem rolar a página. Para desfazer: apagar este bloco. */
+@media (max-width: 520px) {
+  .sheet-playing .sp-hero {
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  .sheet-playing .sp-portrait {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+  }
+  .sheet-playing .sp-initial {
+    font-size: 1.7rem;
+  }
+  .sheet-playing .sp-name {
+    font-size: 1.45rem;
+  }
+  .sheet-playing .sp-identity {
+    font-size: 0.82rem;
+  }
+  .sheet-playing .sp-values {
+    margin-top: 0.2rem;
+  }
+  .sheet-playing .sp-attrs {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.3rem;
+  }
+  .sheet-playing .sp-attr {
+    padding: 0.45rem 0.1rem;
+    border-radius: 12px;
+  }
+  .sheet-playing .sp-attr-abbr {
+    font-size: 0.62rem;
+    letter-spacing: 0.04em;
+  }
+  .sheet-playing .sp-attr-value {
+    font-size: 1.1rem;
+  }
+  .sheet-playing .sp-attr-mod {
+    font-size: 0.7rem;
+  }
+  .sheet-playing .sp-skills {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sheet-playing .sp-skill {
+    min-height: 52px;
+    padding: 0.4rem 0.55rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+  }
+  .sheet-playing .sp-skill-bonus {
+    min-width: 0;
+    font-size: 0.95rem;
+  }
+}
+@media (max-width: 520px) {
+  /* O grupo e o convite numa linha só: "Convidar" vira só o ícone (o nome continua no botão, para leitores de tela). */
+  .mesa-bar {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+  .mesa-bar .mesa-bar-group {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .mesa-bar .mesa-bar-group select {
+    max-width: 100%;
+  }
+  .mesa-bar .mesa-invite-label {
+    display: none;
+  }
+  .mesa-bar .mesa-invite {
+    min-width: 40px;
+    min-height: 36px;
+  }
+}

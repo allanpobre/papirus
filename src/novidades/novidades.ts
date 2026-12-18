@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-01-22a',
+    when: '18 de dezembro',
+    title: 'A ficha de jogo cabe no celular',
+    items: [
+      'Na Mesa, a ficha do personagem mostra o retrato redondo ao lado do nome, os seis atributos numa linha só e as perícias em duas colunas.',
+      'A barra do grupo ficou numa linha: o convite virou só o ícone.',
+    ],
+  },
+  {
     id: '2027-01-21a',
     when: '18 de dezembro',
     title: 'O alto do celular numa linha só',
