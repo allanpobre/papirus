@@ -108,6 +108,7 @@ export default function RpgView() {
 function MesaView() {
   const { universe, update, nav, prefs, readOnly, modeSlot } = useWorkspace()
   const systemDark = useMediaQuery('(prefers-color-scheme: dark)')
+  const phone = useMediaQuery('(max-width: 760px)')
   const dark = prefs.theme === 'escuro' || (prefs.theme === 'sistema' && systemDark)
   const [picking, setPicking] = useState(false)
   const [tab, setTab] = useState<RpgTab>(() => {
@@ -249,7 +250,8 @@ function MesaView() {
   const enterSession = useCallback(() => setOutsideSession(null), [])
   const focused = Boolean(activeSession && group && outside !== activeSession.id)
   // Ao vivo (a nova cara, plano 11): a sessão aberta fica sempre no escuro, como a mesa à noite; fora dela, o tema de sempre.
-  useMesaSector(theme, dark || focused)
+  // No celular, a Mesa inteira fica no escuro, como nos desenhos. Para desfazer: tirar o `|| phone`.
+  useMesaSector(theme, dark || focused || phone)
 
   const ctx: RpgState | null = useMemo(
     () => (group ? { group, system, activeSession, report, logText, startSession, endSession, invite, enterSession } : null),
