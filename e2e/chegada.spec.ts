@@ -33,7 +33,7 @@ test('a Chegada: não aparece logo depois de criar, aparece no outro dia, uma ve
   await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Chegada')
   await page.getByRole('button', { name: 'Criar universo' }).click()
   await expect(page.getByRole('navigation', { name: 'Áreas' })).toBeVisible()
-  const chegada = page.getByRole('dialog', { name: 'Chegada' })
+  const chegada = page.getByRole('dialog', { name: 'Boas-vindas' })
   await expect(chegada).toHaveCount(0)
 
   // Um bilhete e uma cena com texto para a Chegada ter o que mostrar.
@@ -71,7 +71,7 @@ test('a Chegada leva para onde a pessoa escolhe, e desligada em Ajustes não apa
   await expect(page.getByRole('navigation', { name: 'Áreas' })).toBeVisible()
   await estiveAquiHaDoisDias(page)
   await page.reload()
-  const chegada = page.getByRole('dialog', { name: 'Chegada' })
+  const chegada = page.getByRole('dialog', { name: 'Boas-vindas' })
   await chegada.getByRole('button', { name: /^Cuidar do mundo/ }).click()
   await expect(chegada).toHaveCount(0)
   await expect(page.getByRole('heading', { name: /Fichas/ }).first()).toBeVisible()
@@ -101,7 +101,7 @@ test('a Chegada de noite (luz quente) e de tarde: sem violações de acessibilid
     await page.evaluate(() => sessionStorage.clear())
     await page.clock.setFixedTime(new Date(2026, 11, 18, hora, 0, 0))
     await page.reload()
-    const chegada = page.getByRole('dialog', { name: 'Chegada' })
+    const chegada = page.getByRole('dialog', { name: 'Boas-vindas' })
     await expect(chegada).toBeVisible()
     await expect(chegada).toHaveAttribute('data-light', luz)
     const { violations } = await new AxeBuilder({ page }).include('[role="dialog"]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()

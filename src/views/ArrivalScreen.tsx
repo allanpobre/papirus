@@ -14,7 +14,7 @@ import { useMediaQuery } from '../ui/useMediaQuery'
 
 const ICON: Record<ChoiceId, typeof Feather> = { escrever: Feather, mundo: Globe2, mesa: Dices }
 
-/** A Chegada: "Bom te ver", o bilhete, onde parou, quem estava na cena e o "Hoje é dia de…". */
+/** As Boas-vindas (a Chegada do plano 11): "Bom te ver", o bilhete, onde parou, quem estava na cena e o "Hoje é dia de…". */
 export function ArrivalScreen({ onClose }: { onClose: () => void }) {
   const { universe, prefs, go, bookId } = useWorkspace()
   useBackLayer(onClose)
@@ -53,7 +53,7 @@ export function ArrivalScreen({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div className="arrival" data-light={light} role="dialog" aria-modal="true" aria-label="Chegada">
+    <div className="arrival" data-light={light} role="dialog" aria-modal="true" aria-label="Boas-vindas">
       {place?.image && (
         <div className="arrival-bg" aria-hidden="true">
           <Picture value={place.image} alt="" />
