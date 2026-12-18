@@ -27,7 +27,7 @@ describe('o caminho do livro', () => {
     ])
     const d = defaultDesign()
     const t = textStep(u, d, reviewBook(u, d))
-    expect(t).toEqual({ state: 'olhar', chapters: 2, detail: '2 capítulos · 8 palavras · 1 cena sem título · 1 cena sem texto fica de fora' })
+    expect(t).toEqual({ state: 'olhar', chapters: 2, words: 8, detail: '2 capítulos · 8 palavras · 1 cena sem título · 1 cena sem texto fica de fora' })
     expect(textStep(createUniverse('Vazio'), d, []).state).toBe('olhar')
   })
 
