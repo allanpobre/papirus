@@ -18502,3 +18502,41 @@ body[data-nova] .home-hero .home-desc {
 .dayclose-paper .muted {
   color: #6b4a2c;
 }
+
+/* A nova cara do Organizar (plano 11, "Cuidar do mundo"): o próximo passo no mesmo escuro do Início e das Boas-vindas. */
+.tidy-next {
+  --ink: #fbeede;
+  --ink-2: #efdfd2;
+  --muted: #d9c6cc;
+  --surface: #2e1f32;
+  --surface-2: #3a2a3e;
+  --line: rgb(255 255 255 / 18%);
+  --line-strong: rgb(255 255 255 / 32%);
+  --accent: #f2c879;
+  --accent-hover: #f6d79a;
+  --accent-ink: #2b1b1f;
+  --accent-soft: rgb(242 200 121 / 20%);
+  --accent-faint: rgb(242 200 121 / 10%);
+  gap: 0.45rem;
+  padding: 1.15rem 1.2rem 1.2rem;
+  border: 0;
+  border-radius: 20px;
+  color: var(--ink);
+  background-color: #24162a;
+  background-image:
+    radial-gradient(90% 120% at 100% 0%, rgb(242 200 121 / 14%), transparent 60%),
+    linear-gradient(160deg, #3a2442 0%, #24162a 60%, #170e19 100%);
+  box-shadow: 0 16px 36px -18px rgb(23 14 25 / 70%);
+}
+.tidy-next h2 {
+  font-size: clamp(1.45rem, 6.5vw, 1.8rem);
+  line-height: 1.15;
+  color: var(--ink);
+}
+.tidy-next .muted {
+  color: var(--muted);
+}
+.tidy-next .tidy-eyebrow {
+  letter-spacing: 0.12em;
+  font-weight: 700;
+}
