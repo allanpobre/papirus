@@ -13,6 +13,12 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-01-16a',
+    when: '18 de dezembro',
+    title: 'A Mesa no escuro, no celular',
+    items: ['No celular, a Mesa inteira fica no escuro, como uma mesa à noite, e não só durante a sessão.'],
+  },
+  {
     id: '2027-01-15a',
     when: '18 de dezembro',
     title: 'Ficha, Ligações, Mapa e Linha do tempo com a cara nova no celular',

@@ -35,6 +35,23 @@ body[data-sector='mesa'][data-mesa-tema][data-mesa-modo='escuro'] {
   --shadow-1: 0 1px 2px rgb(0 0 0 / 40%);
   --shadow-2: 0 12px 32px rgb(0 0 0 / 60%), 0 2px 8px rgb(0 0 0 / 40%);
   --shadow-page: 0 1px 0 rgb(0 0 0 / 25%), 0 18px 44px -20px rgb(0 0 0 / 75%);
+  /* As cores das partes e dos modos, as do escuro: a Mesa pode estar no escuro com o app no claro (no celular, sempre). */
+  --area-escrever: #7db3f5;
+  --area-livro: #ffa25e;
+  --area-fichas: #5fd39a;
+  --area-tramas: #b39dfa;
+  --area-rpg: #f28b82;
+  --area-inbox: #e6c04f;
+  --area-archivist: #4fd1dc;
+  --area-oficina: #ec8cec;
+  --modo-papel-escrita: #7db3f5;
+  --modo-papel-mundo: #5fd39a;
+  --modo-papel-mesa: #f28b82;
+  --modo-papel-organizar: #b39dfa;
+  --modo-escrita: #7db3f5;
+  --modo-mundo: #5fd39a;
+  --modo-mesa: #f28b82;
+  --modo-organizar: #b39dfa;
   color-scheme: dark;
 }
 body[data-sector='mesa'][data-mesa-tema][data-mesa-modo='claro'] {
