@@ -9,6 +9,7 @@ import { bookScenes, byId, sceneTitle } from '../model/universe'
 import { recall, remember } from '../state/prefs'
 import { useWorkspace } from '../state/workspace'
 import { Rosto } from '../ui/Rosto'
+import { CareCard } from './CareCard'
 import { DailyQuestionCard } from './DailyQuestionCard'
 import { WeekLetterCard } from './WeekLetterCard'
 import { useBackLayer } from '../ui/useBackLayer'
@@ -101,6 +102,7 @@ export function ArrivalScreen({ onClose }: { onClose: () => void }) {
         </div>
         <WeekLetterCard />
         <DailyQuestionCard />
+        <CareCard onLeave={onClose} />
         <button type="button" className="arrival-look" onClick={onClose}>
           Só quero olhar
         </button>
