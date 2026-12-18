@@ -3775,3 +3775,66 @@ body:has(.rail-phone) .live-return {
     display: none;
   }
 }
+
+/* A nova cara da Biblioteca (plano 11, "a Casa"): o "Continuar" é escuro como o alto do Início, com a capa ao fundo. */
+.hub-continue {
+  --ink: #fbeede;
+  --ink-2: #efdfd2;
+  --muted: #d9c6cc;
+  --line: rgb(255 255 255 / 18%);
+  --accent: #f2c879;
+  --accent-faint: rgb(242 200 121 / 10%);
+  --accent-soft: rgb(242 200 121 / 20%);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 1rem;
+  border: 0;
+  border-radius: 20px;
+  color: var(--ink);
+  background-color: #24162a;
+  background-image: linear-gradient(160deg, #3a2442 0%, #24162a 60%, #170e19 100%);
+  box-shadow: 0 16px 36px -18px rgb(23 14 25 / 70%);
+}
+.hub-continue.is-themed {
+  background-color: #24162a;
+  background-image: linear-gradient(160deg, color-mix(in srgb, var(--accent) 26%, #24162a) 0%, #24162a 62%, #170e19 100%);
+}
+.hub-continue-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.hub-continue-bg img,
+.hub-continue-bg .picture-empty {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.32;
+  filter: blur(2px) saturate(1.1);
+  transform: scale(1.06);
+}
+.hub-continue-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(36 22 42 / 30%), rgb(36 22 42 / 85%));
+}
+.hub-continue .hub-kicker {
+  color: var(--accent);
+}
+.hub-continue .muted {
+  color: var(--muted);
+}
+.hub-continue-cover {
+  box-shadow: 0 10px 22px rgb(0 0 0 / 45%);
+}
+.hub-continue-where {
+  font-family: var(--font-display);
+  font-style: italic;
+  color: var(--ink-2);
+}
+.hub-continue:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}

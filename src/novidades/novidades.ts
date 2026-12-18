@@ -13,6 +13,12 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-01-11a',
+    when: '18 de dezembro',
+    title: 'O “Continuar” da biblioteca com cara nova',
+    items: ['O cartão para voltar de onde parou ficou escuro, com a capa do universo ao fundo e a última frase em destaque.'],
+  },
+  {
     id: '2027-01-10a',
     when: '18 de dezembro',
     title: 'A Mesa ao vivo com cara nova',
