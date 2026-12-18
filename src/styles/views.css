@@ -17538,9 +17538,9 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
   --ink-2: #efdfd2;
   --muted: #d9c6cc;
   --paper: rgb(255 255 255 / 8%);
-  --surface: rgb(255 255 255 / 7%);
-  --surface-2: rgb(255 255 255 / 11%);
-  --surface-3: rgb(255 255 255 / 15%);
+  --surface: #2e1f32;
+  --surface-2: #3a2a3e;
+  --surface-3: #46354a;
   --line: rgb(255 255 255 / 18%);
   --line-strong: rgb(255 255 255 / 32%);
   --accent: #f2c879;
@@ -17558,10 +17558,11 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
   isolation: isolate;
   overflow-y: auto;
   color: var(--ink);
-  background: linear-gradient(178deg, #3a2b3c 0%, #24162a 46%, #170e19 100%);
+  background-color: #24162a;
+  background-image: linear-gradient(178deg, #3a2b3c 0%, #24162a 46%, #170e19 100%);
 }
 .arrival[data-light='manha'] {
-  background: linear-gradient(178deg, #4a3a48 0%, #2a1a2e 46%, #170e19 100%);
+  background-image: linear-gradient(178deg, #4a3a48 0%, #2a1a2e 46%, #170e19 100%);
 }
 .arrival-bg {
   position: absolute;
@@ -17731,7 +17732,7 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
   min-height: 104px;
   text-align: left;
   padding: 0.85rem 0.85rem 0.9rem;
-  background: rgb(255 255 255 / 8%);
+  background: rgb(58 42 62 / 85%);
   color: var(--ink);
   border: 1px solid transparent;
   border-radius: 16px;
@@ -17779,7 +17780,7 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
   padding: 0.85rem 1rem;
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: rgb(255 255 255 / 6%);
+  background: rgb(46 31 50 / 80%);
 }
 .arrival-more .arrival-h {
   margin-top: 0;
