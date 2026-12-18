@@ -17768,3 +17768,10 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
   margin: 0;
   color: var(--ink);
 }
+
+.book-today-text {
+  margin: 0;
+}
+.book-step.is-today .book-step-row {
+  box-shadow: inset 3px 0 0 var(--accent);
+}

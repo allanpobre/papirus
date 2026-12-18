@@ -507,12 +507,10 @@ function BookHero({ book, books, hasText, onImport, onReview, onReaders, onNextV
         {!readOnly && (
           <section className="book-today" aria-label="Hoje é dia de…">
             {todayStep ? (
-              <>
-                <span className="book-today-h">Hoje é dia de…</span>
-                <button type="button" className="btn btn-sm" onClick={todayStep.open}>
-                  {TRAIL_LABEL[todayStep.id]}
-                </button>
-              </>
+              <p className="book-today-text">
+                <span className="book-today-h">Hoje é dia de…</span> <strong>{TRAIL_LABEL[todayStep.id]}</strong>
+                <span className="muted small"> (o passo marcado logo abaixo)</span>
+              </p>
             ) : (
               <p className="book-today-ready" role="status">
                 <Check size={15} aria-hidden="true" /> O seu livro está pronto para sair. Baixe, folheie ou compartilhe quando quiser.
@@ -540,7 +538,7 @@ function BookHero({ book, books, hasText, onImport, onReview, onReaders, onNextV
                 </>
               )
               return (
-                <li key={st.id} className={`book-step is-${st.state}`}>
+                <li key={st.id} className={`book-step is-${st.state}${todayStep?.id === st.id ? ' is-today' : ''}`}>
                   {st.open ? (
                     <button type="button" className="book-step-row" disabled={st.disabled} aria-labelledby={`${uid}-${st.id}`} aria-describedby={`${uid}-${st.id}-d`} onClick={st.open}>
                       {inner}
