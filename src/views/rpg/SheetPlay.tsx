@@ -10,6 +10,7 @@ import { Picture } from '../../images/Picture'
 import { useImagePicker } from '../../images/useImagePicker'
 import { useWorkspace } from '../../state/workspace'
 import { Modal } from '../../ui/Modal'
+import { faceColor, initialOf } from '../../ui/rosto'
 import { useAttack } from './useAttack'
 import { useRpg } from './rpgContext'
 
@@ -53,8 +54,8 @@ export function SheetPlay({ sheet: s, system }: { sheet: Sheet; system: GameSyst
           {portrait ? (
             <Picture value={portrait} alt={`Retrato de ${s.name}`} />
           ) : (
-            <span className="sp-portrait-empty">
-              <span className="sp-initial">{(s.name || '?').trim().charAt(0).toUpperCase()}</span>
+            <span className="sp-portrait-empty" style={{ '--rosto': faceColor(s.entityId ?? s.id, 'personagem') } as React.CSSProperties}>
+              <span className="sp-initial">{initialOf(s.name)}</span>
               <ImagePlus size={14} aria-hidden="true" />
             </span>
           )}
