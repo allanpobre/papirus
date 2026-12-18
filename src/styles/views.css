@@ -18724,3 +18724,194 @@ body[data-nova] .home-hero .home-desc {
     letter-spacing: 0.04em;
   }
 }
+
+/*
+ * A ficha no celular igual ao desenho (plano 11, "ficha"): o retrato grande no meio, em arco, e embaixo, à esquerda,
+ * o tipo, o nome e o resumo em itálico; as abas logo em seguida. O que está vazio (versões, referências) desce para o fim.
+ */
+@media (max-width: 560px) {
+  .entity-reader.is-hero {
+    display: flex;
+    flex-direction: column;
+  }
+  .entity-reader.is-hero > .versions-bar.is-empty,
+  .entity-reader.is-hero > .refs-strip.is-empty {
+    order: 10;
+  }
+  .entity-reader.is-hero .hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'pic'
+      'tags'
+      'name'
+      'seals'
+      'stat';
+    grid-template-rows: auto;
+    row-gap: 0.3rem;
+  }
+  .entity-reader.is-hero .hero-stage {
+    display: contents;
+  }
+  .entity-reader.is-hero .hero-frame {
+    grid-area: pic;
+    justify-self: center;
+    width: min(190px, 52vw);
+    height: min(214px, 58vw);
+    margin-bottom: 0.5rem;
+    border-radius: 999px 999px 20px 20px;
+  }
+  .entity-reader.is-hero .hero-stat {
+    grid-area: stat;
+  }
+  .entity-reader.is-hero .hero-stat small {
+    display: inline;
+  }
+  .entity-reader.is-hero .hero-stat small::after {
+    content: ': ';
+  }
+  .entity-reader.is-hero .hero-name {
+    margin: 0;
+    font-size: clamp(1.9rem, 9vw, 2.3rem);
+  }
+  .entity-reader.is-hero .reader-title.is-under-hero .reader-lede {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    font-style: italic;
+    font-size: 1.05rem;
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+  .entity-reader.is-hero .reader-title.is-under-hero .reader-lede::before {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .entity-reader.is-hero .hero-tabs {
+    justify-content: flex-start;
+    gap: 0.4rem;
+    border-bottom: 0;
+  }
+  .entity-reader.is-hero .hero-tabs button {
+    min-height: 36px;
+    padding: 0.3rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink-2);
+    font-size: 0.82rem;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .entity-reader.is-hero .hero-tabs button[aria-current='page'] {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .entity-reader.is-hero .hero-tabs button::after {
+    display: none;
+  }
+}
+
+/*
+ * As Ligações no celular igual ao desenho (plano 11): o mural fica no escuro, como um céu, com a pessoa no centro e as
+ * outras em volta. O aviso das ligações escritas nas fichas desce para baixo do mural, num cartão discreto.
+ */
+@media (max-width: 760px) {
+  .shell[data-view='relacoes']:has(.graph-view.is-mural) {
+    --tela-fundo: #1d1220;
+    --tela-2: #2a1a2e;
+    --tela-3: #3a2740;
+    --tela-ink: #fbeede;
+    --tela-muted: #d9c6cc;
+    --tela-line: rgb(255 255 255 / 8%);
+    --tela-hi: #f2c879;
+    --tela-hi-ink: #2b1b1f;
+    --modo-papel-escrita: #9cc4f2;
+    --modo-papel-mundo: #7fdcae;
+    --modo-papel-mesa: #f4a59d;
+    --modo-papel-organizar: #c4b2fb;
+  }
+  .view.graph-view.is-mural {
+    --ink: #fbeede;
+    --ink-2: #efdfd2;
+    --muted: #d9c6cc;
+    --bg: #1d1220;
+    --paper: #2a1a2e;
+    --surface: #2a1a2e;
+    --surface-2: #33223a;
+    --surface-3: #3a2740;
+    --line: rgb(255 255 255 / 16%);
+    --line-strong: rgb(255 255 255 / 30%);
+    --accent: #f2c879;
+    --accent-hover: #f6d79a;
+    --accent-ink: #2b1b1f;
+    --accent-soft: rgb(242 200 121 / 20%);
+    --accent-faint: rgb(242 200 121 / 10%);
+    --shadow-page: none;
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    color: var(--ink);
+    background-color: #1d1220;
+    background-image: radial-gradient(ellipse at 50% 45%, #3a2240 0%, #1d1220 70%);
+  }
+  .view.graph-view.is-mural > .suggested-links {
+    order: 5;
+    margin-top: 0.6rem;
+    border: 1px solid rgb(255 255 255 / 12%);
+    background: #2e1f32;
+    color: var(--ink);
+  }
+  .view.graph-view.is-mural .quadro-modes .chip[aria-pressed='true'],
+  .view.graph-view.is-mural .quadro-modes .chip[aria-current] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+}
+@media (max-width: 760px) {
+  .view.graph-view.is-mural .focus-mural-wrap > :not(.focus-mural-bar) {
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+  }
+}
+
+/* Mapas e Linha do tempo no celular, como nos desenhos: o mapa de ponta a ponta, sem moldura; a Máquina do tempo num cartão escuro. */
+@media (max-width: 760px) {
+  .atlas:not(.is-big) .atlas-scroll {
+    margin-inline: -16px;
+    border-inline: 0;
+    border-radius: 0;
+  }
+  .timeline-view .time-machine {
+    --ink: #fbeede;
+    --ink-2: #efdfd2;
+    --muted: #d9c6cc;
+    --paper: #2e1f32;
+    --surface: #2e1f32;
+    --surface-2: #3a2740;
+    --line: rgb(255 255 255 / 16%);
+    --line-strong: rgb(255 255 255 / 30%);
+    --accent: #f2c879;
+    --accent-hover: #f6d79a;
+    --accent-ink: #2b1b1f;
+    --accent-soft: rgb(242 200 121 / 20%);
+    --accent-faint: rgb(242 200 121 / 10%);
+    border: 0;
+    border-radius: 18px;
+    color: var(--ink);
+    background-color: #2b1b2e;
+    box-shadow: 0 12px 26px -14px rgb(20 10 22 / 60%);
+  }
+  .timeline-view .time-machine-head h2 {
+    color: var(--accent);
+    font-family: var(--font-ui, inherit);
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+}

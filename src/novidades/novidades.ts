@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-01-15a',
+    when: '18 de dezembro',
+    title: 'Ficha, Ligações, Mapa e Linha do tempo com a cara nova no celular',
+    items: [
+      'A ficha abre com o retrato grande no meio, em arco, e o nome e o resumo logo embaixo; as abas viraram botões redondos.',
+      'As Ligações ficam no escuro, como um céu, com a pessoa no centro.',
+      'O mapa ocupa a largura toda, e a Máquina do tempo ganhou um cartão escuro.',
+    ],
+  },
+  {
     id: '2027-01-14a',
     when: '18 de dezembro',
     title: 'Barras novas no celular',
