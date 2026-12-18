@@ -18727,15 +18727,14 @@ body[data-nova] .home-hero .home-desc {
 
 /*
  * A ficha no celular igual ao desenho (plano 11, "ficha"): o retrato grande no meio, em arco, e embaixo, à esquerda,
- * o tipo, o nome e o resumo em itálico; as abas logo em seguida. O que está vazio (versões, referências) desce para o fim.
+ * o tipo, o nome e o resumo em itálico; as abas logo em seguida. A versão vazia desce para o fim; as referências ficam à vista.
  */
 @media (max-width: 560px) {
   .entity-reader.is-hero {
     display: flex;
     flex-direction: column;
   }
-  .entity-reader.is-hero > .versions-bar.is-empty,
-  .entity-reader.is-hero > .refs-strip.is-empty {
+  .entity-reader.is-hero > .versions-bar.is-empty {
     order: 10;
   }
   .entity-reader.is-hero .hero {
