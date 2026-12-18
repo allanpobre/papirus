@@ -16,6 +16,7 @@ import { ShelfPublish } from '../social/ShelfPublish'
 import { SocialDialog } from '../social/SocialDialog'
 import { useShelfStatus } from '../social/useShelfSync'
 import { BookImport } from './BookImport'
+import { BookDone } from './BookDone'
 import { BookReadersDialog } from './BookReaders'
 import { readersSummary, useBookReaders } from './readersData'
 import { ViewTop } from '../ui/ViewTop'
@@ -516,6 +517,7 @@ function BookHero({ book, books, hasText, onImport, onReview, onReaders, onNextV
                 <Check size={15} aria-hidden="true" /> O seu livro está pronto para sair. Baixe, folheie ou compartilhe quando quiser.
               </p>
             )}
+            {!todayStep && <BookDone title={title} bookId={book.id} />}
           </section>
         )}
         <div className="book-path-wrap" data-tour="livro-caminho">

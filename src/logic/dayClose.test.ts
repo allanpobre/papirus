@@ -92,4 +92,20 @@ describe('a estante', () => {
     expect(troca[1]).toMatchObject({ words: 80, quote: 'c' })
     expect(troca[0].day).toBe('2026-12-17')
   })
+
+  it('o livro pronto fica ao lado do livro do dia, sem trocá-lo, e a marca sobrevive a guardar e ler', () => {
+    const dia = addToShelf([], { day: '2026-12-18', words: 50, colorId: null, quote: '' })
+    const pronto = addToShelf(dia, { day: '2026-12-18', words: 38186, colorId: 'livro', quote: '', done: true })
+    expect(pronto).toHaveLength(2)
+    expect(pronto.filter((b) => b.done)).toHaveLength(1)
+    // O mesmo livro pronto no mesmo dia não se repete.
+    expect(addToShelf(pronto, { day: '2026-12-18', words: 40000, colorId: 'livro', quote: '', done: true, bookId: 'livro' })).toHaveLength(3)
+    const mesmo = addToShelf([], { day: '2026-12-18', words: 38186, colorId: 'a', quote: '', done: true, bookId: 'a' })
+    expect(addToShelf(mesmo, { day: '2026-12-18', words: 40000, colorId: 'a', quote: '', done: true, bookId: 'a' })).toHaveLength(1)
+    // Dois livros diferentes prontos no mesmo dia ficam os dois.
+    expect(addToShelf(mesmo, { day: '2026-12-18', words: 9000, colorId: 'b', quote: '', done: true, bookId: 'b' })).toHaveLength(2)
+    const volta = readShelf(JSON.stringify(pronto))
+    expect(volta.filter((b) => b.done)).toHaveLength(1)
+    expect(volta.find((b) => !b.done)?.done).toBeUndefined()
+  })
 })
