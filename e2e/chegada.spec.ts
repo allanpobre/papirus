@@ -53,7 +53,7 @@ test('a Chegada: não aparece logo depois de criar, aparece no outro dia, uma ve
   await estiveAquiHaDoisDias(page)
   await page.reload()
   await expect(chegada).toBeVisible()
-  await expect(chegada).toContainText('Bom te ver.')
+  await expect(chegada).toContainText('Bom te ver de volta.')
   await expect(chegada).toContainText('Hoje é dia de…')
   await expect(chegada.getByRole('button', { name: /^Escrever/ })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
