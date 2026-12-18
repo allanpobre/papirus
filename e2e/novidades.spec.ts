@@ -86,7 +86,8 @@ test('aparência: tema Noite, fonte de máquina e modo máquina de escrever', as
   await expect(article).toHaveClass(/font-maquina/)
   await expect(article).toHaveClass(/typewriter/)
   await expect(article).toHaveClass(/focus-paragraph/)
-  await page.getByRole('textbox', { name: 'Texto da cena' }).click()
+  // Clica num parágrafo (o meio da caixa pode cair no vão entre dois, e aí não há parágrafo atual).
+  await page.getByRole('textbox', { name: 'Texto da cena' }).locator('p').first().click()
   await expect(page.locator('.scene-text .is-current')).toHaveCount(1)
 })
 

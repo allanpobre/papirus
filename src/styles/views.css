@@ -18087,7 +18087,8 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
   border-radius: var(--radius-l);
   overflow: hidden;
   color: var(--ink);
-  background: linear-gradient(170deg, #2a1830 0%, #1d1220 62%, #170e19 100%);
+  background-color: #1d1220;
+  background-image: linear-gradient(170deg, #2a1830 0%, #1d1220 62%, #170e19 100%);
 }
 .home-hero-bg {
   position: absolute;
@@ -18123,7 +18124,8 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
 }
 .home-hero .home-next {
   border: 1px solid rgb(255 255 255 / 16%);
-  background: rgb(255 255 255 / 8%);
+  /* Vidro escuro (como no desenho): o texto dourado e claro fica legível sobre qualquer imagem. */
+  background: rgb(43 27 48 / 62%);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
 }
