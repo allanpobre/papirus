@@ -162,7 +162,22 @@ export function SocialDialog({ onClose, onAccount, initialHandle, publicUrl = ''
   if (!server) {
     return (
       <Frame inline={inline} title={inline ? 'Comunidade' : 'Perfil e amigos'} size="sm" onClose={onClose}>
-        <p className="small">Perfis e amigos precisam de um servidor. Configure em Ajustes → Servidor.</p>
+        {inline ? (
+          // Como no desenho: a estante dos amigos, ainda vazia, e o que falta para ela encher.
+          <div className="community-empty">
+            <p className="eyebrow">Comunidade</p>
+            <h2 className="community-empty-title">A estante dos amigos</h2>
+            <div className="community-empty-shelf" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </div>
+            <p className="small">Aqui aparecem os livros de quem você segue, o que você está lendo e quantas pessoas leram os seus (só números, nunca quem).</p>
+            <p className="small muted">Perfis e amigos precisam de um servidor. Configure em Ajustes → Servidor.</p>
+          </div>
+        ) : (
+          <p className="small">Perfis e amigos precisam de um servidor. Configure em Ajustes → Servidor.</p>
+        )}
       </Frame>
     )
   }
