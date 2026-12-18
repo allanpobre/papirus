@@ -17847,3 +17847,31 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
   align-items: center;
   gap: 0.4rem 0.8rem;
 }
+
+/* Boas-vindas: a mesa (plano 11, fase 10a) */
+.arrival-mesa {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.arrival-mesa-label {
+  margin: 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.arrival-mesa-last ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.2rem;
+}
+.arrival-mesa-next {
+  margin: 0;
+  font-size: 0.95rem;
+}
