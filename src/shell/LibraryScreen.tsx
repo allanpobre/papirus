@@ -999,6 +999,7 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
           {e.kind === 'campanha' ? `${e.sessions ?? 0} ${e.sessions === 1 ? 'sessão' : 'sessões'}` : `${e.words.toLocaleString('pt-BR')} palavras`} · {when(e)}
           {account.user && ` · na nuvem: ${cloudSide(e).text}`}
         </span>
+        {e.kind !== 'campanha' && recall(`parou:${e.id}`) && <span className="muted small hub-continue-where">Você parou em “{recall(`parou:${e.id}`)}”</span>}
       </span>
       <ArrowRight size={20} className="hub-continue-go" aria-hidden="true" />
     </button>

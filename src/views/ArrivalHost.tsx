@@ -1,6 +1,8 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { shouldArrive } from '../logic/arrival'
+import { lastSceneOf } from '../logic/lastScene'
 import { isLocalOnly } from '../model/sample'
+import { sceneTitle } from '../model/universe'
 import { recall, remember } from '../state/prefs'
 import { useWorkspace } from '../state/workspace'
 
@@ -9,6 +11,8 @@ const ArrivalScreen = lazy(() => import('./ArrivalScreen').then((m) => ({ defaul
 
 const seenKey = (id: string) => `visto:${id}`
 const sessionKey = (id: string) => `papirus:chegada:${id}`
+/** Onde a pessoa parou (o título da última cena), guardado no aparelho para a Biblioteca mostrar no “Continuar”. */
+export const stoppedKey = (id: string) => `parou:${id}`
 
 const askedThisSession = (id: string) => {
   try {
@@ -39,15 +43,23 @@ export function ArrivalHost() {
     return wanted
   })
 
-  // Quando a pessoa esteve aqui por último: ao abrir, de tempos em tempos e ao sair da aba.
+  // Quando a pessoa esteve aqui por último (e em que cena parou): ao abrir, de tempos em tempos e ao sair da aba.
+  const scenesRef = useRef(universe.scenes)
+  scenesRef.current = universe.scenes
   useEffect(() => {
-    const stamp = () => remember(seenKey(id), new Date().toISOString())
+    const stamp = () => {
+      remember(seenKey(id), new Date().toISOString())
+      const last = lastSceneOf(scenesRef.current, recall(`cena:${id}`))
+      // Sem cena com texto (apagada ou esvaziada): a marca antiga sai, para a Biblioteca não mostrar uma cena que já não existe.
+      remember(stoppedKey(id), last && last.text.trim() ? sceneTitle(last) : null)
+    }
     stamp()
     const timer = window.setInterval(stamp, 120_000)
     const onHide = () => document.visibilityState === 'hidden' && stamp()
     document.addEventListener('visibilitychange', onHide)
     window.addEventListener('pagehide', stamp)
     return () => {
+      stamp() // ao sair do universo: a Biblioteca mostra onde a pessoa parou
       window.clearInterval(timer)
       document.removeEventListener('visibilitychange', onHide)
       window.removeEventListener('pagehide', stamp)

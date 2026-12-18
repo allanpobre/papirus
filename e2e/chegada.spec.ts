@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
+import { sairDoUniverso } from './areas.ts'
 import { expect, test, type Page } from './fixtures.ts'
 
 // Plano 11, fase 5a: a Chegada aparece na primeira abertura do dia (ou depois de 4 horas fora), não depois de criar o universo.
@@ -117,6 +118,23 @@ test('o convite único: aparece na primeira vez, "Não mostrar mais" desliga, e 
   await expect(chegada).toHaveCount(0)
   const desligada = await page.evaluate(() => JSON.parse(localStorage.getItem('papirus:prefs') ?? '{}').chegada)
   expect(desligada).toBe(false)
+})
+
+test('a Biblioteca diz onde a pessoa parou, no cartão de continuar', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 780 })
+  await page.goto('/app/')
+  await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Parada')
+  await page.getByRole('button', { name: 'Criar universo' }).click()
+  await expect(page.getByRole('navigation', { name: 'Áreas' })).toBeVisible()
+  await page.getByRole('button', { name: 'Começar a escrever' }).first().click()
+  await page.getByRole('textbox', { name: 'Título da cena' }).fill('A ponte quebrada')
+  const editor = page.getByRole('textbox', { name: 'Texto da cena' })
+  await editor.click()
+  await page.keyboard.type('Os lobos chegaram antes do amanhecer.')
+  await expect(page.getByRole('status').first()).toBeVisible()
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await sairDoUniverso(page)
+  await expect(page.locator('.hub-continue')).toContainText('Você parou em “A ponte quebrada”')
 })
 
 test('a Chegada de noite (luz quente) e de tarde: sem violações de acessibilidade', async ({ page }) => {

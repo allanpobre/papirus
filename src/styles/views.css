@@ -17698,3 +17698,8 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
   color: var(--arr-soft);
   font-size: 0.9rem;
 }
+
+.hub-continue-where {
+  display: block;
+  margin-top: 0.1rem;
+}
