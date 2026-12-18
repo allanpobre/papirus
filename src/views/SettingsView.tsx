@@ -364,6 +364,10 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
             <input type="checkbox" checked={prefs.pergunta !== false} disabled={prefs.chegada === false} onChange={(e) => setPref('pergunta', e.target.checked)} /> Incluir a pergunta do dia nas boas-vindas
           </label>
           <p className="muted small">Uma pergunta do seu mundo (“Quem é a Bruxa do Oeste?”); a resposta vira o resumo da ficha. Sem as boas-vindas, ela também não aparece.</p>
+          <label className="check">
+            <input type="checkbox" checked={prefs.folga !== false} onChange={(e) => setPref('folga', e.target.checked)} /> Uma folga por semana não quebra a sequência de dias
+          </label>
+          <p className="muted small">Se faltar um dia, a sequência continua; o dia de folga não conta como escrito, e só vale uma folga a cada 7 dias. Desligada, qualquer dia sem escrever quebra a sequência.</p>
           <p className="muted small">Esconda o que você não usa (vale para todos os universos deste tipo). Tudo continua acessível pela busca, e nada é apagado.</p>
           <div className="area-toggles">
             {[...NAV.flatMap((g) => g.items.filter((item) => !item.inside)), ...TOOLS].map((item) => (

@@ -37,6 +37,8 @@ export interface Prefs {
   chegada?: boolean
   /** A Pergunta do dia dentro das boas-vindas. Sem valor ou true: aparece; false: desligada. */
   pergunta?: boolean
+  /** A pausa sem culpa: uma folga a cada 7 dias não quebra a sequência. Sem valor ou true: ligada; false: desligada. */
+  folga?: boolean
   /** Já viu a apresentação da primeira vez. */
   onboarded: boolean
   /** Primeira vez mais curta: partes que esperam o uso no primeiro universo (sem valor: nunca ligou). */
@@ -157,6 +159,7 @@ function read(): Prefs {
     // A Chegada: só verdadeiro ou falso (qualquer outra coisa volta ao padrão, ligada).
     if ('chegada' in saved && typeof saved.chegada !== 'boolean') delete saved.chegada
     if ('pergunta' in saved && typeof saved.pergunta !== 'boolean') delete saved.pergunta
+    if ('folga' in saved && typeof saved.folga !== 'boolean') delete saved.folga
     // O perfil: só os valores conhecidos (um de outra versão volta a perguntar, sem quebrar).
     if ('perfil' in saved) {
       const perfil = cleanPerfil(saved.perfil)
