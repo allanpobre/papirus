@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { sairDoUniverso } from './areas.ts'
+import { irPara, sairDoUniverso } from './areas.ts'
 import { expect, test, type Page } from './fixtures.ts'
 
 // Plano 11, fase 5a: a Chegada aparece na primeira abertura do dia (ou depois de 4 horas fora), não depois de criar o universo.
@@ -135,6 +135,48 @@ test('a Biblioteca diz onde a pessoa parou, no cartão de continuar', async ({ p
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
   await sairDoUniverso(page)
   await expect(page.locator('.hub-continue')).toContainText('Você parou em “A ponte quebrada”')
+})
+
+test('a Pergunta do dia: pergunta pela ficha sem resumo, a resposta vira o resumo, e não pergunta de novo', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }) // a animação de entrada muda a cor medida pelo contraste
+  await page.setViewportSize({ width: 390, height: 780 })
+  await page.goto('/app/')
+  await ligarChegada(page)
+  // Quem cria mundos nasce no Completo, nas Fichas.
+  await page.evaluate(() => {
+    const prefs = JSON.parse(localStorage.getItem('papirus:prefs') ?? '{}')
+    localStorage.setItem('papirus:prefs', JSON.stringify({ ...prefs, perfil: 'mundo' }))
+  })
+  await page.reload()
+  await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Perguntas')
+  await page.getByRole('button', { name: 'Criar universo' }).click()
+  await expect(page.getByRole('navigation', { name: 'Áreas' })).toBeVisible()
+  // Uma ficha só com o nome: é por ela que a pergunta vem.
+  await page.getByRole('button', { name: 'Nova ficha', exact: true }).click()
+  const criar = page.getByRole('dialog', { name: 'Nova ficha' })
+  await criar.getByRole('textbox', { name: 'Nome' }).fill('Bruxa do Oeste')
+  await criar.getByRole('button', { name: 'Criar e abrir' }).click()
+  await expect(criar).toHaveCount(0)
+
+  await estiveAquiHaDoisDias(page)
+  await page.reload()
+  const chegada = page.getByRole('dialog', { name: 'Boas-vindas' })
+  const pergunta = chegada.getByRole('region', { name: 'Pergunta do dia' })
+  await expect(pergunta).toContainText('Quem é Bruxa do Oeste? Uma frase basta.')
+  await expect(pergunta.getByRole('button', { name: 'Responder' })).toBeDisabled()
+  const { violations } = await new AxeBuilder({ page }).include('[role="dialog"]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+  expect(violations.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
+  await pergunta.getByRole('textbox').fill('Tem medo de água.')
+  await pergunta.getByRole('button', { name: 'Responder' }).click()
+  await expect(pergunta.getByRole('status')).toContainText('Guardado na ficha de Bruxa do Oeste')
+
+  // A resposta está no resumo da ficha, e no outro dia a mesma pergunta não volta (30 dias).
+  await chegada.getByRole('button', { name: 'Só quero olhar' }).click()
+  await irPara(page, 'Fichas')
+  await expect(page.getByText('Tem medo de água.').first()).toBeVisible()
+  await page.evaluate(() => sessionStorage.clear())
+  await page.reload()
+  await expect(chegada.getByRole('region', { name: 'Pergunta do dia' })).toHaveCount(0)
 })
 
 test('a Chegada de noite (luz quente) e de tarde: sem violações de acessibilidade', async ({ page }) => {

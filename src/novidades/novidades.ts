@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-28a',
+    when: '18 de dezembro',
+    title: 'Pergunta do dia',
+    items: [
+      'Nas boas-vindas, uma pergunta do seu mundo: “Quem é a Bruxa do Oeste? Uma frase basta.” A resposta vira o resumo da ficha.',
+      'Ela vem das fichas que ainda não têm resumo, as mais citadas primeiro. “Outra pergunta” troca, “Pular” deixa para outro dia, e a que você respondeu ou pulou não volta por 30 dias.',
+      'Um resumo que você já escreveu nunca é trocado, e fichas secretas nunca viram pergunta.',
+    ],
+  },
+  {
     id: '2026-12-27a',
     when: '18 de dezembro',
     title: 'Boas-vindas ao abrir o universo',
