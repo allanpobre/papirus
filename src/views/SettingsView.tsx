@@ -1,5 +1,6 @@
 import { CAMPAIGN_HIDDEN, worldLevel } from '../model/kind'
 import { CLIMAS, climaOf } from '../model/climas'
+import { DAY_NAMES } from '../logic/care'
 import { todayKey } from '../logic/stats'
 import { InstallButton } from '../ui/InstallButton'
 import { CopiesCard } from './CopiesCard'
@@ -364,6 +365,18 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
             <input type="checkbox" checked={prefs.pergunta !== false} disabled={prefs.chegada === false} onChange={(e) => setPref('pergunta', e.target.checked)} /> Incluir a pergunta do dia nas boas-vindas
           </label>
           <p className="muted small">Uma pergunta do seu mundo (“Quem é a Bruxa do Oeste?”); a resposta vira o resumo da ficha. Sem as boas-vindas, ela também não aparece.</p>
+          <label className="field">
+            <span>Dia de cuidar do mundo</span>
+            <select value={prefs.cuidar ?? ''} onChange={(e) => setPref('cuidar', e.target.value === '' ? undefined : Number(e.target.value))}>
+              <option value="">Nenhum dia em especial</option>
+              {DAY_NAMES.map((d, i) => (
+                <option key={d} value={i}>
+                  {d.charAt(0).toUpperCase() + d.slice(1)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="muted small">Nesse dia, as boas-vindas põem “Cuidar do mundo” em destaque: até três coisas pequenas, uma por vez. Nos outros dias o cartão continua lá, mais discreto.</p>
           <p className="muted small">Esconda o que você não usa (vale para todos os universos deste tipo). Tudo continua acessível pela busca, e nada é apagado.</p>
           <div className="area-toggles">
             {[...NAV.flatMap((g) => g.items.filter((item) => !item.inside)), ...TOOLS].map((item) => (
