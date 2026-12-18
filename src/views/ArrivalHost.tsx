@@ -37,8 +37,10 @@ const markAsked = (id: string) => {
 export function ArrivalHost() {
   const { universe, prefs, readOnly } = useWorkspace()
   const id = universe.id
+  // Quando a pessoa esteve aqui antes desta abertura (o registro é trocado logo em seguida): é o que diz se há um recomeço.
+  const [lastSeen] = useState(() => recall(seenKey(id)))
   const [open, setOpen] = useState(() => {
-    const wanted = prefs.chegada !== false && !readOnly && !isLocalOnly(universe) && !askedThisSession(id) && shouldArrive(recall(seenKey(id)))
+    const wanted = prefs.chegada !== false && !readOnly && !isLocalOnly(universe) && !askedThisSession(id) && shouldArrive(lastSeen)
     if (wanted) markAsked(id)
     return wanted
   })
@@ -68,7 +70,7 @@ export function ArrivalHost() {
 
   return open ? (
     <Suspense fallback={null}>
-      <ArrivalScreen onClose={() => setOpen(false)} />
+      <ArrivalScreen lastSeen={lastSeen} onClose={() => setOpen(false)} />
     </Suspense>
   ) : null
 }
