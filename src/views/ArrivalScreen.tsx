@@ -9,7 +9,9 @@ import { bookScenes, byId, sceneTitle } from '../model/universe'
 import { recall, remember } from '../state/prefs'
 import { useWorkspace } from '../state/workspace'
 import { Rosto } from '../ui/Rosto'
+import { CareCard } from './CareCard'
 import { DailyQuestionCard } from './DailyQuestionCard'
+import { FreshStartCard, YearReviewCard } from './SeasonCards'
 import { WeekLetterCard } from './WeekLetterCard'
 import { useBackLayer } from '../ui/useBackLayer'
 import { useMediaQuery } from '../ui/useMediaQuery'
@@ -17,7 +19,7 @@ import { useMediaQuery } from '../ui/useMediaQuery'
 const ICON: Record<ChoiceId, typeof Feather> = { escrever: Feather, mundo: Globe2, mesa: Dices }
 
 /** As Boas-vindas (a Chegada do plano 11): "Bom te ver", o bilhete, onde parou, quem estava na cena e o "Hoje é dia de…". */
-export function ArrivalScreen({ onClose }: { onClose: () => void }) {
+export function ArrivalScreen({ onClose, lastSeen = null }: { onClose: () => void; lastSeen?: string | null }) {
   const { universe, prefs, setPref, go, bookId } = useWorkspace()
   useBackLayer(onClose)
   const phone = useMediaQuery('(max-width: 520px)')
@@ -99,8 +101,11 @@ export function ArrivalScreen({ onClose }: { onClose: () => void }) {
             )
           })}
         </div>
+        <FreshStartCard lastSeen={lastSeen} />
+        <YearReviewCard />
         <WeekLetterCard />
         <DailyQuestionCard />
+        <CareCard onLeave={onClose} />
         <button type="button" className="arrival-look" onClick={onClose}>
           Só quero olhar
         </button>

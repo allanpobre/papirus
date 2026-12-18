@@ -223,6 +223,93 @@ test('A sua semana: no domingo, as boas-vindas contam o que nasceu na semana, e 
   await expect(chegada.getByRole('region', { name: 'A sua semana' })).toHaveCount(0)
 })
 
+test('Estações: voltar depois de uma pausa oferece uma meta pequena, e em dezembro vem o ano', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 390, height: 780 })
+  await page.clock.setFixedTime(new Date('2026-12-20T10:00:00'))
+  await page.goto('/app/')
+  await ligarChegada(page)
+  await page.evaluate(() => {
+    const prefs = JSON.parse(localStorage.getItem('papirus:prefs') ?? '{}')
+    localStorage.setItem('papirus:prefs', JSON.stringify({ ...prefs, perfil: 'mundo' }))
+  })
+  await page.reload()
+  await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Estações')
+  await page.getByRole('button', { name: 'Criar universo' }).click()
+  await expect(page.getByRole('navigation', { name: 'Áreas' })).toBeVisible()
+  await page.getByRole('button', { name: 'Nova ficha', exact: true }).click()
+  const criar = page.getByRole('dialog', { name: 'Nova ficha' })
+  await criar.getByRole('textbox', { name: 'Nome' }).fill('Leão')
+  await criar.getByRole('button', { name: 'Criar e abrir' }).click()
+  await expect(criar).toHaveCount(0)
+
+  // Faz de conta que a última vez foi há vinte dias (a cada abertura, o registro volta no tempo).
+  await page.addInitScript(() => {
+    try {
+      const antes = new Date(Date.now() - 20 * 86_400_000).toISOString()
+      for (const k of Object.keys(localStorage)) if (k.startsWith('papirus:visto:')) localStorage.setItem(k, antes)
+    } catch {
+      // Sem armazenamento: o teste falha por falta do recomeço, com a causa à vista.
+    }
+  })
+  await page.reload()
+  const chegada = page.getByRole('dialog', { name: 'Boas-vindas' })
+  const recomeco = chegada.getByRole('region', { name: 'Recomeço' })
+  await expect(recomeco).toContainText('Que bom que você voltou')
+  const ano = chegada.getByRole('region', { name: 'O ano de Estações' })
+  await expect(ano).toContainText('Deu vida a 1 ficha')
+  await expect(chegada.getByRole('region', { name: 'A sua semana' })).toContainText('Por onde começar: Leão')
+  const { violations } = await new AxeBuilder({ page }).include('[role="dialog"]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+  expect(violations.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
+
+  await recomeco.getByRole('button', { name: '300 palavras' }).click()
+  await expect(recomeco.getByRole('status')).toContainText('300 palavras por dia')
+  await ano.getByRole('button', { name: 'Entendi' }).click()
+  await expect(ano).toHaveCount(0)
+  await chegada.getByRole('button', { name: 'Só quero olhar' }).click()
+  await page.evaluate(() => sessionStorage.clear())
+  await page.reload()
+  await expect(chegada).toBeVisible()
+  await expect(chegada.getByRole('region', { name: 'O ano de Estações' })).toHaveCount(0)
+})
+
+test('Cuidar do mundo: no dia escolhido vem em destaque, uma coisa por vez, e "Pular" não muda nada', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 390, height: 780 })
+  await page.clock.setFixedTime(new Date('2026-12-20T10:00:00')) // domingo
+  await page.goto('/app/')
+  await ligarChegada(page)
+  await page.evaluate(() => {
+    const prefs = JSON.parse(localStorage.getItem('papirus:prefs') ?? '{}')
+    localStorage.setItem('papirus:prefs', JSON.stringify({ ...prefs, perfil: 'mundo', cuidar: 0 }))
+  })
+  await page.reload()
+  await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Cuidar')
+  await page.getByRole('button', { name: 'Criar universo' }).click()
+  await expect(page.getByRole('navigation', { name: 'Áreas' })).toBeVisible()
+  for (const nome of ['Espantalho', 'Homem de Lata']) {
+    await irPara(page, 'Fichas')
+    await page.getByRole('button', { name: 'Nova ficha', exact: true }).click()
+    const criar = page.getByRole('dialog', { name: 'Nova ficha' })
+    await criar.getByRole('textbox', { name: 'Nome' }).fill(nome)
+    await criar.getByRole('button', { name: 'Criar e abrir' }).click()
+    await expect(criar).toHaveCount(0)
+  }
+
+  await estiveAquiHaDoisDias(page)
+  await page.reload()
+  const chegada = page.getByRole('dialog', { name: 'Boas-vindas' })
+  const cuidar = chegada.getByRole('region', { name: 'Cuidar do mundo' })
+  await expect(cuidar).toContainText('Hoje é dia de cuidar de Cuidar')
+  const { violations } = await new AxeBuilder({ page }).include('[role="dialog"]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+  expect(violations.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
+  await cuidar.getByRole('button', { name: 'Começar' }).click()
+  await expect(cuidar).toContainText('1 de 1')
+  await expect(cuidar).toContainText('ainda não tem nenhuma ligação')
+  await cuidar.getByRole('button', { name: 'Pular' }).click()
+  await expect(cuidar.getByRole('status')).toContainText('Pronto: 1 coisa olhada')
+})
+
 test('Ajustes: dá para desligar só a pergunta do dia, e as boas-vindas continuam', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 390, height: 780 })
