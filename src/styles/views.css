@@ -18350,9 +18350,9 @@ body[data-nova] .home-hero .home-desc {
   --ink-2: #efdfd2;
   --muted: #d9c6cc;
   --paper: #241628;
-  --surface: rgb(255 255 255 / 7%);
-  --surface-2: rgb(255 255 255 / 11%);
-  --surface-3: rgb(255 255 255 / 15%);
+  --surface: #2e1f32;
+  --surface-2: #3a2a3e;
+  --surface-3: #46354a;
   --line: rgb(255 255 255 / 18%);
   --line-strong: rgb(255 255 255 / 32%);
   --accent: #f2c879;
@@ -18361,7 +18361,8 @@ body[data-nova] .home-hero .home-desc {
   --accent-soft: rgb(242 200 121 / 20%);
   --accent-faint: rgb(242 200 121 / 10%);
   color: var(--ink);
-  background: radial-gradient(120% 60% at 20% 0%, #44213b 0%, #24162a 55%, #170e19 100%);
+  background-color: #24162a;
+  background-image: radial-gradient(120% 60% at 20% 0%, #44213b 0%, #24162a 55%, #170e19 100%);
   border-color: var(--line);
 }
 .modal.is-dayclose .modal-header h2 {
