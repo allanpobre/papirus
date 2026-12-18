@@ -1,3 +1,4 @@
+import { useMediaQuery } from '../ui/useMediaQuery'
 import { GripVertical, PanelsTopLeft } from 'lucide-react'
 import { autoScrollSpeed } from '../logic/autoScroll'
 import { tabListKeys } from '../ui/keys'
@@ -296,6 +297,7 @@ function StoryMap({ storyId, title, structure, map }: { storyId: string; title: 
   const notices = useMemo(() => mapNotices(universe, map, structure, lines), [universe, map, structure, lines])
   const missing = withoutCard(map).length
   const marked = map.filter((m) => m.scene.shift).length
+  const phone = useMediaQuery('(max-width: 520px)')
   return (
     <div className="story-map">
       <div className="story-map-head">
@@ -318,9 +320,24 @@ function StoryMap({ storyId, title, structure, map }: { storyId: string; title: 
           )}
         </label>
       </div>
-      {map.length > 0 && <MapStrip map={map} structure={structure} />}
-      {lines.length > 0 && <PromiseTracks lines={lines} />}
-      {map.length > 0 && <Notices notices={notices} hint={marked === 0} onOpen={(id) => go('escrever', id)} />}
+      {phone && (map.length > 0 || lines.length > 0) ? (
+        // No celular, como no desenho: os capítulos primeiro; a faixa, as promessas e o "vale olhar" a um toque.
+        <details className="story-map-more">
+          <summary>
+            Ver o desenho da história
+            {notices.length > 0 && <span className="story-map-count">{notices.length} para olhar</span>}
+          </summary>
+          {map.length > 0 && <MapStrip map={map} structure={structure} />}
+          {lines.length > 0 && <PromiseTracks lines={lines} />}
+          {map.length > 0 && <Notices notices={notices} hint={marked === 0} onOpen={(id) => go('escrever', id)} />}
+        </details>
+      ) : (
+        <>
+          {map.length > 0 && <MapStrip map={map} structure={structure} />}
+          {lines.length > 0 && <PromiseTracks lines={lines} />}
+          {map.length > 0 && <Notices notices={notices} hint={marked === 0} onOpen={(id) => go('escrever', id)} />}
+        </>
+      )}
     </div>
   )
 }

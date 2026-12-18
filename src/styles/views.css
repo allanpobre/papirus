@@ -18966,3 +18966,49 @@ body[data-nova] .home-hero .home-desc {
     background: #3a2a3e;
   }
 }
+
+/* Estrutura no celular: o desenho da história fechado num toque, os capítulos logo abaixo. */
+.story-map-more {
+  margin-top: 0.4rem;
+}
+.story-map-more > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  padding: 0.55rem 0;
+  font-weight: 650;
+  color: var(--accent);
+}
+.story-map-count {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--accent-faint);
+  color: var(--ink);
+}
+.story-map-more[open] > summary {
+  margin-bottom: 0.4rem;
+}
+
+/* Estrutura no celular: cartões curtos como no desenho (número, título, lugar, palavras, rostos).
+   Como termina e o estado continuam na cena ("Esta cena", no Escrever). Para desfazer: apagar este bloco. */
+@media (max-width: 520px) {
+  .cork-card .cork-foot,
+  .cork-card .scene-frame,
+  .cork-card .scene-frame-add {
+    display: none;
+  }
+  .cork-card .cork-synopsis {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 0.92rem;
+  }
+}
+.cork-card .cork-here {
+  justify-self: start;
+  width: fit-content;
+}

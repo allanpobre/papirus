@@ -13,6 +13,12 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-01-19a',
+    when: '18 de dezembro',
+    title: 'Estrutura mais limpa no celular',
+    items: ['Os capítulos aparecem primeiro, em cartões curtos (título, lugar, palavras e quem está na cena). A faixa, as promessas e o “Vale olhar” ficam em “Ver o desenho da história”; como a cena termina e o estado continuam em “Esta cena”, no Escrever.'],
+  },
+  {
     id: '2027-01-18a',
     when: '18 de dezembro',
     title: 'Início: “Hoje é dia de…”',
