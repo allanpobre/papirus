@@ -18540,3 +18540,159 @@ body[data-nova] .home-hero .home-desc {
   letter-spacing: 0.12em;
   font-weight: 700;
 }
+
+/*
+ * O Início no celular igual ao desenho (plano 11): a tela inteira é escura, o lugar da cena aparece de verdade no alto,
+ * de ponta a ponta, e a moldura (barra de cima e de baixo) toma a mesma cor, em vez do vinho.
+ */
+@media (max-width: 760px) {
+  .shell[data-view='inicio'] {
+    --frame: #1d1220;
+    --frame-2: #2a1a2e;
+    --frame-3: #3a2740;
+    --frame-ink: #fbeede;
+    --frame-muted: #d9c6cc;
+    --frame-line: rgb(255 255 255 / 8%);
+    --frame-hi: #f2c879;
+    --frame-hi-ink: #2b1b1f;
+  }
+  .view.home {
+    --ink: #fbeede;
+    --ink-2: #efdfd2;
+    --muted: #d9c6cc;
+    --bg: #1d1220;
+    --paper: #2a1a2e;
+    --surface: #2a1a2e;
+    --surface-2: #33223a;
+    --surface-3: #3a2740;
+    --line: rgb(255 255 255 / 14%);
+    --line-strong: rgb(255 255 255 / 28%);
+    --accent: #f2c879;
+    --accent-hover: #f6d79a;
+    --accent-ink: #2b1b1f;
+    --accent-soft: rgb(242 200 121 / 20%);
+    --accent-faint: rgb(242 200 121 / 10%);
+    --shadow-page: none;
+    min-height: 100%;
+    color: var(--ink);
+    background-color: #1d1220;
+  }
+  .view.home .home-hero {
+    margin: -16px -16px 0;
+    padding: 0.9rem 16px 0.4rem;
+    border-radius: 0;
+    background: none;
+    gap: 0.75rem;
+  }
+  .view.home .home-hero-bg {
+    bottom: auto;
+    height: min(62vh, 440px);
+  }
+  .view.home .home-hero-bg img,
+  .view.home .home-hero-bg .picture-empty {
+    opacity: 0.9;
+  }
+  .view.home .home-hero-bg::after {
+    background: linear-gradient(180deg, rgb(29 18 32 / 25%) 0%, rgb(29 18 32 / 45%) 35%, rgb(29 18 32 / 88%) 72%, #1d1220 100%);
+  }
+  .view.home .home-hero .home-thumb {
+    display: none;
+  }
+  .view.home .home-id-text {
+    min-width: 0;
+    width: 100%;
+  }
+  .home-topline {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  body[data-nova] .view.home .home-hero .home-id h1,
+  .view.home .home-hero .home-id h1 {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    color: var(--accent);
+    font-family: var(--font-ui, inherit);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .home-when {
+    flex: none;
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  .home-greet {
+    margin: 2.6rem 0 0;
+    color: var(--ink);
+    font-family: var(--font-serif, Georgia, serif);
+    font-size: clamp(2.1rem, 10vw, 2.6rem);
+    line-height: 1.04;
+    text-shadow: 0 2px 18px rgb(0 0 0 / 45%);
+  }
+  .view.home .home-hero .home-stats {
+    gap: 0.3rem 0.8rem;
+    font-size: 0.88rem;
+    color: var(--ink-2);
+  }
+  .view.home .home-hero .home-stat {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  /* Os atalhos viram uma linha leve, sem caixa: estão ali, mas não chamam mais atenção que a história. */
+  .view.home .home-hero .home-quick {
+    gap: 0.1rem;
+  }
+  .view.home .home-hero .home-quick-btn {
+    min-height: 40px;
+    padding-inline: 0.55rem;
+    border: 0;
+    background: rgb(29 18 32 / 55%);
+    color: var(--ink-2);
+    font-size: 0.82rem;
+  }
+  .view.home .home-hero .home-next {
+    margin-top: 0.2rem;
+    border-radius: 18px;
+    background: rgb(46 31 50 / 86%);
+  }
+  .view.home .home-hero .home-next-actions .btn:not(.btn-primary) {
+    min-height: 40px;
+    border: 0;
+    background: none;
+    color: var(--ink-2);
+    font-size: 0.85rem;
+  }
+  .view.home .home-hero .home-next-actions .btn-primary {
+    min-height: 48px;
+    border-radius: 14px;
+  }
+  /* O resto do Início segue no mesmo escuro, em cartões discretos. */
+  .view.home .home-card,
+  .view.home .world-card,
+  .view.home .first-steps {
+    border-color: rgb(255 255 255 / 10%);
+    background: #261829;
+    box-shadow: none;
+  }
+}
+@media (max-width: 760px) {
+  body[data-nova] .view.home .home-hero .home-today,
+  body[data-nova] .view.home .home-hero .home-id-text {
+    text-align: left;
+    justify-items: start;
+  }
+  body[data-nova] .view.home .home-hero .home-stats,
+  body[data-nova] .view.home .home-hero .home-quick {
+    justify-content: flex-start;
+  }
+  .view.home .home-hero .home-stat .home-ring {
+    display: none;
+  }
+}

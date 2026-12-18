@@ -59,6 +59,8 @@ export default function HomeView() {
   const shown = (v: View) => !hiddenViews.includes(v)
   // No celular, só o fim do trecho (a última frase é o que importa para continuar).
   const phone = useMediaQuery('(max-width: 520px)')
+  // O alto no jeito do desenho vale até 760 px, a mesma largura do CSS (views.css, "O Início no celular igual ao desenho").
+  const narrow = useMediaQuery('(max-width: 760px)')
 
   // Onde parou: a cena lembrada; senão, a última editada de verdade (depois de criada); senão, a primeira.
   const lastId = recall(bookId ? `cena:${universe.id}:${bookId}` : `cena:${universe.id}`)
@@ -156,13 +158,24 @@ export default function HomeView() {
       <header className="home-today" data-tour="hoje">
         <div className="home-id">
           {cover ? <Picture value={cover} className="home-thumb" /> : <GeneratedCover name={universe.name.replace(/^Exemplo\s*[—–-]\s*/, '')} tone={universeKind(universe) === 'campanha' ? 'var(--accent)' : undefined} className="home-thumb" />}
-          <div className="home-id-text">
-            <p className="eyebrow">
-              {greeting()} · {todayLabel}
-            </p>
-            <h1>{universe.name || 'Sem nome'}</h1>
-            {universe.description && <p className="home-desc">{universe.description}</p>}
-          </div>
+          {narrow ? (
+            // No celular, como no desenho: o nome do universo pequeno no alto, a hora do dia ao lado e o "Boa tarde." grande.
+            <div className="home-id-text">
+              <div className="home-topline">
+                <h1>{universe.name || 'Sem nome'}</h1>
+                <span className="home-when">{dayPart()}</span>
+              </div>
+              <p className="home-greet">{greeting()}.</p>
+            </div>
+          ) : (
+            <div className="home-id-text">
+              <p className="eyebrow">
+                {greeting()} · {todayLabel}
+              </p>
+              <h1>{universe.name || 'Sem nome'}</h1>
+              {universe.description && <p className="home-desc">{universe.description}</p>}
+            </div>
+          )}
         </div>
 
         <div className="home-stats" data-tour="dia">
@@ -463,6 +476,13 @@ function lastLines(text: string, size = 360): string {
 }
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+
+/** "Sexta à tarde": o dia e a hora, curtos, como no desenho. */
+function dayPart(d = new Date()) {
+  const dia = capitalize(new Intl.DateTimeFormat('pt-BR', { weekday: 'long' }).format(d).replace(/-feira$/, ''))
+  const h = d.getHours()
+  return `${dia} ${h >= 5 && h < 12 ? 'de manhã' : h >= 12 && h < 18 ? 'à tarde' : 'à noite'}`
+}
 
 function greeting(h = new Date().getHours()) {
   return h >= 5 && h < 12 ? 'Bom dia' : h >= 12 && h < 18 ? 'Boa tarde' : 'Boa noite'
