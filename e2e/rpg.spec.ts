@@ -339,3 +339,17 @@ test('o jogador vê a ficha completa no Codex, só para consultar', async ({ pag
   // Só consulta: nada de botões de mudar a ficha.
   await expect(brisa.getByRole('button')).toHaveCount(0)
 })
+
+// Plano 11, fase 3g: o personagem sem retrato ganha a cor e a inicial do rosto (a mesma das fichas do Mundo).
+test('ficha de jogo sem retrato: a inicial vem colorida', async ({ page }) => {
+  await newUniverseWithTable(page)
+  await page.getByRole('combobox', { name: 'Sistema do grupo' }).selectOption({ label: '+ Novo: d20 com modificador' })
+  await page.getByRole('tab', { name: 'Personagens', exact: true }).click()
+  await page.getByRole('textbox', { name: 'Nome do personagem' }).fill('Taren')
+  await page.getByRole('button', { name: 'Criar personagem' }).click()
+  const vazio = page.locator('.sp-portrait-empty')
+  await expect(vazio).toBeVisible()
+  await expect(vazio.locator('.sp-initial')).toHaveText('T')
+  const fundo = await vazio.evaluate((el) => getComputedStyle(el).backgroundColor)
+  expect(fundo).not.toBe('rgba(0, 0, 0, 0)')
+})
