@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2026-12-26a',
+    when: '18 de dezembro',
+    title: 'Fechar o dia',
+    items: [
+      'No Início (e na busca, Ctrl+K) tem agora “Fechar o dia”: mostra o que você fez hoje, uma frase do dia (você troca por outra, se quiser) e o bilhete para amanhã.',
+      'Cada dia fechado põe um livro na estante, na cor do lugar da cena. A estante só cresce: uma pausa não tira nada.',
+      'Fica guardado só neste aparelho. Dia sem nada também pode ser fechado: “Por hoje está ótimo.”',
+    ],
+  },
+  {
     id: '2026-12-25a',
     when: '17 de dezembro',
     title: 'Um alto só no celular',

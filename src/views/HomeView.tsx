@@ -2,7 +2,7 @@ import { CountUp } from '../ui/CountUp'
 import { SafariNotice } from '../ui/SafariNotice'
 import { CloudNudge } from '../ui/CloudNudge'
 import { isLocalOnly } from '../model/sample'
-import { BookOpen, Dices, Feather, ImagePlus, Inbox, Library, Lightbulb, Loader2, Plus, Search, Timer, Users, X } from 'lucide-react'
+import { BookOpen, Dices, Feather, ImagePlus, Inbox, Library, Lightbulb, Loader2, Plus, Search, Timer, Users, X, MoonStar } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Picture } from '../images/Picture'
 import { useImagePicker } from '../images/useImagePicker'
@@ -24,6 +24,7 @@ import { useMediaQuery } from '../ui/useMediaQuery'
 import { FirstSteps } from './FirstSteps'
 import { WorldCard } from './WorldCard'
 import { NextNote } from './NextNote'
+import { openDayClose } from './dayCloseEvents'
 import { ProgressSection } from './PlayCards'
 import { startSprint } from './write/sprintClock'
 import { saveMode } from './write/writingModeStore'
@@ -320,6 +321,13 @@ export default function HomeView() {
                 </div>
               )}
             </>
+          )}
+          {!readOnly && (
+            <p className="home-close">
+              <button type="button" className="btn btn-ghost btn-sm" onClick={openDayClose}>
+                <MoonStar size={15} aria-hidden="true" /> Fechar o dia
+              </button>
+            </p>
           )}
         </section>
 

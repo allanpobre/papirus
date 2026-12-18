@@ -1,9 +1,10 @@
-import { BookOpen, Compass, Download, FilePlus2, History, Keyboard, Library, Lightbulb, Moon, Replace, UserPlus, Users, type LucideIcon } from 'lucide-react'
+import { BookOpen, Compass, MoonStar, Download, FilePlus2, History, Keyboard, Library, Lightbulb, Moon, Replace, UserPlus, Users, type LucideIcon } from 'lucide-react'
 import { fold } from '../logic/text'
 import { addScene, draftEntity, insert, manuscriptOrder } from '../model/universe'
 import type { Workspace } from '../state/workspace'
 import { ALL_ITEMS } from './nav'
 import { openBookReplace } from '../views/write/replaceEvents'
+import { openDayClose } from '../views/dayCloseEvents'
 import { MESA_PARTS, MESA_TABS, openMesaTab, type RpgTab } from '../views/rpg/mesaParts'
 import { SETTINGS_CATEGORIES } from '../views/settingsCategories'
 
@@ -27,6 +28,13 @@ export function commands(ws: Workspace): Command[] {
       run: (w: Workspace) => w.go(item.view),
     })),
   ]
+  out.unshift({
+    id: 'fechar-o-dia',
+    title: 'Fechar o dia',
+    words: 'terminar encerrar resumo estante frase bilhete amanhã por hoje',
+    icon: MoonStar,
+    run: () => openDayClose(),
+  })
   if (!ws.readOnly) {
     out.unshift(
       {

@@ -80,6 +80,7 @@ import { findCopies } from '../logic/copies'
 import { PeekDrawer } from './PeekDrawer'
 import { SearchPalette } from './SearchPalette'
 import { ReplaceHost } from '../views/write/ReplaceHost'
+import { DayCloseHost } from '../views/DayCloseHost'
 import { migrateParents } from '../model/lists'
 import { modKey } from '../ui/keys'
 import { typingOrDialog } from './keys'
@@ -1093,6 +1094,7 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
         </Suspense>
       )}
       {!readOnly && <ReplaceHost />}
+      <DayCloseHost />
       {readerOpen &&
         createPortal(
           <ReaderOverlay
