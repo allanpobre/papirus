@@ -2505,8 +2505,16 @@ body.escrevendo-no-celular .shared-banner {
   .view.write .write-foot {
     flex-wrap: nowrap;
     align-items: center;
-    overflow: hidden;
+    /* Com muitos botões (nomes, perguntas), a linha corre de lado em vez de cortar. */
+    overflow-x: auto;
+    scrollbar-width: none;
     white-space: nowrap;
+  }
+  .view.write .write-foot::-webkit-scrollbar {
+    display: none;
+  }
+  .view.write .write-foot > * {
+    flex-shrink: 0;
   }
   .view.write .write-foot .write-goal {
     display: none;
