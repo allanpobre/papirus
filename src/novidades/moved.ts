@@ -9,21 +9,21 @@ import { knewBefore } from './novidades'
  */
 export const MOVED = {
   /** Publicar (#356): o "Importar" do alto foi para o "⋯" do livro. */
-  importar: { since: '2026-12-24a', until: '2027-01-31' },
+  importar: { since: '2026-12-24a', until: '2027-01-30' },
   /** Comunidade (#359): "Novidades" virou "Atividade" e "Seus livros" virou "Seus leitores". */
-  'comunidade-nomes': { since: '2026-12-24d', until: '2027-01-31' },
+  'comunidade-nomes': { since: '2026-12-24d', until: '2027-01-30' },
   /** Mesa: os modelos de sistema trocaram o nome de jogos comerciais pelo jeito de rolar ("d20 direto"…). */
-  'modelos-rpg': { since: '2026-12-24j', until: '2027-02-07' },
+  'modelos-rpg': { since: '2026-12-24j', until: '2027-02-01' },
   /** Organizar (#376): o "Trazer de outro app" dos Ajustes virou uma página inteira, no modo Organizar. */
-  'trazer-pagina': { since: '2026-12-24p', until: '2027-02-14' },
+  'trazer-pagina': { since: '2026-12-24p', until: '2027-02-03' },
   /** Plano 08, fase 2: a Linha do tempo saiu da História e mora só no Mundo (a História tem um atalho). */
-  'linha-do-tempo': { since: '2026-12-24v', until: '2027-02-14' },
+  'linha-do-tempo': { since: '2026-12-24v', until: '2027-02-04' },
   /** Plano 08, fase 2: o setor "Escrita" da Biblioteca virou "Histórias". */
-  'setor-historias': { since: '2026-12-24v', until: '2027-02-14' },
+  'setor-historias': { since: '2026-12-24v', until: '2027-02-04' },
   /** Plano 11, fase 1: o filtro de tipo das Fichas saiu de “Filtros” e ficou à vista, no alto da lista. */
-  'tipos-a-vista': { since: '2026-12-24z', until: '2027-02-21' },
+  'tipos-a-vista': { since: '2026-12-24z', until: '2027-02-11' },
   /** Plano 11, fase 2: no celular, o livro, o aviso do exemplo e a saída foram para o botão do universo, no alto. */
-  'topo-unico': { since: '2026-12-25a', until: '2027-02-21' },
+  'topo-unico': { since: '2026-12-25a', until: '2027-02-11' },
 } as const
 
 export type MovedId = keyof typeof MOVED
