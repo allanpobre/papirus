@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-01-02a',
+    when: '18 de dezembro',
+    title: 'Uma folga por semana não quebra a sequência',
+    items: [
+      'Se faltar um dia, a sua sequência de dias escrevendo continua. O dia de folga não conta como escrito, e só vale uma folga a cada 7 dias.',
+      'Vale para a frase do Início e para o calendário de escrita. Em Ajustes › Menu e ajuda dá para desligar.',
+    ],
+  },
+  {
     id: '2027-01-01a',
     when: '18 de dezembro',
     title: 'O livro pronto vai para a estante',

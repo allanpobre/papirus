@@ -6,12 +6,28 @@ import { MentionMatcher } from './detection'
 export const todayKey = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
-/** Dias seguidos escrevendo, terminando hoje (ou ontem, se hoje ainda não teve nada). */
-export function currentStreak(days: { words: number }[]): number {
+/**
+ * Dias seguidos escrevendo, terminando hoje (ou ontem, se hoje ainda não teve nada). Com `grace` (a "pausa sem
+ * culpa"), uma folga a cada 7 dias não quebra a sequência: o dia de folga não conta como escrito, mas a conta segue.
+ * A folga só vale se houver dia escrito depois dela (uma sequência não nasce de um dia parado).
+ */
+export function currentStreak(days: { words: number }[], { grace = false }: { grace?: boolean } = {}): number {
   let i = days.length - 1
   if (i >= 0 && days[i].words === 0) i--
   let n = 0
-  for (; i >= 0 && days[i].words > 0; i--) n++
+  let lastRest = -1
+  let pendingRest = false
+  for (; i >= 0; i--) {
+    if (days[i].words > 0) {
+      n++
+      pendingRest = false
+      continue
+    }
+    // Dia parado: só passa com folga livre (nenhuma nos 6 dias seguintes), depois de um dia escrito (a sequência termina em um dia escrito) e se o dia de antes foi escrito.
+    if (!grace || n === 0 || pendingRest || (lastRest !== -1 && lastRest - i < 7) || !(i - 1 >= 0 && days[i - 1].words > 0)) break
+    lastRest = i
+    pendingRest = true
+  }
   return n
 }
 

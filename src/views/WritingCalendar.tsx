@@ -2,17 +2,14 @@ import { useMemo } from 'react'
 import { deadlinePlan } from '../logic/deadline'
 import { currentStreak, wordsByDay } from '../logic/stats'
 import type { Universe } from '../model/schema'
+import { useWorkspace } from '../state/workspace'
 
 const WEEKS = 16
 const dayFmt = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short' })
 
-function bestStreak(days: { words: number }[]): number {
+function bestStreak(days: { words: number }[], grace: boolean): number {
   let best = 0
-  let run = 0
-  for (const d of days) {
-    run = d.words > 0 ? run + 1 : 0
-    best = Math.max(best, run)
-  }
+  for (let end = 0; end < days.length; end++) best = Math.max(best, currentStreak(days.slice(0, end + 1), { grace }))
   return best
 }
 
@@ -26,8 +23,9 @@ export function WritingCalendar({ universe }: { universe: Universe }) {
   const goal = universe.settings.dailyWordGoal || 500
   // Colunas de domingo a sábado; a última coluna termina hoje.
   const days = useMemo(() => calendarDays(universe), [universe])
-  const streak = currentStreak(days)
-  const best = bestStreak(days)
+  const grace = useWorkspace().prefs.folga !== false
+  const streak = currentStreak(days, { grace })
+  const best = bestStreak(days, grace)
   const active = days.filter((d) => d.words > 0).length
   if (!active) return <p className="muted small">O calendário de escrita aparece aqui conforme você escreve.</p>
   const level = (w: number) => (w === 0 ? 0 : w < goal * 0.25 ? 1 : w < goal ? 2 : w < goal * 2 ? 3 : 4)

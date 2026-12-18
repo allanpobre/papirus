@@ -56,9 +56,9 @@ export function weekDots(u: Universe, now = new Date()) {
  * A frase da sequência: dias seguidos; depois de um dia sem escrever (para quem escreveu nas
  * últimas semanas), "Ontem não deu? Hoje conta."; sem dia de escrita registrado, nada.
  */
-export function streakLine(u: Universe, now = new Date()): { streak: number; text: string } | null {
+export function streakLine(u: Universe, now = new Date(), grace = false): { streak: number; text: string } | null {
   const days = wordsByDay(u, 120, now)
-  const streak = currentStreak(days)
+  const streak = currentStreak(days, { grace })
   if (streak > 0) return { streak, text: plural(streak, 'dia seguido', 'dias seguidos') }
   return days.some((d) => d.words > 0) ? { streak: 0, text: 'Ontem não deu? Hoje conta.' } : null
 }

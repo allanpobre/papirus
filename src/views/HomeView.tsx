@@ -75,7 +75,7 @@ export default function HomeView() {
   const week = weekDots(universe)
   // Com um livro escolhido: as palavras dele e quanto falta para a meta (se houver prazo).
   const goal = useMemo(() => bookGoal(universe, bookId), [universe, bookId])
-  const streak = streakLine(universe)
+  const streak = streakLine(universe, new Date(), prefs.folga !== false)
   const questions = useMemo(() => continuityQuestions(universe, prefs.continuity).filter(isOpen), [universe, prefs.continuity])
   const inbox = universe.inbox.filter((i) => i.status === 'aberto').length
   const world = worldCounts(universe, hiddenViews, showRpg)
