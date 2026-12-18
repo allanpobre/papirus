@@ -17747,3 +17747,31 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
   margin: 0;
   color: var(--arr-soft);
 }
+
+.book-today {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+  margin: 0.2rem 0 0.6rem;
+}
+.book-today-h {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-2);
+}
+.book-today-ready {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  color: var(--ink);
+}
+
+.book-today-text {
+  margin: 0;
+}
+.book-step.is-today .book-step-row {
+  box-shadow: inset 3px 0 0 var(--accent);
+}

@@ -3,7 +3,7 @@ import { ReviewDialog } from '../book/ReviewDialog'
 import { lazy, Suspense, useEffect, useId, useMemo, useReducer, useRef, useState } from 'react'
 import { BOOK_FONTS } from '../export/bookFonts'
 import { BODY_FONT_KEY, PAGE_SIZES, bookTitle } from '../export/bookDesign'
-import { reviewStep, textStep, type StepState } from '../export/bookPath'
+import { bookToday, reviewStep, TRAIL_LABEL, textStep, type StepState, type TrailStep } from '../export/bookPath'
 import { fileNameFor, downloadText } from '../export/download'
 import { addBook, removeBook, shelf, storiesOutsideBooks } from '../export/shelf'
 import { reviewBook, reviewIfDone } from '../logic/review'
@@ -415,7 +415,7 @@ function BookHero({ book, books, hasText, onImport, onReview, onReaders, onNextV
     </MoreMenu>
   )
   // Antes de publicar: cada linha diz o que achou e, num toque, leva aonde resolver (sem botão repetido).
-  const steps: { id: string; title: string; state: StepState; detail: string; open?: () => void; disabled?: boolean }[] = [
+  const steps: { id: TrailStep['id']; title: string; state: StepState; detail: string; open?: () => void; disabled?: boolean }[] = [
     { id: 'texto', title: 'O texto', state: text.state, detail: text.detail, open: () => go('organizar') },
     { id: 'revisar', title: 'Revisar', state: review.state, detail: review.detail, open: onReview, disabled: !chapters },
     { id: 'leitores', title: 'Leitores', state: said.open ? 'olhar' : 'neutro', detail: said.detail, open: onReaders },
@@ -429,6 +429,9 @@ function BookHero({ book, books, hasText, onImport, onReview, onReaders, onNextV
       disabled: !hasText,
     },
   ]
+  // "Hoje é dia de…": o passo que pede olhar primeiro; sem nada urgente, o livro está pronto para sair.
+  const today = bookToday(steps.map((st) => ({ id: st.id, state: st.state, enabled: !!st.open && !st.disabled })))
+  const todayStep = today.kind === 'passo' ? steps.find((st) => st.id === today.id) : undefined
   return (
     <section className="book-hero" aria-label={`Livro ${title}`}>
       {wiki && (
@@ -501,6 +504,20 @@ function BookHero({ book, books, hasText, onImport, onReview, onReaders, onNextV
             </MoreMenu>
           )}
         </div>
+        {!readOnly && (
+          <section className="book-today" aria-label="Hoje é dia de…">
+            {todayStep ? (
+              <p className="book-today-text">
+                <span className="book-today-h">Hoje é dia de…</span> <strong>{TRAIL_LABEL[todayStep.id]}</strong>
+                <span className="muted small"> (o passo marcado logo abaixo)</span>
+              </p>
+            ) : (
+              <p className="book-today-ready" role="status">
+                <Check size={15} aria-hidden="true" /> O seu livro está pronto para sair. Baixe, folheie ou compartilhe quando quiser.
+              </p>
+            )}
+          </section>
+        )}
         <div className="book-path-wrap" data-tour="livro-caminho">
           <h3 className="book-path-title" id={`${uid}-path`}>
             Antes de publicar
@@ -521,7 +538,7 @@ function BookHero({ book, books, hasText, onImport, onReview, onReaders, onNextV
                 </>
               )
               return (
-                <li key={st.id} className={`book-step is-${st.state}`}>
+                <li key={st.id} className={`book-step is-${st.state}${todayStep?.id === st.id ? ' is-today' : ''}`}>
                   {st.open ? (
                     <button type="button" className="book-step-row" disabled={st.disabled} aria-labelledby={`${uid}-${st.id}`} aria-describedby={`${uid}-${st.id}-d`} onClick={st.open}>
                       {inner}

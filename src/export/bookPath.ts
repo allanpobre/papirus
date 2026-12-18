@@ -54,3 +54,32 @@ export function reviewStep(issues: ReviewIssue[]): PathStep & { fix: number; loo
   const detail = [fix && `${named.charAt(0).toUpperCase()}${named.slice(1)}: o Papirus arruma sozinho`, look && `${plural(look, 'cena', 'cenas')} para olhar`].filter(Boolean).join(' · ')
   return { state: fix ? 'olhar' : look ? 'neutro' : 'ok', detail: detail || 'Nada para apontar.', fix, look }
 }
+
+/** O passo do caminho como a faixa "Hoje é dia de…" o enxerga. */
+export interface TrailStep {
+  id: 'texto' | 'revisar' | 'leitores' | 'diagramar'
+  state: StepState
+  /** Dá para abrir agora (tem para onde ir e não está desligado). */
+  enabled: boolean
+}
+
+/** O que dizer em cada passo, em linguagem de gente. */
+export const TRAIL_LABEL: Record<TrailStep['id'], string> = {
+  texto: 'Cuidar do texto',
+  revisar: 'Revisar',
+  leitores: 'Ver o que os leitores disseram',
+  diagramar: 'Escolher a cara do livro',
+}
+
+/**
+ * "Hoje é dia de…" na página do Livro: o primeiro passo que pede olhar; senão, um que só tem informação
+ * (revisar cenas, escolher a cara); e quando nada pede nada, o livro está pronto para sair.
+ * Nunca cobra: é uma sugestão, e os quatro passos continuam à vista.
+ */
+export function bookToday(steps: TrailStep[]): { kind: 'passo'; id: TrailStep['id'] } | { kind: 'pronto' } {
+  const open = steps.find((s) => s.enabled && s.state === 'olhar')
+  if (open) return { kind: 'passo', id: open.id }
+  const info = steps.find((s) => s.enabled && s.state === 'neutro' && (s.id === 'revisar' || s.id === 'diagramar'))
+  if (info) return { kind: 'passo', id: info.id }
+  return { kind: 'pronto' }
+}

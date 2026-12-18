@@ -3,7 +3,7 @@ import { reviewBook } from '../logic/review'
 import { docFromParagraphs } from '../model/sample'
 import { addScene, addStory, createUniverse, updateScene } from '../model/universe'
 import { defaultDesign } from './bookDesign'
-import { listPt, reviewStep, textStep } from './bookPath'
+import { bookToday, listPt, reviewStep, textStep, type TrailStep } from './bookPath'
 import { bookFromDesign, bookToMarkdown } from './exportBook'
 
 function universeWith(scenes: [string, string[]][]) {
@@ -54,5 +54,27 @@ describe('o caminho do livro', () => {
     const out = bookFromDesign(u, { ...defaultDesign(), title: 'O Sal', author: 'Ana' })
     expect(out.scenes.map((s) => s.title)).toEqual(['A chegada'])
     expect(bookToMarkdown(out)).toBe('# O Sal\n\n*Ana*\n\n## A chegada\n\nKael desceu do navio.\n')
+  })
+})
+
+describe('Hoje é dia de… (a página do Livro)', () => {
+  const trail = (over: Partial<Record<TrailStep['id'], Partial<TrailStep>>> = {}): TrailStep[] =>
+    (['texto', 'revisar', 'leitores', 'diagramar'] as const).map((id) => ({ id, state: 'ok', enabled: true, ...over[id] }))
+
+  it('começa pelo primeiro passo que pede olhar', () => {
+    expect(bookToday(trail({ texto: { state: 'olhar' }, revisar: { state: 'olhar' } }))).toEqual({ kind: 'passo', id: 'texto' })
+    expect(bookToday(trail({ revisar: { state: 'olhar' } }))).toEqual({ kind: 'passo', id: 'revisar' })
+    expect(bookToday(trail({ leitores: { state: 'olhar' } }))).toEqual({ kind: 'passo', id: 'leitores' })
+  })
+  it('sem nada urgente, sugere revisar cenas ou escolher a cara', () => {
+    expect(bookToday(trail({ revisar: { state: 'neutro' } }))).toEqual({ kind: 'passo', id: 'revisar' })
+    expect(bookToday(trail({ diagramar: { state: 'neutro' } }))).toEqual({ kind: 'passo', id: 'diagramar' })
+  })
+  it('um passo desligado não é sugerido', () => {
+    expect(bookToday(trail({ diagramar: { state: 'neutro', enabled: false } }))).toEqual({ kind: 'pronto' })
+  })
+  it('quando nada pede nada, o livro está pronto', () => {
+    expect(bookToday(trail())).toEqual({ kind: 'pronto' })
+    expect(bookToday(trail({ leitores: { state: 'neutro' } }))).toEqual({ kind: 'pronto' })
   })
 })
