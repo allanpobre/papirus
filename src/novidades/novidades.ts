@@ -19,6 +19,7 @@ export const NOVIDADES: Novidade[] = [
     items: [
       'A biblioteca ficou no escuro, como no desenho, e os setores viraram a mesma pílula de baixo das outras telas.',
       'No Publicar, a capa ficou maior e o “Hoje é dia de…” voltou a ocupar a largura toda (estava espremido).',
+      'No Escrever, a barra de baixo cabe numa linha só; a meta do dia segue no Início e no Fechar o dia.',
     ],
   },
   {
