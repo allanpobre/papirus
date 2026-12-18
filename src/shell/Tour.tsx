@@ -172,7 +172,7 @@ export function Tour({ onGo, onClose, hidden = [], campaign = false }: { onGo: (
     setIndex(1)
   }, [])
 
-  // Vai para a área do passo, espera desenhar e mede o alvo; sem alvo (área escondida ou vazia), pula.
+  // Vai para a área do passo, espera desenhar (até 3 s: o Início é pesado em aparelho lento) e mede o alvo; sem alvo (área escondida ou vazia), pula.
   useEffect(() => {
     if (step.view) onGo(step.view)
     let tries = 0
@@ -180,7 +180,7 @@ export function Tour({ onGo, onClose, hidden = [], campaign = false }: { onGo: (
     const locate = () => {
       const el = findTarget(step.target)
       if (!el && step.target) {
-        if (tries++ < 20) {
+        if (tries++ < 60) {
           frame = window.setTimeout(locate, 50)
           return
         }

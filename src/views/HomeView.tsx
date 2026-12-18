@@ -23,6 +23,7 @@ import { MoreMenu } from '../ui/MoreMenu'
 import { StorageNotice } from '../ui/StorageNotice'
 import { PageHelp } from '../ui/PageTour'
 import { GeneratedCover } from '../ui/GeneratedCover'
+import { Rosto } from '../ui/Rosto'
 import { useMediaQuery } from '../ui/useMediaQuery'
 import { FirstSteps } from './FirstSteps'
 import { WorldCard } from './WorldCard'
@@ -65,6 +66,21 @@ export default function HomeView() {
   const story = last?.storyId ? byId(universe, 'stories', last.storyId) : undefined
   const others = edited.filter((s) => s.id !== last?.id && s.text.trim()).slice(0, 2)
   const hasText = universe.scenes.some((s) => s.text.trim())
+  // O alto do Início (plano 11, a nova cara): o lugar da cena onde se parou vira o fundo, e quem estava nela aparece no cartão.
+  const heroPlace = last?.placeId ? byId(universe, 'entities', last.placeId) : undefined
+  // Sem imagem no lugar da cena: a capa do universo; sem capa, o lugar com imagem mais visitado nas cenas (o rosto do mundo).
+  const worldImage = useMemo(() => {
+    const visits = new Map<string, number>()
+    for (const s of universe.scenes) if (s.placeId) visits.set(s.placeId, (visits.get(s.placeId) ?? 0) + 1)
+    return universe.entities
+      .filter((e) => e.kind === 'lugar' && e.image && e.canon !== 'secreto')
+      .sort((a, b) => (visits.get(b.id) ?? 0) - (visits.get(a.id) ?? 0))[0]?.image ?? null
+  }, [universe.scenes, universe.entities])
+  const heroImage = (heroPlace?.canon !== 'secreto' ? heroPlace?.image : null) ?? cover ?? worldImage
+  const heroFaces = [...new Set([last?.povId, ...(last?.presentIds ?? [])].filter((x): x is string => !!x))]
+    .map((id) => universe.entities.find((e) => e.id === id && e.canon !== 'secreto'))
+    .filter((e) => !!e)
+    .slice(0, 4)
 
   const showRpg = shown('rpg') && universe.groups.length > 0
   // Numa campanha (ou num universo com mesa e nada escrito), o próximo passo é a mesa.
@@ -136,6 +152,12 @@ export default function HomeView() {
       <StorageNotice where="inicio" />
       {!isLocalOnly(universe) && <SafariNotice hasContent={hasText} />}
       <CloudNudge />
+      <div className="home-hero">
+      {heroImage && (
+        <div className="home-hero-bg" aria-hidden="true">
+          <Picture value={heroImage} alt="" />
+        </div>
+      )}
       <header className="home-today" data-tour="hoje">
         <div className="home-id">
           {cover ? <Picture value={cover} className="home-thumb" /> : <GeneratedCover name={universe.name.replace(/^Exemplo\s*[—–-]\s*/, '')} tone={universeKind(universe) === 'campanha' ? 'var(--accent)' : undefined} className="home-thumb" />}
@@ -266,8 +288,6 @@ export default function HomeView() {
           </MoreMenu>
         </div>
       </header>
-
-      <div className="home-layout">
         <section className="home-card home-next" aria-label="O próximo passo" data-tour="continuar">
           {mesaFirst ? (
             <>
@@ -285,11 +305,25 @@ export default function HomeView() {
                     <Feather size={16} /> Começar a escrever
                   </button>
                 )}
+                {!readOnly && (
+                  <button type="button" className="btn btn-ghost home-close-btn" onClick={openDayClose}>
+                    <MoonStar size={15} aria-hidden="true" /> Fechar o dia
+                  </button>
+                )}
               </div>
             </>
           ) : last && hasText ? (
             <>
-              <p className="eyebrow">{story ? story.title : 'Sem capítulo'} · onde você parou</p>
+              <div className="home-next-head">
+                <p className="eyebrow">{story ? story.title : 'Sem capítulo'} · onde você parou</p>
+                {heroFaces.length > 0 && (
+                  <span className="home-next-faces" role="img" aria-label={`Na cena: ${heroFaces.map((e) => e.name || 'Sem nome').join(', ')}`}>
+                    {heroFaces.map((e) => (
+                      <Rosto key={e.id} ficha={e} size="p" />
+                    ))}
+                  </span>
+                )}
+              </div>
               <h2>{sceneTitle(last)}</h2>
               {last.text.trim() ? <p className="home-excerpt">{lastLines(last.text, phone ? 170 : 360)}</p> : <p className="muted">Página em branco.</p>}
               <NextNote sceneId={last.id} place="inicio" />
@@ -306,6 +340,11 @@ export default function HomeView() {
                       <Plus size={16} /> Nova cena
                     </button>
                   </>
+                )}
+                {!readOnly && (
+                  <button type="button" className="btn btn-ghost home-close-btn" onClick={openDayClose}>
+                    <MoonStar size={15} aria-hidden="true" /> Fechar o dia
+                  </button>
                 )}
               </div>
               {others.length > 0 && (
@@ -329,18 +368,17 @@ export default function HomeView() {
                   <button type="button" className="btn btn-primary" onClick={() => (last ? go('escrever', last.id) : newScene())}>
                     <Feather size={16} /> Começar a escrever
                   </button>
+                  <button type="button" className="btn btn-ghost home-close-btn" onClick={openDayClose}>
+                    <MoonStar size={15} aria-hidden="true" /> Fechar o dia
+                  </button>
                 </div>
               )}
             </>
           )}
-          {!readOnly && (
-            <p className="home-close">
-              <button type="button" className="btn btn-ghost btn-sm" onClick={openDayClose}>
-                <MoonStar size={15} aria-hidden="true" /> Fechar o dia
-              </button>
-            </p>
-          )}
         </section>
+      </div>
+
+      <div className="home-layout">
 
         <div className="home-side">
           {later.length > 0 && (

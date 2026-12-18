@@ -2407,3 +2407,56 @@ body.escrevendo-no-celular .shared-banner {
   font-size: calc(var(--editor-size) * 1.2);
   opacity: 0.75;
 }
+
+/* A nova cara do Escrever (plano 11, "mergulhar"): quem está na cena no alto, o "onde você parou" discreto e a barra de baixo
+   flutuando, com "Fechar o dia" à mão. O texto fica em primeiro plano. */
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin: 0 0 0.35rem;
+}
+.page-head .page-pos {
+  margin: 0;
+}
+.page-faces {
+  display: flex;
+  margin-left: auto;
+}
+.page-faces > * + * {
+  margin-left: -0.4rem;
+}
+.page-faces > * {
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--paper);
+}
+.resume {
+  background: none;
+  border-left: 3px solid var(--accent);
+  border-radius: 0;
+  padding: 0.15rem 0 0.15rem 0.75rem;
+}
+.resume-text {
+  font-family: var(--font-text);
+  font-style: italic;
+  color: var(--ink-2);
+}
+.write-foot {
+  margin: 0.4rem max(10px, env(safe-area-inset-left, 0px)) max(0.4rem, env(safe-area-inset-bottom, 0px));
+  padding: 0.35rem 0.45rem 0.35rem 1rem;
+  gap: 0.4rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+}
+.write-close {
+  margin-left: auto;
+  border-radius: 999px;
+}
+@media (max-width: 520px) {
+  .write-foot {
+    border-radius: 18px;
+  }
+}

@@ -17922,3 +17922,205 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
   margin: 0;
   font-size: 0.95rem;
 }
+
+/* A nova cara do Início (plano 11): o alto é um bloco escuro, com o lugar da cena onde se parou ao fundo, como nos desenhos.
+   As cores são as mesmas variáveis do app, trocadas só aqui dentro: botões, anéis e listas se ajustam sozinhos. */
+.home-hero {
+  --ink: #fbeede;
+  --ink-2: #efdfd2;
+  --muted: #d9c6cc;
+  --paper: rgb(255 255 255 / 8%);
+  --surface: rgb(255 255 255 / 8%);
+  --surface-2: rgb(255 255 255 / 12%);
+  --surface-3: rgb(255 255 255 / 16%);
+  --line: rgb(255 255 255 / 20%);
+  --line-strong: rgb(255 255 255 / 34%);
+  --accent: #f2c879;
+  --accent-hover: #f6d79a;
+  --accent-ink: #2b1b1f;
+  --accent-soft: rgb(242 200 121 / 20%);
+  --accent-faint: rgb(242 200 121 / 10%);
+  --shadow-page: none;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 0.7rem;
+  padding: 0.9rem 0.9rem 1rem;
+  border-radius: var(--radius-l);
+  overflow: hidden;
+  color: var(--ink);
+  background-color: #1d1220;
+  background-image: linear-gradient(170deg, #2a1830 0%, #1d1220 62%, #170e19 100%);
+}
+.home-hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.home-hero-bg img,
+.home-hero-bg .picture-empty {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.62;
+}
+.home-hero-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(29 18 32 / 30%) 0%, rgb(29 18 32 / 82%) 45%, #1d1220 100%);
+}
+.home-hero .home-today {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.home-hero .eyebrow {
+  color: var(--accent);
+  letter-spacing: 0.06em;
+}
+.home-hero .home-id h1 {
+  color: var(--ink);
+  font-size: clamp(1.7rem, 7vw, 2.4rem);
+  line-height: 1.08;
+}
+.home-hero .home-next {
+  border: 1px solid rgb(255 255 255 / 16%);
+  /* Vidro escuro (como no desenho): o texto dourado e claro fica legível sobre qualquer imagem. */
+  background: rgb(43 27 48 / 62%);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.home-hero .home-next h2 {
+  color: var(--ink);
+}
+.home-hero .home-excerpt {
+  font-style: italic;
+  color: var(--ink-2);
+  border-left-color: var(--accent);
+}
+.home-next-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.home-next-head .eyebrow {
+  margin: 0;
+}
+.home-next-faces {
+  display: inline-flex;
+  flex: none;
+}
+.home-next-faces > * + * {
+  margin-left: -0.45rem;
+}
+.home-next-faces > * {
+  box-shadow: 0 0 0 2px #2a1830;
+  border-radius: 50%;
+}
+/* O bilhete para amanhã vira um papel amarelo, como nos desenhos (com as cores de volta para o escuro sobre o claro). */
+.home-hero .next-note {
+  --ink: #2b1b1f;
+  --ink-2: #3d2a2f;
+  --muted: #5a4046;
+  --accent: #7a2433;
+  --accent-hover: #5e1b28;
+  --accent-ink: #ffffff;
+  --line: #d9b65a;
+  --surface: #fbe7a8;
+  --paper: #fbe7a8;
+  color: var(--ink);
+  background: #f6d878;
+  border: 0;
+  border-radius: 4px;
+  transform: rotate(-0.8deg);
+  box-shadow: 0 8px 20px rgb(0 0 0 / 35%);
+}
+.home-hero .home-next-actions .btn-primary {
+  font-weight: 650;
+}
+/* O próximo passo saiu da grade de baixo e subiu para o alto. */
+.home-layout {
+  grid-template-areas:
+    'side side'
+    'world world'
+    'day day';
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-hero-bg img {
+    animation: home-hero-in 900ms var(--ease-out) both;
+  }
+}
+@keyframes home-hero-in {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+.home-hero > .home-today,
+.home-hero > .home-next {
+  grid-area: auto;
+  min-width: 0;
+}
+/* No alto escuro, o rosto do universo fica à esquerda, como nos desenhos, sem o enfeite e sem a fita marcadora. */
+body[data-nova] .home-hero .home-today {
+  padding: 0;
+  text-align: left;
+}
+body[data-nova] .home-hero .home-id {
+  align-items: flex-start;
+}
+body[data-nova] .home-hero .home-id-text::after,
+body[data-nova] .home-hero .home-next::before {
+  display: none;
+}
+body[data-nova] .home-hero .home-stats,
+body[data-nova] .home-hero .home-quick {
+  justify-content: flex-start;
+}
+body[data-nova] .home-hero .home-desc {
+  margin-inline: 0;
+}
+/* No celular, o alto escuro fica enxuto: o resto do Início ainda cabe em duas telas. */
+@media (max-width: 760px) {
+  .home-hero {
+    gap: 0.5rem;
+    padding: 0.75rem 0.75rem 0.8rem;
+  }
+  body[data-nova] .home-hero .home-id h1 {
+    font-size: clamp(1.4rem, 6vw, 1.7rem);
+  }
+  body[data-nova] .home-hero .home-desc {
+    display: none;
+  }
+  .home-hero .home-next {
+    gap: 0.5rem;
+    padding: 0.8rem 0.85rem;
+  }
+  .home-hero .home-close {
+    margin: 0;
+  }
+  .home-hero .home-excerpt {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+  .home-hero .next-note {
+    padding: 0.45rem 0.7rem;
+    font-size: 0.9rem;
+  }  .home-hero .home-next-actions {
+    gap: 0.4rem;
+  }
+  .home-hero .home-next-actions .btn-primary {
+    flex: 1 1 100%;
+  }
+  .home-hero .home-next-actions .btn:not(.btn-primary) {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0.4rem 0.45rem;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+}

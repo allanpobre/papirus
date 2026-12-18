@@ -25,6 +25,8 @@ import { startTransition, useCallback, useEffect, useMemo, useRef, useState, typ
 import { SceneEditor, type SelectionInfo } from '../../editor/SceneEditor'
 import { ageIn, ageLabel } from '../../logic/age'
 import { SprintButton } from './Sprint'
+import { Rosto } from '../../ui/Rosto'
+import { openDayClose } from '../dayCloseEvents'
 import { downloadText, fileNameFor } from '../../export/download'
 import { sceneToMarkdown } from '../../export/markdown'
 import { continuityQuestions, isOpen } from '../../logic/continuity'
@@ -183,6 +185,15 @@ export default function WriteView() {
   }, [openedSceneId])
   // Num AU, as cenas do original são lore: dá para ler, não para mudar.
   const lore = isLore(universe, scene?.id)
+  // Quem está na cena (ponto de vista e presentes), sem fichas secretas: os rostos no alto da página.
+  const sceneFaces = useMemo(
+    () =>
+      [...new Set([scene?.povId, ...(scene?.presentIds ?? [])].filter((x): x is string => !!x))]
+        .map((id) => universe.entities.find((e) => e.id === id && e.canon !== 'secreto'))
+        .filter((e) => !!e)
+        .slice(0, 5),
+    [scene?.povId, scene?.presentIds, universe.entities],
+  )
 
   // Conta para quem mais está no universo qual cena está aberta aqui.
   const { setEditingScene } = ws
@@ -651,11 +662,23 @@ export default function WriteView() {
             onFocusCapture={resume ? (e) => (e.target as Element).closest?.('.ProseMirror') && setResume(false) : undefined}
           >
             {/* No celular a barra não tem lugar: a posição fica em cima do título. */}
-            {phone && !focus && (
-              <button type="button" className="page-pos" onClick={() => setTreeOpen(true)}>
-                {storyName} · cena {at + 1} de {siblings.length}
-                {universe.stories.length > 1 && <ChevronDown size={14} aria-hidden="true" />}
-              </button>
+            {((phone && !focus) || sceneFaces.length > 0) && (
+              <div className="page-head">
+                {phone && !focus && (
+                  <button type="button" className="page-pos" onClick={() => setTreeOpen(true)}>
+                    {storyName} · cena {at + 1} de {siblings.length}
+                    {universe.stories.length > 1 && <ChevronDown size={14} aria-hidden="true" />}
+                  </button>
+                )}
+                {/* Quem está na cena, no alto da página (a nova cara): um toque não faz nada, é só para lembrar quem está ali. */}
+                {sceneFaces.length > 0 && (
+                  <span className="page-faces" role="img" aria-label={`Na cena: ${sceneFaces.map((e) => e.name || 'Sem nome').join(', ')}`}>
+                    {sceneFaces.map((e) => (
+                      <Rosto key={e.id} ficha={e} size="p" />
+                    ))}
+                  </span>
+                )}
+              </div>
             )}
             <label htmlFor="scene-title" className="sr-only">
               Título da cena
@@ -901,6 +924,11 @@ export default function WriteView() {
               <span className="write-waiting-dot" aria-hidden="true" />
               {candidates === 1 ? '1 nome' : `${candidates} nomes`}
               <span className="foot-long">{candidates === 1 ? ' novo' : ' novos'}</span>
+            </button>
+          )}
+          {!ws.readOnly && (
+            <button type="button" className="btn btn-primary btn-sm write-close" onClick={openDayClose}>
+              Fechar o dia
             </button>
           )}
           {sceneQuestions.filter(isOpen).length > 0 &&

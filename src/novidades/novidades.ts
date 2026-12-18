@@ -13,6 +13,26 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-01-06a',
+    when: '18 de dezembro',
+    title: 'Escrever com quem está na cena',
+    items: [
+      'No alto da página, os rostos de quem está na cena (o ponto de vista e os presentes).',
+      'A barra de baixo flutua e ganhou “Fechar o dia”, à mão enquanto se escreve.',
+      'O “Onde você parou” ficou mais discreto, para o texto vir primeiro.',
+    ],
+  },
+  {
+    id: '2027-01-05a',
+    when: '18 de dezembro',
+    title: 'O Início com cara nova',
+    items: [
+      'O alto do Início ficou escuro, com o lugar onde a história parou ao fundo (sem imagem, a capa ou o lugar mais visitado do mundo).',
+      'O cartão de onde você parou mostra os rostos de quem está na cena, e o bilhete para amanhã virou um papel amarelo.',
+      'Nada saiu do lugar: os botões e atalhos são os mesmos.',
+    ],
+  },
+  {
     id: '2027-01-04a',
     when: '18 de dezembro',
     title: 'A mesa nas boas-vindas',
