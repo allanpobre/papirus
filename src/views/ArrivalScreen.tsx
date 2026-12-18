@@ -1,12 +1,12 @@
 import { Feather, Globe2, Dices } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { arrivalChoices, greetingOf, lightOf, tailOf, type ChoiceId } from '../logic/arrival'
 import { lastSceneOf } from '../logic/lastScene'
 import { nextNoteOf } from '../logic/homeToday'
 import { Picture } from '../images/Picture'
 import { universeKind } from '../model/kind'
 import { bookScenes, byId, sceneTitle } from '../model/universe'
-import { recall } from '../state/prefs'
+import { recall, remember } from '../state/prefs'
 import { useWorkspace } from '../state/workspace'
 import { Rosto } from '../ui/Rosto'
 import { useBackLayer } from '../ui/useBackLayer'
@@ -16,11 +16,16 @@ const ICON: Record<ChoiceId, typeof Feather> = { escrever: Feather, mundo: Globe
 
 /** As Boas-vindas (a Chegada do plano 11): "Bom te ver", o bilhete, onde parou, quem estava na cena e o "Hoje é dia de…". */
 export function ArrivalScreen({ onClose }: { onClose: () => void }) {
-  const { universe, prefs, go, bookId } = useWorkspace()
+  const { universe, prefs, setPref, go, bookId } = useWorkspace()
   useBackLayer(onClose)
   const phone = useMediaQuery('(max-width: 520px)')
   const now = new Date()
   const light = lightOf(now)
+  // O convite único (D2): na primeira vez que as boas-vindas aparecem neste aparelho, a pessoa escolhe ficar ou desligar.
+  const [invite] = useState(() => recall('boas-vindas:convite') === null)
+  useEffect(() => {
+    if (invite) remember('boas-vindas:convite', '1')
+  }, [invite])
 
   const scenes = bookScenes(universe, bookId)
   const last = lastSceneOf(scenes, recall(bookId ? `cena:${universe.id}:${bookId}` : `cena:${universe.id}`))
@@ -95,6 +100,21 @@ export function ArrivalScreen({ onClose }: { onClose: () => void }) {
         <button type="button" className="arrival-look" onClick={onClose}>
           Só quero olhar
         </button>
+        {invite && (
+          <p className="arrival-invite" role="note">
+            Esta tela aparece na primeira abertura do dia. Dá para mudar quando quiser, em Ajustes.
+            <button
+              type="button"
+              className="arrival-look"
+              onClick={() => {
+                setPref('chegada', false)
+                onClose()
+              }}
+            >
+              Não mostrar mais
+            </button>
+          </p>
+        )}
       </div>
     </div>
   )

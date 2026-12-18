@@ -17686,3 +17686,15 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
     animation: rise 0.25s ease-out;
   }
 }
+
+.arrival-invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.9rem;
+  margin: 0.4rem 0 0;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--arr-line, rgba(127, 127, 127, 0.3));
+  color: var(--arr-soft);
+  font-size: 0.9rem;
+}

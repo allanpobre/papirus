@@ -87,6 +87,38 @@ test('a Chegada leva para onde a pessoa escolhe, e desligada em Ajustes não apa
   await expect(chegada).toHaveCount(0)
 })
 
+test('o convite único: aparece na primeira vez, "Não mostrar mais" desliga, e na segunda não volta', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 780 })
+  await page.goto('/app/')
+  await ligarChegada(page)
+  await page.reload()
+  await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Convite')
+  await page.getByRole('button', { name: 'Criar universo' }).click()
+  await expect(page.getByRole('navigation', { name: 'Áreas' })).toBeVisible()
+  await estiveAquiHaDoisDias(page)
+  await page.reload()
+  const chegada = page.getByRole('dialog', { name: 'Boas-vindas' })
+  await expect(chegada.getByRole('note')).toContainText('Esta tela aparece na primeira abertura do dia')
+
+  // Fecha sem desligar; no outro dia as boas-vindas voltam, mas sem o convite.
+  await chegada.getByRole('button', { name: 'Só quero olhar' }).click()
+  await page.evaluate(() => sessionStorage.clear())
+  await page.reload()
+  await expect(chegada).toBeVisible()
+  await expect(chegada.getByRole('note')).toHaveCount(0)
+
+  // O convite aparece uma vez só por aparelho: apagar a marca o traz de novo, e "Não mostrar mais" desliga.
+  await page.evaluate(() => {
+    sessionStorage.clear()
+    localStorage.removeItem('papirus:boas-vindas:convite')
+  })
+  await page.reload()
+  await chegada.getByRole('button', { name: 'Não mostrar mais' }).click()
+  await expect(chegada).toHaveCount(0)
+  const desligada = await page.evaluate(() => JSON.parse(localStorage.getItem('papirus:prefs') ?? '{}').chegada)
+  expect(desligada).toBe(false)
+})
+
 test('a Chegada de noite (luz quente) e de tarde: sem violações de acessibilidade', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 390, height: 780 })
