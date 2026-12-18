@@ -3,18 +3,20 @@ import { SafariNotice } from '../ui/SafariNotice'
 import { CloudNudge } from '../ui/CloudNudge'
 import { isLocalOnly } from '../model/sample'
 import { BookOpen, Dices, Feather, ImagePlus, Inbox, Library, Lightbulb, Loader2, Plus, Search, Timer, Users, X, MoonStar } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Picture } from '../images/Picture'
 import { useImagePicker } from '../images/useImagePicker'
 import { continuityQuestions, isOpen } from '../logic/continuity'
 import { bookGoal, streakLine, todayTarget, weekDots, worldCounts } from '../logic/homeToday'
-import { wordsToday } from '../logic/stats'
+import { readShelf, SHELF_EVENT, shelfKey } from '../logic/dayClose'
+import { todayKey, wordsToday } from '../logic/stats'
 import { universeKind } from '../model/kind'
 import { SESSION_STATUS_LABEL } from '../model/labels'
 import { addScene, bookScenes, byId, sceneTitle } from '../model/universe'
 import { lastSceneOf } from '../logic/lastScene'
 import { recall, remember } from '../state/prefs'
 import { BookChooser } from '../ui/BookShelf'
+import { Estante } from '../ui/Estante'
 import { useWorkspace, type View } from '../state/workspace'
 import { MoreMenu } from '../ui/MoreMenu'
 import { StorageNotice } from '../ui/StorageNotice'
@@ -79,6 +81,14 @@ export default function HomeView() {
   const world = worldCounts(universe, hiddenViews, showRpg)
   // O ritmo (calendário, nível, medalhas) só depois de escrever alguma coisa, ou com prazo marcado.
   const showRhythm = hasText || streak !== null || universe.settings.deadline !== null
+  // A estante dos dias fechados (guardada no aparelho): se atualiza quando um dia é fechado.
+  const [shelf, setShelf] = useState(() => readShelf(recall(shelfKey(universe.id))))
+  useEffect(() => {
+    const reload = () => setShelf(readShelf(recall(shelfKey(universe.id))))
+    reload()
+    window.addEventListener(SHELF_EVENT, reload)
+    return () => window.removeEventListener(SHELF_EVENT, reload)
+  }, [universe.id])
   const [rhythmOpen, setRhythmOpen] = useState(() => recall('inicio-ritmo') === 'aberto')
 
   const newScene = () => {
@@ -368,6 +378,13 @@ export default function HomeView() {
         )}
 
         {shown('fichas') && <WorldCard />}
+
+        {shelf.length > 0 && (
+          <section className="home-card home-shelf" aria-label="A sua estante">
+            <h2 className="section-title">A sua estante</h2>
+            <Estante books={shelf} today={todayKey(new Date())} />
+          </section>
+        )}
 
         {showRhythm && (
           <details

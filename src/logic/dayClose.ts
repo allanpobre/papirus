@@ -111,3 +111,9 @@ export function readShelf(raw: string | null): ShelfBook[] {
 export function addToShelf(shelf: ShelfBook[], book: ShelfBook): ShelfBook[] {
   return [...shelf.filter((b) => b.day !== book.day), book].sort((a, b) => a.day.localeCompare(b.day)).slice(-730)
 }
+
+/** Onde a estante de cada universo mora no aparelho. */
+export const shelfKey = (universeId: string) => `estante:${universeId}`
+
+/** Aviso de que a estante mudou (o Início escuta para se atualizar sem recarregar). */
+export const SHELF_EVENT = 'papirus:estante'
