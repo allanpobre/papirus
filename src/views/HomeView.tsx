@@ -2,7 +2,7 @@ import { CountUp } from '../ui/CountUp'
 import { SafariNotice } from '../ui/SafariNotice'
 import { CloudNudge } from '../ui/CloudNudge'
 import { isLocalOnly } from '../model/sample'
-import { BookOpen, Dices, Feather, ImagePlus, Inbox, Library, Lightbulb, Loader2, Plus, Search, Timer, Users, X, MoonStar } from 'lucide-react'
+import { BookOpen, Dices, Feather, Globe2, ImagePlus, Inbox, Library, Lightbulb, Loader2, Plus, Search, Timer, Users, X, MoonStar } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Picture } from '../images/Picture'
 import { useImagePicker } from '../images/useImagePicker'
@@ -222,7 +222,8 @@ export default function HomeView() {
           <button type="button" className="home-quick-btn has-label" aria-label="Buscar em tudo" title="Buscar em tudo" onClick={openSearch}>
             <Search size={16} aria-hidden="true" /> <span>Buscar</span>
           </button>
-          {hasText && (
+          {/* No celular, Ler vira um dos botões grandes do "Hoje é dia de…" (mesmo nome, para quem procura). */}
+          {hasText && !narrow && (
             <button
               type="button"
               className="home-quick-btn has-label"
@@ -385,6 +386,38 @@ export default function HomeView() {
           )}
         </section>
       </div>
+
+      {/* No celular, como no desenho: os outros caminhos do dia em botões grandes (Escrever já é o botão do cartão). */}
+      {narrow && (shown('fichas') || hasText || (universe.groups.length > 0 && shown('rpg'))) && (
+        <section className="home-today-tiles" aria-label="Hoje é dia de…">
+          <h2 className="home-tiles-h">Hoje é dia de…</h2>
+          <div className="arrival-choices">
+            {shown('fichas') && (
+              <button type="button" className="arrival-choice" onClick={() => go('fichas')}>
+                <Globe2 size={20} aria-hidden="true" />
+                <span className="arrival-choice-label">Mundo</span>
+              </button>
+            )}
+            {hasText && (
+              <button
+                type="button"
+                className="arrival-choice"
+                aria-label={source.kind === 'proprio' || source.kind === 'editar' ? 'Ler como leitor' : 'Ler como livro'}
+                onClick={openReader}
+              >
+                <BookOpen size={20} aria-hidden="true" />
+                <span className="arrival-choice-label">Ler</span>
+              </button>
+            )}
+            {universe.groups.length > 0 && shown('rpg') && (
+              <button type="button" className="arrival-choice" onClick={() => go('rpg')}>
+                <Dices size={20} aria-hidden="true" />
+                <span className="arrival-choice-label">Mesa</span>
+              </button>
+            )}
+          </div>
+        </section>
+      )}
 
       <div className="home-layout">
 
