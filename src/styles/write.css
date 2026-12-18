@@ -2476,21 +2476,34 @@ body.escrevendo-no-celular .shared-banner {
     --frame-hi: var(--accent);
     --frame-hi-ink: var(--accent-ink);
   }
+  /* As cores de cada parte e modo, as do tema (feitas para o papel), guardadas antes que a moldura vinho as troque. */
+  .shell[data-view='escrever'] {
+    --papel-area-inicio: var(--area-inicio);
+    --papel-area-escrever: var(--area-escrever);
+    --papel-area-livro: var(--area-livro);
+    --papel-area-fichas: var(--area-fichas);
+    --papel-area-tramas: var(--area-tramas);
+    --papel-area-rpg: var(--area-rpg);
+    --papel-area-inbox: var(--area-inbox);
+    --papel-area-archivist: var(--area-archivist);
+    --papel-area-oficina: var(--area-oficina);
+    --papel-area-config: var(--area-config);
+  }
   :root:not([data-accent]) body:is(:not([data-clima]), [data-clima='caderno']) .shell[data-view='escrever'] :is(.phone-top, .rail) {
-    --modo-escrita: var(--ink-2);
-    --modo-mundo: var(--ink-2);
-    --modo-mesa: var(--ink-2);
-    --modo-organizar: var(--ink-2);
-    --area-inicio: var(--ink-2);
-    --area-escrever: var(--ink-2);
-    --area-tramas: var(--ink-2);
-    --area-livro: var(--ink-2);
-    --area-fichas: var(--ink-2);
-    --area-rpg: var(--ink-2);
-    --area-inbox: var(--ink-2);
-    --area-archivist: var(--ink-2);
-    --area-oficina: var(--ink-2);
-    --area-config: var(--ink-2);
+    --area-inicio: var(--papel-area-inicio);
+    --area-escrever: var(--papel-area-escrever);
+    --area-livro: var(--papel-area-livro);
+    --area-fichas: var(--papel-area-fichas);
+    --area-tramas: var(--papel-area-tramas);
+    --area-rpg: var(--papel-area-rpg);
+    --area-inbox: var(--papel-area-inbox);
+    --area-archivist: var(--papel-area-archivist);
+    --area-oficina: var(--papel-area-oficina);
+    --area-config: var(--papel-area-config);
+    --modo-escrita: var(--papel-area-escrever);
+    --modo-mundo: var(--papel-area-fichas);
+    --modo-mesa: var(--papel-area-rpg);
+    --modo-organizar: var(--papel-area-tramas);
   }
   .shell[data-view='escrever'] .phone-top {
     border-bottom-color: transparent;
