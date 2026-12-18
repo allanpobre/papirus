@@ -13,6 +13,18 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-01-20a',
+    when: '18 de dezembro',
+    title: 'Mapa e Comunidade mais limpos',
+    items: ['No celular, as ferramentas do mapa (Marcar lugar, Rota, Mais, Ampliar) ficam numa linha só, e o mapa sobe.', 'A Comunidade, sem servidor, mostra a estante dos amigos vazia e explica o que vai aparecer ali.'],
+  },
+  {
+    id: '2027-01-19a',
+    when: '18 de dezembro',
+    title: 'Estrutura mais limpa no celular',
+    items: ['Os capítulos aparecem primeiro, em cartões curtos (título, lugar, palavras e quem está na cena). A faixa, as promessas e o “Vale olhar” ficam em “Ver o desenho da história”; como a cena termina e o estado continuam em “Esta cena”, no Escrever.'],
+  },
+  {
     id: '2027-01-18a',
     when: '18 de dezembro',
     title: 'Início: “Hoje é dia de…”',
