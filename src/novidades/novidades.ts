@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-01-14a',
+    when: '18 de dezembro',
+    title: 'Barras novas no celular',
+    items: [
+      'A barra de cima toma a cor da tela (sem o vinho), e a de baixo virou uma pílula escura que flutua, com o lugar aberto em dourado.',
+      'Nas Fichas, a busca e os Filtros ficam lado a lado, e o alto ficou mais curto.',
+    ],
+  },
+  {
     id: '2027-01-13a',
     when: '18 de dezembro',
     title: 'O Início e o Escrever com a cara nova no celular',

@@ -178,6 +178,11 @@
   --area-archivist: #00838f;
   --area-oficina: #b23ab2;
   --area-config: var(--muted);
+  /* Os modos no alto claro do celular (plano 11): mais escuros que as partes, para a letra se ler (4,5:1). */
+  --modo-papel-escrita: #1f5fb8;
+  --modo-papel-mundo: #11663f;
+  --modo-papel-mesa: #b02222;
+  --modo-papel-organizar: #5d35b5;
   /* Os modos (Escrita, Mundo, Mesa) no alto: a cor da letra, que passa de 4,5:1 sobre o fundo deles. */
   --modo-escrita: #1859ad;
   --modo-mundo: #0e6a42;
@@ -206,6 +211,10 @@
     --area-inbox: #e6c04f;
     --area-archivist: #4fd1dc;
     --area-oficina: #ec8cec;
+    --modo-papel-escrita: #7db3f5;
+    --modo-papel-mundo: #5fd39a;
+    --modo-papel-mesa: #f28b82;
+    --modo-papel-organizar: #b39dfa;
     --modo-escrita: #7db3f5;
     --modo-mundo: #5fd39a;
     --modo-mesa: #f28b82;
@@ -233,6 +242,10 @@
   --area-inbox: #e6c04f;
   --area-archivist: #4fd1dc;
   --area-oficina: #ec8cec;
+  --modo-papel-escrita: #7db3f5;
+  --modo-papel-mundo: #5fd39a;
+  --modo-papel-mesa: #f28b82;
+  --modo-papel-organizar: #b39dfa;
   --modo-escrita: #7db3f5;
   --modo-mundo: #5fd39a;
   --modo-mesa: #f28b82;

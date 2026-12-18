@@ -3838,3 +3838,73 @@ body:has(.rail-phone) .live-return {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
+
+/*
+ * A moldura do celular igual aos desenhos (plano 11): o alto toma a cor da própria tela (o fundo do app; o papel no
+ * Escrever; o escuro no Início) e a barra de baixo vira uma pílula escura que flutua, com o lugar aberto em dourado.
+ * As cores vêm do tema (claro ou escuro), guardadas na .shell antes que a moldura as troque por dentro.
+ * Para desfazer: apagar este bloco (volta a moldura vinho).
+ */
+@media (max-width: 760px) {
+  .shell {
+    --tela-fundo: var(--bg);
+    --tela-2: var(--surface-2);
+    --tela-3: var(--surface-3, var(--surface-2));
+    --tela-ink: var(--ink);
+    --tela-muted: var(--muted);
+    --tela-line: var(--line);
+    --tela-hi: var(--accent);
+    --tela-hi-ink: var(--accent-ink);
+    --tela-escrita: var(--modo-papel-escrita);
+    --tela-mundo: var(--modo-papel-mundo);
+    --tela-mesa: var(--modo-papel-mesa);
+    --tela-organizar: var(--modo-papel-organizar);
+    --frame: var(--tela-fundo);
+    --frame-2: var(--tela-2);
+    --frame-3: var(--tela-3);
+    --frame-ink: var(--tela-ink);
+    --frame-muted: var(--tela-muted);
+    --frame-line: var(--tela-line);
+    --frame-hi: var(--tela-hi);
+    --frame-hi-ink: var(--tela-hi-ink);
+  }
+  .shell[data-view='escrever'] {
+    --tela-fundo: var(--paper);
+  }
+  :root:not([data-accent]) body:is(:not([data-clima]), [data-clima='caderno']) .shell:not([data-view='inicio']) .phone-top {
+    --modo-escrita: var(--tela-escrita);
+    --modo-mundo: var(--tela-mundo);
+    --modo-mesa: var(--tela-mesa);
+    --modo-organizar: var(--tela-organizar);
+    border-bottom-color: transparent;
+  }
+  /* O modo aberto, no alto claro: contorno e letra na cor de destaque do tema. */
+  :root:not([data-accent]) body:is(:not([data-clima]), [data-clima='caderno']) .shell:not([data-view='inicio']) .phone-top .app-mode[aria-current='true'] {
+    background: var(--tela-fundo);
+  }
+  /* A barra de baixo: pílula escura, flutuando acima da borda. */
+  .shell .rail.rail-phone {
+    --frame: #2b1b2e;
+    --frame-2: #3a2740;
+    --frame-3: #4a3450;
+    --frame-ink: #fbeede;
+    --frame-muted: #d9c6cc;
+    --frame-line: rgb(255 255 255 / 10%);
+    --frame-hi: #f2c879;
+    --frame-hi-ink: #2b1b1f;
+    margin: 0 10px max(10px, env(safe-area-inset-bottom, 0px));
+    padding: 0.3rem 0.35rem;
+    border: 0;
+    border-radius: 20px;
+    box-shadow: 0 10px 28px rgb(20 10 22 / 30%);
+  }
+  .shell .rail.rail-phone .rail-item {
+    border-radius: 14px;
+  }
+}
+@media (max-width: 760px) {
+  /* Com a pílula mais alta (flutua 10 px acima da borda), os avisos sobem junto. */
+  body:has(.rail-phone) .toasts {
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+}
