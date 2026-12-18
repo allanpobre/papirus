@@ -37,16 +37,30 @@ export async function irPara(page: Page, nome: string | RegExp, { exact = false 
   const areas = page.getByRole('navigation', { name: 'Áreas' })
   await areas.first().waitFor()
   const opcao = typeof nome === 'string' ? { name: nome, exact } : { name: nome }
+  // No celular, os modos moram na folha do universo (o botão com a capa, no alto); no computador, à vista.
+  const chip = page.locator('.phone-top .universe-chip')
+  const naFolha = async () => !(await page.getByRole('navigation', { name: 'Modos' }).count()) && (await chip.isVisible())
   const modos = page.getByRole('navigation', { name: 'Modos' })
+  const ehModo = ['Escrita', 'Mundo', 'Mesa', 'Organizar'].some((m) => (typeof nome === 'string' ? m === nome : nome.test(m)))
+  if (ehModo && (await naFolha())) {
+    await chip.click()
+    const naLista = page.getByRole('dialog').getByRole('navigation', { name: 'Modos' }).getByRole('button', opcao)
+    if (await naLista.count()) return naLista.first().click()
+    await page.keyboard.press('Escape')
+  }
   const modo = modos.getByRole('button', opcao)
   if (await modo.count()) return modo.first().click()
   const area = areas.getByRole('button', opcao).first()
-  if (!(await area.isVisible()) && (await modos.count())) {
+  const folha = await naFolha()
+  if (!(await area.isVisible()) && (folha || (await modos.count()))) {
     const rotulo = typeof nome === 'string' ? nome : Object.keys(MODO_DA_AREA).find((k) => nome.test(k))
     let outro = rotulo ? MODO_DA_AREA[rotulo] : undefined
+    if (folha) await chip.click()
+    const lista = folha ? page.getByRole('dialog').getByRole('navigation', { name: 'Modos' }) : modos
     // Numa campanha não há Escrita: a História mora no Mundo.
-    if (outro === 'Escrita' && !(await modos.getByRole('button', { name: 'Escrita', exact: true }).count())) outro = 'Mundo'
-    if (outro) await modos.getByRole('button', { name: outro, exact: true }).click()
+    if (outro === 'Escrita' && !(await lista.getByRole('button', { name: 'Escrita', exact: true }).count())) outro = 'Mundo'
+    if (outro) await lista.getByRole('button', { name: outro, exact: true }).click()
+    else if (folha) await page.keyboard.press('Escape')
   }
   await area.click()
 }
@@ -147,4 +161,30 @@ export async function lerComoLivro(page: Page) {
   const direto = page.getByRole('button', { name: 'Ler como livro' })
   if (!(await direto.first().isVisible())) await abrirUniverso(page)
   await page.getByRole('button', { name: 'Ler como livro' }).first().click()
+}
+
+/**
+ * Os modos (Escrita, Mundo, Mesa, Organizar): no computador, à vista; no celular, na folha do universo (o botão
+ * com a capa, no alto). Abre a folha se precisar e devolve a lista. Escolher um modo fecha a folha; para só olhar,
+ * feche com `fecharModos`.
+ */
+export async function verModos(page: Page) {
+  const aVista = page.getByRole('navigation', { name: 'Modos' })
+  const chip = page.locator('.phone-top .universe-chip')
+  // Espera a tela do universo: ou os modos à vista (computador) ou a capa no alto (celular).
+  await aVista.first().or(chip).first().waitFor()
+  if (await aVista.first().isVisible().catch(() => false)) return aVista.first()
+  if (await chip.isVisible()) {
+    await chip.click()
+    await page.locator('.universe-sheet').waitFor()
+  }
+  return page.getByRole('navigation', { name: 'Modos' }).first()
+}
+
+/** Fecha a folha do universo, se ela estiver aberta (depois de olhar os modos). */
+export async function fecharModos(page: Page) {
+  if (await page.locator('.universe-sheet').isVisible()) {
+    await page.keyboard.press('Escape')
+    await page.locator('.universe-sheet').waitFor({ state: 'hidden' })
+  }
 }

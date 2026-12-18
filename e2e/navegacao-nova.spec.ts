@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts'
-import { irPara } from './areas.ts'
+import { fecharModos, irPara, verModos } from './areas.ts'
 
 /*
  * Os modos no alto, as partes do modo na barra de baixo e o "Menu" com os mesmos grupos dos modos. A Linha do
@@ -15,7 +15,8 @@ test('modos no alto, as partes do modo na barra, a Linha do tempo no Mundo (com 
   await page.goto('/app/?exemplo')
   const barra = page.getByRole('navigation', { name: 'Áreas' })
   // Os modos no alto (um toque troca); a barra de baixo, as partes do modo aberto.
-  await expect(page.getByRole('navigation', { name: 'Modos' }).getByRole('button')).toHaveText(['Escrita', 'Mundo', 'Mesa', 'Organizar'])
+  await expect((await verModos(page)).getByRole('button')).toHaveText(['Escrita', 'Mundo', 'Mesa', 'Organizar'])
+  await fecharModos(page)
   await expect(barra.getByRole('button')).toHaveText(['Início', 'Escrever', 'História', 'Publicar', 'Menu'])
 
   // A História tem as pistas e quem sabe o quê; a Linha do tempo é um atalho que leva ao Mundo.

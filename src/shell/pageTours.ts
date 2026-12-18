@@ -472,9 +472,9 @@ export const PAGE_TOURS = {
     title: 'Modos',
     steps: [
       {
-        target: '[data-tour="modos-app"]',
+        target: '[data-tour="modos-app"], .phone-top .universe-chip',
         title: 'Escrita, Mundo, Mesa e Organizar',
-        body: 'Quatro modos, cada um com as suas partes. Escrita: Início, Escrever, História e Publicar. Mundo: Fichas, Ligações, Mapas e Linha do tempo. Mesa: Preparar, Personagens, Codex e Regras. Organizar: Para arrumar, Completar, Nomes e Trazer (no nível Completo). Um toque troca de modo.',
+        body: 'Quatro modos, cada um com as suas partes (no celular, no botão com a capa, no alto). Escrita: Início, Escrever, História e Publicar. Mundo: Fichas, Ligações, Mapas e Linha do tempo. Mesa: Preparar, Personagens, Codex e Regras. Organizar: Para arrumar, Completar, Nomes e Trazer (no nível Completo). Um toque troca de modo.',
         optional: true,
       },
       { target: '[data-tour="menu"]', title: 'As partes do modo', body: 'No celular, a barra de baixo mostra as partes do modo aberto; no computador, o menu do lado. Ideias, Guia e Ajustes ficam no Menu em todos os modos.' },

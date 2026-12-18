@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { openPart } from './areas.ts'
+import { fecharModos, openPart, verModos } from './areas.ts'
 
 /*
  * Trazer (página do modo Organizar): antes de trazer, a lista das fichas do arquivo por tipo, com uma caixa em cada uma
@@ -80,7 +80,8 @@ test('em 360 px a página não passa da largura e o Trazer está no modo Organiz
   await expect(pagina.getByRole('group', { name: 'Fichas do arquivo' })).toBeVisible()
   const sobra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(sobra).toBeLessThanOrEqual(0)
-  await expect(page.getByRole('navigation', { name: 'Modos' }).getByRole('button', { name: 'Organizar', exact: true })).toHaveAttribute('aria-current', 'true')
+  await expect((await verModos(page)).getByRole('button', { name: 'Organizar', exact: true })).toHaveAttribute('aria-current', 'true')
+  await fecharModos(page)
 })
 
 test('Ajustes › Importar e wiki tem o atalho que leva para a página Trazer', async ({ page }) => {
@@ -92,5 +93,6 @@ test('Ajustes › Importar e wiki tem o atalho que leva para a página Trazer', 
   await page.getByRole('button', { name: /Abrir o Trazer/ }).click()
   const pagina = page.getByRole('region', { name: 'Trazer de outro app' })
   await expect(pagina.getByRole('button', { name: 'Escolher arquivos' })).toBeVisible()
-  await expect(page.getByRole('navigation', { name: 'Modos' }).getByRole('button', { name: 'Organizar', exact: true })).toHaveAttribute('aria-current', 'true')
+  await expect((await verModos(page)).getByRole('button', { name: 'Organizar', exact: true })).toHaveAttribute('aria-current', 'true')
+  await fecharModos(page)
 })

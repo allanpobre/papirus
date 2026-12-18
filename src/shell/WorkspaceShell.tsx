@@ -832,16 +832,16 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
               {/* Plano 11, fase 2: um topo só. O universo vira um botão pequeno, que abre a folha com o livro,
                   o exemplo e a saída (antes eram três faixas: os modos, o livro e o aviso do exemplo). */}
               <UniverseChip open={() => setChipOpen(true)} view={nav.view} />
-              <ModeSwitch modes={shownModes} current={mode} onPick={pickMode} />
             </div>
           )}
           {phone && (
-            <MovedHint id="topo-unico" action={{ label: 'Mostrar', run: () => setChipOpen(true) }}>
-              O livro, o aviso do exemplo e “Sair” agora ficam no botão com a capa, à esquerda dos modos.
+            <MovedHint id="modos-no-chip" action={{ label: 'Mostrar', run: () => setChipOpen(true) }}>
+              Escrita, Mundo, Mesa e Organizar agora ficam no botão com a capa, no alto à esquerda (e no Menu).
             </MovedHint>
           )}
           {phone && chipOpen && (
             <UniverseSheet
+              modes={<ModeSwitch modes={shownModes} current={mode} onPick={(m) => (setChipOpen(false), pickMode(m))} />}
               onClose={() => setChipOpen(false)}
               onRead={() => (setChipOpen(false), setReaderOpen(true))}
               onLeave={() => (setChipOpen(false), void ws.closeUniverse())}
@@ -1213,13 +1213,15 @@ function shortUniverseName(name: string): string {
 }
 
 /** A folha do universo (celular): em qual livro se está, o aviso do exemplo e a saída para Seus universos. */
-function UniverseSheet({ onClose, onRead, onLeave }: { onClose: () => void; onRead: () => void; onLeave: () => void }) {
+function UniverseSheet({ modes, onClose, onRead, onLeave }: { modes?: ReactNode; onClose: () => void; onRead: () => void; onLeave: () => void }) {
   const { universe } = useWorkspace()
   const sample = isSample(universe)
   const books = universe.stories.length > 1
   return (
     <Modal title={books ? 'Trocar de livro' : universe.name || 'Sem nome'} size="sm" onClose={onClose} className="universe-sheet">
       {books && <p className="universe-sheet-name">{universe.name || 'Sem nome'}</p>}
+      {/* Como no desenho: os modos moram aqui no celular; o alto fica com a capa e o título da tela. */}
+      {modes && <div className="universe-sheet-modes">{modes}</div>}
       {sample && (
         <p className="universe-sheet-note">
           <strong>Mundo de exemplo.</strong> Mexa à vontade: nada aqui é seu.

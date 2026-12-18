@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
+import { fecharModos, verModos } from './areas.ts'
 
 // Cada parte do Mundo e da Mesa (barra de baixo) e cada modo (no alto) com a sua cor, em todos os temas, e com contraste.
 // Antes só a Escrita (e a Fichas) tinham cor; no Vinho e ouro a moldura apagava todas.
@@ -59,12 +60,10 @@ for (const [nome, prefs] of TEMAS) {
       localStorage.setItem('papirus:prefs', JSON.stringify({ ...atual, ...p }))
     }, prefs)
     await page.goto('/app/?exemplo')
-    const modos = page.getByRole('navigation', { name: 'Modos' })
-    await expect(modos).toBeVisible()
     const dosModos: Record<string, Cor> = {}
     for (const modo of ['Escrita', 'Mundo', 'Mesa', 'Organizar']) {
-      await modos.getByRole('button', { name: modo, exact: true }).click()
-      await expect(modos.getByRole('button', { name: modo, exact: true })).toHaveAttribute('aria-current', 'true')
+      // Os modos moram na folha do universo (o botão com a capa, no alto).
+      await (await verModos(page)).getByRole('button', { name: modo, exact: true }).click()
       await page.waitForTimeout(500)
 
       // As partes (menos o Menu): cada uma com uma cor própria, que se vê sobre a barra. A aberta fica de fora (no vinho é amarelo cheio).
@@ -75,8 +74,11 @@ for (const [nome, prefs] of TEMAS) {
       expect(new Set(fechadas.map((p) => p.cor)).size, `cores distintas em ${modo}: ${fechadas.map((p) => `${p.nome}=${p.cor}`).join(', ')}`).toBe(fechadas.length)
       for (const p of fechadas) expect(p.razao, `${modo} › ${p.nome} (${p.cor} sobre ${p.fundo})`).toBeGreaterThanOrEqual(3)
 
-      // Os modos, no alto: a letra de cada um se lê (4,5:1), inclusive o aberto.
-      const letras = await medir(page, '.phone-top .app-mode', 'letra')
+      // Os modos, na folha do universo: a letra de cada um se lê (4,5:1), inclusive o aberto.
+      await expect((await verModos(page)).getByRole('button', { name: modo, exact: true })).toHaveAttribute('aria-current', 'true')
+      await page.waitForTimeout(300)
+      const letras = await medir(page, '.universe-sheet .app-mode', 'letra')
+      await fecharModos(page)
       expect(letras).toHaveLength(4)
       for (const l of letras) expect(l.razao, `modo ${l.nome} com ${modo} aberto (${l.cor} sobre ${l.fundo})`).toBeGreaterThanOrEqual(4.5)
       const fechados = letras.filter((l) => !l.aberto)

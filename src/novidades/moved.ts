@@ -24,6 +24,7 @@ export const MOVED = {
   'tipos-a-vista': { since: '2026-12-24z', until: '2027-02-11' },
   /** Plano 11, fase 2: no celular, o livro, o aviso do exemplo e a saída foram para o botão do universo, no alto. */
   'topo-unico': { since: '2026-12-25a', until: '2027-02-11' },
+  'modos-no-chip': { since: '2027-01-21a', until: '2027-02-15' },
 } as const
 
 export type MovedId = keyof typeof MOVED

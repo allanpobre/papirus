@@ -37,11 +37,11 @@ const QUICK: Step[] = [
     body: 'Três momentos. A Estrutura mostra a história de cima: atos, viradas e promessas. A Página é só o texto. A Revisão traz a margem: quem aparece, comentários, perguntas de continuidade e os nomes novos (o botão Revisar conta os nomes com maiúscula que ainda não têm ficha).',
   },
   {
-    target: '[data-tour="modos-app"]',
+    target: '[data-tour="modos-app"], .phone-top .universe-chip',
     title: 'Escrita, Mundo, Mesa e Organizar',
-    body: 'Quatro modos: cada um mostra no menu só as partes dele, e um toque troca. Organizar junta as partes chatas de arrumar o mundo. Abriu uma ficha pelo texto? O app passa para o Mundo sozinho, e o “voltar” traz de volta. Prefere o menu de antes? Ajustes › Menu e ajuda.',
+    body: 'Quatro modos: cada um mostra no menu só as partes dele, e um toque troca (no celular, eles ficam no botão com a capa, no alto). Organizar junta as partes chatas de arrumar o mundo. Abriu uma ficha pelo texto? O app passa para o Mundo sozinho, e o “voltar” traz de volta. Prefere o menu de antes? Ajustes › Menu e ajuda.',
   },
-  { target: '[data-tour="nav-fichas"], [data-tour="modo-mundo"]', title: 'Mundo', body: 'Fichas de personagens, lugares, facções e o que mais você inventar, com as ligações, a linha do tempo e os mapas. Cada ficha abre como uma página de enciclopédia.' },
+  { target: '[data-tour="nav-fichas"], [data-tour="modo-mundo"], .phone-top .universe-chip', title: 'Mundo', body: 'Fichas de personagens, lugares, facções e o que mais você inventar, com as ligações, a linha do tempo e os mapas. Cada ficha abre como uma página de enciclopédia.' },
   { target: '[data-tour="nav-livro"]', title: 'Publicar', body: 'Quando quiser ver o livro pronto: você escolhe a capa, o Papirus diagrama e gera o PDF. Também exporta Word e EPUB.' },
   { target: '[data-tour="nav-oficina"]', title: 'Oficina', body: 'Dicas de escrita por gênero, livros para estudar, curiosidades e exercícios que viram cena. Abre numa página à parte.' },
   { target: '[data-tour="conta"]', title: 'Conta (opcional)', body: 'Sem conta, tudo fica neste navegador. Com conta, seus universos aparecem em todos os seus aparelhos, e você ganha perfil, amigos e desafios.' },
@@ -116,7 +116,7 @@ const CAMPAIGN: Step[] = [
   { target: '.gm-next', view: 'rpg', title: 'A sessão', body: '“Começar agora” abre a sessão na tela inteira: roteiro, palco e grupo. No fim, “Encerrar” pergunta o que aconteceu.' },
   QUICK[6],
   {
-    target: '[data-tour="nav-fichas"], [data-tour="modo-mundo"]',
+    target: '[data-tour="nav-fichas"], [data-tour="modo-mundo"], .phone-top .universe-chip',
     title: 'Mundo',
     body: 'Lugares, facções e personagens, inclusive os dos jogadores (com a aba Jogo). O que você revelar aparece no Codex do grupo.',
   },

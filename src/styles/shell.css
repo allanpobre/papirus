@@ -3963,3 +3963,87 @@ body:has(.rail-phone) .live-return {
     color: var(--accent-ink);
   }
 }
+
+/* O alto do celular como nos desenhos: só a capa do universo ("Oz ▾"), flutuando à esquerda do título da tela.
+   Os modos moram na folha do universo (e no Menu). Para desfazer: apagar este bloco e devolver o ModeSwitch ao .phone-top. */
+@media (max-width: 760px) {
+  .stage {
+    position: relative;
+  }
+  .shell .phone-top {
+    position: absolute;
+    z-index: 30;
+    top: max(0.55rem, env(safe-area-inset-top, 0px));
+    left: 12px;
+    padding: 0;
+    border: 0;
+    background: none !important;
+  }
+  .shell .phone-top .universe-chip {
+    max-width: none;
+    height: 40px;
+    gap: 0.2rem;
+    padding: 0 0.3rem 0 0.25rem;
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 12%);
+  }
+  .shell .phone-top .universe-chip-name {
+    display: none;
+  }
+  .shell .phone-top .universe-chip-wrap {
+    max-width: none;
+  }
+  /* O título de cada tela abre espaço para a capa, na mesma linha. */
+  .stage > .view > .view-top:first-child,
+  .stage > .view > :first-child > .view-top:first-child {
+    padding-left: 58px;
+  }
+  .universe-sheet-modes {
+    margin: -0.2rem 0 1rem;
+  }
+  .universe-sheet-modes .app-modes {
+    display: grid;
+    grid-template-columns: repeat(var(--n, 4), 1fr);
+    gap: 0.4rem;
+  }
+  .universe-sheet-modes .app-mode {
+    flex-direction: column;
+    min-width: 0;
+    min-height: 58px;
+    padding-inline: 0.15rem;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    font-size: 0.74rem;
+  }
+  .universe-sheet-modes .app-mode-label {
+    max-width: 100%;
+  }
+}
+@media (max-width: 760px) {
+  /* A dica de "mudou de lugar" desce para não ficar embaixo da capa. */
+  .stage > .moved-hint {
+    margin-top: 0.4rem;
+    margin-left: 58px;
+  }
+  /* O título à esquerda, ao lado da capa, como no desenho. */
+  .stage > .view > .view-top:first-child {
+    justify-content: flex-start;
+    text-align: left;
+  }
+  .stage > .view > .view-top:first-child .view-top-title {
+    text-align: left;
+    margin-inline: 0 auto;
+  }
+  /* No Início, o nome do mundo e a hora ficam ao lado da capa. */
+  .view.home .home-topline {
+    padding-left: 52px;
+    min-height: 40px;
+    align-items: center;
+  }
+}
+@media (max-width: 760px) {
+  .view.write .write-bar {
+    padding-left: 58px;
+  }
+}
