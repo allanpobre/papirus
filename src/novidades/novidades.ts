@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-01-23a',
+    when: '18 de dezembro',
+    title: 'Busca, Ligações e Linha do tempo no celular',
+    items: [
+      'A busca ocupa a tela inteira no celular, com os resultados em grupos (Fichas, No texto, Pistas…) e cada um num cartão.',
+      'Nas Ligações, a ficha do centro virou uma etiqueta “Ao redor de…”, na mesma linha do Grafo completo.',
+      'Na Linha do tempo do celular, a Máquina do tempo ficou mais compacta e a faixa de eras saiu do alto da lista: o nome da era continua em cada ano, e as Faixas mostram todas.',
+    ],
+  },
+  {
     id: '2027-01-21a',
     when: '18 de dezembro',
     title: 'O alto do celular numa linha só',

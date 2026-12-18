@@ -64,11 +64,10 @@ export function FocusMural({ centerId, onCenter, onFullGraph }: { centerId: stri
     <div className="focus-mural-wrap">
       <div className="focus-mural-bar">
         <label className="focus-pick">
-          <span className="tiny muted">No centro</span>
           <select className="input input-sm" aria-label="Ficha no centro do mural" value={center.id} onChange={(ev) => onCenter(ev.target.value)}>
             {withLinks.map((e) => (
               <option key={e.id} value={e.id}>
-                {e.name || 'Sem nome'}
+                Ao redor de {e.name || 'Sem nome'}
               </option>
             ))}
           </select>
