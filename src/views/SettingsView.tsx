@@ -360,6 +360,10 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
             <input type="checkbox" checked={prefs.chegada !== false} onChange={(e) => setPref('chegada', e.target.checked)} /> Mostrar as boas-vindas ao abrir um universo
           </label>
           <p className="muted small">Uma tela de recepção na primeira abertura do dia, ou depois de algumas horas fora: o bilhete de ontem, onde você parou e “Hoje é dia de…”. Desligada, o universo abre direto onde você estava.</p>
+          <label className="check">
+            <input type="checkbox" checked={prefs.pergunta !== false} disabled={prefs.chegada === false} onChange={(e) => setPref('pergunta', e.target.checked)} /> Incluir a pergunta do dia nas boas-vindas
+          </label>
+          <p className="muted small">Uma pergunta do seu mundo (“Quem é a Bruxa do Oeste?”); a resposta vira o resumo da ficha. Sem as boas-vindas, ela também não aparece.</p>
           <p className="muted small">Esconda o que você não usa (vale para todos os universos deste tipo). Tudo continua acessível pela busca, e nada é apagado.</p>
           <div className="area-toggles">
             {[...NAV.flatMap((g) => g.items.filter((item) => !item.inside)), ...TOOLS].map((item) => (

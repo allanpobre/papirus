@@ -2,6 +2,12 @@ import AxeBuilder from '@axe-core/playwright'
 import { irPara, sairDoUniverso } from './areas.ts'
 import { expect, test, type Page } from './fixtures.ts'
 
+/** Abre Ajustes pelo Menu (no celular, a barra de baixo). */
+async function ajustes(page: Page) {
+  await irPara(page, 'Menu', { exact: true })
+  await page.locator('#menu-mais').getByRole('button', { name: /^Ajustes e dados/ }).click()
+}
+
 // Plano 11, fase 5a: a Chegada aparece na primeira abertura do dia (ou depois de 4 horas fora), não depois de criar o universo.
 async function ligarChegada(page: Page) {
   await page.evaluate(() => {
@@ -176,6 +182,41 @@ test('a Pergunta do dia: pergunta pela ficha sem resumo, a resposta vira o resum
   await expect(page.getByText('Tem medo de água.').first()).toBeVisible()
   await page.evaluate(() => sessionStorage.clear())
   await page.reload()
+  await expect(chegada.getByRole('region', { name: 'Pergunta do dia' })).toHaveCount(0)
+})
+
+test('Ajustes: dá para desligar só a pergunta do dia, e as boas-vindas continuam', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 390, height: 780 })
+  await page.goto('/app/')
+  await ligarChegada(page)
+  await page.evaluate(() => {
+    const prefs = JSON.parse(localStorage.getItem('papirus:prefs') ?? '{}')
+    localStorage.setItem('papirus:prefs', JSON.stringify({ ...prefs, perfil: 'mundo' }))
+  })
+  await page.reload()
+  await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Sem pergunta')
+  await page.getByRole('button', { name: 'Criar universo' }).click()
+  await expect(page.getByRole('navigation', { name: 'Áreas' })).toBeVisible()
+  await page.getByRole('button', { name: 'Nova ficha', exact: true }).click()
+  const criar = page.getByRole('dialog', { name: 'Nova ficha' })
+  await criar.getByRole('textbox', { name: 'Nome' }).fill('Leão')
+  await criar.getByRole('button', { name: 'Criar e abrir' }).click()
+  await expect(criar).toHaveCount(0)
+
+  // Em Ajustes › Menu e ajuda, a pergunta se desliga sozinha.
+  await ajustes(page)
+  await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: 'Menu e ajuda' }).click()
+  const caixa = page.getByRole('checkbox', { name: 'Incluir a pergunta do dia nas boas-vindas' })
+  await expect(caixa).toBeChecked()
+  await caixa.uncheck()
+
+  // No outro dia, as boas-vindas aparecem, mas sem a pergunta.
+  await estiveAquiHaDoisDias(page)
+  await page.evaluate(() => sessionStorage.clear())
+  await page.reload()
+  const chegada = page.getByRole('dialog', { name: 'Boas-vindas' })
+  await expect(chegada).toBeVisible()
   await expect(chegada.getByRole('region', { name: 'Pergunta do dia' })).toHaveCount(0)
 })
 

@@ -11,14 +11,14 @@ const askedKey = (universeId: string) => `pergunta:${universeId}`
  * não volta por 30 dias. Some quando não há o que perguntar.
  */
 export function DailyQuestionCard() {
-  const { universe, update, toast, readOnly } = useWorkspace()
+  const { universe, update, toast, readOnly, prefs } = useWorkspace()
   const [asked, setAsked] = useState(() => readAsked(recall(askedKey(universe.id))))
   const questions = useMemo(() => dailyQuestions(universe, asked), [universe, asked])
   const [at, setAt] = useState(0)
   const [answer, setAnswer] = useState('')
   const [done, setDone] = useState<string | null>(null)
 
-  if (readOnly) return null
+  if (readOnly || prefs.pergunta === false) return null
   if (done) {
     return (
       <section className="arrival-question" aria-label="Pergunta do dia">
