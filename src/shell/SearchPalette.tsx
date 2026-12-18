@@ -2,7 +2,8 @@ import { BookMarked, CalendarRange, Dices, Feather, Lightbulb, Plus, Sprout, Boo
 import { useBackLayer } from '../ui/useBackLayer'
 import { useMemo, useState } from 'react'
 import { commands, matchCommands } from './commands'
-import { didYouMean, searchUniverse, type SearchKind, type SearchResult } from '../logic/search'
+import { didYouMean, mapOfEntity, markHit, searchUniverse, type SearchKind, type SearchResult } from '../logic/search'
+import { Rosto } from '../ui/Rosto'
 import { fold } from '../logic/text'
 import { byId, draftEntity, insert } from '../model/universe'
 import { useWorkspace, type View } from '../state/workspace'
@@ -25,6 +26,13 @@ const KIND_LABEL: Record<SearchKind, string> = {
   fato: 'Fato',
   semente: 'Pista',
   sessao: 'Sessão',
+}
+
+/** Texto com a palavra buscada marcada (sem acento e sem maiúscula). */
+function Marked({ text, query }: { text: string; query: string }) {
+  const { before, hit, after } = markHit(text, query)
+  if (!hit) return <>{text}</>
+  return <>{before}<mark className="palette-mark">{hit}</mark>{after}</>
 }
 
 /** Busca em todo o universo (Ctrl/⌘+K). Enter abre; sem resultado, oferece criar ficha. */
@@ -114,7 +122,14 @@ export function SearchPalette({ onClose }: { onClose: () => void }) {
                   actions[active].run(ws)
                 } else if (active < actions.length + results.length) {
                   const r = resultAt(active)
-                  if (e.shiftKey && r.kind === 'ficha') {
+                  const map = r.kind === 'ficha' ? mapOfEntity(universe, r.id) : null
+                  if ((e.ctrlKey || e.metaKey) && r.kind === 'ficha') {
+                    onClose()
+                    go('relacoes', r.id)
+                  } else if (e.altKey && map) {
+                    onClose()
+                    go('atlas', map.id)
+                  } else if (e.shiftKey && r.kind === 'ficha') {
                     onClose()
                     peek(r.id)
                   } else open(r)
@@ -149,6 +164,7 @@ export function SearchPalette({ onClose }: { onClose: () => void }) {
           {results.map((r, j) => {
             const i = j + actions.length
             const Icon = ICON[r.kind]
+            const ficha = r.kind === 'ficha' ? byId(universe, 'entities', r.id) : undefined
             return (
               <li
                 key={`${r.kind}-${r.id}`}
@@ -162,10 +178,38 @@ export function SearchPalette({ onClose }: { onClose: () => void }) {
                   open(r)
                 }}
               >
-                <Icon size={16} aria-hidden="true" />
-                <span className="palette-title">{near.includes(r) ? <>Você quis dizer <strong>{r.title}</strong>?</> : r.title}</span>
-                <span className="palette-detail">{r.detail}</span>
+                {ficha ? <Rosto ficha={ficha} size="p" /> : <Icon size={16} aria-hidden="true" />}
+                <span className="palette-title">{near.includes(r) ? <>Você quis dizer <strong>{r.title}</strong>?</> : <Marked text={r.title} query={query} />}</span>
+                <span className="palette-detail"><Marked text={r.detail} query={query} /></span>
                 <span className="palette-kind">{KIND_LABEL[r.kind]}</span>
+                {i === active && ficha && (
+                  <span className="palette-shortcuts" aria-hidden="true">
+                    <span
+                      className="palette-chip"
+                      onMouseDown={(e) => {
+                        e.preventDefault()
+                        e.stopPropagation()
+                        onClose()
+                        go('relacoes', ficha.id)
+                      }}
+                    >
+                      Ligações<span className="palette-key"> · Ctrl+Enter</span>
+                    </span>
+                    {mapOfEntity(universe, ficha.id) && (
+                      <span
+                        className="palette-chip"
+                        onMouseDown={(e) => {
+                          e.preventDefault()
+                          e.stopPropagation()
+                          onClose()
+                          go('atlas', mapOfEntity(universe, ficha.id)!.id)
+                        }}
+                      >
+                        No mapa<span className="palette-key"> · Alt+Enter</span>
+                      </span>
+                    )}
+                  </span>
+                )}
               </li>
             )
           })}
@@ -185,7 +229,7 @@ export function SearchPalette({ onClose }: { onClose: () => void }) {
               <span className="palette-title">Criar ficha “{query.trim()}”</span>
             </li>
           )}
-          {!query && <li className="palette-hint">Digite para buscar no universo ou achar uma ação (“nova cena”, “tema”, “lixeira”…). Enter abre; Shift+Enter espia uma ficha.</li>}
+          {!query && <li className="palette-hint">Digite para buscar no universo ou achar uma ação (“nova cena”, “tema”, “lixeira”…). Enter abre; Shift+Enter espia uma ficha; Ctrl+Enter abre as Ligações dela; Alt+Enter, o mapa.</li>}
         </ul>
       </div>
     </div>
