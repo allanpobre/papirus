@@ -39,6 +39,8 @@ test('fechar o dia: resumo, frase, bilhete e estante, no celular', async ({ page
 
   // O bilhete ficou no Início e a estante guardou o livro do dia.
   await expect(page.getByText('A porta da casa se abre sozinha.')).toBeVisible()
+  // E o Início mostra a estante sem precisar recarregar (aparece na hora em que o dia é fechado).
+  await expect(page.getByRole('region', { name: 'A sua estante' })).toContainText('1 livro na estante')
   await page.getByRole('button', { name: 'Fechar o dia' }).first().click()
   await expect(janela.getByRole('region', { name: 'A estante' })).toContainText('1 livro na estante')
   const { violations } = await new AxeBuilder({ page }).include('[role="dialog"]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()

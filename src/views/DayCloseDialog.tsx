@@ -1,34 +1,11 @@
 import { useMemo, useState } from 'react'
-import { addToShelf, dayClose, readShelf, type ShelfBook } from '../logic/dayClose'
+import { addToShelf, dayClose, readShelf, SHELF_EVENT, shelfKey } from '../logic/dayClose'
 import { nextNoteOf, setNextNote } from '../logic/homeToday'
 import { recall, remember } from '../state/prefs'
 import { useWorkspace } from '../state/workspace'
 import { Modal } from '../ui/Modal'
+import { Estante } from '../ui/Estante'
 import { Rosto } from '../ui/Rosto'
-import { faceColor } from '../ui/rosto'
-
-const shelfKey = (universeId: string) => `estante:${universeId}`
-
-/** A estante: um livro por dia de trabalho, na cor do lugar da cena. O de hoje, destacado. */
-function Shelf({ books, today }: { books: ShelfBook[]; today: string }) {
-  if (!books.length) return null
-  const shown = books.slice(-40)
-  return (
-    <section className="dayclose-shelf" aria-label="A estante">
-      <ul className="dayclose-books">
-        {shown.map((b) => (
-          <li
-            key={b.day}
-            className={`dayclose-book${b.day === today ? ' is-today' : ''}`}
-            style={{ '--livro': faceColor(b.colorId ?? b.day, 'personagem'), '--alto': `${Math.min(64, 34 + Math.round(Math.sqrt(b.words) / 1.4))}px` } as React.CSSProperties}
-            title={`${b.day.split('-').reverse().join('/')} · ${b.words.toLocaleString('pt-BR')} palavras${b.quote ? ` · “${b.quote}”` : ''}`}
-          />
-        ))}
-      </ul>
-      <p className="muted small">{books.length === 1 ? '1 livro na estante' : `${books.length} livros na estante`}. Ela só cresce: uma pausa deixa tudo como está.</p>
-    </section>
-  )
-}
 
 export function DayCloseDialog({ onClose }: { onClose: () => void }) {
   const { universe, update, toast, readOnly } = useWorkspace()
@@ -49,6 +26,7 @@ export function DayCloseDialog({ onClose }: { onClose: () => void }) {
       if (note.trim() && note.trim() !== existing) update((u) => setNextNote(u, note, day.sceneId))
       if (!day.empty) {
         remember(shelfKey(universe.id), JSON.stringify(addToShelf(shelf, { day: day.day, words: day.words, colorId: day.colorId, quote })))
+        window.dispatchEvent(new Event(SHELF_EVENT))
         toast('Mais um livro na estante. Por hoje está ótimo.')
       }
     }
@@ -116,7 +94,7 @@ export function DayCloseDialog({ onClose }: { onClose: () => void }) {
             )}
           </>
         )}
-        <Shelf books={shown} today={day.day} />
+        <Estante books={shown} today={day.day} />
       </div>
     </Modal>
   )
