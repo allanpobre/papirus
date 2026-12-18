@@ -33,6 +33,8 @@ export interface Prefs {
   sector: 'escrita' | 'rpg' | 'oficina' | 'comunidade'
   /** O que a pessoa veio fazer (a pergunta da primeira tela; "nenhum" é quem pulou). Sem valor: ainda não respondeu. */
   perfil?: Perfil
+  /** A Chegada ao abrir o universo (primeira vez do dia, ou horas fora). Sem valor ou true: aparece; false: desligada. */
+  chegada?: boolean
   /** Já viu a apresentação da primeira vez. */
   onboarded: boolean
   /** Primeira vez mais curta: partes que esperam o uso no primeiro universo (sem valor: nunca ligou). */
@@ -150,6 +152,8 @@ function read(): Prefs {
     // As nove cores de antes viraram três temas (03/12/2026).
     if ('accent' in saved) saved.accent = cleanAccent(saved.accent)
     if ('contaConvite' in saved && saved.contaConvite !== 'fechado') delete saved.contaConvite
+    // A Chegada: só verdadeiro ou falso (qualquer outra coisa volta ao padrão, ligada).
+    if ('chegada' in saved && typeof saved.chegada !== 'boolean') delete saved.chegada
     // O perfil: só os valores conhecidos (um de outra versão volta a perguntar, sem quebrar).
     if ('perfil' in saved) {
       const perfil = cleanPerfil(saved.perfil)
