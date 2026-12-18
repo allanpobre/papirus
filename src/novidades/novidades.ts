@@ -22,6 +22,16 @@ export const NOVIDADES: Novidade[] = [
     ],
   },
   {
+    id: '2026-12-31a',
+    when: '18 de dezembro',
+    title: 'Cuidar do mundo, uma coisa por vez',
+    items: [
+      'Nas boas-vindas, o cartão “Cuidar do mundo” traz até três coisas pequenas, uma por vez: um nome do texto que ainda não tem ficha, uma ficha solta e um lugar fora do mapa.',
+      'Você decide cada uma: criar a ficha, dizer que é outro nome de alguém, ignorar, abrir ou pular. Tudo desfaz, e nada é feito sem o seu toque.',
+      'Em Ajustes › Menu e ajuda, escolha o “Dia de cuidar do mundo”: nesse dia o cartão vem em destaque. O Organizar continua inteiro no Menu.',
+    ],
+  },
+  {
     id: '2026-12-30a',
     when: '18 de dezembro',
     title: 'Recomeços e o ano em dezembro',
