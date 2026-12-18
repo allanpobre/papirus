@@ -18340,3 +18340,161 @@ body[data-nova] .home-hero .home-desc {
   text-transform: uppercase;
   color: var(--accent);
 }
+
+/* Fechar o dia com a nova cara (plano 11): escuro, rostos com nome, onde foi hoje, a frase num cartão e o bilhete em papel. */
+.modal.is-dayclose {
+  --ink: #fbeede;
+  --ink-2: #efdfd2;
+  --muted: #d9c6cc;
+  --paper: #241628;
+  --surface: rgb(255 255 255 / 7%);
+  --surface-2: rgb(255 255 255 / 11%);
+  --surface-3: rgb(255 255 255 / 15%);
+  --line: rgb(255 255 255 / 18%);
+  --line-strong: rgb(255 255 255 / 32%);
+  --accent: #f2c879;
+  --accent-hover: #f6d79a;
+  --accent-ink: #2b1b1f;
+  --accent-soft: rgb(242 200 121 / 20%);
+  --accent-faint: rgb(242 200 121 / 10%);
+  color: var(--ink);
+  background: radial-gradient(120% 60% at 20% 0%, #44213b 0%, #24162a 55%, #170e19 100%);
+  border-color: var(--line);
+}
+.modal.is-dayclose .modal-header h2 {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.modal.is-dayclose .modal-footer {
+  background: transparent;
+  border-top: 0;
+}
+.modal.is-dayclose .modal-footer .btn-primary {
+  flex: 1;
+  min-height: 48px;
+  border-radius: 14px;
+  font-size: 1.02rem;
+}
+.is-dayclose .dayclose {
+  gap: 1rem;
+}
+.is-dayclose .dayclose-h {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+}
+.is-dayclose section[aria-label='O que você fez hoje'] > .dayclose-h {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.dayclose-head {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 7vw, 2rem);
+  line-height: 1.12;
+  color: var(--ink);
+}
+.is-dayclose .dayclose-lines {
+  color: var(--ink-2);
+  font-size: 0.95rem;
+}
+.is-dayclose .dayclose-faces {
+  gap: 0.7rem;
+  margin-top: 0.9rem;
+}
+.dayclose-face {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.dayclose-face > :first-child {
+  box-shadow: 0 0 0 2px var(--accent);
+  border-radius: 50%;
+}
+.dayclose-place {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.dayclose-place-pic {
+  width: 88px;
+  height: 64px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.dayclose-place-pic img,
+.dayclose-place-pic .picture-empty {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dayclose-place .dayclose-h {
+  margin-bottom: 0.15rem;
+}
+.dayclose-place-name {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.dayclose-card {
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.is-dayclose .dayclose-quote {
+  border-left: 0;
+  padding: 0;
+  font-size: 1.35rem;
+  line-height: 1.3;
+}
+.dayclose-paper {
+  --ink: #2b1b1f;
+  --ink-2: #3d2a2f;
+  --muted: #5a4046;
+  --accent: #7a2433;
+  --line: #d9b65a;
+  --surface: #fbe7a8;
+  margin: 0.2rem 0.2rem;
+  padding: 0.75rem 0.9rem 0.8rem;
+  color: var(--ink);
+  background: #f6d878;
+  border-radius: 4px;
+  transform: rotate(-0.6deg);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 40%);
+}
+.is-dayclose .dayclose-paper .dayclose-h {
+  color: #6b4a2c;
+}
+.dayclose-paper .textarea {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px dashed #b8913f;
+  border-radius: 0;
+  padding: 0.2rem 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.08rem;
+  color: var(--ink);
+  box-shadow: none;
+}
+.dayclose-paper .textarea::placeholder {
+  color: #7a5c3e;
+}
+.dayclose-paper .muted {
+  color: #6b4a2c;
+}
