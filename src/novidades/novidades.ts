@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-01-05a',
+    when: '18 de dezembro',
+    title: 'O Início com cara nova',
+    items: [
+      'O alto do Início ficou escuro, com o lugar onde a história parou ao fundo (sem imagem, a capa ou o lugar mais visitado do mundo).',
+      'O cartão de onde você parou mostra os rostos de quem está na cena, e o bilhete para amanhã virou um papel amarelo.',
+      'Nada saiu do lugar: os botões e atalhos são os mesmos.',
+    ],
+  },
+  {
     id: '2027-01-04a',
     when: '18 de dezembro',
     title: 'A mesa nas boas-vindas',

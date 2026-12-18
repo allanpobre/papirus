@@ -17944,8 +17944,8 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
   position: relative;
   isolation: isolate;
   display: grid;
-  gap: 0.9rem;
-  padding: 1.1rem 1rem 1.2rem;
+  gap: 0.7rem;
+  padding: 0.9rem 0.9rem 1rem;
   border-radius: var(--radius-l);
   overflow: hidden;
   color: var(--ink);
