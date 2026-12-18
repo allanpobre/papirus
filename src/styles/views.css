@@ -17775,3 +17775,17 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
 .book-step.is-today .book-step-row {
   box-shadow: inset 3px 0 0 var(--accent);
 }
+
+/* A sua semana (plano 11, fase 13a): o cartão de domingo nas boas-vindas. */
+.arrival-week {
+  display: grid;
+  gap: 0.4rem;
+}
+.arrival-week-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.98rem;
+  line-height: 1.4;
+}

@@ -10,6 +10,7 @@ import { recall, remember } from '../state/prefs'
 import { useWorkspace } from '../state/workspace'
 import { Rosto } from '../ui/Rosto'
 import { DailyQuestionCard } from './DailyQuestionCard'
+import { WeekLetterCard } from './WeekLetterCard'
 import { useBackLayer } from '../ui/useBackLayer'
 import { useMediaQuery } from '../ui/useMediaQuery'
 
@@ -98,6 +99,7 @@ export function ArrivalScreen({ onClose }: { onClose: () => void }) {
             )
           })}
         </div>
+        <WeekLetterCard />
         <DailyQuestionCard />
         <button type="button" className="arrival-look" onClick={onClose}>
           Só quero olhar
