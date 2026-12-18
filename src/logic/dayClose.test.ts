@@ -72,6 +72,20 @@ describe('Fechar o dia: o que se fez hoje', () => {
     expect(d.quotes.some((q) => q === 'Curta.')).toBe(false)
     expect(d.quotes.length).toBe(2)
   })
+
+  it('um trecho de segredo nunca vira a frase do dia', () => {
+    const u = antigo()
+    const [s1] = u.scenes
+    const feito: Universe = {
+      ...u,
+      scenes: u.scenes.map((s) =>
+        s.id === s1.id ? { ...s, updatedAt: NOW.toISOString(), text: '[segredo] O Mágico não passa de um velho de Omaha que veio num balão. Esta frase aberta é longa o bastante para valer.' } : s,
+      ),
+    }
+    const d = dayClose(feito, NOW)
+    expect(d.quotes.some((q) => q.includes('segredo'))).toBe(false)
+    expect(d.quotes.some((q) => q.includes('frase aberta'))).toBe(true)
+  })
 })
 
 describe('a estante', () => {

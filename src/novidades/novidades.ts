@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-01-04a',
+    when: '18 de dezembro',
+    title: 'A mesa nas boas-vindas',
+    items: [
+      'Ao abrir uma campanha, as boas-vindas mostram a sessão que vem e o que o roteiro dela já tem.',
+      '“Da última vez…” traz as notas que você escreveu no registro da última sessão (sem as rolagens).',
+      'Um toque leva direto à Mesa. Só aparece quando há uma mesa, e some junto com as boas-vindas em Ajustes.',
+    ],
+  },
+  {
     id: '2027-01-03a',
     when: '18 de dezembro',
     title: 'O atlas que se acende',

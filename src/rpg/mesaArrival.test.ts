@@ -1,0 +1,32 @@
+import { describe, expect, it } from 'vitest'
+import type { Universe } from '../model/schema'
+import { mesaArrival } from './mesaArrival'
+
+const sess = (over: object) => ({ id: 's', number: 1, title: 'Sessão 1', playedOn: '', groupId: 'g', status: 'planejada', prep: '', log: [], strongStart: '', beats: [], updatedAt: '2026-12-01T10:00:00', ...over })
+
+function mesa(sessions: object[]): Universe {
+  return { groups: [{ id: 'g', name: 'Grupo de sábado' }], sessions } as unknown as Universe
+}
+
+describe('a chegada da mesa', () => {
+  it('sem mesa, nada', () => {
+    expect(mesaArrival({ groups: [], sessions: [] } as unknown as Universe)).toBeNull()
+  })
+  it('uma mesa sem sessão oferece a primeira', () => {
+    const m = mesaArrival(mesa([]))
+    expect(m?.next).toMatchObject({ id: null, number: 1 })
+    expect(m?.last).toBeNull()
+  })
+  it('diz a próxima sessão, o que o roteiro já tem e "da última vez" (só as notas, sem rolagens)', () => {
+    const m = mesaArrival(
+      mesa([
+        sess({ id: 'a', number: 1, title: 'Sessão 1 — A ponte', status: 'encerrada', log: [{ id: '1', at: 'x', text: 'A sessão começou.', kind: 'nota' }, { id: '2', at: 'x', text: 'Tila achou o corvo.', kind: 'nota' }, { id: '3', at: 'x', text: 'd20: 17', kind: 'rolagem' }, { id: '4', at: 'x', text: 'Rodada 2', kind: 'nota' }, { id: '5', at: 'x', text: 'Bolt perdeu a corda.', kind: 'nota' }] }),
+        sess({ id: 'b', number: 2, title: 'Sessão 2 — O Mágico', playedOn: '2026-12-20', strongStart: 'Um corvo pousa.', beats: [{ id: 'x', title: 'a', mood: '', done: false }, { id: 'y', title: 'b', mood: '', done: false }], cast: ['p1'], seedIds: [] }),
+      ]),
+    )
+    expect(m?.next).toMatchObject({ id: 'b', number: 2, name: 'O Mágico', playedOn: '2026-12-20' })
+    expect(m?.prep).toEqual({ strongStart: true, beats: 2, cast: 1, seeds: 0 })
+    expect(m?.last).toMatchObject({ number: 1, name: 'A ponte' })
+    expect(m?.last?.lines).toEqual(['Tila achou o corvo.', 'Bolt perdeu a corda.'])
+  })
+})

@@ -313,6 +313,31 @@ test('Cuidar do mundo: no dia escolhido vem em destaque, uma coisa por vez, e "P
   await expect(cuidar.getByRole('status')).toContainText('Pronto: 1 coisa olhada')
 })
 
+test('A mesa: numa campanha, as boas-vindas dizem a sessão que vem e levam para a Mesa', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 390, height: 780 })
+  await page.goto('/')
+  await ligarChegada(page)
+  await page.getByRole('link', { name: 'Começar a mestrar' }).click()
+  await page.getByRole('textbox', { name: 'Nome da campanha' }).fill('Brumas')
+  await page.getByRole('button', { name: 'Criar campanha' }).click()
+  await expect(page.getByRole('tablist', { name: 'Partes da Mesa' })).toBeVisible()
+
+  await estiveAquiHaDoisDias(page)
+  await page.reload()
+  const boasVindas = page.getByRole('dialog', { name: 'Boas-vindas' })
+  await expect(boasVindas).toBeVisible()
+  const mesa = boasVindas.getByRole('region', { name: /^A mesa / })
+  await expect(mesa).toBeVisible()
+  await expect(mesa).toContainText(/Sessão 1/)
+  await expect(mesa).toContainText('O roteiro ainda está em branco.')
+  const resultado = await new AxeBuilder({ page }).include('.arrival-mesa').analyze()
+  expect(resultado.violations).toEqual([])
+  await mesa.getByRole('button', { name: 'Preparar a sessão' }).click()
+  await expect(boasVindas).toHaveCount(0)
+  await expect(page.getByRole('tablist', { name: 'Partes da Mesa' })).toBeVisible()
+})
+
 test('Ajustes: dá para desligar só a pergunta do dia, e as boas-vindas continuam', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 390, height: 780 })
