@@ -2974,3 +2974,269 @@ body[data-sector='mesa'][data-mesa-tema] .rail {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+
+/* A ficha de jogo no celular, como no desenho: retrato redondo e nome numa linha, os seis atributos numa fileira
+   e as perícias em pares, para tocar e rolar sem rolar a página. Para desfazer: apagar este bloco. */
+@media (max-width: 520px) {
+  .sheet-playing .sp-hero {
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  .sheet-playing .sp-portrait {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+  }
+  .sheet-playing .sp-initial {
+    font-size: 1.7rem;
+  }
+  .sheet-playing .sp-name {
+    font-size: 1.45rem;
+  }
+  .sheet-playing .sp-identity {
+    font-size: 0.82rem;
+  }
+  .sheet-playing .sp-values {
+    margin-top: 0.2rem;
+  }
+  .sheet-playing .sp-attrs {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.3rem;
+  }
+  .sheet-playing .sp-attr {
+    padding: 0.45rem 0.1rem;
+    border-radius: 12px;
+  }
+  .sheet-playing .sp-attr-abbr {
+    font-size: 0.62rem;
+    letter-spacing: 0.04em;
+  }
+  .sheet-playing .sp-attr-value {
+    font-size: 1.1rem;
+  }
+  .sheet-playing .sp-attr-mod {
+    font-size: 0.7rem;
+  }
+  .sheet-playing .sp-skills {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sheet-playing .sp-skill {
+    min-height: 52px;
+    padding: 0.4rem 0.55rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+  }
+  .sheet-playing .sp-skill-bonus {
+    min-width: 0;
+    font-size: 0.95rem;
+  }
+}
+@media (max-width: 520px) {
+  /* O grupo e o convite numa linha só: "Convidar" vira só o ícone (o nome continua no botão, para leitores de tela). */
+  .mesa-bar {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+  .mesa-bar .mesa-bar-group {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .mesa-bar .mesa-bar-group select {
+    max-width: 100%;
+  }
+  .mesa-bar .mesa-invite-label {
+    display: none;
+  }
+  .mesa-bar .mesa-invite {
+    min-width: 40px;
+    min-height: 36px;
+  }
+}
+
+/* Preparar em 15 minutos (plano 11, fase 10; desenho "r-preparar") */
+.gm-prep15 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  margin-top: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background-color: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.gm-prep15 svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.prep15-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+.prep15-eyebrow {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 15rem;
+}
+.prep15-big {
+  margin: 0.1rem 0 0;
+  font-family: var(--font-display, inherit);
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+.prep15-ring {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent) var(--p, 0%), var(--surface-2) 0);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.prep15-ring > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: var(--surface);
+  line-height: 1.1;
+}
+.prep15-ring svg {
+  color: var(--muted);
+}
+.prep15-sum {
+  margin: -0.2rem 0 0;
+  padding: 0 0.85rem 0.7rem 3.25rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.prep15-sum-text {
+  color: var(--text);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.prep15-tags {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.prep15-tags li {
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background-color: var(--surface-2);
+  color: var(--text);
+  font-size: 0.8rem;
+}
+.prep15-step.is-done {
+  border-left: 3px solid var(--accent);
+}
+.prep15-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.prep15-step {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background-color: var(--surface);
+}
+.prep15-step.is-open {
+  border-color: var(--accent);
+}
+.prep15-head {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.55rem 0.8rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.prep15-mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.prep15-step.is-done .prep15-mark {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: var(--accent-ink);
+}
+.prep15-label {
+  flex: 1;
+  font-weight: 600;
+}
+.prep15-n {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-left: 0.3rem;
+}
+.prep15-body {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0 0.85rem 0.85rem;
+}
+.prep15-body > .muted {
+  margin: 0;
+}
+.prep15-chips,
+.prep15-pick {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.prep15-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.2rem 0.3rem 0.2rem 0.65rem;
+  border-radius: 999px;
+  background-color: var(--surface-2);
+  font-size: 0.85rem;
+}
+.prep15-x {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
