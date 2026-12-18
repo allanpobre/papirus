@@ -18696,3 +18696,31 @@ body[data-nova] .home-hero .home-desc {
     display: none;
   }
 }
+
+/* As Fichas no celular, como no desenho: o alto numa linha curta (busca e Filtros lado a lado) e o grupo como uma etiqueta leve. */
+@media (max-width: 760px) {
+  .view-top.is-modes .view-top-title {
+    font-size: 1.45rem;
+  }
+  .split-list > .list-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .split-list > .list-tools > :not(input):not(.list-filters-btn) {
+    grid-column: 1 / -1;
+  }
+  .split-list > .list-tools > input.input {
+    min-height: 40px;
+    border-radius: 999px;
+    padding-inline: 0.9rem;
+  }
+  .split-list .entity-group-head h3 {
+    color: var(--muted);
+    font-family: var(--font-ui, inherit);
+    font-size: 0.8rem;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+  }
+}
