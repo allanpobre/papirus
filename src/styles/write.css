@@ -2499,3 +2499,24 @@ body.escrevendo-no-celular .shared-banner {
     display: none;
   }
 }
+/* A barra de baixo do Escrever numa linha só, como a pílula do desenho: palavras, Sprint, nomes e Fechar o dia.
+   A meta do dia ("Hoje: 0 / 500") sai daqui no celular; ela segue no Início e no Fechar o dia. */
+@media (max-width: 520px) {
+  .view.write .write-foot {
+    flex-wrap: nowrap;
+    align-items: center;
+    /* Com muitos botões (nomes, perguntas), a linha corre de lado em vez de cortar. */
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+  }
+  .view.write .write-foot::-webkit-scrollbar {
+    display: none;
+  }
+  .view.write .write-foot > * {
+    flex-shrink: 0;
+  }
+  .view.write .write-foot .write-goal {
+    display: none;
+  }
+}

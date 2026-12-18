@@ -3908,3 +3908,58 @@ body:has(.rail-phone) .live-return {
     bottom: calc(84px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+/*
+ * A Biblioteca no celular igual ao desenho "Casa" (plano 11): toda no escuro, com os cartões em tons de vinho escuro e a
+ * barra dos setores como a mesma pílula das telas de dentro. Para desfazer: apagar este bloco.
+ */
+@media (max-width: 760px) {
+  .library.hub {
+    --ink: #fbeede;
+    --ink-2: #efdfd2;
+    --muted: #d9c6cc;
+    --bg: #1d1220;
+    --paper: #2a1a2e;
+    --surface: #2a1a2e;
+    --surface-2: #33223a;
+    --surface-3: #3a2740;
+    --line: rgb(255 255 255 / 14%);
+    --line-strong: rgb(255 255 255 / 28%);
+    --accent: #f2c879;
+    --accent-hover: #f6d79a;
+    --accent-ink: #2b1b1f;
+    --accent-soft: rgb(242 200 121 / 20%);
+    --accent-faint: rgb(242 200 121 / 10%);
+    --shadow-page: none;
+    color: var(--ink);
+    background-color: #1d1220;
+    background-image: linear-gradient(180deg, #2a1830 0%, #1d1220 340px);
+  }
+  .library.hub .sample-card,
+  .library.hub .start-card,
+  .library.hub .hub-social,
+  .library.hub .treino-card {
+    border-color: rgb(255 255 255 / 10%);
+    background: #261829;
+    box-shadow: none;
+  }
+  .library.hub .account-btn {
+    background: #2a1a2e;
+    color: var(--ink);
+  }
+  .library.hub .hub-tabs {
+    left: 10px;
+    right: 10px;
+    bottom: max(10px, env(safe-area-inset-bottom, 0px));
+    width: auto;
+    border: 0;
+    border-radius: 20px;
+    background: #2b1b2e;
+    box-shadow: 0 10px 28px rgb(20 10 22 / 35%);
+  }
+  .library.hub .hub-tab[aria-current='page'],
+  .library.hub .hub-tab[aria-selected='true'] {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+}
