@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-01-17a',
+    when: '18 de dezembro',
+    title: 'Biblioteca no escuro e Publicar arrumado, no celular',
+    items: [
+      'A biblioteca ficou no escuro, como no desenho, e os setores viraram a mesma pílula de baixo das outras telas.',
+      'No Publicar, a capa ficou maior e o “Hoje é dia de…” voltou a ocupar a largura toda (estava espremido).',
+    ],
+  },
+  {
     id: '2027-01-16a',
     when: '18 de dezembro',
     title: 'A Mesa no escuro, no celular',

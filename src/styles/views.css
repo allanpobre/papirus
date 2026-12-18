@@ -18915,3 +18915,21 @@ body[data-nova] .home-hero .home-desc {
     text-transform: uppercase;
   }
 }
+
+/* O Publicar no celular como no desenho "O seu livro": a capa maior ao lado do título, e o "Hoje é dia de…" na largura toda. */
+@media (max-width: 640px) {
+  .book-hero:has(.book-path) {
+    grid-template-columns: 116px minmax(0, 1fr);
+  }
+  .book-hero:has(.book-path) .book-hero-cover {
+    width: 116px;
+  }
+  .book-hero:has(.book-path) .book-hero-id h2 {
+    font-size: 1.6rem;
+    line-height: 1.1;
+  }
+  .book-hero:has(.book-path) .book-today {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+}
