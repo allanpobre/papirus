@@ -8,7 +8,8 @@ export const test = base.extend({
     await context.addInitScript(() => {
       try {
         const prefs = JSON.parse(localStorage.getItem('papirus:prefs') ?? '{}')
-        if (!('perfil' in prefs)) localStorage.setItem('papirus:prefs', JSON.stringify({ ...prefs, perfil: 'nenhum' }))
+        // A Chegada (primeira abertura do dia) só nos testes dela: nos outros, desligada.
+        if (!('perfil' in prefs)) localStorage.setItem('papirus:prefs', JSON.stringify({ ...prefs, perfil: 'nenhum', chegada: false }))
       } catch {
         // Sem armazenamento: a pergunta aparece, e o teste que precisar responde.
       }

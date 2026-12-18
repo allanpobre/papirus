@@ -81,6 +81,7 @@ import { PeekDrawer } from './PeekDrawer'
 import { SearchPalette } from './SearchPalette'
 import { ReplaceHost } from '../views/write/ReplaceHost'
 import { DayCloseHost } from '../views/DayCloseHost'
+import { ArrivalHost } from '../views/ArrivalHost'
 import { migrateParents } from '../model/lists'
 import { modKey } from '../ui/keys'
 import { typingOrDialog } from './keys'
@@ -1095,6 +1096,7 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
       )}
       {!readOnly && <ReplaceHost />}
       <DayCloseHost />
+      <ArrivalHost key={universe.id} />
       {readerOpen &&
         createPortal(
           <ReaderOverlay

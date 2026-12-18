@@ -17530,3 +17530,159 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* A Chegada (plano 11, fase 5a): cores fixas por hora do dia, para o contraste não depender do tema */
+.arrival {
+  --arr-bg: #f8ecd8;
+  --arr-ink: #2b1b1f;
+  --arr-soft: #5a4046;
+  --arr-btn: #fffaf0;
+  --arr-line: #d9c3a3;
+  --arr-accent: #7a2433;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  overflow-y: auto;
+  background: linear-gradient(170deg, var(--arr-bg), color-mix(in srgb, var(--arr-bg) 70%, #e9c98f));
+  color: var(--arr-ink);
+}
+.arrival[data-light='tarde'] {
+  --arr-bg: #f6dfb8;
+  --arr-btn: #fff6e2;
+}
+.arrival[data-light='noite'] {
+  --arr-bg: #241528;
+  --arr-ink: #fbeede;
+  --arr-soft: #d9c3cc;
+  --arr-btn: #3a2640;
+  --arr-line: #5c4262;
+  --arr-accent: #f2c879;
+  background: linear-gradient(170deg, #241528, #3a1f34);
+}
+.arrival-bg {
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+}
+.arrival-bg img,
+.arrival-bg .picture-empty {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.arrival-card {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  display: grid;
+  gap: 0.9rem;
+}
+.arrival-hello {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--arr-soft);
+}
+.arrival-title {
+  margin: -0.4rem 0 0;
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  line-height: 1.1;
+  color: var(--arr-ink);
+}
+.arrival-universe {
+  margin: 0;
+  color: var(--arr-soft);
+}
+.arrival-note {
+  margin: 0;
+  padding: 0.8rem 1rem;
+  background: var(--arr-btn);
+  border: 1px solid var(--arr-line);
+  border-radius: 12px;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  line-height: 1.4;
+  transform: rotate(-0.6deg);
+}
+.arrival-note-label {
+  display: block;
+  margin-bottom: 0.2rem;
+  font-family: var(--font-ui, inherit);
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--arr-soft);
+}
+.arrival-excerpt {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--arr-soft);
+  font-style: italic;
+}
+.arrival-faces {
+  display: flex;
+  gap: 0.4rem;
+}
+.arrival-h {
+  margin: 0.4rem 0 0;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--arr-soft);
+}
+.arrival-choices {
+  display: grid;
+  gap: 0.55rem;
+}
+.arrival-choice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: 'ico label' 'ico hint';
+  column-gap: 0.8rem;
+  align-items: center;
+  text-align: left;
+  padding: 0.85rem 1rem;
+  background: var(--arr-btn);
+  color: var(--arr-ink);
+  border: 1px solid var(--arr-line);
+  border-radius: 14px;
+  cursor: pointer;
+  min-height: 56px;
+}
+.arrival-choice svg {
+  grid-area: ico;
+  color: var(--arr-accent);
+}
+.arrival-choice-label {
+  grid-area: label;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.arrival-choice-hint {
+  grid-area: hint;
+  font-size: 0.86rem;
+  color: var(--arr-soft);
+}
+.arrival-choice:hover,
+.arrival-choice:focus-visible {
+  border-color: var(--arr-accent);
+}
+.arrival-look {
+  justify-self: start;
+  background: none;
+  border: 0;
+  padding: 0.5rem 0;
+  color: var(--arr-soft);
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .arrival-card {
+    animation: rise 0.25s ease-out;
+  }
+}
