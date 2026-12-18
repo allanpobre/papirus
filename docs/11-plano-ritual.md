@@ -1,6 +1,6 @@
 # Plano 11 — O ritual de criação (mega rework)
 
-**Estado (17/12/2026):** plano completo; fases 1 (base visual) e 2 (um alto só no celular) feitas. A apresentação com os desenhos de todas as telas (hoje e depois) é a referência visual: https://claude.ai/artifact/Uq57JCnddH1B8xZdrEfSX3 (41 slides; privada, o dono compartilha). As decisões D1 a D12 estão na seção 20, cada uma com a recomendação e o jeito de desfazer.
+**Estado (18/12/2026):** o ritual está no ar e o plano chegou ao fim do que dá para fazer e testar sozinho. **Feito:** a base visual e o alto único (fases 1 e 2), as telas de trabalho (3), Fechar o dia e a estante (4), as Boas-vindas (5), a Casa (6), Nomes um por vez e “cuidar do mundo” (7b), o atlas e a ficha onde parou (8a), o livro pronto na estante (9b), a mesa nas Boas-vindas (10a), a folga por semana (11b), o recomeço, a retrospectiva do ano e a carta da semana (13). **Não feito (de propósito, e por quê):** ver o quadro no fim desta página, em “Fechamento (18/12)”. A apresentação com os desenhos de todas as telas (hoje e depois) é a referência visual: https://claude.ai/artifact/Uq57JCnddH1B8xZdrEfSX3 (41 slides; privada, só o dono abre; ainda mostra “Bancada” e “Chegada”, que viraram Menu e Boas-vindas).
 
 **Pedido do dono:** “Não quero que seja apenas um app. Quero que seja uma experiência nova.” Das três ideias que ofereci (um lugar para entrar, um ritual de criação, a obra ganha vida), ele escolheu **o ritual**, e disse que **tudo pode mudar**, desde que nada do que a pessoa guardou se perca. Depois de ver os desenhos, pediu: “é um rework! Coloque tudo o que for mudar”.
 
@@ -490,9 +490,9 @@ Cada fase é um PR que funciona sozinho; o app nunca fica pela metade. A coluna 
 | **9. O seu livro** | A trilha, a cara vendo a página, a revisão uma cena por vez, a festa do fim | Sonnet | e2e de Publicar; o PDF igual à página **Feito (9a, “Hoje é dia de…” em Publicar):** a tela Publicar já tinha a capa em 3D, a trilha de quatro passos e as saídas; ganhou a faixa **“Hoje é dia de…”** (`bookToday` em `export/bookPath.ts`): o primeiro passo que pede olhar, depois revisar ou escolher a cara, e, quando nada pede nada, **“O seu livro está pronto para sair”**. **Decidi manter o nome “Publicar”** (o plano dizia “O seu livro”; nomes simples) e **não fazer ainda** a cara vendo a página, a revisão uma cena por vez e a festa do fim (pedem tela nova e mexem no PDF/Folhear).  **Feito (9b, o livro pronto vai para a estante):** quando a trilha não pede mais nada, o aviso “está pronto” ganha o botão “Pôr na estante” (`views/BookDone.tsx`): o livro entra na estante do Início como um livro maior (`ShelfBook.done`, ao lado do livro do dia, nunca no lugar), uma vez por livro (`livro:<universo>:<livro>`, no aparelho). **Decidi não fazer** a revisão uma cena por vez e a cara vendo a página: pedem tela nova e mexem no PDF/Folhear. Para desfazer, basta reverter o PR. |
 | **10. Ritual da Mesa** | Chegar do mestre, Preparar em 15 min, a tela enxuta do mestre, a ficha de botões, Estrelas e desejos, a estrada | Opus | e2e da Mesa com dois aparelhos simulados; **teste com duas pessoas de verdade** **Feito (10a, `rpg/mesaArrival.ts` + `views/MesaCard.tsx`):** as Boas-vindas de um universo com mesa mostram a próxima sessão, o que o roteiro já tem e “Da última vez…” (as notas do registro, sem rolagens), com um botão para a Mesa. Falta: Preparar em 15 minutos, Estrelas e desejos e a estrada. |
 | **11. Bordas** | Primeira vez, convite para quem já usa, Ajustes › O seu ritual, computador | Sonnet | `perfis.spec.ts`; e2e dos Ajustes **Feito (11a, desligar só a pergunta):** em Ajustes › Menu e ajuda, “Incluir a pergunta do dia nas boas-vindas” (`prefs.pergunta`, limpo ao ler; some junto com as boas-vindas). **Decidi não criar** uma categoria “O seu ritual” nos Ajustes (nomes simples; as opções ficam onde a pessoa já olha, em Menu e ajuda). **Ficou:** o dia de cuidar do mundo (quando existir) e a primeira vez no computador.  **Feito (11b, a pausa sem culpa):** `currentStreak(days, { grace })` (`logic/stats.ts`): uma folga a cada 7 dias não quebra a sequência, o dia de folga não conta como escrito e só vale se houver dia escrito antes dele; vale para a frase do Início e para o calendário (também a “melhor” sequência); em Ajustes › Menu e ajuda dá para desligar (`prefs.folga`, ligada por padrão). Para desfazer, basta reverter o PR ou desligar em Ajustes. |
-| **12. Trazer, Oficina, Comunidade, leitor e jogador** | A mudança em caixas, o treino do dia, a estante dos amigos, “onde parou” do leitor, o jogador entre sessões | Sonnet | e2e de cada um |
+| **12. Trazer, Oficina, Comunidade, leitor e jogador** | A mudança em caixas, o treino do dia, a estante dos amigos, “onde parou” do leitor, o jogador entre sessões | Sonnet | e2e de cada um **Conferido (18/12):** a maior parte **já existia**. O Trazer já agrupa as fichas por tipo, cada grupo recolhido numa caixa (`WorldList.tsx`, com “Marcar todas”). A Oficina já tem o “treino do dia”, o “passo de hoje” e a sequência (`OficinaHome.tsx`). O leitor já lembra onde a pessoa parou (`ReaderView`), e a Comunidade já tem “Continuar lendo” (`CommunityParts.tsx`). **Não feito:** a estante dos amigos (precisa do servidor e de pessoas de verdade; sem como testar aqui) e o jogador entre sessões (precisa de duas pessoas ao vivo na Mesa). |
 | **13. Estações** | Recomeços, carta da semana, retrospectiva | Sonnet | Unidade das datas e dos resumos **Feito (13a, “A sua semana”):** `logic/weekLetter.ts` e o cartão `WeekLetterCard` nas boas-vindas: no primeiro acesso de cada domingo, palavras e dias escritos, fichas novas e ligações dos últimos 7 dias; “Entendi” tira até o próximo domingo (`semana:<universo>`, no aparelho); sem nada na semana, não aparece. **Decidi chamar de “A sua semana”** (o plano dizia “carta”; nomes simples). **Feito (13b):** o cartão diz “Por onde começar” (a ficha mais citada sem resumo, a regra da Pergunta do dia); `logic/seasons.ts` e `SeasonCards`: o **recomeço** (primeira abertura de um mês novo ou volta depois de 14 dias; oferece 100, 300 ou 500 palavras por dia, “Agora não” não muda nada) e **“O ano de…”** em dezembro (palavras, dias, fichas, ligações, quem mais apareceu e uma frase; uma vez por ano e por universo, `ano:<universo>:<ano>`). **Decidi não fazer** o compartilhar como imagem (nada sai do aparelho); a frase pula trechos `[segredo]` e as fichas secretas não entram nos rostos. Para desfazer, basta reverter o PR. |
-| **14. Fechamento** | Personas de novo, comparar com antes, teste da árvore, escrever o resultado | Opus | Personas; pessoas reais, se der |
+| **14. Fechamento** | Personas de novo, comparar com antes, teste da árvore, escrever o resultado | Opus | Personas; pessoas reais, se der **Feito (18/12):** as quatro personas foram até o fim no main com tudo junto (veja “Fechamento”). Falta o teste da árvore com pessoas de verdade, que só o dono pode fazer. |
 
 **Ordem:** a base (1 e 2) vem antes de tudo, porque toda tela depende dela. As telas de trabalho (3) vêm antes do ritual porque são o que a pessoa mais usa: o app fica mais bonito já, mesmo sem o ritual. O ritual começa pelo **fim** (4), depois a porta (5).
 
@@ -564,3 +564,39 @@ Além das do `docs/10`:
 - Pennebaker e páginas matinais: [Scientific American](https://www.scientificamerican.com/article/the-power-of-the-pen/).
 - Apps: [stoic.](https://apps.apple.com/us/app/stoic/id1312926037); [Finch](https://www.deconstructoroffun.com/blog/x0hd2ssr80y5n7gv0w967pg7hwd7tl); [Duolingo](https://blog.duolingo.com/new-duolingo-home-screen-design); [NBC sobre o Duolingo](https://www.nbcnews.com/tech/tech-news/duolingos-update-redesign-luis-von-ahn-interview-rcna44655); [Forest e culpa](https://uxdesign.cc/the-ux-behind-screen-time-guilt-f4d4dfaca1e8); [Spotify Wrapped (UVA)](https://news.virginia.edu/node/385601).
 - Mesa: [Roll20, sessão zero](https://pages.roll20.net/how-to-run-session-zero); [Estrelas e desejos](https://itch.io/post/2718149).
+
+---
+
+## Fechamento (18/12)
+
+**O que foi testado.** Em cada PR: tipos, lint, unidade, build e os e2e das telas tocadas, e o CI completo (check + e2e em 4 partes) antes de juntar. No fim, as quatro personas (`scripts/personas`, no main com tudo junto) foram **até o último passo, sem nenhum passo falhando**:
+
+| Persona | Passos | Resultado |
+|---|---|---|
+| Lia (escreve) | apresentação, nome do universo, escrever, digitar, selecionar, Revisão, Mundo, Início pelo Menu, novela | 9 de 9 |
+| Duda (mundo) | importar .zip, Ligações, atalhos, filtros, Obsidian, Wiki, coleções | 10 de 10 |
+| Rafa (mesa) | criar campanha, começar sessão, Codex, rolagem rápida | 5 de 5 |
+| Beto (leitor) | novela | 1 de 1 |
+
+**O que mudou para quem usa.** A pergunta “O que você quer fazer?” na primeira vez; as Boas-vindas (uma vez por sessão: bilhete, onde parou, “Hoje é dia de…”, a Pergunta do dia, a mesa, a carta da semana, o recomeço depois de uma pausa e a retrospectiva do ano em dezembro); o Fechar o dia com a estante; um alto só no celular; cartões das Fichas com o rosto de cada pessoa; “Você parou aqui” no mapa; o atlas para quem cria mundos; o livro pronto na estante; e uma folga por semana na sequência de dias.
+
+**O que não foi feito, e como desfazer o que foi.**
+
+| Item | Situação | Por quê |
+|---|---|---|
+| A estante dos amigos (Comunidade) | não feito | precisa do servidor e de pessoas de verdade |
+| O jogador entre as sessões | não feito | precisa de duas pessoas ao vivo na Mesa |
+| Preparar em 15 minutos, Estrelas e desejos, a estrada do grupo (fase 10) | não feito | só a chegada da mesa entrou |
+| Atlas com mapa desenhado ou em planta, ficha em foco (fase 8) | não feito | a leitura da ficha já tem retrato grande; o atlas hoje é uma lista de lugares |
+| Computador e tablet | só o celular foi pensado | decisão do dono (tablet fica para depois) |
+| Telas de Oficina, Comunidade e Casa com a cara dos desenhos | parcial | o que existia já funcionava; só entrou o que mudava o uso |
+
+**Para desfazer:** cada fase é um PR, então basta reverter o PR dela. Em Ajustes dá para desligar as Boas-vindas, a Pergunta do dia, a folga da sequência e o dia de cuidar do mundo, cada um sozinho.
+
+**O que ninguém testou, e só o dono pode fazer.**
+1. **O teste da árvore** (anexo A de `docs/08`) com 2 ou 3 amigos que nunca viram o app: é o que diz se o menu e as Boas-vindas ficaram mais claros para quem chega.
+2. **Um celular de verdade**, com o modo escuro: tudo foi visto só em navegador simulado (360 e 390 px) e com a acessibilidade medida no claro.
+3. **Dois aparelhos ao vivo na Mesa** (mestre e jogador), e a Mesa com uma campanha de várias sessões escritas: a parte “Da última vez…” foi testada só em unidade.
+4. **Dias de uso de verdade:** a carta da semana, a retrospectiva do ano, o recomeço depois de uma pausa e a folga da sequência foram testados com datas simuladas.
+5. **O site publicado depois do deploy** (os retratos do Oz e as telas novas).
+
