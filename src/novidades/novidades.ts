@@ -13,6 +13,14 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-01-25a',
+    when: '18 de dezembro',
+    title: 'A ficha mostra as abas logo no celular',
+    items: [
+      'Numa ficha ainda sem referências, o convite “Referências” fica numa linha só no celular, e as abas (Visão, Ligações, Trajetória…) aparecem sem rolar. Com referências, elas continuam no alto, como antes.',
+    ],
+  },
+  {
     id: '2027-01-24a',
     when: '18 de dezembro',
     title: 'Mapa e Publicar no celular',
