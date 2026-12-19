@@ -3240,3 +3240,9 @@ body[data-sector='mesa'][data-mesa-tema] .rail {
   color: inherit;
   cursor: pointer;
 }
+
+/* Com a bandeja de rolagens aberta, o que rola ganha embaixo o espaço dela (a altura vem em --tray-h). */
+html:has(.dice-tray) .sm-col,
+html:has(.dice-tray) .rpg-view {
+  padding-bottom: calc(var(--tray-h, 0px) + 2rem);
+}

@@ -4,6 +4,23 @@ import '@fontsource/cinzel/600.css'
 import '../../styles/mesa.css'
 import { tabListKeys } from '../../ui/keys'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+
+/**
+ * A bandeja de rolagens fica por cima da tela (no celular, pode passar de meia tela). Enquanto ela está aberta, a altura
+ * dela vai para `--tray-h`, e as colunas que rolam ganham esse espaço embaixo: qualquer linha consegue subir acima dela.
+ */
+function trayRef(el: HTMLElement | null) {
+  const root = document.documentElement
+  const ro = (trayRef as { ro?: ResizeObserver }).ro
+  ro?.disconnect()
+  if (!el) {
+    root.style.removeProperty('--tray-h')
+    return
+  }
+  const next = new ResizeObserver(() => root.style.setProperty('--tray-h', `${Math.ceil(el.getBoundingClientRect().height)}px`))
+  next.observe(el)
+  ;(trayRef as { ro?: ResizeObserver }).ro = next
+}
 import { createPortal } from 'react-dom'
 import { draftGroup, insert, newId, patch } from '../../model/universe'
 import { applyDamage, lifeBefore, lifeOf, restoreLife, type LifeBefore } from '../../rpg/combat'
@@ -321,7 +338,7 @@ function MesaView() {
         />
       )}
       {tray.length > 0 && (
-        <aside className="dice-tray" aria-label="Últimas rolagens" aria-live="polite">
+        <aside className="dice-tray" ref={trayRef} aria-label="Últimas rolagens" aria-live="polite">
           {tray.map((r, i) => {
             const c = r.outcome.combat
             const entry = c && activeSession?.initiative.find((e) => e.id === c.target.id)
