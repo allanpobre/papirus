@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts'
-import { fecharModos, irPara, sairDoUniverso, verModos } from './areas.ts'
+import { fecharModos, irPara, sairDoUniverso, verModos, abrirCampanhas } from './areas.ts'
 
 /*
  * Os modos (dezembro de 2026): Escrita, Mundo e Mesa. Cada modo mostra no menu só as partes dele, o modo
@@ -56,7 +56,7 @@ test.describe('campanha, no celular', () => {
 
   test('só Mundo, Mesa e Organizar (sem a Escrita), e o botão "Seus universos" no alto leva à tela inicial', async ({ page }) => {
     await page.goto('/app/')
-    await page.getByRole('navigation', { name: 'Setores' }).getByRole('button', { name: 'Campanhas' }).click()
+    await abrirCampanhas(page)
     await page.getByRole('textbox', { name: 'Nome da campanha' }).fill('Mar')
     await page.getByRole('button', { name: 'Criar campanha' }).click()
     await expect(page.locator('.mesa-bar')).toBeVisible()

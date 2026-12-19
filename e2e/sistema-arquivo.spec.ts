@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from './fixtures.ts'
-import { irPara } from './areas.ts'
+import { irPara, abrirCampanhas } from './areas.ts'
 
 async function abrirSistemas(page: Page) {
   await irPara(page, 'Mesa', { exact: true })
@@ -32,7 +32,7 @@ test('levar um sistema de RPG para outra campanha: exporta em .json, importa em 
   await outro.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, perfil: 'nenhum' })))
   const campanha = await outro.newPage()
   await campanha.goto('/app/')
-  await campanha.getByRole('navigation', { name: 'Setores' }).getByRole('button', { name: 'Campanhas' }).click()
+  await abrirCampanhas(campanha)
   await campanha.getByRole('textbox', { name: 'Nome da campanha' }).fill('Sombras')
   await campanha.getByRole('button', { name: 'Criar campanha' }).click()
   await expect(campanha.locator('.mesa-bar')).toBeVisible()

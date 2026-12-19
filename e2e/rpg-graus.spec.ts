@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures.ts'
+import { abrirCampanhas } from './areas.ts'
 
 /*
  * Modelos de sistema sem o nome de nenhum jogo (o nome diz como se rola) e os graus de treino das perícias: na ficha,
@@ -8,7 +9,7 @@ test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true
 
 test('vários d20: o treino da perícia num seletor de graus, e o total certo no Jogar', async ({ page }) => {
   await page.goto('/app/')
-  await page.getByRole('navigation', { name: 'Setores' }).getByRole('button', { name: 'Campanhas' }).click()
+  await abrirCampanhas(page)
   const sistemas = page.getByRole('radiogroup', { name: 'Sistema' })
   await expect(sistemas.getByRole('radio')).toHaveText(['Sem sistema (narrativo)', 'd20 com modificador', 'd20 direto', 'Vários d20, fica o maior', 'Porcentagem (d100)', 'Parada de dados (d10)'])
   await page.getByRole('textbox', { name: 'Nome da campanha' }).fill('Casa da Névoa')

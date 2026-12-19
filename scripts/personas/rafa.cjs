@@ -13,7 +13,7 @@ const log = (...a) => console.log(...a)
   await p.waitForTimeout(800); await shot('rafa-1-primeira')
   await step('criar campanha', async () => {
     const nome = p.getByRole('textbox', { name: 'Nome da campanha' })
-    if (!(await nome.count())) await p.getByRole('navigation', { name: 'Setores' }).getByRole('button', { name: 'Campanhas' }).click()
+    if (!(await nome.count())) { await p.getByRole('navigation', { name: 'Setores' }).getByRole('button', { name: 'Casa' }).click(); await p.getByRole('button', { name: 'Ver as campanhas' }).click() }
     await p.getByRole('textbox', { name: 'Nome da campanha' }).fill('Sombras de Varn')
     await p.getByRole('button', { name: 'Criar campanha' }).click()
   })

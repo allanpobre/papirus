@@ -768,9 +768,9 @@ export const PAGE_TOURS = {
 
   // ─── Fora de um universo ─────────────────────────────────────────
   'hub-escrita': {
-    title: 'Histórias',
+    title: 'Casa',
     steps: [
-      { target: '.hub-tabs', title: 'Os setores', body: 'Histórias (livros e mundos), Campanhas (RPG), Oficina (aprender) e Comunidade. Cada um com a sua cara.' },
+      { target: '.hub-tabs', title: 'Os lugares', body: 'Casa (seus livros, mundos e campanhas), Oficina (aprender) e Comunidade. Cada um com a sua cara.' },
       { target: '.hub-continue', title: 'Continuar', body: 'O universo em que você mexeu por último, a um toque.', optional: true },
       { target: '.treino-card', title: 'Treino de hoje', body: 'A proposta do dia num sprint com tempo e mínimo de palavras ou caracteres. Seus treinos ficam guardados, e há um placar entre amigos.' },
       {
@@ -779,6 +779,7 @@ export const PAGE_TOURS = {
         body: 'Todos os seus mundos de escrita, o exemplo no fim. Toque para abrir; no ··· de cada um, baixar o backup ou apagar. Com uma conta, cada um mostra os dois lados: neste aparelho e na nuvem.',
         optional: true,
       },
+      { target: '.hub-mesa-card', title: 'Mesa de RPG', body: 'As suas campanhas moram aqui. “Ver as campanhas” abre todas, cria uma nova e mostra as mesas dentro dos livros.', optional: true },
       { target: '.perfil-pergunta', title: 'Por onde começar', body: 'Escolha o que você quer fazer e o app abre no lugar certo: escrever, criar um mundo ou mestrar. Nada fica trancado, e dá para trocar em Ajustes › Menu e ajuda.', optional: true },
       { target: '.start-card, .library-new', title: 'Novo universo', body: 'Dê um nome e comece. Dá para começar em branco ou com um modelo de gênero.', optional: true },
       { target: '.sample-card', title: 'O exemplo', body: 'Um mundo já montado, para ver tudo funcionando. Fica só neste aparelho; mexa à vontade.', optional: true },
@@ -790,7 +791,7 @@ export const PAGE_TOURS = {
   'hub-rpg': {
     title: 'Campanhas',
     steps: [
-      { target: '.hub-tabs', title: 'Os setores', body: 'Histórias, Campanhas, Oficina e Comunidade. Aqui ficam as campanhas; dentro de cada uma, a Mesa é onde se joga.' },
+      { target: '.hub-tabs', title: 'Os lugares', body: 'Casa, Oficina e Comunidade. As campanhas são parte da Casa; toque em Casa para voltar aos livros. Dentro de cada campanha, a Mesa é onde se joga.' },
       { target: '.hub-continue', title: 'Continuar a campanha', body: 'A campanha em que você mexeu por último.', optional: true },
       { target: '.library-list[aria-label="Campanhas"]', title: 'Suas campanhas', body: 'Toque para abrir a Mesa.', optional: true },
       { target: '.start-card, .library-new', title: 'Nova campanha', body: 'Dê um nome e escolha o sistema. A mesa já vem pronta: o sistema, a sessão 1 e uma tabela de rumores.' },

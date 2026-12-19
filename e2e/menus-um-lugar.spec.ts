@@ -1,6 +1,6 @@
 import { strToU8, zipSync } from 'fflate'
 import { expect, test } from './fixtures.ts'
-import { irPara } from './areas.ts'
+import { irPara, abrirCampanhas } from './areas.ts'
 
 // Pacote A (personas, menus): na Nova cara, cada coisa num lugar. No computador.
 test.use({ viewport: { width: 1280, height: 800 } })
@@ -8,8 +8,8 @@ test.use({ viewport: { width: 1280, height: 800 } })
 test('a primeira tela chama o setor de “Campanhas”; dentro do universo, a Mesa é onde se joga', async ({ page }) => {
   await page.goto('/app/')
   const setores = page.getByRole('navigation', { name: 'Setores' })
-  await expect(setores.getByRole('button')).toHaveText([/Histórias/, /Campanhas/, /Oficina/, /Comunidade/])
-  await setores.getByRole('button', { name: 'Campanhas' }).click()
+  await expect(setores.getByRole('button')).toHaveText([/Casa/, /Oficina/, /Comunidade/])
+  await abrirCampanhas(page)
   await page.getByRole('textbox', { name: 'Nome da campanha' }).fill('Sombras de Varn')
   await page.getByRole('button', { name: 'Criar campanha' }).click()
   await expect(page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Mesa/ }).first()).toBeVisible()

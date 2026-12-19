@@ -14,7 +14,6 @@ import {
   ArrowRight,
   Bell,
   Crown,
-  Feather,
   Eye,
   Swords,
   Trophy,
@@ -38,6 +37,7 @@ import {
   Users,
   Wand2,
   FolderInput,
+  House,
 } from 'lucide-react'
 import { AccountButton } from '../account/AccountButton'
 
@@ -133,6 +133,11 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
   const [greeting] = useState(() => {
     const hour = new Date().getHours()
     return hour < 5 ? 'Boa noite' : hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite'
+  })
+  // O dia no alto da Casa, como no desenho: "Quinta, 17 de dezembro".
+  const [today] = useState(() => {
+    const t = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).replace('-feira', '')
+    return t.charAt(0).toUpperCase() + t.slice(1)
   })
   // Link de perfil (?perfil=fulano) abre direto a estante dessa pessoa.
   const [profileHandle, setProfileHandle] = useState<string | undefined>(() => new URLSearchParams(location.search).get('perfil') ?? undefined)
@@ -1072,6 +1077,28 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
   )
   const world = p.perfil === 'mundo'
 
+  // A Mesa mora na Casa (plano 11): as campanhas, as mesas nos livros e o "vai jogar com outro mestre" abrem daqui.
+  const mesaCard = (
+    <section className="hub-mesa-card" aria-labelledby="mesa-casa">
+      <span className="hub-mesa-icon" aria-hidden="true">
+        <Dices size={20} />
+      </span>
+      <span className="hub-mesa-text">
+        <h2 id="mesa-casa" className="hub-h">
+          Mesa de RPG
+        </h2>
+        <span className="small muted">
+          {campaigns.length
+            ? `${campaigns.length === 1 ? '1 campanha' : `${campaigns.length} campanhas`} · a última: ${coverName(campaigns[0])}`
+            : 'Mestre uma campanha: fichas, iniciativa, sessões e um Codex no celular dos jogadores.'}
+        </span>
+      </span>
+      <button type="button" className="btn btn-sm" onClick={() => setSector('rpg')}>
+        Ver as campanhas
+      </button>
+    </section>
+  )
+
   const escrita = asking ? (
     <>
       <ProfileQuestion onPick={pickPerfil} onSample={openSample} onSkip={() => setPref('perfil', 'nenhum')} sampleOpen={!!sampleEntry} />
@@ -1082,10 +1109,10 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
     <>
       <section className="hub-hero">
         <p className="hub-kicker">
-          <Feather size={14} aria-hidden="true" /> Histórias
+          <House size={14} aria-hidden="true" /> {today}
         </p>
-        {writing.length > 0 && <MovedHint id="setor-historias">O setor “Escrita” agora se chama “Histórias”: seus livros e mundos continuam aqui.</MovedHint>}
-        <h1>{writing.length ? `${greeting}. O que vamos escrever?` : world ? 'Comece seu mundo' : 'Comece seu primeiro universo'}</h1>
+        {own.length > 0 && <MovedHint id="casa">Histórias e Campanhas viraram a Casa: seus livros e mundos ficam aqui, e as campanhas no cartão “Mesa de RPG”.</MovedHint>}
+        <h1>{writing.length ? `${greeting}.` : world ? 'Comece seu mundo' : 'Comece seu primeiro universo'}</h1>
         {!writing.length && (
           <p className="lede">
             {world
@@ -1113,7 +1140,7 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
       {(writing.length > 1 || (writing.length > 0 && (samples.length || versionsOf.get(writing[0].id)?.length || pending[writing[0].id]))) && (
         <section aria-labelledby="universos-titulo">
           <h2 id="universos-titulo" className="hub-h">
-            Todos os universos
+            Seus universos
           </h2>
           <ul className="library-list" aria-label="Universos">
             {writing.map((e) => universeItem(e))}
@@ -1130,6 +1157,7 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
             <Plus size={18} /> Novo universo
           </button>
         ))}
+      {mesaCard}
       <Suspense fallback={null}>
         <TreinoCard compact onAccount={() => setAccountOpen('entrar')} />
       </Suspense>
@@ -1211,9 +1239,9 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
   )
 
   const SECTORS = [
-    // O id fica 'escrita' (guardado nas preferências); o nome é "Histórias" (plano 08, D4).
-    ['escrita', 'Histórias', Feather],
-    ['rpg', 'Campanhas', Dices],
+    // O id fica 'escrita' (guardado nas preferências). Histórias e Campanhas viraram a Casa (plano 11):
+    // o setor 'rpg' continua existindo e abre pelo cartão "Mesa de RPG" da Casa.
+    ['escrita', 'Casa', House],
     ['oficina', 'Oficina', GraduationCap],
     ['comunidade', 'Comunidade', Users],
   ] as const
@@ -1245,7 +1273,7 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
       </header>
       <nav className="hub-tabs" aria-label="Setores">
           {SECTORS.map(([id, label, Icon]) => (
-            <button key={id} type="button" className="hub-tab" aria-current={sector === id ? 'page' : undefined} onClick={() => setSector(id)}>
+            <button key={id} type="button" className="hub-tab" aria-current={sector === id || (id === 'escrita' && sector === 'rpg') ? 'page' : undefined} onClick={() => setSector(id)}>
               <Icon size={18} aria-hidden="true" />
               <span>{label}</span>
               {id === 'comunidade' && news > 0 && (

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { irPara } from './areas.ts'
+import { irPara, abrirCampanhas } from './areas.ts'
 
 const tray = (page: Page) => page.getByRole('complementary', { name: 'Últimas rolagens' })
 
@@ -225,7 +225,7 @@ test('o mestre escolhe o tema da mesa pelo gênero; claro ou escuro segue cada p
 test('campanha de d20 direto: criar, montar a ficha e jogar com dado físico', async ({ page }) => {
   await page.goto('/app/')
   // O RPG é um setor à parte: a campanha nasce ali e abre direto na mesa.
-  await page.getByRole('navigation', { name: 'Setores' }).getByRole('button', { name: 'Campanhas' }).click()
+  await abrirCampanhas(page)
   await page.getByRole('textbox', { name: 'Nome da campanha' }).fill('Arton')
   // Nenhum sistema vem marcado: escolhe-se o d20 direto.
   await expect(page.getByRole('radio', { name: 'd20 direto' })).toHaveAttribute('aria-checked', 'false')
