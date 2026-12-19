@@ -13,6 +13,14 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-01-29a',
+    when: '19 de dezembro',
+    title: 'Oficina e Comunidade na Casa',
+    items: [
+      'Na Casa, o treino de hoje ganhou um papel claro, e a Comunidade virou um cartão curto: toque para ver os amigos, a estante e os desafios.',
+    ],
+  },
+  {
     id: '2027-01-28a',
     when: '19 de dezembro',
     title: 'Histórias e Campanhas viraram a Casa',
