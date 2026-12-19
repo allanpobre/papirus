@@ -12,12 +12,9 @@ import {
   Coffee,
   Dices,
   ArrowRight,
-  Bell,
   Crown,
   Eye,
   Swords,
-  Trophy,
-  UserRound,
   FileText,
   FileUp,
   FolderOpen,
@@ -1017,44 +1014,17 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
   )
 
   const notices = news
-  const socialCard = (
-    <section className="hub-social" aria-labelledby="amigos-titulo">
-      <h2 id="amigos-titulo" className="hub-h">
-        <Users size={17} aria-hidden="true" /> Amigos e estante
-      </h2>
-      {account.user ? (
-        <>
-          <p className="small muted">O que seus amigos andam escrevendo, a estante deles e os desafios.</p>
-          <button type="button" className="btn btn-sm btn-primary hub-to-community" onClick={() => setSector('comunidade')}>
-            <Users size={15} aria-hidden="true" /> Abrir a Comunidade
-          </button>
-          <div className="hub-social-grid">
-            <button type="button" className="hub-social-btn" onClick={() => setSocialTab('avisos')}>
-              <Bell size={18} aria-hidden="true" /> Atividade
-              {notices > 0 && <span className="rail-badge">{notices}</span>}
-            </button>
-            <button type="button" className="hub-social-btn" onClick={() => setSocialTab('amigos')}>
-              <Users size={18} aria-hidden="true" /> Amigos
-            </button>
-            <button type="button" className="hub-social-btn" onClick={() => setSocialTab('desafios')}>
-              <Trophy size={18} aria-hidden="true" /> Desafios
-            </button>
-            <button type="button" className="hub-social-btn" onClick={() => setSocialTab('perfil')}>
-              <UserRound size={18} aria-hidden="true" /> Seu perfil
-            </button>
-          </div>
-        </>
-      ) : (
-        <>
-          <p className="small muted">Com uma conta (opcional), você ganha um perfil, adiciona amigos, lê o que eles põem na estante e entra nos desafios. Seus livros só aparecem lá se você escolher.</p>
-          <button type="button" className="btn btn-sm" onClick={() => setAccountOpen('entrar')}>
-            <UserRound size={15} /> Criar conta ou entrar
-          </button>
-        </>
-      )}
-    </section>
+  // A Comunidade na Casa: um cartão curto que leva ao setor (lá estão amigos, estante, desafios e a conta).
+  const communityCard = (
+    <button type="button" className="hub-community-card" onClick={() => setSector('comunidade')}>
+      <span className="hub-community-kicker">
+        <Users size={13} aria-hidden="true" /> Comunidade
+        {notices > 0 && <span className="rail-badge">{notices}</span>}
+      </span>
+      <span className="hub-community-title">{notices > 0 ? (notices === 1 ? '1 novidade dos amigos' : `${notices} novidades dos amigos`) : 'Amigos, estante e desafios'}</span>
+      <span className="small muted">{account.user ? 'O que seus amigos andam escrevendo.' : 'Com uma conta (opcional), um perfil e a estante dos amigos.'}</span>
+    </button>
   )
-
 
   // A pergunta da primeira tela (plano 08, fase 1): só para quem ainda não tem universo seu e não respondeu.
   const asking = own.length === 0 && p.perfil === undefined
@@ -1158,11 +1128,14 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
           </button>
         ))}
       {mesaCard}
-      <Suspense fallback={null}>
-        <TreinoCard compact onAccount={() => setAccountOpen('entrar')} />
-      </Suspense>
+      {/* Oficina e Comunidade lado a lado, como no desenho da Casa (plano 11). */}
+      <div className="hub-pair">
+        <Suspense fallback={null}>
+          <TreinoCard compact onAccount={() => setAccountOpen('entrar')} />
+        </Suspense>
+        {communityCard}
+      </div>
       {writing.length === 0 && sampleCard}
-      {socialCard}
       {writing.length > 0 && !sampleEntry && sampleCard}
       {start}
     </>
