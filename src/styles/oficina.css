@@ -1514,3 +1514,103 @@ body[data-sector='oficina'][data-oficina-modo='claro'] {
 .step-question.is-open p {
   flex: none;
 }
+
+/* O passo de hoje, como no desenho: a trilha numa barra de passos e duas partes, ler e escrever. */
+.oficina-today-trail {
+  margin: -0.2rem 0 0;
+  color: var(--ink-2);
+  font-size: 0.86rem;
+}
+
+.oficina-today-steps {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  margin: 0.1rem 0 0.3rem;
+  padding: 0;
+  list-style: none;
+}
+
+.oficina-today-steps li {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.oficina-today-steps li.is-done {
+  background: var(--g);
+}
+
+.oficina-today-steps li.is-now {
+  background: color-mix(in srgb, var(--g) 55%, var(--line));
+}
+
+.oficina-today-part {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background-color: var(--surface);
+}
+
+.oficina-today-label {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.oficina-today-part.is-write .oficina-today-label {
+  color: var(--g);
+}
+
+.oficina-today-part .oficina-today-text {
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+}
+
+.oficina-today-prompt {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+@media (max-width: 520px) {
+  /* Com o passo de hoje, ele é o título da página: some o título geral. */
+  .oficina-cover:has(.oficina-today-card) .oficina-hero-title {
+    display: none;
+  }
+
+  .oficina-today-card {
+    padding: 0.2rem 0 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    gap: 0.6rem;
+  }
+
+  .oficina-today-title {
+    font-size: 1.75rem;
+  }
+
+  .oficina-today-meta {
+    display: none;
+  }
+
+  .oficina-today-actions {
+    width: 100%;
+  }
+
+  .oficina-today-actions .btn-primary {
+    flex: 1;
+    justify-content: center;
+  }
+}
