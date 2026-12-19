@@ -1614,3 +1614,33 @@ body[data-sector='oficina'][data-oficina-modo='claro'] {
     justify-content: center;
   }
 }
+
+/* Escrever o treino ali mesmo, no papel do passo de hoje. */
+.oficina-today-write {
+  width: 100%;
+  min-height: 6.5rem;
+  margin-top: 0.35rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m, 10px);
+  background-color: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: 1rem;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.oficina-today-write:focus {
+  outline: 2px solid var(--g);
+  outline-offset: 1px;
+}
+
+/* Com o mouse em cima, o botão escurece a cor da trilha (antes pegava o dourado do app, com a letra branca ilegível). */
+.oficina-today-card .btn-primary:hover,
+.oficina-trail .btn-primary:hover,
+.oficina-first .btn-primary:hover {
+  background: color-mix(in srgb, var(--g) 82%, #000);
+  border-color: color-mix(in srgb, var(--g) 82%, #000);
+  color: #fff;
+}
