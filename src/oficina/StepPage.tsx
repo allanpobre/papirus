@@ -5,7 +5,8 @@ import { useAccount } from '../account/auth'
 import { todayKey } from '../logic/stats'
 import { newId } from '../model/universe'
 import { wordCount } from '../persistence/repository'
-import { recall, remember } from '../state/prefs'
+import { remember } from '../state/prefs'
+import { DRAFT, readDraft } from './stepDraft'
 import { addTreino, charCount, pace, treinos, type Treino } from '../treino/treino'
 import { syncTreinosNow } from '../treino/useTreinoSync'
 import { celebrate } from '../ui/celebrate'
@@ -16,27 +17,11 @@ import { completeStep, oficinaProgress } from './progress'
 import { dialogueShare, forbiddenIn, menteWords, nearRepeats, sentenceLengths, speechVerbs } from './textCounts'
 import { compareImitation, nextStep, segments, setupOf, STEP_KIND_LABEL, stepKey, trailComplete, type Trail, type TrailStep } from './trails'
 
-const DRAFT = 'oficina-passo'
 const ANSWERS = ['Sim', 'Quase', 'Não'] as const
 
 const clock = (ms: number) => {
   const total = Math.max(0, Math.ceil(ms / 1000))
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
-}
-
-/** O rascunho do passo também começa na Oficina (no "Treino de hoje"): o mesmo lugar, a página do passo continua dele. */
-export function writeStepDraft(key: string, text: string) {
-  const prev = readDraft(key)
-  remember(DRAFT, text.trim() || prev?.elapsed ? JSON.stringify({ key, text, elapsed: prev?.elapsed ?? 0, id: prev?.id ?? newId() }) : null)
-}
-
-export function readDraft(key: string): { text: string; elapsed: number; id: string } | null {
-  try {
-    const d = JSON.parse(recall(DRAFT) ?? 'null') as { key: string; text: string; elapsed: number; id: string } | null
-    return d && d.key === key && typeof d.text === 'string' ? d : null
-  } catch {
-    return null
-  }
 }
 
 /**
