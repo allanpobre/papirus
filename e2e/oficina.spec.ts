@@ -143,6 +143,9 @@ test('Oficina funciona mesmo quando o navegador (ou uma extensão) muda o scroll
   await page.getByRole('button', { name: /^Fantasia/ }).click()
   const oficina = page.getByRole('dialog', { name: 'Oficina' })
   await expect(oficina.getByRole('heading', { name: 'Fantasia', level: 1 })).toBeVisible()
+  // Em desenvolvimento, o React monta a janela duas vezes: o passo dela no histórico sai e volta, e o segundo
+  // só entra depois do primeiro "voltar" terminar. Voltar antes disso sai do app (no app publicado não acontece).
+  await page.waitForFunction(() => (history.state as { layer?: boolean } | null)?.layer === true)
   await page.goBack()
   await expect(page.getByRole('heading', { name: /Escrever melhor/ })).toBeVisible()
   await expect(page.getByText('O Papirus encontrou um erro.')).toHaveCount(0)
@@ -363,4 +366,24 @@ test('Oficina: todas as trilhas abrem, e cada passo abre com o título certo e s
   }
   expect(passos).toBeGreaterThan(100)
   expect(erros).toEqual([])
+})
+
+test('Oficina: o treino de hoje começa ali mesmo e continua na página do passo', async ({ page }) => {
+  await page.goto('/app/')
+  await page.getByRole('navigation', { name: 'Setores' }).getByRole('button', { name: 'Oficina' }).click()
+  await page.getByRole('button', { name: 'Agora não (começar por Fundamentos)' }).click()
+  const hoje = page.locator('.oficina-today-card')
+  const titulo = (await hoje.getByRole('heading').textContent())!
+  const aqui = hoje.getByRole('textbox', { name: 'Escrever o treino aqui' })
+  await aqui.fill('Ela queria a chave e não podia pedir.')
+  await hoje.getByRole('button', { name: 'Continuar com o relógio' }).click()
+  const passo = page.getByRole('dialog', { name: `Oficina: ${titulo}` })
+  await expect(passo.getByRole('textbox', { name: 'Texto do passo' })).toHaveValue('Ela queria a chave e não podia pedir.')
+  await passo.getByRole('textbox', { name: 'Texto do passo' }).pressSequentially(' Então sorriu.')
+  // Escrevendo, a página não tem X (de propósito): sai pelo voltar do aparelho, e o texto fica guardado.
+  await page.waitForFunction(() => (history.state as { layer?: boolean } | null)?.layer === true)
+  await page.goBack()
+  await expect(passo).toBeHidden()
+  // De volta à Oficina, o que se escreveu na página do passo aparece no treino de hoje.
+  await expect(page.locator('.oficina-today-card').getByRole('textbox', { name: 'Escrever o treino aqui' })).toHaveValue('Ela queria a chave e não podia pedir. Então sorriu.')
 })

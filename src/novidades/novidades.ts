@@ -13,6 +13,14 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-01-30a',
+    when: '19 de dezembro',
+    title: 'Escreva o treino ali mesmo',
+    items: [
+      'Na Oficina, o treino de hoje tem um espaço para começar a escrever sem abrir nada. O relógio só liga quando você toca em “Continuar com o relógio”, e a página do passo continua do mesmo texto, com o cursor no fim.',
+    ],
+  },
+  {
     id: '2027-01-29a',
     when: '19 de dezembro',
     title: 'Oficina e Comunidade na Casa',

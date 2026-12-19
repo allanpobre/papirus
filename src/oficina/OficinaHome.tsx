@@ -8,8 +8,8 @@ import { GUIDES, sectionOf, type Guide, type GuideId } from './guides'
 import { IdeaGenerator } from './IdeaGenerator'
 import { LOOK, sectionsFor } from './look'
 import { chooseTrail, exerciseKey, skipQuestion, useOficinaProgress, type OficinaProgress } from './progress'
-import { StepPage } from './StepPage'
-import { doneCount, isStepDone, nextStep, setupOf, startedTrails, STEP_KIND_LABEL, stepTime, todayStep, trailComplete, trailOf, TRAILS, type Trail, type TrailStep } from './trails'
+import { readDraft, StepPage, writeStepDraft } from './StepPage'
+import { doneCount, isStepDone, nextStep, setupOf, stepKey, startedTrails, STEP_KIND_LABEL, stepTime, todayStep, trailComplete, trailOf, TRAILS, type Trail, type TrailStep } from './trails'
 
 type Tab = 'hoje' | 'trilhas' | 'caderno' | 'biblioteca'
 const TABS: [Tab, string][] = [
@@ -77,7 +77,8 @@ export function OficinaCover({ genre, onChoose, ...links }: { genre?: GuideId; o
       {trail ? (
         <TrailView trail={trailOf(trail)} progress={progress} onBack={() => setTrail(null)} onStart={start} onGuide={() => onChoose(trail)} />
       ) : tab === 'hoje' ? (
-        <TodayTab genre={genre} progress={progress} list={list} onStart={start} onTrail={setTrail} onTab={setTab} links={links} />
+        // Volta a ler o rascunho quando a página do passo fecha (o texto pode ter mudado lá).
+        <TodayTab key={running ? 'aberto' : 'fechado'} genre={genre} progress={progress} list={list} onStart={start} onTrail={setTrail} onTab={setTab} links={links} />
       ) : tab === 'trilhas' ? (
         <TrailsTab genre={genre} progress={progress} onTrail={setTrail} />
       ) : tab === 'caderno' ? (
@@ -239,6 +240,9 @@ function TodayCard({ trail, step, progress, onStart, onTrail }: { trail: Trail; 
   const other = trail.id !== progress.trail && progress.trail
   const { minutes } = setupOf(step.practice, trail.guide)
   const prompt = step.practice.prompt
+  const key = stepKey(trail.id, step.id)
+  const [text, setText] = useState(() => readDraft(key)?.text ?? '')
+  const inline = step.kind !== 'imitacao'
   // O passo de hoje é a própria página: o título é a lição, a trilha numa barra de passos,
   // e duas partes, ler (1 minuto) e escrever (com o tempo do passo).
   return (
@@ -268,6 +272,19 @@ function TodayCard({ trail, step, progress, onStart, onTrail }: { trail: Trail; 
         <div className="oficina-today-part is-write">
           <p className="oficina-today-label">{step.kind === 'imitacao' ? 'Sem relógio · imitar' : `${minutes} minutos · escrever`}</p>
           <p className="oficina-today-prompt">{prompt}</p>
+          {inline && (
+            <textarea
+              className="oficina-today-write"
+              aria-label="Escrever o treino aqui"
+              placeholder="Comece aqui. O relógio só liga quando você quiser."
+              rows={4}
+              value={text}
+              onChange={(e) => {
+                setText(e.target.value)
+                writeStepDraft(key, e.target.value)
+              }}
+            />
+          )}
         </div>
       )}
       <p className="muted small oficina-today-meta">
@@ -275,7 +292,7 @@ function TodayCard({ trail, step, progress, onStart, onTrail }: { trail: Trail; 
       </p>
       <div className="oficina-today-actions">
         <button type="button" className="btn btn-primary" onClick={onStart}>
-          <Play size={16} /> Começar
+          <Play size={16} /> {text.trim() ? 'Continuar com o relógio' : 'Começar'}
         </button>
         <button type="button" className="btn btn-ghost" onClick={onTrail}>
           Ver a trilha

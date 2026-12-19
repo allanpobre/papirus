@@ -24,7 +24,13 @@ const clock = (ms: number) => {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
 }
 
-function readDraft(key: string): { text: string; elapsed: number; id: string } | null {
+/** O rascunho do passo também começa na Oficina (no "Treino de hoje"): o mesmo lugar, a página do passo continua dele. */
+export function writeStepDraft(key: string, text: string) {
+  const prev = readDraft(key)
+  remember(DRAFT, text.trim() || prev?.elapsed ? JSON.stringify({ key, text, elapsed: prev?.elapsed ?? 0, id: prev?.id ?? newId() }) : null)
+}
+
+export function readDraft(key: string): { text: string; elapsed: number; id: string } | null {
   try {
     const d = JSON.parse(recall(DRAFT) ?? 'null') as { key: string; text: string; elapsed: number; id: string } | null
     return d && d.key === key && typeof d.text === 'string' ? d : null
@@ -72,6 +78,7 @@ export function StepPage({
   const [kept, setKept] = useState(false)
   const [sent, setSent] = useState<string | null>(null)
   const id = useRef(draft?.id ?? newId())
+  const caretPlaced = useRef(false)
   const since = useRef<number | null>(null)
   const area = useRef<HTMLTextAreaElement>(null)
   const metAt = useRef(false)
@@ -326,6 +333,12 @@ export function StepPage({
             placeholder={imitation ? 'Reescreva o trecho como lembrar.' : moving ? 'Escreva sem parar. Apagar fica para depois.' : 'Escreva. Corrigir fica para depois.'}
             value={text}
             autoFocus={!paused}
+            onFocus={(e) => {
+              // Ao continuar um rascunho (começado aqui ou no treino de hoje), o cursor vai para o fim do texto.
+              const el = e.currentTarget
+              if (!caretPlaced.current && el.value && el.selectionStart === 0 && el.selectionEnd === 0) el.setSelectionRange(el.value.length, el.value.length)
+              caretPlaced.current = true
+            }}
             onChange={(e) => {
               const value = e.target.value
               // Mão em movimento: o texto só cresce até o fim.
