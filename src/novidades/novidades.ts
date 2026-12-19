@@ -13,6 +13,14 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-01-26a',
+    when: '19 de dezembro',
+    title: 'Seus universos em capas',
+    items: [
+      'No celular, a lista de universos virou uma estante: as capas lado a lado, três por linha, com o nome embaixo. O ··· de cada um fica no canto da capa.',
+    ],
+  },
+  {
     id: '2027-01-25a',
     when: '18 de dezembro',
     title: 'A ficha mostra as abas logo no celular',
