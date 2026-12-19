@@ -13,6 +13,14 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-01-27a',
+    when: '19 de dezembro',
+    title: 'O treino de hoje, direto na Oficina',
+    items: [
+      'Na Oficina, o passo de hoje virou o alto da página: o nome da lição, a trilha numa barra de passos e duas partes, o que ler (1 minuto) e o que escrever.',
+    ],
+  },
+  {
     id: '2027-01-26a',
     when: '19 de dezembro',
     title: 'Seus universos em capas',

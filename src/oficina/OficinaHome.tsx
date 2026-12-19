@@ -9,7 +9,7 @@ import { IdeaGenerator } from './IdeaGenerator'
 import { LOOK, sectionsFor } from './look'
 import { chooseTrail, exerciseKey, skipQuestion, useOficinaProgress, type OficinaProgress } from './progress'
 import { StepPage } from './StepPage'
-import { doneCount, isStepDone, nextStep, startedTrails, STEP_KIND_LABEL, stepTime, todayStep, trailComplete, trailOf, TRAILS, type Trail, type TrailStep } from './trails'
+import { doneCount, isStepDone, nextStep, setupOf, startedTrails, STEP_KIND_LABEL, stepTime, todayStep, trailComplete, trailOf, TRAILS, type Trail, type TrailStep } from './trails'
 
 type Tab = 'hoje' | 'trilhas' | 'caderno' | 'biblioteca'
 const TABS: [Tab, string][] = [
@@ -237,18 +237,41 @@ function TodayCard({ trail, step, progress, onStart, onTrail }: { trail: Trail; 
   const { icon: Icon, color } = LOOK[trail.id]
   const n = trail.steps.findIndex((s) => s.id === step.id) + 1
   const other = trail.id !== progress.trail && progress.trail
+  const { minutes } = setupOf(step.practice, trail.guide)
+  const prompt = step.practice.prompt
+  // O passo de hoje é a própria página: o título é a lição, a trilha numa barra de passos,
+  // e duas partes, ler (1 minuto) e escrever (com o tempo do passo).
   return (
     <section className="oficina-today-card" style={{ '--g': color } as React.CSSProperties} aria-labelledby="oficina-hoje">
       <p className="oficina-today-kicker">
-        <Icon size={14} aria-hidden="true" /> Hoje · {trail.guide.label} · passo {n} de {trail.steps.length}
+        <Icon size={14} aria-hidden="true" /> Treino de hoje
       </p>
       <h2 className="oficina-today-title" id="oficina-hoje">
         {step.title}
       </h2>
-      <p className="oficina-today-text">{step.kind === 'licao' ? step.text : step.practice.prompt}</p>
-      <p className="muted small">
-        {STEP_KIND_LABEL[step.kind]} · {stepTime(trail, step)}
+      <p className="oficina-today-trail">
+        Trilha {trail.guide.label} · passo {n} de {trail.steps.length}
         {other && ` · a trilha de ${trailOf(other as GuideId).guide.label} acabou`}
+      </p>
+      <ol className="oficina-today-steps" aria-hidden="true">
+        {trail.steps.map((s, k) => (
+          <li key={s.id} className={isStepDone(progress, trail, s) ? 'is-done' : k === n - 1 ? 'is-now' : undefined} />
+        ))}
+      </ol>
+      {step.text && (
+        <div className="oficina-today-part">
+          <p className="oficina-today-label">1 minuto · ler</p>
+          <p className="oficina-today-text">{step.text}</p>
+        </div>
+      )}
+      {prompt && prompt !== step.text && (
+        <div className="oficina-today-part is-write">
+          <p className="oficina-today-label">{step.kind === 'imitacao' ? 'Sem relógio · imitar' : `${minutes} minutos · escrever`}</p>
+          <p className="oficina-today-prompt">{prompt}</p>
+        </div>
+      )}
+      <p className="muted small oficina-today-meta">
+        {STEP_KIND_LABEL[step.kind]} · {stepTime(trail, step)}
       </p>
       <div className="oficina-today-actions">
         <button type="button" className="btn btn-primary" onClick={onStart}>
