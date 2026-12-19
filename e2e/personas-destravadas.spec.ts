@@ -1,6 +1,6 @@
 import { zipSync, strToU8 } from 'fflate'
 import { expect, test } from './fixtures.ts'
-import { irPara } from './areas.ts'
+import { irPara, abrirCampanhas } from './areas.ts'
 
 // Auditoria 26: onde cada persona travou, refeito do jeito que ela faria.
 
@@ -9,7 +9,7 @@ test.describe('no computador', () => {
 
   test('Rafa: o NPC criado na Mesa vira ficha do Mundo e se revela no Codex', async ({ page }) => {
     await page.goto('/app/')
-    await page.getByRole('navigation', { name: 'Setores' }).getByRole('button', { name: 'Campanhas' }).click()
+    await abrirCampanhas(page)
     await page.getByRole('textbox', { name: 'Nome da campanha' }).fill('Sombras de Varn')
     await page.getByRole('button', { name: 'Criar campanha' }).click()
     await page.getByRole('tab', { name: 'Personagens' }).click()

@@ -76,7 +76,7 @@ test('Criar um mundo: abre nas Fichas, no Completo', async ({ page }) => {
 test('Mestrar RPG abre nas Campanhas, e dá para escolher outro caminho', async ({ page }) => {
   await genteNova(page)
   await pergunta(page).getByRole('button', { name: /Mestrar RPG/ }).click()
-  await expect(page.getByRole('navigation', { name: 'Setores' }).getByRole('button', { name: 'Campanhas' })).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByRole('navigation', { name: 'Setores' }).getByRole('button', { name: 'Casa' })).toHaveAttribute('aria-current', 'page')
   await expect(page.getByRole('textbox', { name: 'Nome da campanha' })).toBeVisible()
 
   await page.getByRole('button', { name: 'Escolher outro caminho' }).click()

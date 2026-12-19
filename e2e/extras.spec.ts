@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { openGraph, fichaModo, openPart, irPara } from './areas.ts'
+import { openGraph, fichaModo, openPart, irPara, abrirCampanhas } from './areas.ts'
 import { readFile } from 'node:fs/promises'
 
 const editor = (page: Page) => page.getByRole('textbox', { name: 'Texto da cena' })
@@ -39,7 +39,7 @@ async function selectText(page: Page, text: string) {
 test('setores: campanha abre na mesa e tem menu de mestre; livro não mostra a mesa; dá para mostrar tudo', async ({ page }) => {
   await page.goto('/app/')
   const setores = page.getByRole('navigation', { name: 'Setores' })
-  await setores.getByRole('button', { name: 'Campanhas' }).click()
+  await abrirCampanhas(page)
   await page.getByRole('textbox', { name: 'Nome da campanha' }).fill('Mar')
   await page.getByRole('radio', { name: 'd20 direto' }).click()
   await page.getByRole('button', { name: 'Criar campanha' }).click()
@@ -66,7 +66,7 @@ test('setores: campanha abre na mesa e tem menu de mestre; livro não mostra a m
   await expect(page.getByRole('button', { name: /Continuar a campanha/ })).toContainText('Mar')
   // O cartão da campanha vem nas cores do tema da mesa (d20 direto: tempestade).
   await expect(page.locator('.hub-continue.is-themed')).toBeVisible()
-  await setores.getByRole('button', { name: 'Histórias' }).click()
+  await setores.getByRole('button', { name: 'Casa' }).click()
   await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Livro')
   await page.getByRole('button', { name: 'Criar universo' }).click()
   await expect(nav(page, 'Escrever')).toBeVisible()

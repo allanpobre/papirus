@@ -188,3 +188,9 @@ export async function fecharModos(page: Page) {
     await page.locator('.universe-sheet').waitFor({ state: 'hidden' })
   }
 }
+
+/** As campanhas moram na Casa (plano 11): abre pelo cartão "Mesa de RPG". */
+export async function abrirCampanhas(page: Page) {
+  await page.getByRole('navigation', { name: 'Setores' }).getByRole('button', { name: 'Casa' }).click()
+  await page.getByRole('button', { name: 'Ver as campanhas' }).click()
+}

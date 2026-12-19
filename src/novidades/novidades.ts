@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-01-28a',
+    when: '19 de dezembro',
+    title: 'Histórias e Campanhas viraram a Casa',
+    items: [
+      'O início do app tem agora três lugares: Casa, Oficina e Comunidade. A Casa abre com o dia, o universo em que você parou e os seus universos.',
+      'As campanhas ficam no cartão “Mesa de RPG”, na Casa: “Ver as campanhas” abre tudo o que estava em Campanhas (criar, continuar, mesas nos livros).',
+    ],
+  },
+  {
     id: '2027-01-27a',
     when: '19 de dezembro',
     title: 'O treino de hoje, direto na Oficina',

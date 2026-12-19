@@ -1,12 +1,12 @@
 import { expect, test, type BrowserContext, type Page } from './fixtures.ts'
-import { irPara } from './areas.ts'
+import { irPara, abrirCampanhas } from './areas.ts'
 
 // Auditoria 26, pacote 4: a Mesa do Rafa. O sistema antes do botão, a preparação em branco, “Nesta sessão”,
 // a rolagem de um toque, o nome do sistema inteiro e o Codex no celular; e o ensaio com quatro jogadores.
 
 async function novaCampanha(page: Page) {
   await page.goto('/app/')
-  await page.getByRole('navigation', { name: 'Setores' }).getByRole('button', { name: 'Campanhas' }).click()
+  await abrirCampanhas(page)
 }
 
 test.describe('no computador', () => {
