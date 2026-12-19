@@ -142,11 +142,13 @@ test('ensaio: quatro jogadores abrem o link ao mesmo tempo e todos recebem a rev
   await expect(page.getByText(/Em dia · atualizado às/)).toBeVisible()
   // Cada celular busca de novo ao voltar para a tela; numa máquina lenta, o primeiro aviso pode chegar antes da
   // revelação publicada: repete o aviso até ela chegar (o tempo real do servidor fica de fora no teste).
+  // No celular, a Linha do tempo é uma parte fechada (só abre sozinha com novidade da última sessão):
+  // espera o texto chegar, não a parte ficar visível — senão cada tentativa gasta os 8 s inteiros.
   for (const p of jogadores) {
     const linha = p.locator('.codex-timeline')
     for (let tentativa = 0; tentativa < 3; tentativa++) {
       await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
-      if (await linha.filter({ hasText: 'A Queda' }).waitFor({ timeout: 8_000 }).then(() => true, () => false)) break
+      if (await linha.filter({ hasText: 'A Queda' }).waitFor({ state: 'attached', timeout: 8_000 }).then(() => true, () => false)) break
     }
     await expect(linha).toContainText('A Queda')
   }

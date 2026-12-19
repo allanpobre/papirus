@@ -4122,3 +4122,69 @@ body:has(.rail-phone) .live-return {
     border-color: var(--accent);
   }
 }
+
+/* A Biblioteca no celular (desenho "h-casa"): os universos viram capas lado a lado, três por linha.
+   Um universo com a dupla aparelho/nuvem ou versões guardadas ocupa a linha toda, como antes. */
+@media (max-width: 520px) {
+  .library-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.9rem 0.6rem;
+    border: 0;
+    background: none;
+  }
+  .library-list > .library-item:not(:has(.library-extra)) {
+    position: relative;
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .library-list > .library-item:not(:has(.library-extra)) .library-open {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.15rem;
+    padding: 0;
+  }
+  .library-list > .library-item:not(:has(.library-extra)) .library-cover {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    margin-bottom: 0.35rem;
+    border-radius: 8px 12px 12px 8px;
+    box-shadow: 0 8px 18px -10px rgb(0 0 0 / 55%);
+  }
+  .library-list > .library-item:not(:has(.library-extra)) .library-name {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem;
+    min-width: 0;
+    font-size: 0.82rem;
+    line-height: 1.2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .library-list > .library-item:not(:has(.library-extra)) .library-meta {
+    font-size: 0.7rem;
+    line-height: 1.25;
+  }
+  .library-list > .library-item:not(:has(.library-extra)) .more-menu {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+  }
+  .library-list > .library-item:not(:has(.library-extra)) .more-menu > button {
+    border-radius: 50%;
+    background-color: rgb(0 0 0 / 45%);
+    color: #fff;
+  }
+  .library-list > .library-item:has(.library-extra) {
+    grid-column: 1 / -1;
+  }
+}
