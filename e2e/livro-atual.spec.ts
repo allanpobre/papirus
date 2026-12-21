@@ -26,7 +26,7 @@ test.describe('o livro escolhido no alto', () => {
     // No Início, a faixa está no alto; o "onde você parou" passa a ser do livro.
     await expect(band(page)).toContainText('Todos os livros')
     await pick(page, OZMA)
-    await expect(page.getByText(/^Ozma de Oz.* · onde você parou$/)).toBeVisible()
+    await expect(page.locator('.entry-next').getByText(/em “Ozma de Oz”/)).toBeVisible()
 
     // Escrever: no celular a faixa não cabe; o livro fica no topo da lista de cenas.
     await irPara(page, /^Escrever/)
@@ -239,6 +239,7 @@ test.describe('bilhete e sprint com um livro escolhido', () => {
   test('o sprint conta só as palavras do livro em que começou, mesmo que se escreva em outro', async ({ page }) => {
     await page.goto('/app/?exemplo')
     await pick(page, OZMA)
+    await page.getByRole('button', { name: 'Mais do universo' }).click()
     await page.getByRole('button', { name: '15 minutos' }).click()
     const editor = page.getByRole('textbox', { name: 'Texto da cena' })
     await editor.click()

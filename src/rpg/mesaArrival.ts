@@ -2,7 +2,7 @@ import type { Universe } from '../model/schema'
 import { draftRecap, sessionName, sessionToStart } from './sessionLife'
 
 /*
- * A chegada da mesa (plano 11, fase 10a): ao abrir um universo com mesa, as boas-vindas dizem qual é a próxima sessão,
+ * A mesa no Início (plano 11, desenho "r-chegar"): numa campanha, o alto do Início diz qual é a próxima sessão,
  * o que aconteceu "da última vez" (as notas do registro, sem rolagens) e o que o roteiro já tem. Só lê o que o mestre
  * escreveu; nada é inventado nem enviado.
  */
@@ -10,12 +10,14 @@ import { draftRecap, sessionName, sessionToStart } from './sessionLife'
 export interface MesaArrival {
   groupId: string
   groupName: string
-  /** A próxima sessão: o número, o nome próprio (sem "Sessão 2 —") e a data marcada, se houver. */
+  /** A próxima sessão: o número, o nome próprio (sem "Sessão 2 —") e a data marcada (a do dia em que foi criada é só o padrão: não conta). */
   next: { id: string | null; number: number; name: string | null; playedOn: string }
   /** Até 3 linhas do que aconteceu na última sessão encerrada da mesa. */
   last: { number: number; name: string | null; lines: string[] } | null
-  /** O que o roteiro da próxima sessão já tem. */
-  prep: { strongStart: boolean; beats: number; cast: number; seeds: number }
+  /** O que o roteiro da próxima sessão já tem, em palavras: "começo forte", "2 cenas", "1 pessoa", "3 pistas". */
+  ready: string[]
+  /** As fichas dos personagens dos jogadores, para os rostos (quem não tem ficha no mundo fica de fora). */
+  party: string[]
 }
 
 export function mesaArrival(u: Universe): MesaArrival | null {
@@ -26,17 +28,19 @@ export function mesaArrival(u: Universe): MesaArrival | null {
   const upcoming = sessionToStart(u, group.id)
   const planned = upcoming.id ? u.sessions.find((s) => s.id === upcoming.id) : undefined
   const done = u.sessions.filter((s) => s.groupId === group.id && s.status === 'encerrada').sort((a, b) => b.number - a.number)[0]
+  const count = (n: number, one: string, many: string) => n > 0 && `${n} ${n === 1 ? one : many}`
   const lines = done ? draftRecap(done).split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 3) : []
   return {
     groupId: group.id,
     groupName: group.name,
-    next: { id: upcoming.id, number: upcoming.number, name: sessionName(upcoming.number, upcoming.title), playedOn: planned?.playedOn ?? '' },
+    next: { id: upcoming.id, number: upcoming.number, name: sessionName(upcoming.number, upcoming.title), playedOn: planned && planned.playedOn !== planned.createdAt?.slice(0, 10) ? planned.playedOn : '' },
     last: done && lines.length ? { number: done.number, name: sessionName(done.number, done.title), lines } : null,
-    prep: {
-      strongStart: !!planned?.strongStart.trim(),
-      beats: planned?.beats.length ?? 0,
-      cast: planned?.cast?.length ?? 0,
-      seeds: planned?.seedIds?.length ?? 0,
-    },
+    ready: [
+      !!planned?.strongStart.trim() && 'começo forte',
+      count(planned?.beats.length ?? 0, 'cena', 'cenas'),
+      count(planned?.cast?.length ?? 0, 'pessoa', 'pessoas'),
+      count(planned?.seedIds?.length ?? 0, 'pista', 'pistas'),
+    ].filter((x): x is string => !!x),
+    party: u.sheets.filter((s) => s.groupId === group.id && s.role === 'pj').flatMap((s) => s.entityId ?? []).slice(0, 4),
   }
 }

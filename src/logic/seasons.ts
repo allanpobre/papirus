@@ -50,8 +50,12 @@ export interface YearReview {
   lines: string[]
 }
 
+/** Um universo com menos de um mês ainda não tem um ano para contar. */
+const YEAR_REVIEW_MIN_DAYS = 30
+
 export function yearReview(u: Universe, now = new Date()): YearReview | null {
   const year = now.getFullYear()
+  if (now.getTime() - Date.parse(u.createdAt) < YEAR_REVIEW_MIN_DAYS * 86_400_000) return null
   const arrived = arrivedAt(u)
   const inYear = (iso: string) => new Date(iso).getFullYear() === year && !arrived(iso)
   const start = new Date(year, 0, 1)

@@ -32,6 +32,7 @@ import {
   remove,
   removeEntity,
   chosenBook, bookIdsOf } from '../model/universe'
+import { clearOpen, isPending } from '../state/pendingOpen'
 import { recall, remember } from '../state/prefs'
 import { useWorkspace } from '../state/workspace'
 import { worldLevel } from '../model/kind'
@@ -127,7 +128,9 @@ export default function EntitiesView() {
   const kindOptions = useKindOptions()
   const phone = useMediaQuery('(max-width: 760px)')
   // Criar uma (no celular, numa janela que não sai da lista) ou várias de uma vez.
-  const [creating, setCreating] = useState<null | 'uma' | 'varias'>(null)
+  const [creating, setCreating] = useState<null | 'uma' | 'varias'>(() => (isPending('nova-ficha') ? 'uma' : null))
+  // O "Nova ficha" do Início chega com a janela já aberta.
+  useEffect(() => clearOpen('nova-ficha'), [])
   // A árvore aberta pelo "+": '' = escolhendo a ficha do alto; null = fechada.
   const [treeRoot, setTreeRoot] = useState<string | null>(null)
   const [tables, setTables] = useState(false)

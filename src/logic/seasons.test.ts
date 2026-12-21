@@ -32,6 +32,11 @@ describe('retrospectiva do ano', () => {
   it('sem nada no ano, não há retrospectiva', () => {
     expect(yearReview(base(), now)).toBeNull()
   })
+  it('um universo criado há poucos dias ainda não tem um ano para contar', () => {
+    const ficha = [{ id: 'a', name: 'Dorothy', canon: 'canon', createdAt: '2026-12-15T09:00:00' }] as unknown as Universe['entities']
+    expect(yearReview({ ...base(), entities: ficha, createdAt: '2026-12-14T09:00:00' }, now)).toBeNull()
+    expect(yearReview({ ...base(), entities: ficha, createdAt: '2026-10-14T09:00:00' }, now)?.newEntities).toBe(1)
+  })
   it('conta o ano, mostra quem mais apareceu (sem segredos) e uma frase', () => {
     const u = base()
     u.entities = [

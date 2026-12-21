@@ -86,11 +86,9 @@ test('trazer notas do Obsidian', async ({ page }) => {
 test('o cartão do mundo mostra o nível, de Semente em diante, e como ele cresce', async ({ page }) => {
   await newUniverse(page, 'Terras')
   await irPara(page, /^Início/)
-  const nivel = world(page).getByRole('group', { name: /Este mundo: nível 1, Semente/ })
-  await expect(nivel).toBeVisible()
-  await nivel.getByText('Como o mundo cresce').click()
-  await expect(nivel.getByText('Sessão de jogo encerrada')).toBeVisible()
+  await world(page).getByText('· nível 1 de 7').click()
+  await expect(world(page).getByRole('list', { name: 'Como o mundo cresce' })).toContainText('Sessão de jogo encerrada')
   // Um mundo pronto (o exemplo) já passou da Semente.
   await page.goto('/app/?exemplo')
-  await expect(page.getByRole('group', { name: /Este mundo: nível [2-7], / })).toBeVisible()
+  await expect(page.getByText(/· nível [2-7] de 7/)).toBeVisible()
 })

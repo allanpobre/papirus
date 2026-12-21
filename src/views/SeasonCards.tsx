@@ -1,18 +1,23 @@
 import { useMemo, useState } from 'react'
 import { freshStart, isYearReviewTime, SMALL_GOALS, yearKey, yearReview } from '../logic/seasons'
+import { todayKey } from '../logic/stats'
 import { recall, remember } from '../state/prefs'
 import { useWorkspace } from '../state/workspace'
 import { Rosto } from '../ui/Rosto'
 
+const freshKey = (universeId: string) => `recomeco:${universeId}`
+
 /**
- * Recomeço (plano 11, fase 13): na primeira abertura de um mês novo, ou ao voltar depois de uma pausa longa, as
- * boas-vindas oferecem uma meta pequena. Sem cobrar a pausa: "Agora não" deixa tudo como estava.
+ * Recomeço (plano 11, fase 13): na primeira abertura de um mês novo, ou ao voltar depois de uma pausa longa, o
+ * Início oferece uma meta pequena. Sem cobrar a pausa: "Agora não" deixa tudo como estava.
  */
 export function FreshStartCard({ lastSeen }: { lastSeen: string | null }) {
   const { universe, update, readOnly, toast } = useWorkspace()
   const kind = useMemo(() => freshStart(lastSeen), [lastSeen])
   const [done, setDone] = useState<string | null>(null)
-  const [hidden, setHidden] = useState(false)
+  // Respondido hoje (com a meta ou com "Agora não"): não pergunta de novo ao voltar ao Início.
+  const [hidden, setHidden] = useState(() => recall(freshKey(universe.id)) === todayKey())
+  const answered = () => remember(freshKey(universe.id), todayKey())
   if (readOnly || !kind || hidden) return null
   if (done) {
     return (
@@ -35,6 +40,7 @@ export function FreshStartCard({ lastSeen }: { lastSeen: string | null }) {
             aria-pressed={goal === n}
             onClick={() => {
               update((u) => ({ ...u, settings: { ...u.settings, dailyWordGoal: n } }))
+              answered()
               toast(`Meta: ${n} palavras por dia`)
               setDone(`Combinado: ${n} palavras por dia. Dá para mudar em Ajustes.`)
             }}
@@ -43,7 +49,11 @@ export function FreshStartCard({ lastSeen }: { lastSeen: string | null }) {
           </button>
         ))}
       </div>
-      <button type="button" className="arrival-look" onClick={() => setHidden(true)}>
+      <button type="button" className="arrival-look" onClick={() => {
+          answered()
+          setHidden(true)
+        }}
+      >
         Agora não
       </button>
     </section>

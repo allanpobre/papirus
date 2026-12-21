@@ -26,6 +26,8 @@ interface Opened {
   recovered: boolean
   /** Muda a cada abertura, para remontar a área de trabalho mesmo com o mesmo universo. */
   nonce: number
+  /** A tela pedida por quem abriu (“Livros com Mesa” abre na Mesa): vale mais que o Início da chegada. */
+  view?: View
   /** Universo de outra pessoa (ou pelo link): fica só na memória, nunca na biblioteca daqui. */
   source?: LiveSource
   memory?: Library
@@ -107,7 +109,7 @@ export default function App() {
       }
       remember('ultimo-universo', id)
       if (step !== 'nenhum') navigateTo(view ? { u: id, view } : { u: id }, step === 'trocar')
-      setOpened({ universe, recovered: repo.recoveredFromEmergency, nonce: Date.now() })
+      setOpened({ universe, recovered: repo.recoveredFromEmergency, nonce: Date.now(), view })
     } catch (err) {
       // Nunca sobrescreve dados que não conseguimos ler.
       setError(err instanceof Error ? err.message : String(err))
@@ -275,6 +277,7 @@ export default function App() {
       library={opened.memory ?? library}
       source={opened.source}
       initial={opened.universe}
+      askedView={opened.view}
       recovered={opened.recovered}
       prefsApi={prefsApi}
       onClose={async () => {

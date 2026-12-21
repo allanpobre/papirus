@@ -40,7 +40,7 @@ const AREAS: Area[] = [
     icon: House,
     intro: 'A porta do universo: onde você parou, o próximo passo e o que falta no mundo.',
     parts: [
-      { title: 'Início', what: 'Abre na cena em que você parou, com o bilhete para amanhã, a meta do dia e o que falta no mundo.', tour: 'inicio', view: 'inicio' },
+      { title: 'Início', what: 'Onde você parou, o seu bilhete e os caminhos do dia. Na primeira vez do dia, o universo abre aqui.', tour: 'inicio', view: 'inicio' },
       { title: 'Modos: Escrita, Mundo, Mesa e Organizar', what: 'Cada modo mostra no menu só as partes dele, e um toque troca. Abrir uma ficha pelo texto passa para o Mundo sozinho. Não usa uma área? Esconda em Ajustes › Menu e ajuda.', tour: 'modos', view: 'inicio' },
     ],
   },

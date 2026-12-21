@@ -440,7 +440,8 @@ test('uma falha que ninguém tratou aparece num aviso (e falta de internet não)
 
 test('o Início tem saudação, o dia e o mundo numa linha que leva a cada parte', async ({ page }) => {
   await openSample(page)
-  await expect(page.getByText(/^(Bom dia|Boa tarde|Boa noite) · /)).toBeVisible()
+  await expect(page.getByText('Bom te ver.', { exact: true })).toBeVisible()
+  await expect(page.locator('.entry-when')).toHaveText(/^(Domingo|Segunda|Terça|Quarta|Quinta|Sexta|Sábado) (de manhã|à tarde|à noite|de madrugada)$/)
   await expect(page.getByText(/de 500 hoje/)).toBeVisible()
   const world = page.getByRole('navigation', { name: 'O seu mundo' })
   await expect(world.getByRole('button', { name: '17 fichas' })).toBeVisible()

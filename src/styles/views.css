@@ -3773,38 +3773,6 @@ code {
 }
 
 /* No alto, o dia: o universo, as palavras de hoje, a semana e os atalhos, numa faixa fina. */
-.home-today {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    'id quick'
-    'id stats';
-  align-items: center;
-  gap: 0.3rem 1.2rem;
-  padding: 0.85rem 1rem;
-  border-radius: var(--radius-l);
-  border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--line));
-  background:
-    radial-gradient(90% 160% at 100% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 65%),
-    var(--surface);
-}
-
-.home-id {
-  grid-area: id;
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  min-width: 0;
-}
-
-.home-thumb {
-  flex: none;
-  width: 52px;
-  height: 52px;
-  border-radius: 12px;
-  object-fit: cover;
-  box-shadow: 0 4px 12px -6px rgb(0 0 0 / 0.4);
-}
 
 /* Capa gerada (universo sem imagem): cor e desenho tirados do nome, com a inicial por cima. */
 .gen-cover {
@@ -3819,65 +3787,21 @@ code {
   fill-opacity: 0.96;
 }
 
-.home-id-text {
-  min-width: 0;
-}
-
-.home-id .eyebrow {
-  margin: 0;
-}
-
-.home-id h1 {
-  margin: 0.05rem 0 0;
-  font-size: clamp(1.45rem, 3.4vw, 2rem);
-  line-height: 1.1;
-  text-wrap: balance;
-}
-
-.home-desc {
-  margin: 0.15rem 0 0;
-  max-width: 40em;
-  font-family: var(--font-text);
-  font-size: 0.92rem;
-  color: var(--ink-2);
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
-}
-
 .home-stats {
-  grid-area: stats;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
-  gap: 0.5rem 1.1rem;
 }
 
 .home-stat {
   display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
+  align-items: baseline;
+  gap: 0.3rem;
   font-size: 0.88rem;
 }
 
 .home-stat strong {
   font-size: 0.98rem;
-}
-
-.home-stat-sub {
-  color: var(--ink-2);
-}
-
-.home-ring {
-  width: 24px;
-  height: 24px;
-  flex: none;
-  border-radius: 50%;
-  background:
-    radial-gradient(closest-side, var(--surface) 64%, transparent 66%),
-    conic-gradient(var(--accent) calc(var(--p) * 1%), var(--surface-3) 0);
 }
 
 /* A semana em bolinhas: escreveu ou não; hoje com um anel. */
@@ -3904,40 +3828,9 @@ code {
 }
 
 .home-quick {
-  grid-area: quick;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
-  gap: 0.15rem;
-  margin-right: -0.4rem;
-}
-
-.home-quick-btn {
-  display: inline-grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-s);
-  background: transparent;
-  color: var(--ink-2);
-}
-
-.home-quick-btn:hover {
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  color: var(--ink);
-}
-
-/* Os botões do alto do Início com nome: ícone sozinho não diz o que faz. */
-.home-quick-btn.has-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  width: auto;
-  padding-inline: 0.55rem;
-  font-size: 0.85rem;
-  white-space: nowrap;
 }
 
 /* O resto: no computador, o próximo passo e uma coluna estreita; embaixo, o mundo e o ritmo. */
@@ -3952,47 +3845,12 @@ code {
   align-items: start;
 }
 
-.home-next {
-  grid-area: next;
-  align-self: stretch;
-  background: var(--paper);
-  box-shadow: var(--shadow-page);
-  gap: 0.7rem;
-}
-
-.home-next h2 {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.7rem;
-}
-
-.home-next-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.2rem;
-}
-
-.home-others {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.2rem 0.7rem;
-}
-
 .home-side {
   grid-area: side;
   display: flex;
   flex-direction: column;
   gap: 1rem;
   min-width: 0;
-}
-
-.home-challenge {
-  display: flex;
-}
-
-.home-challenge > .home-card {
-  flex: 1;
 }
 
 /* O mundo numa linha: os números levam ao lugar. */
@@ -4097,15 +3955,6 @@ code {
   margin: 0;
 }
 
-.home-excerpt {
-  font-family: var(--font-text);
-  font-size: 1.02rem;
-  line-height: 1.7;
-  color: var(--ink-2);
-  border-left: 2px solid var(--ochre-line);
-  padding-left: 0.9rem;
-}
-
 .home-list {
   list-style: none;
   margin: 0;
@@ -4150,29 +3999,6 @@ code {
 }
 
 /* A dica do dia, no pé do cartão do treino: uma linha que abre. */
-.home-tip {
-  padding-top: 0.55rem;
-  border-top: 1px dashed var(--line);
-  font-size: 0.86rem;
-}
-
-.home-tip > summary {
-  cursor: pointer;
-  list-style: none;
-}
-
-.home-tip > summary::-webkit-details-marker {
-  display: none;
-}
-
-.home-tip > summary svg {
-  vertical-align: -2px;
-  color: var(--accent);
-}
-
-.home-tip p.small {
-  margin: 0.45rem 0 0.35rem;
-}
 
 /* O bilhete para amanhã: no Início, embaixo da última frase; na Página, no fim do texto. */
 .next-note {
@@ -4249,22 +4075,6 @@ code {
 }
 
 @media (max-width: 860px) {
-  .home-today {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'id' 'stats' 'quick';
-  }
-  .home-stats,
-  .home-quick {
-    justify-content: flex-start;
-  }
-  /* Uma linha só: os botões com nome à esquerda, a ajuda e o ⋯ no fim. */
-  .home-quick {
-    flex-wrap: wrap;
-    margin: 0 -0.4rem -0.3rem -0.45rem;
-  }
-  .home-quick > .page-help {
-    margin-left: auto;
-  }
   /* Celular: o próximo passo, o que pede um olhar, o mundo, o treino e o ritmo, nesta ordem. */
   .home-layout {
     display: flex;
@@ -4275,17 +4085,11 @@ code {
   .home-side {
     display: contents;
   }
-  .home-next {
-    order: 0;
-  }
   .home-later {
     order: 1;
   }
   .home-world {
     order: 2;
-  }
-  .home-challenge {
-    order: 3;
   }
   .home-day {
     order: 4;
@@ -4294,48 +4098,14 @@ code {
   .world-card {
     order: 2;
   }
-  /* Botões do próximo passo com área de toque de verdade (44 px). */
-  .home-next-actions .btn {
-    min-height: 44px;
-  }
 }
 
 @media (max-width: 520px) {
   .home {
     gap: 0.8rem;
   }
-  .home-today {
-    gap: 0.55rem 0.9rem;
-    padding: 0.75rem 0.85rem;
-  }
-  .home-thumb {
-    width: 44px;
-    height: 44px;
-    border-radius: 10px;
-  }
-  .home-desc {
-    display: none;
-  }
-  .home-stat-sub {
-    font-size: 0.82rem;
-  }
-  .home-quick-btn {
-    width: 34px;
-    height: 34px;
-  }
   .home-card {
     padding: 0.95rem 1rem;
-  }
-  .home-next h2 {
-    font-size: 1.45rem;
-  }
-  .home-excerpt {
-    font-size: 0.96rem;
-    line-height: 1.6;
-  }
-  .home-next-actions .btn-primary {
-    flex: 1 1 100%;
-    justify-content: center;
   }
 }
 
@@ -9989,7 +9759,6 @@ h3.cork-act {
  * objeto à parte (o bilhete, os botões, a capa).
  */
 @media (max-width: 760px) {
-  .home-today,
   .home-card,
   .world-card,
   .home-world,
@@ -11065,7 +10834,6 @@ h3.cork-act {
 }
 
 /* O livro no Início (seletor pequeno) e o selo nas outras áreas (só com um livro escolhido). */
-.home-book,
 .book-chip {
   display: inline-flex;
   align-items: center;
@@ -11074,12 +10842,6 @@ h3.cork-act {
   font-size: 0.85rem;
   color: var(--muted);
 }
-.home-book {
-  margin: 0 0 0.6rem;
-}
-.home-book label {
-  font-weight: 600;
-}
 .book-chip {
   margin: 0 0 0.5rem;
   padding: 0.1rem 0.25rem 0.1rem 0.55rem;
@@ -11087,7 +10849,6 @@ h3.cork-act {
   background: var(--surface);
   border: 1px solid var(--line);
 }
-.home-book select,
 .book-chip select {
   min-width: 0;
   max-width: 16rem;
@@ -15241,15 +15002,22 @@ button.presence-dot::before { content: ''; position: absolute; inset: -9px; }
 
 /* O nível do mundo no cartão do Início: a ilustração do mundo crescendo e a barra até o próximo estágio. */
 .world-level {
+  margin-top: 0.7rem;
+}
+.world-level > summary {
+  min-height: 32px;
+  padding-block: 0.3rem;
+  cursor: pointer;
+}
+.world-level > summary strong {
+  font-family: var(--font-display);
+}
+.world-level-body {
   display: grid;
-  grid-template-columns: minmax(120px, 180px) minmax(0, 1fr);
-  gap: 0.9rem;
+  grid-template-columns: minmax(104px, 160px) minmax(0, 1fr);
+  gap: 0.8rem;
   align-items: center;
-  margin: 0.4rem 0 0.9rem;
-  padding: 0.7rem 0.8rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-l);
-  background: var(--surface);
+  margin: 0.3rem 0 0.6rem;
 }
 .world-stage {
   width: 100%;
@@ -15261,41 +15029,21 @@ button.presence-dot::before { content: ''; position: absolute; inset: -9px; }
   gap: 0.3rem;
   min-width: 0;
 }
-.world-level-name {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.1rem;
-}
 .world-level-text p.tiny {
   margin: 0;
 }
-.world-level-how > summary {
-  cursor: pointer;
-  color: var(--accent);
-  font-weight: 600;
-}
-.world-level-how ul {
-  list-style: none;
-  margin: 0.4rem 0 0;
-  padding: 0;
+.world-level-how {
   display: grid;
   gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 .world-level-how li {
   display: flex;
   justify-content: space-between;
   gap: 0.5rem;
 }
-@media (max-width: 420px) {
-  /* No celular o desenho fica ao lado do texto (o Início tem que caber em duas telas). */
-  .world-level {
-    grid-template-columns: 104px minmax(0, 1fr);
-    gap: 0.6rem;
-    margin: 0.3rem 0 0.6rem;
-    padding: 0.5rem 0.6rem;
-  }
-}
-
 /* Janela "Nova ficha" (o "+" das Fichas): "O que vamos criar hoje?", os tipos mais usados num toque, e o que
    também nasce por ali (árvore, tabela, mapa, linha do tempo). */
 .create-today {
@@ -15917,112 +15665,9 @@ body[data-nova] .view-top.is-modes .view-top-parts button[aria-current='page'] {
 }
 
 /* ---------------------------------------------------------------- Cara de livro (dez/2026)
- * O app com cara de livro: o Início como folha de rosto, as fichas como retratos emoldurados (três por
- * linha no celular), a fita marcadora em "onde você parou", os botões principais com moldura e o "+" das
+ * O app com cara de livro: as fichas como retratos emoldurados (três por
+ * linha no celular), os botões principais com moldura e o "+" das
  * fichas como lacre de cera. Só aparência (nada muda de lugar): para desfazer, apagar este bloco. */
-
-/* Início: a folha de rosto, com o nome no centro e um florão embaixo. */
-body[data-nova] .home-today {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'id' 'stats' 'quick';
-  justify-items: center;
-  gap: 0.6rem;
-  padding: 1.1rem 0.6rem 0.4rem;
-  border: 0;
-  background: none;
-  text-align: center;
-}
-body[data-nova] .home-id {
-  flex-direction: column;
-  gap: 0.55rem;
-}
-/* A capa gerada (só a inicial) não diz nada numa folha de rosto; a capa de verdade fica, emoldurada. */
-body[data-nova] .home-thumb.gen-cover {
-  display: none;
-}
-body[data-nova] .home-thumb {
-  width: 64px;
-  height: 86px;
-  border-radius: 3px 6px 6px 3px;
-  box-shadow: 0 0 0 3px var(--paper), 0 0 0 4.5px var(--ochre-line), 0 8px 18px -10px rgb(0 0 0 / 0.5);
-}
-body[data-nova] .home-id h1 {
-  font-size: clamp(1.75rem, 6.2vw, 2.5rem);
-  line-height: 1.08;
-}
-body[data-nova] .home-id-text::after {
-  content: '❦';
-  display: block;
-  width: min(220px, 70%);
-  margin: 0.45rem auto 0;
-  color: var(--accent);
-  font-size: 1.15rem;
-  line-height: 1;
-  background:
-    linear-gradient(var(--line-strong), var(--line-strong)) left center / calc(50% - 1.1rem) 1px no-repeat,
-    linear-gradient(var(--line-strong), var(--line-strong)) right center / calc(50% - 1.1rem) 1px no-repeat;
-}
-body[data-nova] .home-desc {
-  margin-inline: auto;
-  font-style: italic;
-  -webkit-line-clamp: 2;
-}
-body[data-nova] .home-stats,
-body[data-nova] .home-quick {
-  justify-content: center;
-}
-@media (max-width: 860px) {
-  body[data-nova] .home-quick {
-    margin: 0;
-  }
-  body[data-nova] .home-quick > .page-help {
-    margin-left: 0;
-  }
-}
-/* No celular, a folha de rosto fica enxuta: o próximo passo ("Continuar escrevendo") cabe na primeira tela. */
-@media (max-width: 760px) {
-  body[data-nova] .home-today {
-    gap: 0.3rem;
-    padding: 0.35rem 0.25rem 0.1rem;
-  }
-  body[data-nova] .home-id {
-    gap: 0.3rem;
-  }
-  body[data-nova] .home-id h1 {
-    font-size: clamp(1.5rem, 7vw, 1.9rem);
-  }
-  body[data-nova] .home-id-text::after {
-    margin-top: 0.2rem;
-    font-size: 0.95rem;
-  }
-  body[data-nova] .home-desc {
-    -webkit-line-clamp: 1;
-  }
-}
-@media (max-width: 760px) and (max-height: 700px) {
-  body[data-nova] .home-desc {
-    display: none;
-  }
-}
-
-/* Onde você parou: a fita marcadora, pendurada no alto da página. */
-body[data-nova] .home-next {
-  position: relative;
-}
-body[data-nova] .home-next > .eyebrow:first-child {
-  padding-right: 2.4rem;
-}
-body[data-nova] .home-next::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 1.2rem;
-  width: 16px;
-  height: 46px;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 82%, black), var(--accent) 40%, color-mix(in srgb, var(--accent) 88%, white));
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
-  pointer-events: none;
-}
 
 /* Fichas: retratos emoldurados, em arco, com o nome embaixo (três por linha no celular). */
 body[data-nova] .entity-list.is-cards {
@@ -17474,9 +17119,6 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
 }
 
 /* Fechar o dia (plano 11, fase 4) */
-.home-close {
-  margin: 0.8rem 0 0;
-}
 .dayclose {
   display: grid;
   gap: 1.1rem;
@@ -17525,183 +17167,7 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
   outline-offset: 2px;
 }
 
-/* A Chegada (plano 11, fase 5a): cores fixas por hora do dia, para o contraste não depender do tema */
-.arrival {
-  /* A nova cara (plano 11): escuro, com o lugar ao fundo. Os tokens do app mudam aqui dentro, e os cartões herdam. */
-  --ink: #fbeede;
-  --ink-2: #efdfd2;
-  --muted: #d9c6cc;
-  --paper: rgb(255 255 255 / 8%);
-  --surface: #2e1f32;
-  --surface-2: #3a2a3e;
-  --surface-3: #46354a;
-  --line: rgb(255 255 255 / 18%);
-  --line-strong: rgb(255 255 255 / 32%);
-  --accent: #f2c879;
-  --accent-hover: #f6d79a;
-  --accent-ink: #2b1b1f;
-  --accent-soft: rgb(242 200 121 / 20%);
-  --accent-faint: rgb(242 200 121 / 10%);
-  --arr-ink: var(--ink);
-  --arr-soft: var(--muted);
-  --arr-line: var(--line);
-  --arr-accent: var(--accent);
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  isolation: isolate;
-  overflow-y: auto;
-  color: var(--ink);
-  background-color: #24162a;
-  background-image: linear-gradient(178deg, #3a2b3c 0%, #24162a 46%, #170e19 100%);
-}
-.arrival[data-light='manha'] {
-  background-image: linear-gradient(178deg, #4a3a48 0%, #2a1a2e 46%, #170e19 100%);
-}
-.arrival-bg {
-  position: absolute;
-  inset: 0 0 auto;
-  height: min(62vh, 560px);
-  z-index: -1;
-  pointer-events: none;
-}
-.arrival-bg img,
-.arrival-bg .picture-empty {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.55;
-}
-.arrival-bg::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgb(36 22 42 / 35%) 0%, rgb(36 22 42 / 55%) 55%, #24162a 100%);
-}
-.arrival-card {
-  position: relative;
-  width: 100%;
-  max-width: 480px;
-  margin: 0 auto;
-  display: grid;
-  gap: 0.9rem;
-  padding: max(1.1rem, env(safe-area-inset-top)) 1.25rem max(1.4rem, env(safe-area-inset-bottom));
-}
-.arrival-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-  min-width: 0;
-}
-.arrival-universe {
-  margin: 0;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-.arrival-hello {
-  margin: 0;
-  flex: none;
-  font-size: 0.9rem;
-  color: var(--muted);
-}
-.arrival-title {
-  margin: clamp(2.5rem, 16vh, 9rem) 0 0;
-  font-family: var(--font-display);
-  font-size: clamp(2.3rem, 11vw, 3rem);
-  line-height: 1.02;
-  letter-spacing: -0.01em;
-  color: var(--ink);
-  text-shadow: 0 2px 18px rgb(0 0 0 / 35%);
-}
-.arrival-where {
-  display: grid;
-  gap: 0.35rem;
-  padding: 0.95rem 1.05rem 1.05rem;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: rgb(43 27 48 / 62%);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-}
-.arrival-where-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-}
-.arrival-eyebrow {
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-.arrival-faces {
-  display: flex;
-  flex: none;
-}
-.arrival-faces > * {
-  box-shadow: 0 0 0 2px #2b1b30;
-  border-radius: 50%;
-}
-.arrival-faces > * + * {
-  margin-left: -8px;
-}
-.arrival-where-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  line-height: 1.2;
-}
-.arrival-excerpt {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1rem;
-  line-height: 1.5;
-  color: var(--ink-2);
-  display: -webkit-box;
-  -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.arrival-stopped {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin: 0;
-  font-size: 1rem;
-}
-.arrival-note {
-  margin: 0.2rem 0.3rem;
-  padding: 0.8rem 1rem 0.9rem;
-  color: #2b1b1f;
-  background: #f6d878;
-  border-radius: 4px;
-  font-family: var(--font-hand);
-  font-size: 1.55rem;
-  line-height: 1.2;
-  transform: rotate(-0.8deg);
-  box-shadow: 0 10px 24px rgb(0 0 0 / 40%);
-}
-.arrival-note-label {
-  display: block;
-  margin-bottom: 0.2rem;
-  font-family: var(--font-ui, inherit);
-  font-style: normal;
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: #6b4a2c;
-}
+/* Os cartões do dia (pergunta, semana, recomeço, cuidar do mundo): moram no alto escuro do Início e usam as cores dele. */
 .arrival-h {
   margin: 0.6rem 0 0;
   font-size: 0.75rem;
@@ -17709,74 +17175,6 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: var(--muted);
-}
-.arrival-choices {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-  grid-auto-flow: column;
-  gap: 0.55rem;
-}
-.arrival-choice {
-  display: grid;
-  align-content: space-between;
-  justify-items: start;
-  gap: 0.6rem;
-  min-width: 0;
-  min-height: 104px;
-  text-align: left;
-  padding: 0.85rem 0.85rem 0.9rem;
-  background: rgb(58 42 62 / 85%);
-  color: var(--ink);
-  border: 1px solid transparent;
-  border-radius: 16px;
-  cursor: pointer;
-}
-.arrival-choice:first-child {
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-.arrival-choice svg {
-  color: inherit;
-}
-.arrival-choice-label {
-  font-weight: 750;
-  font-size: 1.02rem;
-}
-.arrival-choice-hint {
-  margin-top: -0.45rem;
-  font-size: 0.78rem;
-  line-height: 1.3;
-  opacity: 0.8;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.arrival-choice:hover,
-.arrival-choice:focus-visible {
-  border-color: var(--line-strong);
-}
-.arrival-choice:first-child:hover,
-.arrival-choice:first-child:focus-visible {
-  background: var(--accent-hover);
-}
-.arrival-more {
-  display: grid;
-  gap: 0.75rem;
-}
-.arrival-more:empty {
-  display: none;
-}
-.arrival-more > section,
-.arrival-more > div {
-  margin: 0;
-  padding: 0.85rem 1rem;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: rgb(46 31 50 / 80%);
-}
-.arrival-more .arrival-h {
-  margin-top: 0;
 }
 .arrival-look {
   justify-self: start;
@@ -17788,47 +17186,6 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
   text-underline-offset: 3px;
   cursor: pointer;
   font-size: 0.95rem;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .arrival-card > * {
-    animation: rise 0.45s ease-out both;
-  }
-  .arrival-card > :nth-child(n + 3) {
-    animation-delay: 80ms;
-  }
-  .arrival-card > :nth-child(n + 5) {
-    animation-delay: 160ms;
-  }
-  .arrival-bg img {
-    animation: home-hero-in 1.2s var(--ease-out) both;
-  }
-}
-@media (max-width: 360px) {
-  .arrival-choices {
-    grid-auto-flow: row;
-    grid-template-columns: 1fr;
-  }
-  .arrival-choice {
-    min-height: 0;
-    grid-template-columns: auto 1fr;
-    align-items: center;
-  }
-  .arrival-choice-hint {
-    grid-column: 2;
-    margin-top: -0.55rem;
-  }
-}
-
-.arrival-invite {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.9rem;
-  margin: 0.4rem 0 0;
-  padding-top: 0.6rem;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 0.9rem;
 }
 
 .hub-continue-where {
@@ -17848,9 +17205,9 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
 .arrival-question-input {
   width: 100%;
   padding: 0.6rem 0.8rem;
-  background: var(--arr-btn);
-  color: var(--arr-ink);
-  border: 1px solid var(--arr-line);
+  background: rgb(255 255 255 / 10%);
+  color: var(--ink);
+  border: 1px solid var(--line);
   border-radius: 12px;
   font: inherit;
   resize: vertical;
@@ -17864,8 +17221,8 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
 .arrival-question-go {
   min-height: 44px;
   padding: 0.5rem 1.2rem;
-  background: var(--arr-accent);
-  color: var(--arr-btn);
+  background: var(--accent);
+  color: var(--accent-ink);
   border: 0;
   border-radius: 999px;
   font-weight: 700;
@@ -17877,7 +17234,7 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
 }
 .arrival-question-done {
   margin: 0;
-  color: var(--arr-soft);
+  color: var(--muted);
 }
 
 .book-today {
@@ -17938,20 +17295,20 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
 .arrival-season-goal {
   min-height: 44px;
   padding: 0.5rem 1rem;
-  background: var(--arr-btn);
-  color: var(--arr-ink);
-  border: 1px solid var(--arr-line);
+  background: rgb(255 255 255 / 10%);
+  color: var(--ink);
+  border: 1px solid var(--line);
   border-radius: 12px;
   font: inherit;
   cursor: pointer;
 }
 .arrival-season-goal[aria-pressed='true'] {
-  border-color: var(--arr-accent);
+  border-color: var(--accent);
 }
 .arrival-year-quote {
   margin: 0;
   padding-left: 0.8rem;
-  border-left: 3px solid var(--arr-line);
+  border-left: 3px solid var(--line);
   font-family: var(--font-display);
   line-height: 1.45;
 }
@@ -17970,8 +17327,18 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
 }
 .arrival-care.is-today {
   padding: 0.8rem 0.9rem;
-  border: 1px solid var(--arr-accent);
+  border: 1px solid var(--accent);
   border-radius: 14px;
+}
+/* Fora do dia de cuidar, o convite é uma linha só: título e frase de um lado, "Começar" do outro. */
+.arrival-care.is-line {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.1rem 0.8rem;
+}
+.arrival-care.is-line > button {
+  grid-row: 1 / span 2;
+  grid-column: 2;
 }
 .arrival-care-actions {
   display: flex;
@@ -18027,151 +17394,6 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
   opacity: 0.4;
 }
 
-/* Boas-vindas: a mesa (plano 11, fase 10a) */
-.arrival-mesa {
-  display: grid;
-  gap: 0.5rem;
-  margin-top: 1rem;
-  padding: 0.85rem 1rem;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--surface);
-}
-.arrival-mesa-label {
-  margin: 0;
-  font-size: 0.8rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.arrival-mesa-last ul {
-  margin: 0.25rem 0 0;
-  padding-left: 1.1rem;
-  display: grid;
-  gap: 0.2rem;
-}
-.arrival-mesa-next {
-  margin: 0;
-  font-size: 0.95rem;
-}
-
-/* A nova cara do Início (plano 11): o alto é um bloco escuro, com o lugar da cena onde se parou ao fundo, como nos desenhos.
-   As cores são as mesmas variáveis do app, trocadas só aqui dentro: botões, anéis e listas se ajustam sozinhos. */
-.home-hero {
-  --ink: #fbeede;
-  --ink-2: #efdfd2;
-  --muted: #d9c6cc;
-  --paper: rgb(255 255 255 / 8%);
-  --surface: rgb(255 255 255 / 8%);
-  --surface-2: rgb(255 255 255 / 12%);
-  --surface-3: rgb(255 255 255 / 16%);
-  --line: rgb(255 255 255 / 20%);
-  --line-strong: rgb(255 255 255 / 34%);
-  --accent: #f2c879;
-  --accent-hover: #f6d79a;
-  --accent-ink: #2b1b1f;
-  --accent-soft: rgb(242 200 121 / 20%);
-  --accent-faint: rgb(242 200 121 / 10%);
-  --shadow-page: none;
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  gap: 0.7rem;
-  padding: 0.9rem 0.9rem 1rem;
-  border-radius: var(--radius-l);
-  overflow: hidden;
-  color: var(--ink);
-  background-color: #1d1220;
-  background-image: linear-gradient(170deg, #2a1830 0%, #1d1220 62%, #170e19 100%);
-}
-.home-hero-bg {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-}
-.home-hero-bg img,
-.home-hero-bg .picture-empty {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.62;
-}
-.home-hero-bg::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgb(29 18 32 / 30%) 0%, rgb(29 18 32 / 82%) 45%, #1d1220 100%);
-}
-.home-hero .home-today {
-  padding: 0;
-  border: 0;
-  background: none;
-}
-.home-hero .eyebrow {
-  color: var(--accent);
-  letter-spacing: 0.06em;
-}
-.home-hero .home-id h1 {
-  color: var(--ink);
-  font-size: clamp(1.7rem, 7vw, 2.4rem);
-  line-height: 1.08;
-}
-.home-hero .home-next {
-  border: 1px solid rgb(255 255 255 / 16%);
-  /* Vidro escuro (como no desenho): o texto dourado e claro fica legível sobre qualquer imagem. */
-  background: rgb(43 27 48 / 62%);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-}
-.home-hero .home-next h2 {
-  color: var(--ink);
-}
-.home-hero .home-excerpt {
-  font-style: italic;
-  color: var(--ink-2);
-  border-left-color: var(--accent);
-}
-.home-next-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-}
-.home-next-head .eyebrow {
-  margin: 0;
-}
-.home-next-faces {
-  display: inline-flex;
-  flex: none;
-}
-.home-next-faces > * + * {
-  margin-left: -0.45rem;
-}
-.home-next-faces > * {
-  box-shadow: 0 0 0 2px #2a1830;
-  border-radius: 50%;
-}
-/* O bilhete para amanhã vira um papel amarelo, como nos desenhos (com as cores de volta para o escuro sobre o claro). */
-.home-hero .next-note {
-  --ink: #2b1b1f;
-  --ink-2: #3d2a2f;
-  --muted: #5a4046;
-  --accent: #7a2433;
-  --accent-hover: #5e1b28;
-  --accent-ink: #ffffff;
-  --line: #d9b65a;
-  --surface: #fbe7a8;
-  --paper: #fbe7a8;
-  color: var(--ink);
-  background: #f6d878;
-  border: 0;
-  border-radius: 4px;
-  transform: rotate(-0.8deg);
-  box-shadow: 0 8px 20px rgb(0 0 0 / 35%);
-}
-.home-hero .home-next-actions .btn-primary {
-  font-weight: 650;
-}
 /* O próximo passo saiu da grade de baixo e subiu para o alto. */
 .home-layout {
   grid-template-areas:
@@ -18179,83 +17401,14 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
     'world world'
     'day day';
 }
-@media (prefers-reduced-motion: no-preference) {
-  .home-hero-bg img {
-    animation: home-hero-in 900ms var(--ease-out) both;
-  }
-}
 @keyframes home-hero-in {
   from {
     opacity: 0;
     transform: scale(1.04);
   }
 }
-.home-hero > .home-today,
-.home-hero > .home-next {
-  grid-area: auto;
-  min-width: 0;
-}
 /* No alto escuro, o rosto do universo fica à esquerda, como nos desenhos, sem o enfeite e sem a fita marcadora. */
-body[data-nova] .home-hero .home-today {
-  padding: 0;
-  text-align: left;
-}
-body[data-nova] .home-hero .home-id {
-  align-items: flex-start;
-}
-body[data-nova] .home-hero .home-id-text::after,
-body[data-nova] .home-hero .home-next::before {
-  display: none;
-}
-body[data-nova] .home-hero .home-stats,
-body[data-nova] .home-hero .home-quick {
-  justify-content: flex-start;
-}
-body[data-nova] .home-hero .home-desc {
-  margin-inline: 0;
-}
 /* No celular, o alto escuro fica enxuto: o resto do Início ainda cabe em duas telas. */
-@media (max-width: 760px) {
-  .home-hero {
-    gap: 0.5rem;
-    padding: 0.75rem 0.75rem 0.8rem;
-  }
-  body[data-nova] .home-hero .home-id h1 {
-    font-size: clamp(1.4rem, 6vw, 1.7rem);
-  }
-  body[data-nova] .home-hero .home-desc {
-    display: none;
-  }
-  .home-hero .home-next {
-    gap: 0.5rem;
-    padding: 0.8rem 0.85rem;
-  }
-  .home-hero .home-close {
-    margin: 0;
-  }
-  .home-hero .home-excerpt {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    overflow: hidden;
-  }
-  .home-hero .next-note {
-    padding: 0.45rem 0.7rem;
-    font-size: 0.9rem;
-  }  .home-hero .home-next-actions {
-    gap: 0.4rem;
-  }
-  .home-hero .home-next-actions .btn-primary {
-    flex: 1 1 100%;
-  }
-  .home-hero .home-next-actions .btn:not(.btn-primary) {
-    flex: 1 1 0;
-    min-width: 0;
-    padding: 0.4rem 0.45rem;
-    font-size: 0.82rem;
-    white-space: nowrap;
-  }
-}
 
 /* A nova cara da ficha no celular (plano 11, desenho "ficha"): o retrato à esquerda, o nome e as etiquetas ao lado, e o
    resumo num cartão "O que se sabe". A primeira tela mostra quem é a pessoa, não só a moldura. Nada muda de lugar no código. */
@@ -18482,7 +17635,7 @@ body[data-nova] .home-hero .home-desc {
   color: #7a5c3e;
 }
 
-/* A nova cara do Organizar (plano 11, "Cuidar do mundo"): o próximo passo no mesmo escuro do Início e das Boas-vindas. */
+/* A nova cara do Organizar (plano 11, "Cuidar do mundo"): o próximo passo no mesmo escuro do Início. */
 .tidy-next {
   --ink: #fbeede;
   --ink-2: #efdfd2;
@@ -18526,6 +17679,7 @@ body[data-nova] .home-hero .home-desc {
  */
 @media (max-width: 760px) {
   .shell[data-view='inicio'] {
+    background-color: #1d1220;
     --frame: #1d1220;
     --frame-2: #2a1a2e;
     --frame-3: #3a2740;
@@ -18556,123 +17710,32 @@ body[data-nova] .home-hero .home-desc {
     color: var(--ink);
     background-color: #1d1220;
   }
-  .view.home .home-hero {
-    margin: -16px -16px 0;
-    padding: 0.9rem 16px 0.4rem;
-    border-radius: 0;
-    background: none;
-    gap: 0.55rem;
-  }
-  .view.home .home-hero-bg {
-    bottom: auto;
-    height: min(62vh, 440px);
-  }
-  .view.home .home-hero-bg img,
-  .view.home .home-hero-bg .picture-empty {
-    opacity: 0.9;
-  }
-  .view.home .home-hero-bg::after {
-    background: linear-gradient(180deg, rgb(29 18 32 / 25%) 0%, rgb(29 18 32 / 45%) 35%, rgb(29 18 32 / 88%) 72%, #1d1220 100%);
-  }
-  .view.home .home-hero .home-thumb {
-    display: none;
-  }
-  .view.home .home-id-text {
-    min-width: 0;
-    width: 100%;
-  }
-  .home-topline {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.75rem;
-  }
-  body[data-nova] .view.home .home-hero .home-id h1,
-  .view.home .home-hero .home-id h1 {
-    min-width: 0;
-    margin: 0;
-    overflow: hidden;
-    color: var(--accent);
-    font-family: var(--font-ui, inherit);
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-overflow: ellipsis;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-  .home-when {
-    flex: none;
-    color: var(--muted);
-    font-size: 0.82rem;
-  }
-  .home-greet {
-    margin: 1.1rem 0 0;
-    color: var(--ink);
-    font-family: var(--font-serif, Georgia, serif);
-    font-size: clamp(2.1rem, 10vw, 2.6rem);
-    line-height: 1.04;
-    text-shadow: 0 2px 18px rgb(0 0 0 / 45%);
-  }
-  .view.home .home-hero .home-stats {
-    gap: 0.3rem 0.8rem;
-    font-size: 0.88rem;
-    color: var(--ink-2);
-  }
-  .view.home .home-hero .home-stat {
-    padding: 0;
-    border: 0;
-    background: none;
-  }
-  /* Os atalhos viram uma linha leve, sem caixa: estão ali, mas não chamam mais atenção que a história. */
-  .view.home .home-hero .home-quick {
-    gap: 0.1rem;
-  }
-  .view.home .home-hero .home-quick-btn {
-    min-height: 40px;
-    padding-inline: 0.55rem;
-    border: 0;
-    background: rgb(29 18 32 / 55%);
-    color: var(--ink-2);
-    font-size: 0.82rem;
-  }
-  .view.home .home-hero .home-next {
-    margin-top: 0.2rem;
-    border-radius: 18px;
-    background: rgb(46 31 50 / 86%);
-  }
-  .view.home .home-hero .home-next-actions .btn:not(.btn-primary) {
-    min-height: 40px;
-    border: 0;
-    background: none;
-    color: var(--ink-2);
-    font-size: 0.85rem;
-  }
-  .view.home .home-hero .home-next-actions .btn-primary {
-    min-height: 48px;
-    border-radius: 14px;
-  }
   /* O resto do Início segue no mesmo escuro, em cartões discretos. */
   .view.home .home-card,
   .view.home .world-card,
   .view.home .first-steps {
     border-color: rgb(255 255 255 / 10%);
-    background: #261829;
+    background-color: #1d1220;
     box-shadow: none;
   }
-}
-@media (max-width: 760px) {
-  body[data-nova] .view.home .home-hero .home-today,
-  body[data-nova] .view.home .home-hero .home-id-text {
-    text-align: left;
-    justify-items: start;
+  .view.home .home-layout {
+    gap: 0.35rem;
   }
-  body[data-nova] .view.home .home-hero .home-stats,
-  body[data-nova] .view.home .home-hero .home-quick {
-    justify-content: flex-start;
+  .view.home .world-gap {
+    min-height: 44px;
+    padding-block: 0.3rem;
   }
-  .view.home .home-hero .home-stat .home-ring {
-    display: none;
+  .view.home .entry-one > * {
+    gap: 0.3rem;
+    padding-block: 0.75rem 0.45rem;
+  }
+  .view.home {
+    gap: 0.4rem;
+  }
+  .view.home .home-card,
+  .view.home .world-card,
+  .view.home .home-world {
+    padding-block: 0.9rem 0.6rem;
   }
 }
 
@@ -18909,40 +17972,6 @@ body[data-nova] .home-hero .home-desc {
   .book-hero:has(.book-path) .book-today {
     grid-column: 1 / -1;
     width: 100%;
-  }
-}
-
-/* Início no celular: "Hoje é dia de…" em botões grandes, como no desenho das Boas-vindas. */
-@media (max-width: 760px) {
-  .home-today-tiles {
-    display: grid;
-    gap: 0.4rem;
-    margin: 0.3rem 0 0;
-  }
-  .home-tiles-h {
-    margin: 0;
-    font-size: 0.74rem;
-    font-weight: 750;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  .home-today-tiles .arrival-choice {
-    min-height: 0;
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.6rem 0.75rem;
-    background: #2f2033;
-    color: var(--ink);
-  }
-  .home-today-tiles .arrival-choice:first-child {
-    background: #2f2033;
-    color: var(--ink);
-  }
-  .home-today-tiles .arrival-choice:hover,
-  .home-today-tiles .arrival-choice:focus-visible {
-    background: #3a2a3e;
   }
 }
 
@@ -19495,8 +18524,7 @@ body[data-nova] .home-hero .home-desc {
   font-weight: 600;
   line-height: 1.2;
 }
-.dayclose-paper .textarea,
-.arrival-note {
+.dayclose-paper .textarea {
   font-weight: 600;
 }
 .modal.is-dayclose .modal-header h2 {
@@ -19527,4 +18555,465 @@ body[data-nova] .home-hero .home-desc {
 }
 .home-shelf > .btn {
   margin-top: 0.4rem;
+}
+
+/*
+ * O alto do Início, que é a chegada (plano 11, desenhos "chegar", "m-chegar" e "r-chegar"): o lugar da história ao fundo,
+ * "Bom te ver", onde a pessoa parou, o bilhete colado e o "Hoje é dia de…" em botões grandes. As cores são as do app,
+ * trocadas só aqui dentro: os cartões do dia e o menu herdam.
+ */
+.entry {
+  --ink: #fbeede;
+  --ink-2: #efdfd2;
+  --muted: #d9c6cc;
+  --paper: #2a1a2e;
+  --surface: #2e1f32;
+  --surface-2: #3a2a3e;
+  --surface-3: #46354a;
+  --line: rgb(255 255 255 / 18%);
+  --line-strong: rgb(255 255 255 / 32%);
+  --accent: #f3c04f;
+  --accent-hover: #f7d07a;
+  --accent-ink: #2b1b1f;
+  --accent-soft: rgb(243 192 79 / 20%);
+  --accent-faint: rgb(243 192 79 / 10%);
+  --shadow-page: none;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 1rem;
+  padding: 1.4rem 1.6rem 1.2rem;
+  border-radius: var(--radius-l);
+  color: var(--ink);
+  background-color: #1d1220;
+  /* Sem nenhuma imagem no universo, a luz da hora faz as vezes do lugar. */
+  background-image: radial-gradient(130% 340px at 85% 0, #6b3350 0%, transparent 70%), radial-gradient(110% 380px at 0% 60px, #3f3557 0%, transparent 72%);
+  background-repeat: no-repeat;
+}
+/* O “⋯” abre para baixo e passa do quadro: por isso só o fundo é recortado, e o quadro sobe enquanto ele está aberto. */
+.entry:has(.more-menu-pop) {
+  z-index: 5;
+}
+.entry-bg {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  height: min(100%, 480px);
+}
+.entry-bg img,
+.entry-bg .picture-empty {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.92;
+}
+.entry-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(29 18 32 / 45%) 0%, rgb(29 18 32 / 30%) 25%, rgb(29 18 32 / 78%) 62%, #1d1220 100%);
+}
+.entry-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.entry-top h1,
+body[data-nova] .entry-top h1 {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--accent);
+  font-family: var(--font-ui, inherit);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 10px rgb(29 18 32 / 80%);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.entry-when {
+  flex: none;
+  color: var(--ink-2);
+  font-size: 0.84rem;
+  text-shadow: 0 1px 10px rgb(29 18 32 / 80%);
+}
+.entry-next {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.entry-title {
+  margin: 0;
+  max-width: 9em;
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 9.6vw, 2.9rem);
+  line-height: 1.05;
+  text-shadow: 0 2px 18px rgb(0 0 0 / 45%);
+}
+.entry-sub {
+  margin: 0.55rem 0 0;
+  color: var(--ink-2);
+  font-family: var(--font-text);
+  font-size: 1rem;
+  font-style: italic;
+  line-height: 1.4;
+  text-shadow: 0 1px 12px rgb(29 18 32 / 90%);
+}
+.entry[data-kind='mundo'] .entry-title,
+.entry[data-kind='mesa'] .entry-title {
+  max-width: none;
+}
+.entry[data-kind='mundo'] .entry-sub,
+.entry[data-kind='mesa'] .entry-sub {
+  font-family: inherit;
+  font-style: normal;
+}
+.entry-where {
+  display: grid;
+  align-content: start;
+  gap: 0.4rem;
+  min-width: 0;
+  padding: 0.95rem 1.05rem 1.05rem;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 18px;
+  color: var(--ink);
+  background-color: rgb(43 27 48 / 82%);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.entry-where h2 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+.entry-where-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.entry-eyebrow,
+.entry-label {
+  margin: 0;
+  color: var(--accent);
+  font-family: var(--font-ui, inherit);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.entry-label {
+  color: var(--muted);
+}
+.entry-faces {
+  display: inline-flex;
+  flex: none;
+}
+.entry-faces > * {
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #2b1b30;
+}
+.entry-faces > * + * {
+  margin-left: -0.5rem;
+}
+.entry-excerpt {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  color: var(--ink-2);
+  font-family: var(--font-text);
+  font-size: 0.97rem;
+  line-height: 1.5;
+}
+.entry-prep {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.entry-ficha {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+.entry-ficha-text {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.entry-ficha-text strong {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.entry-ficha-kind {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.entry-clues {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 14px;
+  color: var(--ink);
+  background: #2e1f32;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+}
+/* O bilhete: um papel amarelo colado com fita, com a letra de quem escreveu à mão (cores de volta para o escuro no claro). */
+.entry .next-note:not(.next-note-add) {
+  --ink: #2b1b1f;
+  --ink-2: #3d2a2f;
+  --muted: #5a4046;
+  --accent: #7a2433;
+  --accent-hover: #5e1b28;
+  --accent-ink: #ffffff;
+  --line: #d9b65a;
+  --surface: #fbe7a8;
+  --paper: #fbe7a8;
+  position: relative;
+  margin: 0.3rem 0.5rem;
+  padding: 0.85rem 0.95rem 0.75rem;
+  border: 0;
+  border-radius: 3px;
+  color: var(--ink);
+  background: #f7dc8b;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 35%);
+  transform: rotate(-1.2deg);
+}
+.entry .next-note.is-editing {
+  transform: none;
+}
+.entry .next-note:not(.next-note-add)::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 72px;
+  height: 18px;
+  margin-left: -36px;
+  background: rgb(255 255 255 / 55%);
+  transform: rotate(3deg);
+  pointer-events: none;
+}
+.entry .next-note-icon {
+  display: none;
+}
+.next-note-h {
+  display: block;
+  margin-bottom: 0.15rem;
+  color: #5a4326;
+  font-family: var(--font-ui, inherit);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.entry .next-note-add {
+  justify-self: start;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  color: var(--ink-2);
+  background: none;
+  font-size: 0.9rem;
+}
+.entry-today {
+  display: grid;
+  gap: 0.6rem;
+}
+.entry-tiles {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  gap: 0.55rem;
+}
+.entry-tile {
+  display: grid;
+  align-content: space-between;
+  justify-items: start;
+  gap: 0.9rem;
+  min-width: 0;
+  min-height: 92px;
+  padding: 0.85rem 0.85rem 0.8rem;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  color: var(--ink);
+  background: #372a3a;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: left;
+  cursor: pointer;
+}
+.entry-tile:hover {
+  background: #46354a;
+}
+.entry-tile:first-child {
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+.entry-tile:first-child:hover {
+  background: var(--accent-hover);
+}
+/* Quatro escolhas: dois por dois, o ícone ao lado do nome. */
+.entry-tiles[data-count='4'] {
+  grid-template-columns: 1fr 1fr;
+}
+.entry-tiles[data-count='4'] .entry-tile {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 60px;
+  padding: 0.6rem 0.9rem;
+}
+.entry-tiles[data-count='2'] {
+  grid-template-columns: 1.25fr 1fr;
+}
+.entry-tiles[data-count='1'] {
+  grid-template-columns: 1fr;
+}
+.entry-tiles[data-count='1'] .entry-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+}
+.entry-foot {
+  display: grid;
+  gap: 0.35rem;
+}
+.entry .home-quick {
+  gap: 0 0.1rem;
+  margin: 0 -0.5rem;
+}
+.entry .home-quick > .page-help {
+  margin: 0;
+}
+.entry-quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 10px;
+  color: var(--ink-2);
+  background: none;
+  font-size: 0.86rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.entry-quiet:hover {
+  color: var(--ink);
+  background: rgb(255 255 255 / 10%);
+}
+.entry-back {
+  justify-self: start;
+  margin-left: -0.5rem;
+  color: var(--muted);
+}
+.entry .home-stats {
+  gap: 0.2rem 1rem;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.entry .home-stats:empty {
+  display: none;
+}
+/* Uma coisa por vez: só o primeiro cartão do dia aparece; o seguinte vem quando ele sai. */
+.entry-one > * {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.95rem 1.05rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #2e1f32;
+}
+.entry-one > * + * {
+  display: none;
+}
+.entry-one:empty {
+  display: none;
+}
+.entry-one p,
+.entry-one .arrival-h {
+  margin: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .entry-bg img {
+    animation: home-hero-in 1.2s var(--ease-out) both;
+  }
+}
+@media (max-width: 760px) {
+  .view.home .entry {
+    margin: -16px -16px 0;
+    padding: 0.9rem 16px 0.6rem;
+    border-radius: 0;
+    gap: 0.7rem;
+  }
+  /* O botão com a capa fica por cima, no canto: o nome começa ao lado dele. */
+  .entry-top {
+    padding-left: 3.6rem;
+  }
+  .entry-next {
+    gap: 0.8rem;
+    padding-top: clamp(0.9rem, calc((100dvh - 640px) * 0.36), 6rem);
+  }
+}
+/* Tela baixa: a cena e o bilhete encolhem para as escolhas do dia caberem sem rolar. */
+@media (max-width: 760px) and (max-height: 720px) {
+  .entry-title {
+    max-width: none;
+    font-size: 1.9rem;
+  }
+  .entry-sub {
+    display: none;
+  }
+  .entry-excerpt {
+    -webkit-line-clamp: 2;
+  }
+  .entry-tile {
+    min-height: 74px;
+    gap: 0.5rem;
+  }
+}
+/* No computador: à esquerda a história, à direita o bilhete e o dia. */
+@media (min-width: 900px) {
+  .entry {
+    padding: 1.8rem 2.2rem 1.4rem;
+  }
+  .entry-next {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    column-gap: 2.2rem;
+    align-items: end;
+    padding-top: 4.5rem;
+  }
+  .entry-hello {
+    grid-column: 1 / -1;
+  }
+  .entry-title {
+    max-width: none;
+    font-size: 3.1rem;
+  }
+  .entry-where {
+    grid-row: 2 / span 2;
+    align-self: stretch;
+  }
 }

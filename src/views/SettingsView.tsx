@@ -358,13 +358,13 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
             Muda só onde o app começa: quem cria mundos tem os universos novos no Completo, abrindo nas Fichas, e quem mestra abre a Biblioteca nas Campanhas. Os universos que você já tem ficam como estão, e nada some do menu.
           </p>
           <label className="check">
-            <input type="checkbox" checked={prefs.chegada !== false} onChange={(e) => setPref('chegada', e.target.checked)} /> Mostrar as boas-vindas ao abrir um universo
+            <input type="checkbox" checked={prefs.chegada !== false} onChange={(e) => setPref('chegada', e.target.checked)} /> Abrir no Início na primeira vez do dia
           </label>
-          <p className="muted small">Uma tela de recepção na primeira abertura do dia, ou depois de algumas horas fora: o bilhete de ontem, onde você parou e “Hoje é dia de…”. Desligada, o universo abre direto onde você estava.</p>
+          <p className="muted small">Na primeira abertura do dia, ou depois de algumas horas fora, o universo abre no Início: onde você parou, o seu bilhete e “Hoje é dia de…”. Desligado, abre direto na tela em que você estava.</p>
           <label className="check">
-            <input type="checkbox" checked={prefs.pergunta !== false} disabled={prefs.chegada === false} onChange={(e) => setPref('pergunta', e.target.checked)} /> Incluir a pergunta do dia nas boas-vindas
+            <input type="checkbox" checked={prefs.pergunta !== false} onChange={(e) => setPref('pergunta', e.target.checked)} /> Mostrar a pergunta do dia no Início
           </label>
-          <p className="muted small">Uma pergunta do seu mundo (“Quem é a Bruxa do Oeste?”); a resposta vira o resumo da ficha. Sem as boas-vindas, ela também não aparece.</p>
+          <p className="muted small">Uma pergunta do seu mundo (“Quem é a Bruxa do Oeste?”); a resposta vira o resumo da ficha. É uma por dia, e dá para pular.</p>
           <label className="field">
             <span>Dia de cuidar do mundo</span>
             <select value={prefs.cuidar ?? ''} onChange={(e) => setPref('cuidar', e.target.value === '' ? undefined : Number(e.target.value))}>
@@ -376,7 +376,7 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
               ))}
             </select>
           </label>
-          <p className="muted small">Nesse dia, as boas-vindas põem “Cuidar do mundo” em destaque: até três coisas pequenas, uma por vez. Nos outros dias o cartão continua lá, mais discreto.</p>
+          <p className="muted small">Nesse dia, o Início põe “Cuidar do mundo” na frente: até três coisas pequenas, uma por vez.</p>
           <label className="check">
             <input type="checkbox" checked={prefs.folga !== false} onChange={(e) => setPref('folga', e.target.checked)} /> Uma folga por semana não quebra a sequência de dias
           </label>

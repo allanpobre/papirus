@@ -29,6 +29,8 @@ async function foto(page: Page, w = 800, h = 400) {
 
 /** A cor do meio da imagem guardada (vermelho = parte da esquerda, azul = parte da direita) e as medidas dela. */
 async function guardada(page: Page, nome: string) {
+  // Enquanto a imagem carrega, há um quadro vazio com o mesmo nome no lugar dela.
+  await expect(page.locator('img').and(page.getByRole('img', { name: `Imagem de ${nome}` }))).toBeVisible()
   return page.getByRole('img', { name: `Imagem de ${nome}` }).evaluate((img: HTMLImageElement) => {
     const c = document.createElement('canvas')
     c.width = img.naturalWidth

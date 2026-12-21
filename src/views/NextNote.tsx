@@ -72,7 +72,7 @@ export function NextNote({ sceneId, place }: { sceneId: string | null; place: 'p
       <div className={`next-note next-note-${place}`} role="note" aria-label="Bilhete para amanhã">
         <NotebookPen size={15} aria-hidden="true" className="next-note-icon" />
         <p>
-          <strong>{place === 'inicio' ? 'Seu bilhete:' : 'Bilhete para amanhã:'}</strong> {shown.text}
+          {place === 'inicio' ? <strong className="next-note-h">Seu bilhete para hoje</strong> : <strong>Bilhete para amanhã:</strong>} {shown.text}
           {other && (
             <>
               {' '}
