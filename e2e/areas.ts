@@ -17,10 +17,19 @@ export async function openPart(page: Page, part: Part) {
 }
 
 /**
+ * O universo pode abrir (ou recarregar) já no Escrever. A tela chega um instante depois do menu e, no celular, a Página
+ * esconde a barra: decidir antes disso é clicar num botão que está para sumir. Aqui se espera a tela chegar.
+ */
+async function escreverPronto(page: Page) {
+  if (await page.locator(".shell[data-view='escrever']").count()) await page.locator('.view.write').first().waitFor()
+}
+
+/**
  * No celular, a Página é só o texto (plano 11): o alto do app e a barra de áreas saem, e o Menu mora na barra de baixo.
  * Para usar o resto do app, volta ao Início pelo Menu. Não faz nada fora dela.
  */
 export async function sairDaPaginaLimpa(page: Page) {
+  await escreverPronto(page)
   if (!(await page.locator('.view.write.is-clean').isVisible())) return
   await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Menu', exact: true }).click()
   await page.locator('#menu-mais').getByRole('button', { name: 'Início', exact: true }).click()
@@ -64,6 +73,7 @@ const MODO_DA_AREA: Record<string, string> = {
 export async function irPara(page: Page, nome: string | RegExp, { exact = false }: { exact?: boolean } = {}) {
   const areas = page.getByRole('navigation', { name: 'Áreas' })
   await areas.first().waitFor()
+  await escreverPronto(page)
   const mesma = typeof nome === 'string' ? nome === 'Escrever' : nome.test('Escrever')
   if (!mesma) await sairDaPaginaLimpa(page)
   else if (await page.locator('.view.write.is-clean').isVisible()) return
