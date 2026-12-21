@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowLeftRight, BookMarked, BookOpen, ChevronDown, ChevronsLeft, Dices, LayoutGrid, ChevronsRight, Eye, GraduationCap, Moon, Sparkles, Sun, Library as LibraryIcon, LibraryBig, Menu, Search, Users, X, type LucideIcon } from 'lucide-react'
 import { ConfirmButton } from '../ui/ConfirmButton'
 import { ErrorBoundary } from '../ui/ErrorBoundary'
+import { Picture } from '../images/Picture'
 import { relativeDate } from '../logic/relativeDate'
 import { canCreateAU, createAU } from '../logic/au'
 import { AUBanner } from '../views/AUBanner'
@@ -59,7 +60,6 @@ import { BAND_HIDDEN, BookBand, BookCovers } from '../ui/BookShelf'
 import { GeneratedCover } from '../ui/GeneratedCover'
 import { MovedHint } from '../ui/MovedHint'
 import { Modal } from '../ui/Modal'
-import { MenuItem } from '../ui/MenuItem'
 import { TOOL_HINTS } from './toolsList'
 import { NovidadesDialog } from '../novidades/NovidadesDialog'
 import { takeUnseen } from '../novidades/novidades'
@@ -71,6 +71,7 @@ import { syncMonstersFromWorld } from '../rpg/bestiary'
 import { newlyReady, waitingViews } from '../logic/firstSteps'
 import { firstView, hiddenViewsFor, universeKind } from '../model/kind'
 import { ALL_ITEMS, CONFIG_ITEM, TOOLS, type NavItem } from './nav'
+import { menuFacts } from './menuFacts'
 import { cleanModo, firstModo, fitModo, hasWriting, markedView, modeHome, modeOf, MODOS, modesShown, modeViews, type Modo } from './modes'
 import { OPEN_UNIVERSE_SHEET } from './universeSheetEvent'
 import { MESA_PARTS, openMesaPart, type RpgPart } from '../views/rpg/mesaParts'
@@ -705,6 +706,8 @@ export function WorkspaceShell({ library, initial, askedView, recovered, prefsAp
             universeName={universe.name}
             bar={{ node: modeParts(true), views: mode === 'mesa' ? ['rpg'] : partsOfMode }}
             groups={menuGroups}
+            facts={() => menuFacts(universe)}
+            mapImage={universe.maps[0]?.image}
             onOpen={go}
             onGo={(v) => go(v === 'fichas' && universe.maps.length > 0 && nav.view !== 'fichas' && nav.view !== 'atlas' ? 'atlas' : v)}
             onTools={() => go('config', 'ferramentas')}
@@ -1134,24 +1137,6 @@ export function WorkspaceShell({ library, initial, askedView, recovered, prefsAp
   )
 }
 
-/** A Oficina no menu: um cartão que diz o que é, e não só mais um item. */
-function OficinaCard({ compact = false, onClick }: { compact?: boolean; onClick: () => void }) {
-  return (
-    <button type="button" className={`oficina-card${compact ? ' is-compact' : ''}`} data-tour="nav-oficina" title="Oficina: dicas, livros e exercícios de escrita" onClick={onClick}>
-      <span className="oficina-card-icon" aria-hidden="true">
-        <GraduationCap size={18} />
-      </span>
-      {!compact && (
-        <span className="oficina-card-text">
-          <strong>Oficina</strong>
-          <span>Dicas, livros e exercícios</span>
-        </span>
-      )}
-      {compact && <span className="sr-only">Oficina</span>}
-    </button>
-  )
-}
-
 /** No celular a faixa de partes é apertada: estes rótulos encurtam (o nome acessível e a dica continuam inteiros). */
 const PHONE_SHORT: Partial<Record<View, string>> = { timeline: 'Tempo', arrumar: 'Arrumar' }
 
@@ -1404,12 +1389,20 @@ interface MenuEntry {
   mesa?: RpgPart
 }
 
+/** Um grupo do Menu: um modo (um bloco), as Ferramentas ou o Início sozinho de uma campanha. */
+interface MenuGroup {
+  label: string
+  modo?: Modo
+  entries: MenuEntry[]
+  tools?: boolean
+}
+
 /**
  * Com os modos: os grupos do Menu são os modos que aparecem, com as partes de cada um na ordem da barra (a Wiki
  * no fim do Mundo, as quatro partes da Mesa), e as Ferramentas no fim. Os nomes são os da barra (Fichas, História,
  * Para arrumar). A Oficina tem o cartão dela, no alto.
  */
-function modeMenuGroups(modes: Modo[], hidden: View[], open: View): { label: string; entries: MenuEntry[]; tools?: boolean }[] {
+function modeMenuGroups(modes: Modo[], hidden: View[], open: View): MenuGroup[] {
   const entry = (v: View): MenuEntry[] => {
     const item = ALL_ITEMS.find((i) => i.view === v)
     return item ? [{ key: v, label: MODE_ITEM[v]?.label ?? item.label, icon: MODE_ITEM[v]?.icon ?? item.icon, view: v }] : []
@@ -1417,7 +1410,7 @@ function modeMenuGroups(modes: Modo[], hidden: View[], open: View): { label: str
   const groups = modes.map((m) => {
     const views = m === 'mundo' && (!hidden.includes('wiki') || open === 'wiki') ? [...modeViews(m, hidden, open), 'wiki' as View] : modeViews(m, hidden, open)
     const entries: MenuEntry[] = m === 'mesa' ? MESA_PARTS.map(([p, label, icon]) => ({ key: `mesa-${p}`, label, icon, view: 'rpg' as View, mesa: p })) : views.flatMap(entry)
-    return { label: MODOS.find((x) => x.id === m)!.label, entries }
+    return { label: MODOS.find((x) => x.id === m)!.label, modo: m, entries }
   })
   const tools = [...TOOLS, CONFIG_ITEM].filter((i) => i.view !== 'oficina' && (i.view === 'config' || !hidden.includes(i.view) || open === i.view)).flatMap((i) => entry(i.view))
   // Sem a Escrita (numa campanha), o Início não está em nenhum modo: fica sozinho no alto, sem título de grupo.
@@ -1436,6 +1429,8 @@ function PhoneNav({
   universeName,
   bar,
   groups,
+  facts,
+  mapImage,
   onPlay,
   onGo,
   onOpen,
@@ -1452,7 +1447,11 @@ function PhoneNav({
   /** A barra: as partes do modo aberto (e as áreas que elas cobrem). */
   bar: { node: ReactNode; views: View[] }
   /** Os grupos do Menu, iguais aos modos, e as Ferramentas. */
-  groups: { label: string; entries: MenuEntry[]; tools?: boolean }[]
+  groups: MenuGroup[]
+  /** O que cada modo tem dentro ("24 cenas · 46 mil palavras"): só se conta com o Menu aberto. */
+  facts: () => Record<Modo, string>
+  /** O mapa do universo, no bloco do Mundo. */
+  mapImage?: string | null
   /** Num livro sem Mesa: começar uma Mesa neste mesmo mundo. */
   onPlay?: () => void
   onGo: (v: View) => void
@@ -1475,6 +1474,11 @@ function PhoneNav({
   const choose = (v: View) => {
     setOpen(false)
     onGo(v)
+  }
+  const pick = (e: MenuEntry) => {
+    setOpen(false)
+    if (e.mesa) openMesaPart(e.mesa)
+    onOpen(e.view)
   }
   const oficina = items.find((i) => i.view === 'oficina')
   // O fundo da área aberta desliza de um botão para o outro.
@@ -1508,6 +1512,12 @@ function PhoneNav({
         <>
           <div className="rail-more-backdrop" aria-hidden="true" onClick={() => setOpen(false)} />
           <div id="menu-mais" className="rail-more" role="group" aria-label="Todas as áreas">
+            <div className="menu-head">
+              <p className="menu-title">Menu</p>
+              <button type="button" className="menu-leave" aria-label={`Seus universos (sair de ${universeName || 'Sem nome'})`} onClick={onLibrary}>
+                <ArrowLeft size={15} aria-hidden="true" /> Seus universos
+              </button>
+            </div>
             <button
               type="button"
               className="rail-more-search"
@@ -1518,70 +1528,48 @@ function PhoneNav({
               }}
             >
               <Search size={17} aria-hidden="true" />
-              <span>Buscar em tudo</span>
+              <span>Buscar em tudo: fichas, cenas, telas…</span>
             </button>
-            <button type="button" className="rail-more-universe" aria-label={`Seus universos (sair de ${universeName || 'Sem nome'})`} onClick={onLibrary}>
-              <ArrowLeft size={16} aria-hidden="true" />
-              <span className="rail-more-universe-text">
-                <strong>Seus universos</strong>
-                <span className="muted tiny">Sair de “{universeName || 'Sem nome'}” e ver os outros</span>
-              </span>
-            </button>
-            {oficina && <OficinaCard onClick={() => choose('oficina')} />}
-            {groups.map((g) => (
-              <div key={g.label || 'inicio'} className="rail-more-group" role="group" aria-label={g.label || 'Início'}>
-                {g.label && <p className="rail-more-group-label">{g.label}</p>}
-                {/* Os grupos dos modos em duas colunas, só com o nome (o mesmo da barra); as Ferramentas com a frase. */}
-                <div className={`rail-more-grid ${g.tools ? 'is-rows' : 'is-pairs'}`}>
-                  {g.entries.map((e) => (
-                    <MenuItem
-                      key={e.key}
-                      icon={e.icon}
-                      title={e.view === 'inbox' && inboxCount > 0 ? `${e.label} (${inboxCount})` : e.label}
-                      hint={g.tools ? TOOL_HINTS[e.view] : undefined}
-                      pressed={!e.mesa && current === e.view}
-                      onClick={() => {
-                        setOpen(false)
-                        if (e.mesa) openMesaPart(e.mesa)
-                        onOpen(e.view)
-                      }}
-                    />
-                  ))}
-                </div>
-              </div>
-            ))}
-            {onPlay && (
+            <MenuBlocks groups={groups.filter((g) => !g.tools)} facts={facts} mapImage={mapImage} current={current} onPick={pick} />
+            <div className="menu-pills" role="group" aria-label="Ferramentas">
+              {oficina && (
+                <button type="button" className="menu-pill" data-tour="nav-oficina" title="Oficina: dicas, livros e exercícios de escrita" onClick={() => choose('oficina')}>
+                  <GraduationCap size={15} aria-hidden="true" /> Oficina
+                </button>
+              )}
+              {groups
+                .filter((g) => g.tools)
+                .flatMap((g) => g.entries)
+                .map((e) => (
+                  <button key={e.key} type="button" className="menu-pill" title={TOOL_HINTS[e.view]} aria-current={current === e.view ? 'page' : undefined} onClick={() => pick(e)}>
+                    <e.icon size={15} aria-hidden="true" /> {e.view === 'inbox' && inboxCount > 0 ? `${e.label} (${inboxCount})` : e.label}
+                  </button>
+                ))}
+              {onPlay && (
+                <button
+                  type="button"
+                  className="menu-pill"
+                  title="Uma Mesa de RPG com as fichas do livro"
+                  onClick={() => {
+                    setOpen(false)
+                    onPlay()
+                  }}
+                >
+                  <Dices size={15} aria-hidden="true" /> Jogar neste mundo
+                </button>
+              )}
               <button
                 type="button"
-                className="rail-more-universe rail-more-play"
-                onClick={() => {
-                  setOpen(false)
-                  onPlay()
-                }}
-              >
-                <Dices size={16} aria-hidden="true" />
-                <span className="rail-more-universe-text">
-                  <strong>Jogar neste mundo</strong>
-                  <span className="muted tiny">Uma Mesa de RPG com as fichas do livro</span>
-                </span>
-              </button>
-            )}
-            {(
-              <button
-                type="button"
-                className="rail-more-universe rail-more-tools"
+                className="menu-pill"
+                title="Cada área com uma frase do que ela faz"
                 onClick={() => {
                   setOpen(false)
                   onTools()
                 }}
               >
-                <LayoutGrid size={16} aria-hidden="true" />
-                <span className="rail-more-universe-text">
-                  <strong>Todas as ferramentas</strong>
-                  <span className="muted tiny">Cada área com uma frase do que ela faz</span>
-                </span>
+                <LayoutGrid size={15} aria-hidden="true" /> Todas as ferramentas
               </button>
-            )}
+            </div>
             <div className="rail-more-foot">
               {onShare && (
                 <button
@@ -1602,6 +1590,38 @@ function PhoneNav({
         </>
       )}
     </nav>
+  )
+}
+
+/**
+ * Os modos em blocos (plano 11, desenho "bancada"): cada um com a sua cor, o que tem dentro em números e as partes, a um
+ * toque. O Mundo leva o mapa do próprio universo.
+ */
+function MenuBlocks({ groups, facts, mapImage, current, onPick }: { groups: MenuGroup[]; facts: () => Record<Modo, string>; mapImage?: string | null; current: View; onPick: (e: MenuEntry) => void }) {
+  const [counts] = useState(facts)
+  return (
+    <div className="menu-blocks">
+      {groups.map((g) => (
+        <div key={g.label || 'inicio'} className={`menu-block${g.modo ? '' : ' is-home'}`} data-modo={g.modo} role="group" aria-label={g.label || 'Início'}>
+          {g.modo && (
+            <div className="menu-block-head">
+              {g.modo === 'mundo' && mapImage && <Picture value={mapImage} alt="" className="menu-block-map" />}
+              <p className="menu-block-title">{g.label}</p>
+              {counts[g.modo] && <p className="menu-block-fact">{counts[g.modo]}</p>}
+            </div>
+          )}
+          <ul>
+            {g.entries.map((e) => (
+              <li key={e.key}>
+                <button type="button" aria-current={!e.mesa && current === e.view ? 'page' : undefined} onClick={() => onPick(e)}>
+                  <e.icon size={16} aria-hidden="true" /> {e.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
   )
 }
 

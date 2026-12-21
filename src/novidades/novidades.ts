@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-02-03a',
+    when: '21 de dezembro',
+    title: 'O Menu do celular em blocos',
+    items: [
+      'Escrita, Mundo, Mesa e Organizar viraram quatro blocos coloridos, cada um com as suas partes a um toque e o que tem dentro (“30 cenas · 46 mil palavras”).',
+      'Oficina, Ideias, Guia e Ajustes ficam embaixo, em botões pequenos.',
+    ],
+  },
+  {
     id: '2027-02-02a',
     when: '21 de dezembro',
     title: 'O Início recebe você',

@@ -70,7 +70,7 @@ test('a janela da trama no celular: tipo e estado lado a lado, nada passa da lar
   await expect(pistas).toHaveCount(6)
 })
 
-test('no celular, criar trama e criar evento ficam atrás do "+", e o Menu não repete a frase do que a barra já mostra', async ({ page }) => {
+test('no celular, criar trama e criar evento ficam atrás do "+"', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
   // Pistas: a lista vem primeiro; "Nova trama" abre o formulário, que fecha ao criar.
   await openPart(page, 'Pistas e mistérios')
@@ -89,9 +89,9 @@ test('no celular, criar trama e criar evento ficam atrás do "+", e o Menu não 
   await page.getByRole('button', { name: 'Fechar' }).click()
   await expect(page.getByRole('textbox', { name: 'Novo evento', exact: true })).toHaveCount(0)
 
-  // Menu: quem já está na barra de baixo vai sem a frase; o resto continua com ela.
+  // Menu: cada parte num bloco do seu modo, e as Ferramentas embaixo.
   await irPara(page, 'Menu')
   const menu = page.getByRole('group', { name: 'Todas as áreas' })
-  await expect(menu.getByRole('button', { name: /^Publicar/ })).not.toContainText('Montar o livro')
-  await expect(menu.getByRole('button', { name: /^Ajustes/ })).toContainText('Este universo')
+  await expect(menu.getByRole('group', { name: 'Escrita' }).getByRole('button', { name: 'Publicar' })).toBeVisible()
+  await expect(menu.getByRole('group', { name: 'Ferramentas' }).getByRole('button', { name: /^Ajustes/ })).toBeVisible()
 })
