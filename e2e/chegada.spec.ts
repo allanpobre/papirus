@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { irPara, sairDoUniverso, abrirCampanhas } from './areas.ts'
+import { irPara, sairDoUniverso, abrirCampanhas, verModos } from './areas.ts'
 import { expect, test, type Page } from './fixtures.ts'
 
 /** Abre Ajustes pelo Menu (no celular, a barra de baixo). */
@@ -8,8 +8,8 @@ async function ajustes(page: Page) {
   await page.locator('#menu-mais').getByRole('button', { name: /^Ajustes e dados/ }).click()
 }
 
-async function semViolacoes(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).include('.entry').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+async function semViolacoes(page: Page, onde?: string) {
+  const { violations } = await new AxeBuilder({ page }).include(onde ?? '.entry').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   expect(violations.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
 }
 
@@ -330,10 +330,44 @@ test('Cuidar do mundo: no dia escolhido vem em destaque, uma coisa por vez, e "P
   await expect(chegada.getByRole('button', { name: /Onde você parou.*Homem de Lata/ })).toBeVisible()
   await semViolacoes(page)
   await cuidar.getByRole('button', { name: 'Começar' }).click()
-  await expect(cuidar).toContainText('1 de 1')
-  await expect(cuidar).toContainText('ainda não tem nenhuma ligação')
-  await cuidar.getByRole('button', { name: 'Pular' }).click()
-  await expect(cuidar.getByRole('status')).toContainText('Pronto: 1 coisa olhada')
+  const janela = page.getByRole('dialog', { name: /cuidar do mundo/ })
+  await expect(janela.getByRole('heading', { name: 'Dez minutos por Cuidar' })).toBeVisible()
+  await expect(janela.locator('.care-task')).toHaveCount(1)
+  await expect(janela).toContainText('0 de 2 fichas com ligação')
+  await semViolacoes(page, '.is-care')
+  await janela.getByRole('button', { name: 'Pular esta' }).click()
+  await expect(janela.getByRole('heading', { name: 'Por hoje está bom.' })).toBeVisible()
+  await janela.getByRole('button', { name: 'Pronto' }).click()
+  // Já cuidou hoje: o convite só volta amanhã, e nada mudou no mundo.
+  await expect(cuidar).toHaveCount(0)
+})
+
+test('Dez minutos, pelo Para arrumar: ligar uma ficha ali mesmo acende a constelação, com Desfazer', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.goto('/app/?exemplo')
+  await (await verModos(page)).getByRole('button', { name: 'Organizar' }).click()
+  await page.getByRole('button', { name: /Dez minutos por Terra de Oz/ }).click()
+  const janela = page.getByRole('dialog', { name: /cuidar do mundo/ })
+  await expect(janela.locator('.care-task')).toHaveCount(3)
+  // "Leão" é um pedaço do nome de "Leão Covarde": a resposta de um toque é essa, e não uma ficha repetida.
+  await janela.getByRole('button', { name: 'É Leão Covarde' }).click()
+  await expect(janela.locator('[data-state="feito"]')).toHaveCount(1)
+  const linha = janela.locator('.care-sky p')
+  const antes = Number((await linha.innerText()).match(/^\d+/)![0])
+  await expect(janela.getByRole('button', { name: 'Ligar', exact: true })).toBeDisabled()
+  await janela.getByRole('combobox', { name: 'de quem (ou de onde)' }).fill('Dorothy')
+  await page.getByRole('option').first().click()
+  await janela.getByRole('button', { name: /^Ligar a/ }).click()
+  await expect(linha).toContainText(`${antes + 1} de`)
+  await expect(linha).toContainText('uma a mais agora')
+  // A terceira é um lugar fora do mapa: o toque leva ao mapa.
+  await expect(janela.locator('[data-state="agora"]')).toContainText('um lugar fora do mapa')
+  await semViolacoes(page, '.is-care')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  await janela.getByRole('button', { name: 'Abrir o mapa' }).click()
+  await expect(janela).toHaveCount(0)
+  await expect(page.locator('.atlas-image').first()).toBeVisible()
 })
 
 test('numa campanha, o Início recebe o mestre: a sessão que vem, e "Preparar" já abre os 15 minutos', async ({ page }) => {

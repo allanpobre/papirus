@@ -7,6 +7,7 @@ import { byId, draftEntity, insert, patch } from '../model/universe'
 import { recall, remember } from '../state/prefs'
 import { useWorkspace } from '../state/workspace'
 import { Select } from '../ui/bits'
+import { MovedHint } from '../ui/MovedHint'
 import { ViewTop } from '../ui/ViewTop'
 import { MergeDialog } from './MergeDialog'
 import { NameFocus } from './NameFocus'
@@ -107,6 +108,11 @@ export default function NamesView() {
               </button>
             )}
           </div>
+          {!asList && list.length > 0 && (
+            <MovedHint id="nomes-em-lista" action={{ label: 'Ver em lista', run: () => pickView(true) }}>
+              Agora é um nome por vez. Para marcar e resolver vários, use a lista.
+            </MovedHint>
+          )}
           {!asList && list[0] && (
             <NameFocus
               key={list[0].text}

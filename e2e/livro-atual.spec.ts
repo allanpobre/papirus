@@ -274,3 +274,22 @@ test('a faixa do livro é de uma linha, e nem aparece onde o livro não muda nad
   await expect(page.getByRole('heading', { name: 'Mesa' })).toBeVisible()
   await expect(faixa).toHaveCount(0)
 })
+
+test('no celular, a folha do universo leva direto a outro universo, guardando o que se escreveu', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/app/?exemplo=ostria')
+  await page.locator('.phone-top .universe-chip').waitFor()
+  await page.goto('/app/?exemplo=alienista')
+  await page.locator('.phone-top .universe-chip').click()
+  const folha = page.locator('.universe-sheet')
+  await folha.getByRole('button', { name: 'Deixar um bilhete para amanhã' }).click()
+  await folha.getByRole('textbox', { name: 'Bilhete para amanhã' }).fill('Bacamarte desconfia do barbeiro.')
+  await folha.getByRole('button', { name: 'Guardar o bilhete' }).click()
+  // Sai na hora, sem esperar o salvar: o bilhete tem de estar lá na volta.
+  await folha.getByRole('button', { name: /As Cinzas de Ostria/ }).click()
+  await expect(page.getByRole('heading', { level: 1, name: /As Cinzas de Ostria/ })).toBeVisible()
+  await expect(folha).toHaveCount(0)
+  await page.goBack()
+  await expect(page.getByRole('heading', { level: 1, name: /O Alienista/ })).toBeVisible()
+  await expect(page.getByText('Bacamarte desconfia do barbeiro.')).toBeVisible()
+})

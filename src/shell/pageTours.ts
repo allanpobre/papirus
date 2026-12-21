@@ -208,6 +208,7 @@ export const PAGE_TOURS = {
       { title: 'Para arrumar', body: 'As partes chatas de cuidar do mundo, num lugar só. Nada aqui é obrigatório: a página só aponta o que ainda falta, e você decide o que vale a pena.' },
       { target: '[data-tour="tidy-arrival"]', title: 'O que chegou', body: 'Depois de trazer um mundo, este cartão resume o que entrou (fichas, ligações, datas). “Entendi” tira o cartão e ele não volta.', optional: true },
       { target: '[data-tour="tidy-next"]', title: 'Por onde começar', body: 'Um passo de cada vez: a página destaca o aviso que mais ajuda agora. “Começar” (ou “Revisar”) leva até ele. Os outros ficam logo abaixo, mais compactos.', optional: true },
+      { target: '[data-tour="tidy-care"]', title: 'Dez minutos', body: 'Três coisas pequenas, uma por vez: um nome sem ficha, uma ficha solta e um lugar fora do mapa. Resolva ali mesmo ou pule; o resto espera aqui. O céu embaixo acende conforme as fichas ganham ligação.', optional: true },
       { target: '[data-tour="tidy-groups"]', title: 'O que arrumar', body: 'As partes chatas de cuidar do mundo, num lugar só: fichas que nasceram só com o nome, fichas em rascunho, soltas, fora do mapa, ideias paradas. Cada aviso diz quantas são e por que importa. “Revisar” leva até elas; as fichas em rascunho vão para o Completar.', optional: true },
       { target: '.tidy-aviso .btn-ghost', title: 'Está bom assim', body: 'Nada aqui é obrigatório. “Esconder” tira um aviso que não importa para você (um mundo sem mapa, por exemplo). Ele não some do mundo: volta em “Avisos escondidos”, no fim da página.', optional: true },
       { target: '.tidy-empty', title: 'Tudo em dia', body: 'Quando não há nada esperando, a página diz isso. Ela só mostra o que ainda falta; não dá nota nem cobra o mundo inteiro.', optional: true },
@@ -225,7 +226,7 @@ export const PAGE_TOURS = {
     title: 'Nomes',
     steps: [
       { title: 'Nomes', body: 'Duas coisas que o texto e as fichas deixam passar: nomes que as cenas citam e ainda não têm ficha, e fichas com nomes quase iguais. Nada é criado nem juntado sem o seu toque.' },
-      { target: '[data-tour="nomes-texto"]', title: 'No texto, sem ficha', body: 'Nomes com maiúscula no meio da frase, dos mais citados para os menos. Em cada um: “Criar ficha” (com o tipo que o texto sugere, que você troca), “É outro nome de…” (vira apelido de uma ficha) ou “Ignorar” (nunca mais sugere; volta em Ajustes). Dá para marcar vários e resolver de uma vez.', optional: true },
+      { target: '[data-tour="nomes-texto"]', title: 'Nomes sem ficha', body: 'Um nome por vez, dos mais citados para os menos, com o trecho onde aparece. Diga quem é e toque em “Criar a ficha”; se for outro jeito de chamar alguém, “É outro nome…”; “Não é nome” nunca mais sugere (volta em Ajustes) e “Depois” só tira da frente. “Ver em lista” mostra todos, para resolver vários de uma vez.', optional: true },
       { target: '[data-tour="nomes-parecidos"]', title: 'Nomes parecidos', body: 'Duas fichas do mesmo tipo com nomes quase iguais (um erro de digitação, talvez). Só você sabe se são a mesma. Se forem, “Juntar…” deixa você escolher qual fica: o que está ligado à outra (ligações, cenas, datas, mapa) passa para ela, o nome dela vira apelido e nada escrito se perde; a que sai fica 30 dias na Lixeira. Se não forem, “São diferentes” tira o par da lista, e ele volta em “Pares que são diferentes”.', optional: true },
     ],
   },
@@ -233,7 +234,7 @@ export const PAGE_TOURS = {
     title: 'Trazer',
     steps: [
       { title: 'Trazer um mundo', body: 'Se o seu mundo já existe em outro lugar (notas do Obsidian, uma exportação do Kanka ou do World Anvil, um .zip ou um mundo em JSON), traga para cá. Nada é apagado, o que já existe aqui não se repete e o texto que você escreveu nunca é trocado.' },
-      { target: '[data-tour="trazer-lista"]', title: 'A lista antes de trazer', body: 'Antes de trazer, as fichas aparecem por tipo, cada uma com uma caixa: novas, só com o nome (citadas no arquivo sem ter a sua) e as que já existem e ganham o que falta. Desmarque as que não quer. “Parece com…” avisa de um nome parecido com outro (um erro de digitação, talvez).', optional: true },
+      { target: '[data-tour="trazer-lista"]', title: 'As caixas da mudança', body: 'Uma caixa por tipo de ficha, com o que há dentro na etiqueta: novas, só com o nome (citadas no arquivo sem ter a sua) e as que já existem e ganham o que falta. A marca da caixa leva ou deixa tudo dela; um toque na etiqueta abre a lista, para escolher ficha por ficha. “Parece com…” avisa de um nome parecido com outro (um erro de digitação, talvez).', optional: true },
       { target: '.foreign-json', title: 'Mundo em JSON', body: 'Baixe o seu mundo, um modelo para preencher ou cole aqui um JSON. O “Desfazer” volta tudo o que foi trazido, de uma vez.', optional: true },
     ],
   },
