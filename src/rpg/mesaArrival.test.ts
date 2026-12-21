@@ -5,12 +5,17 @@ import { mesaArrival } from './mesaArrival'
 const sess = (over: object) => ({ id: 's', number: 1, title: 'Sessão 1', playedOn: '', groupId: 'g', status: 'planejada', prep: '', log: [], strongStart: '', beats: [], updatedAt: '2026-12-01T10:00:00', ...over })
 
 function mesa(sessions: object[]): Universe {
-  return { groups: [{ id: 'g', name: 'Grupo de sábado' }], sessions } as unknown as Universe
+  return { groups: [{ id: 'g', name: 'Grupo de sábado' }], sessions, sheets: [] } as unknown as Universe
 }
 
 describe('a chegada da mesa', () => {
   it('sem mesa, nada', () => {
     expect(mesaArrival({ groups: [], sessions: [] } as unknown as Universe)).toBeNull()
+  })
+  it('a data em que a sessão foi criada é só o padrão: não vira "a sessão é hoje"', () => {
+    const m = mesaArrival(mesa([sess({ playedOn: '2026-12-01', createdAt: '2026-12-01T10:00:00' })]))
+    expect(m?.next.playedOn).toBe('')
+    expect(m?.ready).toEqual([])
   })
   it('uma mesa sem sessão oferece a primeira', () => {
     const m = mesaArrival(mesa([]))
@@ -25,7 +30,7 @@ describe('a chegada da mesa', () => {
       ]),
     )
     expect(m?.next).toMatchObject({ id: 'b', number: 2, name: 'O Mágico', playedOn: '2026-12-20' })
-    expect(m?.prep).toEqual({ strongStart: true, beats: 2, cast: 1, seeds: 0 })
+    expect(m?.ready).toEqual(['começo forte', '2 cenas', '1 pessoa'])
     expect(m?.last).toMatchObject({ number: 1, name: 'A ponte' })
     expect(m?.last?.lines).toEqual(['Tila achou o corvo.', 'Bolt perdeu a corda.'])
   })

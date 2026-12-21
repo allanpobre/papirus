@@ -3,28 +3,34 @@ import { careTasks, isCareDay, type CareTask } from '../logic/care'
 import { snippet } from '../logic/text'
 import { kindLabel } from '../model/labels'
 import { byId, draftEntity, insert, patch } from '../model/universe'
+import { todayKey } from '../logic/stats'
+import { recall, remember } from '../state/prefs'
 import { useWorkspace } from '../state/workspace'
 import { EntityPicker } from '../ui/EntityPicker'
 
 const STEPS = 3
+const caredKey = (universeId: string) => `cuidou:${universeId}`
 
 /**
- * Cuidar do mundo, nas boas-vindas (plano 11, fase 7b): até três coisas pequenas, uma por vez, tiradas dos avisos do
+ * Cuidar do mundo, no Início (plano 11, fase 7b): até três coisas pequenas, uma por vez, tiradas dos avisos do
  * Organizar: um nome do texto sem ficha, uma ficha solta e um lugar fora do mapa. Nada é feito sem o toque da pessoa,
  * tudo desfaz (menos "Pular", que só deixa para outro dia). No dia escolhido em Ajustes, o cartão vem em destaque.
  */
-export function CareCard({ onLeave }: { onLeave: () => void }) {
+export function CareCard() {
   const { universe, undoable, go, readOnly, prefs } = useWorkspace()
   const [started, setStarted] = useState(false)
   const [skipped, setSkipped] = useState<string[]>([])
   const [done, setDone] = useState(0)
   const [aliasing, setAliasing] = useState(false)
+  // Já cuidou hoje: o convite só volta amanhã.
+  const [caredToday] = useState(() => recall(caredKey(universe.id)) === todayKey())
   const tasks = useMemo(() => careTasks(universe, skipped), [universe, skipped])
   const today = isCareDay(prefs.cuidar)
-  if (readOnly || (!started && !tasks.length)) return null
+  if (readOnly || (!started && (caredToday || !tasks.length))) return null
 
   const task: CareTask | undefined = done < STEPS ? tasks[0] : undefined
   const next = () => {
+    remember(caredKey(universe.id), todayKey())
     setAliasing(false)
     setDone((d) => d + 1)
   }
@@ -123,7 +129,6 @@ export function CareCard({ onLeave }: { onLeave: () => void }) {
               type="button"
               className="arrival-season-goal"
               onClick={() => {
-                onLeave()
                 go(task.view, task.entityId)
               }}
             >

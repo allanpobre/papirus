@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { arrivalChoices, greetingOf, lightOf, shouldArrive, tailOf } from './arrival'
+import { dayPart, entryKind, entryTitle, lastTimeLine, nextSessionLine, shouldArrive, tailOf } from './arrival'
 
 const at = (h: number, d = 18) => new Date(2026, 11, d, h, 0, 0)
 
@@ -20,26 +20,35 @@ describe('quando a Chegada aparece', () => {
   })
 })
 
-describe('luz e saudação', () => {
-  it('manhã, tarde e noite', () => {
-    expect([lightOf(at(5)), lightOf(at(11)), lightOf(at(12)), lightOf(at(17)), lightOf(at(18)), lightOf(at(4))]).toEqual(['manha', 'manha', 'tarde', 'tarde', 'noite', 'noite'])
-    expect([greetingOf(at(8)), greetingOf(at(14)), greetingOf(at(22))]).toEqual(['Bom dia', 'Boa tarde', 'Boa noite'])
+describe('o alto do Início', () => {
+  it('o dia e a hora, curtos', () => {
+    expect([dayPart(at(8)), dayPart(at(14)), dayPart(at(22)), dayPart(at(3))]).toEqual(['Sexta de manhã', 'Sexta à tarde', 'Sexta à noite', 'Sexta à noite'])
   })
-})
-
-describe('as escolhas do "Hoje é dia de…"', () => {
-  const base = { hasText: true, hasGroups: true, campaign: false }
-  it('quem escreve começa por Escrever e só entra o que existe', () => {
-    expect(arrivalChoices({ ...base, hasGroups: false }).map((c) => c.id)).toEqual(['escrever', 'mundo'])
-    expect(arrivalChoices(base).map((c) => c.id)).toEqual(['escrever', 'mundo', 'mesa'])
+  it('o jeito: a mesa da campanha primeiro, depois o mundo de quem cria mundos, depois a cena', () => {
+    const base = { mesaFirst: false, hasText: true, hasFichas: true }
+    expect(entryKind(base)).toBe('escrita')
+    expect(entryKind({ ...base, perfil: 'mundo' })).toBe('mundo')
+    expect(entryKind({ ...base, perfil: 'mundo', mesaFirst: true })).toBe('mesa')
+    expect(entryKind({ ...base, hasText: false })).toBe('primeira')
+    expect(entryKind({ ...base, perfil: 'mundo', hasText: false, hasFichas: false })).toBe('primeira')
   })
-  it('o perfil e a campanha mudam a ordem, nunca o que existe', () => {
-    expect(arrivalChoices({ ...base, perfil: 'mundo' }).map((c) => c.id)).toEqual(['mundo', 'escrever', 'mesa'])
-    expect(arrivalChoices({ ...base, perfil: 'mestre' }).map((c) => c.id)).toEqual(['mesa', 'escrever', 'mundo'])
-    expect(arrivalChoices({ hasText: false, hasGroups: true, campaign: true }).map((c) => c.id)).toEqual(['mesa', 'mundo'])
+  it('só diz "de volta" para quem já esteve aqui', () => {
+    expect([entryTitle('escrita', false), entryTitle('escrita', true), entryTitle('mesa', true)]).toEqual(['Bom te ver.', 'Bom te ver de volta.', 'Bom te ver, mestre.'])
   })
-  it('lembra a cena na dica do Escrever', () => {
-    expect(arrivalChoices({ ...base, sceneTitle: 'O ciclone' })[0].hint).toBe('Continuar “O ciclone”')
+  it('da última vez: o livro e até três pessoas; sem nada marcado, nada', () => {
+    expect(lastTimeLine('O Mágico de Oz', ['Dorothy', 'Totó'])).toBe('Da última vez, em “O Mágico de Oz”, com Dorothy e Totó.')
+    expect(lastTimeLine(null, ['Dorothy', 'Leão', 'Espantalho', 'Totó'])).toBe('Da última vez, com Dorothy, Leão e Espantalho.')
+    expect(lastTimeLine('O Mágico de Oz', [])).toBe('Da última vez, em “O Mágico de Oz”.')
+    expect(lastTimeLine(null, [])).toBe('')
+  })
+  it('a próxima sessão, pela data', () => {
+    const line = (date: string) => nextSessionLine(2, date, at(20))
+    expect(line('2026-12-18')).toBe('A sessão 2 é hoje.')
+    expect(line('2026-12-19')).toBe('A sessão 2 é amanhã.')
+    expect(line('2026-12-21')).toBe('A sessão 2 é segunda, daqui a 3 dias.')
+    expect(line('2027-01-09')).toBe('A sessão 2 é em 9 de janeiro.')
+    expect(line('2026-12-01')).toBe('A próxima é a sessão 2.')
+    expect(line('')).toBe('A próxima é a sessão 2.')
   })
 })
 

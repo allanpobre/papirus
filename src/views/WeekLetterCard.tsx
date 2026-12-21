@@ -6,7 +6,7 @@ import { recall, remember } from '../state/prefs'
 import { useWorkspace } from '../state/workspace'
 
 /**
- * A sua semana, nas Boas-vindas: no primeiro acesso de cada domingo, o que nasceu no universo nos últimos 7 dias.
+ * A sua semana, no Início: no primeiro acesso de cada domingo, o que nasceu no universo nos últimos 7 dias.
  * Um toque em "Entendi" tira o cartão até o próximo domingo. Sem nada na semana, o cartão não aparece.
  */
 export function WeekLetterCard() {

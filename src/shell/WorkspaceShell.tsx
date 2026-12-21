@@ -82,7 +82,8 @@ import { PeekDrawer } from './PeekDrawer'
 import { SearchPalette } from './SearchPalette'
 import { ReplaceHost } from '../views/write/ReplaceHost'
 import { DayCloseHost } from '../views/DayCloseHost'
-import { ArrivalHost } from '../views/ArrivalHost'
+import { openVisit } from '../state/visit'
+import { VisitStamp } from '../views/VisitStamp'
 import { migrateParents } from '../model/lists'
 import { modKey } from '../ui/keys'
 import { typingOrDialog } from './keys'
@@ -216,9 +217,11 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
   const [nav, setNav] = useState<Nav>(() => {
     // Reaberto pelo Android (ou recarregado): volta para a mesma tela e o mesmo registro.
     const back = backState()
-    if (back.u === initial.id && back.view && back.view !== 'oficina') return { view: back.view, id: back.id ?? null }
     const last = recall(`vista:${initial.id}`) as View | null
-    return { view: last && last !== 'oficina' ? last : firstView(initial) }
+    const usual: Nav = back.u === initial.id && back.view && back.view !== 'oficina' ? { view: back.view, id: back.id ?? null } : { view: last && last !== 'oficina' ? last : firstView(initial) }
+    // Primeira vez no dia (ou depois de horas fora): o universo abre no Início, que recebe a pessoa. Desliga-se em Ajustes.
+    const visit = openVisit(initial, { enabled: prefs.chegada !== false, wouldOpen: usual.view })
+    return visit.arrived ? { view: 'inicio' } : usual
   })
   const navRef = useRef(nav)
   // A tela em que o universo abriu (decide a animação de entrada).
@@ -1102,7 +1105,7 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
       )}
       {!readOnly && <ReplaceHost />}
       <DayCloseHost />
-      <ArrivalHost key={universe.id} />
+      <VisitStamp />
       {readerOpen &&
         createPortal(
           <ReaderOverlay

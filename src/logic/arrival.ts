@@ -1,17 +1,17 @@
 /*
- * A Chegada (plano 11, fase 5a): a primeira tela ao abrir um universo, uma vez por sessão (decisão D9): na primeira
- * abertura do dia, ou depois de algumas horas fora. No resto do tempo o universo abre onde a pessoa estava.
- * Aqui fica só a conta: quando aparece, a saudação, a luz da hora e as escolhas do "Hoje é dia de…".
+ * Abrir um universo (plano 11): o Início é a chegada. Na primeira abertura do dia, ou depois de algumas horas fora, o
+ * universo abre nele; no resto do tempo, abre onde a pessoa estava. Aqui fica só a conta: quando é uma chegada, que
+ * jeito o Início tem (escrita, mundo ou mesa) e as frases do alto. Nada adivinha: só diz o que está marcado.
  */
 
-/** Horas fora a partir das quais a Chegada volta, mesmo no mesmo dia (D9). */
+/** Horas fora a partir das quais é uma chegada, mesmo no mesmo dia (D9). */
 export const AWAY_HOURS = 4
 
 const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`
 
 /**
- * A Chegada aparece quando a pessoa já esteve aqui (sem registro, o universo é novo neste aparelho: nada de recepção
- * logo depois de criar) e: é outro dia, ou faz `awayHours` horas ou mais. Registro estranho = não aparece.
+ * É uma chegada quando a pessoa já esteve aqui (sem registro, o universo é novo neste aparelho) e: é outro dia, ou
+ * faz `awayHours` horas ou mais. Registro estranho = não é.
  */
 export function shouldArrive(lastSeenIso: string | null, now = new Date(), awayHours = AWAY_HOURS): boolean {
   if (!lastSeenIso) return false
@@ -21,42 +21,49 @@ export function shouldArrive(lastSeenIso: string | null, now = new Date(), awayH
   return now.getTime() - seen.getTime() >= awayHours * 3_600_000
 }
 
-export type Light = 'manha' | 'tarde' | 'noite'
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+const weekday = (d: Date) => new Intl.DateTimeFormat('pt-BR', { weekday: 'long' }).format(d).replace(/-feira$/, '')
 
-/** A luz da hora do dia: manhã clara, tarde dourada, noite quente (só na Chegada). */
-export function lightOf(now = new Date()): Light {
-  const h = now.getHours()
-  return h >= 5 && h < 12 ? 'manha' : h >= 12 && h < 18 ? 'tarde' : 'noite'
+/** "Sexta à tarde": o dia e a hora, curtos. */
+export function dayPart(d = new Date()): string {
+  const h = d.getHours()
+  return `${capitalize(weekday(d))} ${h >= 5 && h < 12 ? 'de manhã' : h >= 12 && h < 18 ? 'à tarde' : 'à noite'}`
 }
 
-export function greetingOf(now = new Date()): string {
-  const l = lightOf(now)
-  return l === 'manha' ? 'Bom dia' : l === 'tarde' ? 'Boa tarde' : 'Boa noite'
+/** O jeito do Início: quem escreve vê a cena; quem cria mundos, a última ficha; numa campanha, a mesa. */
+export type EntryKind = 'escrita' | 'mundo' | 'mesa' | 'primeira'
+
+export function entryKind(o: { mesaFirst: boolean; hasText: boolean; hasFichas: boolean; perfil?: string | null }): EntryKind {
+  if (o.mesaFirst) return 'mesa'
+  if (o.perfil === 'mundo' && o.hasFichas) return 'mundo'
+  return o.hasText ? 'escrita' : 'primeira'
 }
 
-export type ChoiceId = 'escrever' | 'mundo' | 'mesa'
-
-export interface ArrivalChoice {
-  id: ChoiceId
-  label: string
-  hint: string
+export function entryTitle(kind: EntryKind, returning: boolean): string {
+  if (kind === 'mesa') return 'Bom te ver, mestre.'
+  return returning ? 'Bom te ver de volta.' : 'Bom te ver.'
 }
 
-/**
- * As escolhas do "Hoje é dia de…" (até 3), pela ordem que o universo e o perfil pedem: quem escreve começa por
- * Escrever, quem cria mundos por Cuidar do mundo, quem mestra (ou uma campanha) pela mesa. Só entra o que existe.
- */
-export function arrivalChoices(opts: { hasText: boolean; hasGroups: boolean; campaign: boolean; perfil?: string | null; sceneTitle?: string | null; entityName?: string | null }): ArrivalChoice[] {
-  const escrever: ArrivalChoice = { id: 'escrever', label: 'Escrever', hint: opts.sceneTitle ? `Continuar “${opts.sceneTitle}”` : 'Uma cena de cada vez' }
-  const mundo: ArrivalChoice = { id: 'mundo', label: 'Cuidar do mundo', hint: opts.entityName ? `Voltar à ficha de ${opts.entityName}` : 'Fichas, ligações e mapas' }
-  const mesa: ArrivalChoice = { id: 'mesa', label: 'A mesa', hint: 'Preparar ou jogar a próxima sessão' }
-  const all: ArrivalChoice[] = []
-  if (!opts.campaign || opts.hasText) all.push(escrever)
-  all.push(mundo)
-  if (opts.hasGroups) all.push(mesa)
-  const first: ChoiceId | null = opts.campaign || opts.perfil === 'mestre' ? 'mesa' : opts.perfil === 'mundo' ? 'mundo' : null
-  const sorted = first ? [...all.filter((c) => c.id === first), ...all.filter((c) => c.id !== first)] : all
-  return sorted.slice(0, 3)
+const listOf = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} e ${names.at(-1)}` : (names[0] ?? ''))
+
+/** "Da última vez, em “O Mágico de Oz”, com Dorothy e Totó." Sem livro nem gente marcada, nada. */
+export function lastTimeLine(book: string | null, people: string[]): string {
+  const parts = [book && `em “${book}”`, people.length > 0 && `com ${listOf(people.slice(0, 3))}`].filter(Boolean)
+  return parts.length ? `Da última vez, ${parts.join(', ')}.` : ''
+}
+
+/** "A sessão 2 é sábado, daqui a 2 dias." Sem data para a frente, só diz qual é a próxima. `date` é AAAA-MM-DD. */
+export function nextSessionLine(number: number, date: string, now = new Date()): string {
+  const plain = `A próxima é a sessão ${number}.`
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return plain
+  const day = new Date(`${date}T12:00:00`)
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12)
+  const days = Math.round((day.getTime() - today.getTime()) / 86_400_000)
+  if (Number.isNaN(days) || days < 0) return plain
+  if (days === 0) return `A sessão ${number} é hoje.`
+  if (days === 1) return `A sessão ${number} é amanhã.`
+  if (days < 7) return `A sessão ${number} é ${weekday(day)}, daqui a ${days} dias.`
+  return `A sessão ${number} é em ${new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long' }).format(day)}.`
 }
 
 /** O fim da cena, para lembrar onde parou: as últimas frases, até `size` letras (sem cortar no meio de uma frase se der). */

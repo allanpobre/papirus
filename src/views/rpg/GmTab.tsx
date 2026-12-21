@@ -1,9 +1,10 @@
 import { Clock, Eye, EyeOff, Play, Plus, Swords, Trash2, UserPlus } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { codexFor } from '../../logic/codex'
 import { kindLabel, SESSION_STATUS_LABEL } from '../../model/labels'
 import { draftGroup, draftSession, insert, patch, removeGroup } from '../../model/universe'
 import { SYSTEM_TEMPLATES, systemFromTemplate } from '../../rpg/systems'
+import { clearOpen, isPending } from '../../state/pendingOpen'
 import { useWorkspace } from '../../state/workspace'
 import { Select } from '../../ui/bits'
 import { ConfirmButton } from '../../ui/ConfirmButton'
@@ -20,7 +21,9 @@ export function GmTab({ onGo }: { onGo: (t: RpgTab) => void }) {
   const { universe, update, go, peek, undoable, readOnly } = useWorkspace()
   const { group, system, startSession, invite, enterSession } = useRpg()
   const [newGroup, setNewGroup] = useState('')
-  const [prepping, setPrepping] = useState(false)
+  // O "Preparar" do Início chega com a janela já aberta.
+  const [prepping, setPrepping] = useState(() => isPending('preparar'))
+  useEffect(() => clearOpen('preparar'), [])
   const sessions = universe.sessions.filter((s) => s.groupId === group.id).sort((a, b) => a.number - b.number)
   const next = sessions.find((s) => s.status !== 'encerrada')
   const last = [...sessions].reverse().find((s) => s.status === 'encerrada')
