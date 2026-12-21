@@ -29,7 +29,7 @@ import { useMediaQuery } from '../ui/useMediaQuery'
 import { FirstSteps } from './FirstSteps'
 import { WorldCard } from './WorldCard'
 import { NextNote } from './NextNote'
-import { openDayClose } from './dayCloseEvents'
+import { openDayClose, openShelf } from './dayCloseEvents'
 import { ProgressSection } from './PlayCards'
 import { startSprint } from './write/sprintClock'
 import { saveMode } from './write/writingModeStore'
@@ -466,6 +466,9 @@ export default function HomeView() {
           <section className="home-card home-shelf" aria-label="A sua estante">
             <h2 className="section-title">A sua estante</h2>
             <Estante books={shelf} today={todayKey(new Date())} />
+            <button type="button" className="btn btn-ghost btn-sm" onClick={openShelf}>
+              Ver a estante
+            </button>
           </section>
         )}
 

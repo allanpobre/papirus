@@ -19,7 +19,7 @@ describe('o que chega de uma vez não é trabalho do dia', () => {
     const u = applyWorldJson(start, readWorldJson(exportWorldJson(ostriaUniverse()))!).universe
     expect(u.entities.length).toBeGreaterThan(5)
     expect(wordsToday(u)).toBe(0)
-    expect(dayClose(u).lines).toEqual([])
+    expect(dayClose(u).counts).toEqual([])
     expect(weekLetter(u)).toBeNull()
     expect(yearReview(u)).toBeNull()
 
@@ -27,7 +27,8 @@ describe('o que chega de uma vez não é trabalho do dia', () => {
     await later()
     const [mais] = insert(u, 'entities', draftEntity('personagem', 'Nara'))
     const feito = patch(mais, 'entities', u.entities[0].id, { summary: 'Mudou hoje.' })
-    expect(dayClose(feito).lines).toEqual(['Deu vida a 1 ficha (Nara)', `Cuidou de 1 ficha (${u.entities[0].name})`])
+    expect(dayClose(feito).counts).toEqual(['1 ficha nova', '1 ficha cuidada'])
+    expect(dayClose(feito).title).toBe('Hoje Meu mundo ganhou 1 ficha.')
     expect(weekLetter(feito)?.newEntities).toBe(1)
   })
 

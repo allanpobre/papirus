@@ -23,7 +23,8 @@ describe('Fechar o dia: o que se fez hoje', () => {
   it('um dia sem nada fica vazio', () => {
     const d = dayClose(antigo(), NOW)
     expect(d.empty).toBe(true)
-    expect(d.lines).toEqual([])
+    expect(d.counts).toEqual([])
+    expect(d.title).toBe('')
     expect(d.quotes).toEqual([])
     expect(d.colorId).toBeNull()
   })
@@ -42,14 +43,14 @@ describe('Fechar o dia: o que se fez hoje', () => {
     }
     const d = dayClose(feito, NOW)
     expect(d.empty).toBe(false)
-    expect(d.lines.some((l) => l.startsWith('Deu vida a 1 ficha'))).toBe(true)
-    expect(d.lines.some((l) => l.startsWith('Cuidou de 1 ficha'))).toBe(true)
-    expect(d.lines.some((l) => l.startsWith('Ligou: '))).toBe(true)
-    expect(d.lines.some((l) => l.includes(cena.title || ''))).toBe(true)
+    expect(d.counts).toEqual(['1 cena', '1 ficha nova', '1 ficha cuidada', '1 ligação'])
+    expect(d.links).toHaveLength(1)
+    expect(d.sceneIds).toEqual([cena.id])
     expect(d.faceIds).toContain(a.id)
     expect(d.faceIds).toContain(b.id)
     expect(d.faceIds).not.toContain(c.id)
-    expect(d.quotes[0]).toContain('Era uma vez um reino muito distante')
+    expect(d.quotes[0].text).toContain('Era uma vez um reino muito distante')
+    expect(d.quotes[0].scene).toBe(cena.title)
     expect(d.colorId).toBe(cena.placeId ?? cena.id)
   })
 
@@ -68,8 +69,8 @@ describe('Fechar o dia: o que se fez hoje', () => {
       ),
     }
     const d = dayClose(feito, NOW)
-    expect(d.quotes.some((q) => q.includes('de ontem'))).toBe(false)
-    expect(d.quotes.some((q) => q === 'Curta.')).toBe(false)
+    expect(d.quotes.some((q) => q.text.includes('de ontem'))).toBe(false)
+    expect(d.quotes.some((q) => q.text === 'Curta.')).toBe(false)
     expect(d.quotes.length).toBe(2)
   })
 
@@ -83,8 +84,69 @@ describe('Fechar o dia: o que se fez hoje', () => {
       ),
     }
     const d = dayClose(feito, NOW)
-    expect(d.quotes.some((q) => q.includes('segredo'))).toBe(false)
-    expect(d.quotes.some((q) => q.includes('frase aberta'))).toBe(true)
+    expect(d.quotes.some((q) => q.text.includes('segredo'))).toBe(false)
+    expect(d.quotes.some((q) => q.text.includes('frase aberta'))).toBe(true)
+  })
+})
+
+describe('a manchete do dia', () => {
+  const hoje = NOW.toISOString()
+  /** Um universo de antes, com uma cena de hoje, esta gente e este lugar. */
+  function comCena(gente: { name: string; canon?: 'secreto' }[], lugar?: string): Universe {
+    const u = antigo()
+    const ids = u.entities.filter((e) => e.kind === 'personagem').slice(0, gente.length)
+    const casa = u.entities.find((e) => e.kind === 'lugar')!
+    return {
+      ...u,
+      entities: u.entities.map((e) => {
+        const i = ids.findIndex((x) => x.id === e.id)
+        if (i >= 0) return { ...e, name: gente[i].name, canon: gente[i].canon ?? 'estabelecido' }
+        return e.id === casa.id && lugar ? { ...e, name: lugar, canon: 'estabelecido' as const } : e
+      }),
+      scenes: u.scenes.map((s, i) => (i ? s : { ...s, updatedAt: hoje, povId: ids[0]?.id ?? null, presentIds: ids.slice(1).map((e) => e.id), placeId: lugar ? casa.id : null })),
+    }
+  }
+
+  it('conta quem e onde, com a preposição certa', () => {
+    expect(dayClose(comCena([{ name: 'Dorothy' }], 'Kansas'), NOW).title).toBe('Hoje Dorothy passou por Kansas.')
+    expect(dayClose(comCena([{ name: 'Bacamarte' }], 'A Casa Verde'), NOW).title).toBe('Hoje Bacamarte passou pela Casa Verde.')
+    expect(dayClose(comCena([], 'O Porto'), NOW).title).toBe('Hoje a história passou pelo Porto.')
+    expect(dayClose(comCena([{ name: 'Dorothy' }, { name: 'Leão' }]), NOW).title).toBe('Hoje foi dia de Dorothy e Leão.')
+  })
+
+  it('nunca cita uma ficha secreta', () => {
+    const d = dayClose(comCena([{ name: 'O Traidor', canon: 'secreto' }, { name: 'Leão' }]), NOW)
+    expect(d.title).toBe('Hoje foi dia de Leão.')
+  })
+
+  it('um dia só de segredos não diz quais, nem conta “0 palavras”', () => {
+    const u = antigo()
+    const [a, b, c] = u.entities
+    const base = u.relations[0]
+    const nova = { ...base, createdAt: hoje, updatedAt: hoje }
+    const feito: Universe = {
+      ...u,
+      name: 'Oz',
+      entities: u.entities.map((e) => (e.id === a.id ? { ...e, canon: 'secreto' as const, createdAt: hoje, updatedAt: hoje } : e)),
+      relations: [],
+    }
+    expect(dayClose(feito, NOW).title).toBe('Hoje Oz cresceu.')
+    // Ligação secreta, ou com uma ficha secreta no meio ("a mando de…"): fica fora das frases.
+    const ligado = (r: Partial<typeof base>) => dayClose({ ...feito, relations: [{ ...nova, fromId: b.id, toId: c.id, canon: 'estabelecido', via: [], ...r }] }, NOW).links.length
+    expect(ligado({})).toBe(1)
+    expect(ligado({ canon: 'secreto' })).toBe(0)
+    expect(ligado({ via: [{ ...(base.via?.[0] ?? {}), entityId: a.id, role: 'a mando de' }] as typeof base.via })).toBe(0)
+  })
+
+  it('num dia só de mundo, conta o que o mundo ganhou', () => {
+    const u = antigo()
+    const feito: Universe = {
+      ...u,
+      name: 'Exemplo — Terra de Oz',
+      entities: u.entities.map((e, i) => (i < 3 ? { ...e, createdAt: hoje, updatedAt: hoje } : e)),
+      relations: u.relations.map((r, i) => (i < 2 ? { ...r, createdAt: hoje, updatedAt: hoje } : r)),
+    }
+    expect(dayClose(feito, NOW).title).toMatch(/^Hoje Terra de Oz ganhou [23] fichas? e 2 ligações\.$/)
   })
 })
 
