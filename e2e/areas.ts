@@ -18,10 +18,11 @@ export async function openPart(page: Page, part: Part) {
 
 /**
  * O universo pode abrir (ou recarregar) já no Escrever. A tela chega um instante depois do menu e, no celular, a Página
- * esconde a barra: decidir antes disso é clicar num botão que está para sumir. Aqui se espera a tela chegar.
+ * esconde a barra: decidir antes disso é clicar num botão que está para sumir. Aqui se espera a tela chegar
+ * (com cenas ou vazia).
  */
 async function escreverPronto(page: Page) {
-  if (await page.locator(".shell[data-view='escrever']").count()) await page.locator('.view.write').first().waitFor()
+  if (await page.locator(".shell[data-view='escrever']").count()) await page.locator('.view.write, .write-empty, .organize').first().waitFor()
 }
 
 /**
