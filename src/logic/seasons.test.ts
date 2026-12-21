@@ -3,7 +3,7 @@ import type { Universe } from '../model/schema'
 import { freshStart, isYearReviewTime, yearReview } from './seasons'
 
 function base(): Universe {
-  return { entities: [], relations: [], scenes: [], stories: [], events: [], dailyStart: {} } as unknown as Universe
+  return { entities: [], relations: [], scenes: [], stories: [], events: [], dailyStart: {}, settings: {} } as unknown as Universe
 }
 
 describe('recomeço', () => {

@@ -5,7 +5,7 @@ import { isLetterDay, letterSeen, weekLetter } from './weekLetter'
 const sunday = new Date('2026-12-20T10:00:00')
 
 function base(): Universe {
-  return { entities: [], relations: [], scenes: [], stories: [], events: [], dailyStart: {} } as unknown as Universe
+  return { entities: [], relations: [], scenes: [], stories: [], events: [], dailyStart: {}, settings: {} } as unknown as Universe
 }
 
 describe('A sua semana', () => {

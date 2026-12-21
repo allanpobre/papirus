@@ -1,6 +1,7 @@
 import { BookUp } from 'lucide-react'
 import { useRef, useState } from 'react'
 import type { SplitMode } from '../export/importBook'
+import { arrivalStart, markArrival } from '../logic/arrivals'
 import { addScene, addStory, patch, updateScene } from '../model/universe'
 import { useWorkspace } from '../state/workspace'
 import { Select } from '../ui/bits'
@@ -23,6 +24,7 @@ export function BookImport({ onDone }: { onDone?: () => void }) {
       }
       let first = ''
       update((u) => {
+        const from = arrivalStart()
         let [next, s] = addStory(u, book.title)
         if (book.front) next = patch(next, 'stories', s.id, { synopsis: book.front })
         for (const sc of book.scenes) {
@@ -31,7 +33,8 @@ export function BookImport({ onDone }: { onDone?: () => void }) {
           next = updateScene(next, scene.id, { doc: sc.doc, text: sc.text })
           first ||= scene.id
         }
-        return next
+        // O livro que chegou pronto não é trabalho de hoje.
+        return markArrival(u, next, from)
       })
       toast(`“${book.title}” importado em ${book.scenes.length} ${book.scenes.length === 1 ? 'cena' : 'cenas'}.`, {
         action: { label: 'Abrir', run: () => go('escrever', first) },

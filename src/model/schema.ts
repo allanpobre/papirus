@@ -817,6 +817,8 @@ export const universeSettingsSchema = z.object({
    * "grupo:<chave>" (o aviso some do Para arrumar). Só esconde: nada some do mundo.
    */
   tidyDismissed: z.array(z.string()).optional().catch(undefined),
+  /** Quando chegaram coisas de uma vez (mundo trazido, livro importado, exemplo): não contam como trabalho do dia (`logic/arrivals.ts`). */
+  arrivals: z.array(z.object({ from: z.string(), to: z.string() })).optional().catch(undefined),
   /** O clima do mundo (com a "Nova cara"): muda cores, letras, molduras e texturas do app inteiro. Sem valor: caderno. */
   clima: z.enum(['caderno', 'fantasia', 'ficcao', 'terror']).optional().catch(undefined),
   /** O clima em claro ou escuro (sem valor: escuro). */

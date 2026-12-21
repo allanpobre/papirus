@@ -1,4 +1,5 @@
 import { strFromU8, unzipSync } from 'fflate'
+import { arrivalStart, markArrival } from '../logic/arrivals'
 import type { Universe } from '../model/schema'
 import { draftEntity, insert } from '../model/universe'
 
@@ -381,7 +382,9 @@ export function readForeign(files: ForeignFile[]): ForeignWorld {
 }
 
 /** Põe as fichas no universo; as que já existem (mesmo nome) ficam como estão. */
-export function applyForeign(u: Universe, world: ForeignWorld): { universe: Universe; created: number; existing: number } {
+export function applyForeign(start: Universe, world: ForeignWorld): { universe: Universe; created: number; existing: number } {
+  const from = arrivalStart()
+  let u = start
   const have = new Set(u.entities.map((e) => e.name.toLocaleLowerCase('pt-BR')))
   let created = 0
   let existing = 0
@@ -403,5 +406,5 @@ export function applyForeign(u: Universe, world: ForeignWorld): { universe: Univ
     have.add(e.name.toLocaleLowerCase('pt-BR'))
     created++
   }
-  return { universe: u, created, existing }
+  return { universe: markArrival(start, u, from), created, existing }
 }
