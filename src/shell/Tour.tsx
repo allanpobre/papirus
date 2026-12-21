@@ -31,13 +31,15 @@ const QUICK: Step[] = [
     body: 'Escreva aqui. Selecione um trecho e aparece uma barra para criar ficha, guardar um fato, marcar um segredo ou comentar. Nada vira ficha sozinho.',
   },
   {
-    target: '[data-tour="modos"]',
+    target: '[data-tour="modos"], .clean-tools-btn',
     view: 'escrever',
     title: 'Estrutura, Página e Revisão',
-    body: 'Três momentos. A Estrutura mostra a história de cima: atos, viradas e promessas. A Página é só o texto. A Revisão traz a margem: quem aparece, comentários, perguntas de continuidade e os nomes novos (o botão Revisar conta os nomes com maiúscula que ainda não têm ficha).',
+    body: 'Três momentos (no celular, no “⋯” do alto). A Estrutura mostra a história de cima: atos, viradas e promessas. A Página é só o texto. A Revisão traz a margem: quem aparece, comentários, perguntas de continuidade e os nomes novos (o botão Revisar conta os nomes com maiúscula que ainda não têm ficha).',
   },
   {
     target: '[data-tour="modos-app"], .phone-top .universe-chip',
+    // No celular, a Página não tem o botão com a capa: o passo volta ao Início, onde ele está.
+    view: 'inicio',
     title: 'Escrita, Mundo, Mesa e Organizar',
     body: 'Quatro modos: cada um mostra no menu só as partes dele, e um toque troca (no celular, eles ficam no botão com a capa, no alto). Organizar junta as partes chatas de arrumar o mundo. Abriu uma ficha pelo texto? O app passa para o Mundo sozinho, e o “voltar” traz de volta. Prefere o menu de antes? Ajustes › Menu e ajuda.',
   },
@@ -61,7 +63,7 @@ const DEEP: Step[] = [
     target: '.write-foot',
     view: 'escrever',
     title: 'Metas, sprint e versões',
-    body: 'No rodapé: palavras da cena e do dia, e o sprint (10, 15 ou 25 minutos de escrita sem parar). Cada cena guarda sozinha uma versão por dia; volte a uma antiga pelos detalhes da cena.',
+    body: 'No rodapé: as palavras da cena e do dia, e o Fechar o dia. O sprint (10, 15 ou 25 minutos de escrita sem parar) fica ali também ou, no celular, no “⋯” do alto. Cada cena guarda sozinha uma versão por dia; volte a uma antiga pelos detalhes da cena.',
   },
   QUICK[5],
   QUICK[6],

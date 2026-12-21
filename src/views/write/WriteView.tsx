@@ -148,7 +148,10 @@ export default function WriteView() {
   const clean = phone && drafting && !focus
   const [toolsOpen, setToolsOpen] = useState(false)
   const [tour, setTour] = useState(false)
-  const [frameOpen, setFrameOpen] = useState(false)
+  /** A cena com "O que esta cena precisa fazer" aberto pelas Ferramentas (só ela: trocar de cena não o leva junto). */
+  const [frameFor, setFrameFor] = useState<string | null>(null)
+  /** A cena em que a pessoa estava da última vez, lida antes de esta tela guardar a de agora. */
+  const [lastScene] = useState(() => recall(`cena:${universe.id}`))
   const scroller = useRef<HTMLDivElement>(null)
   // "Onde você parou": no toque o cursor não vai sozinho para o fim (abriria o teclado), então a
   // Página mostra a última frase e um botão para continuar dali. Some ao escrever.
@@ -195,9 +198,12 @@ export default function WriteView() {
     const query = takeSceneFind(openedSceneId)
     if (query) setFind((f) => ({ query, n: (f?.n ?? 0) + 1, jump: true }))
   }, [openedSceneId])
-  // Na página limpa do celular, abre onde a pessoa parou: o fim do texto à vista, sem chamar o teclado.
+  // Num AU, as cenas do original são lore: dá para ler, não para mudar.
+  const lore = isLore(universe, scene?.id)
+  // Na página limpa do celular, abre onde a pessoa parou: o fim do texto à vista, sem chamar o teclado. Numa cena em
+  // que ela não estava (aberta pela busca, por uma ficha) ou que só pode ler, abre no começo.
   useEffect(() => {
-    if (!clean || !resume || !editor || !scene?.text.trim()) return
+    if (!clean || !resume || !editor || !scene?.text.trim() || scene.id !== lastScene || ws.readOnly || lore) return
     const frame = requestAnimationFrame(() => {
       const box = scroller.current
       if (!box || editor.isDestroyed || document.querySelector('.find-bar')) return
@@ -213,8 +219,6 @@ export default function WriteView() {
   useEffect(() => {
     if (metaOpen && clean) scroller.current?.scrollTo({ top: 0 })
   }, [metaOpen, clean])
-  // Num AU, as cenas do original são lore: dá para ler, não para mudar.
-  const lore = isLore(universe, scene?.id)
   // Quem está na cena (ponto de vista e presentes), sem fichas secretas: os rostos no alto da página.
   const sceneFaces = useMemo(
     () =>
@@ -472,6 +476,7 @@ export default function WriteView() {
     setModeState(m)
     saveMode(m)
     setResume(false)
+    setFrameFor(null)
     if (m === 'pagina') {
       setTreeOpen(false)
       return
@@ -770,7 +775,7 @@ export default function WriteView() {
             )}
             {!clean && titleField}
 
-            {drafting && <SceneFrame key={`${scene.id}:${frameOpen}`} scene={scene} compact={phone} quiet={clean} startEditing={frameOpen} onDone={() => setFrameOpen(false)} />}
+            {drafting && <SceneFrame key={`${scene.id}:${frameFor === scene.id}`} scene={scene} compact={phone} quiet={clean} startEditing={frameFor === scene.id} onDone={() => setFrameFor(null)} />}
             {drafting && !clean && touch && resume && scene.text.trim() && (
               <div className="resume" role="status">
                 <span className="resume-label">Onde você parou</span>
@@ -1037,7 +1042,7 @@ export default function WriteView() {
           onNames={() => setDialog({ kind: 'review' })}
           onTree={() => setTreeOpen(true)}
           onFrame={() => {
-            setFrameOpen(true)
+            setFrameFor(scene.id)
             scroller.current?.scrollTo({ top: 0 })
           }}
           onTour={() => setTour(true)}
