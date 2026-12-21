@@ -41,9 +41,9 @@ export function CareCard() {
 
   if (!started) {
     return (
-      <section className={`arrival-care${today ? ' is-today' : ''}`} aria-label="Cuidar do mundo">
+      <section className={`arrival-care${today ? ' is-today' : ' is-line'}`} aria-label="Cuidar do mundo">
         <h3 className="arrival-h">{today ? `Hoje é dia de cuidar de ${universe.name}` : 'Cuidar do mundo'}</h3>
-        <p>Dez minutos, três coisas pequenas, uma por vez. Nada é feito sem o seu toque.</p>
+        <p>{today ? 'Dez minutos, três coisas pequenas, uma por vez. Nada é feito sem o seu toque.' : 'Dez minutos, três coisas pequenas.'}</p>
         <button type="button" className={today ? 'arrival-season-goal' : 'arrival-look'} onClick={() => setStarted(true)}>
           Começar
         </button>
