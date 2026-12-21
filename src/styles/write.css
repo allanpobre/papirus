@@ -2602,7 +2602,8 @@ body.escrevendo-no-celular .shared-banner {
     background: var(--accent);
     box-shadow: 0 0 0 2px var(--paper);
   }
-  .view.write.is-typing .clean-top .page-faces,
+  /* Com o teclado aberto, a linha do alto também sai (menos quando é o título que se escreve): o espaço é do texto. */
+  .view.write.is-typing .clean-top:not(:focus-within),
   .view.write.is-typing.is-clean .write-foot {
     display: none;
   }

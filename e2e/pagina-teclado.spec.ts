@@ -38,7 +38,7 @@ const linhasVisiveis = (page: Page) =>
     return [...linhas.values()].filter((c) => c.top >= 0 && c.bottom <= limite).length
   })
 
-test('Página com o teclado aberto: a pílula de baixo sai, o texto ganha espaço e dá para voltar', async ({ page }) => {
+test('Página com o teclado aberto: a pílula e a linha do alto saem, o texto ganha espaço e dá para voltar', async ({ page }) => {
   await prepararTecladoDeMentira(page)
   await page.addInitScript(() => localStorage.setItem('papirus:escrita-modo', 'pagina'))
   // Um livro só: sem a faixa de livro do alto (que também ocupa espaço).
@@ -55,6 +55,7 @@ test('Página com o teclado aberto: a pílula de baixo sai, o texto ganha espaç
   // Teclado aberto: some a pílula; a barra de formatação (acima do teclado) fica.
   await page.evaluate(() => (window as unknown as { __teclado: (a: boolean) => void }).__teclado(true))
   await expect(pilula).toBeHidden()
+  await expect(linhaDoAlto).toBeHidden()
   await expect(page.getByRole('toolbar', { name: 'Formatação' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Fechar o teclado' })).toBeVisible()
   // Com a linha dos modos eram 13 linhas inteiras; na página limpa cabem pelo menos 14.
@@ -64,6 +65,15 @@ test('Página com o teclado aberto: a pílula de baixo sai, o texto ganha espaç
   await page.getByRole('button', { name: 'Fechar o teclado' }).click()
   await page.evaluate(() => (window as unknown as { __teclado: (a: boolean) => void }).__teclado(false))
   await expect(pilula).toBeVisible()
+  await expect(linhaDoAlto).toBeVisible()
+  // Escrevendo o título, a linha dele fica.
+  await page.locator('#scene-title').click()
+  await page.evaluate(() => (window as unknown as { __teclado: (a: boolean) => void }).__teclado(true))
+  await expect(pilula).toBeHidden()
+  await expect(page.locator('#scene-title')).toBeFocused()
+  await expect(linhaDoAlto).toBeVisible()
+  await page.locator('#scene-title').blur()
+  await page.evaluate(() => (window as unknown as { __teclado: (a: boolean) => void }).__teclado(false))
   await momento(page, 'Revisão')
   await expect(page.locator('.view.write.is-revisao')).toBeVisible()
 })
