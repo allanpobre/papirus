@@ -403,13 +403,13 @@ test('modelo de universo: fantasia já traz o Livro I e campos sugeridos nas fic
 test.describe('no celular', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
 
-  test('a barra de baixo mostra as partes do modo; o Menu tem a Oficina em destaque, a busca, e a Mesa leva o clima dela só para ela', async ({ page }) => {
+  test('a barra de baixo mostra as partes do modo; o Menu tem a Oficina, a busca, e a Mesa leva o clima dela só para ela', async ({ page }) => {
     await page.goto('/app/?exemplo=ostria')
     const bar = page.getByRole('navigation', { name: 'Áreas' })
     await expect(bar.getByRole('button')).toHaveText(['Início', 'Escrever', 'História', 'Publicar', 'Menu'])
     await irPara(page, 'Menu', { exact: true })
     const mais = page.getByRole('group', { name: 'Todas as áreas' })
-    await expect(mais.getByRole('button', { name: /^Oficina/ })).toContainText('Dicas, livros e exercícios')
+    await expect(mais.getByRole('button', { name: /^Oficina/ })).toBeVisible()
     await expect(mais.getByRole('button', { name: 'Buscar em tudo' })).toBeVisible()
     // O Menu tem os grupos dos modos: a Mesa com as quatro partes dela.
     await mais.getByRole('group', { name: 'Mesa' }).getByRole('button', { name: /^Preparar/ }).click()

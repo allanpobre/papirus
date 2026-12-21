@@ -4105,9 +4105,35 @@ body:has(.rail-phone) .live-return {
  * O Menu do celular em blocos (plano 11, desenho "bancada"): a tela inteira, em papel. Um bloco por modo, com a cor dele,
  * o que tem dentro em números e as partes; as ferramentas em etiquetas embaixo.
  */
+/* Com o Menu aberto, a barra continua por cima dele (é nela que se fecha). O fundo da barra é o próprio elemento, que
+   fica atrás da folha: uma cópia dele vai para a frente. */
+/* (Na Escrever do celular a barra já é fixa.) */
+.shell:not(:has(.view.write.is-clean)) .rail.rail-phone:has(.rail-more) {
+  position: relative;
+}
+.shell .rail.rail-phone:has(.rail-more)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 42;
+  border-radius: inherit;
+  background: var(--frame);
+  box-shadow: inherit;
+}
+.rail-phone:has(.rail-more) > :not(.rail-more, .rail-more-backdrop) {
+  position: relative;
+  z-index: 43;
+}
+.shell:has(.view.write.is-clean) .rail.rail-phone:has(.rail-more) > .rail-more-btn svg {
+  color: var(--frame-ink);
+}
+body:has(.rail-more) .mobile-save {
+  opacity: 0;
+}
 .rail-more {
   position: fixed;
-  inset: 0 0 calc(70px + env(safe-area-inset-bottom, 0px));
+  /* Vai até o fim da tela, por trás da barra: a página não aparece no vão em volta dela. */
+  inset: 0;
   z-index: 41;
   display: flex;
   flex-direction: column;
@@ -4115,6 +4141,8 @@ body:has(.rail-phone) .live-return {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: calc(0.9rem + env(safe-area-inset-top, 0px)) 1rem 1.2rem;
+  /* O que rola acaba acima da barra: nada fica escondido atrás dela. */
+  border-bottom: calc(76px + env(safe-area-inset-bottom, 0px)) solid var(--menu-paper);
   background-color: var(--menu-paper);
   color: var(--menu-ink);
   --menu-paper: #f8efe6;
