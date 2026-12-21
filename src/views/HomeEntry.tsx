@@ -19,6 +19,7 @@ import { askOpen } from '../state/pendingOpen'
 import { recall, remember } from '../state/prefs'
 import { visitOf } from '../state/visit'
 import { useWorkspace, type View } from '../state/workspace'
+import { MovedHint } from '../ui/MovedHint'
 import { CountUp } from '../ui/CountUp'
 import { MoreMenu } from '../ui/MoreMenu'
 import { PageHelp } from '../ui/PageTour'
@@ -261,6 +262,7 @@ export function HomeEntry({ onNewScene, onSprint }: { onNewScene: () => void; on
       </section>
 
       <div className="entry-foot">
+        {narrow && !readOnly && <MovedHint id="inicio-unico">15 minutos, Nova cena e Compartilhar agora estão no “⋯”, nesta linha.</MovedHint>}
         <div className="home-quick">
           {!readOnly && (
             <button type="button" className="entry-quiet" onClick={openDayClose}>

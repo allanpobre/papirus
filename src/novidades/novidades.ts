@@ -13,6 +13,17 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-02-02a',
+    when: '21 de dezembro',
+    title: 'O Início recebe você',
+    items: [
+      'As Boas-vindas e o Início viraram uma tela só: onde você parou, o seu bilhete e “Hoje é dia de…”. Na primeira vez do dia, o universo abre aqui, também nos exemplos.',
+      'Quem cria mundos vê o mapa e a última ficha; numa campanha, a próxima sessão, com “Preparar” já abrindo os 15 minutos.',
+      'Pergunta do dia, carta da semana e Cuidar do mundo aparecem uma por vez.',
+      'No celular, 15 minutos, Nova cena e Compartilhar estão no “⋯”. O nível do mundo (Vila, Cidade…) virou uma linha no fim do cartão do mundo.',
+    ],
+  },
+  {
     id: '2027-02-01a',
     when: '21 de dezembro',
     title: 'Fechar o dia conta a sua história',

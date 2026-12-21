@@ -4098,7 +4098,6 @@ code {
   .world-card {
     order: 2;
   }
-  /* Botões do próximo passo com área de toque de verdade (44 px). */
 }
 
 @media (max-width: 520px) {
@@ -17709,6 +17708,25 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
     background-color: #1d1220;
     box-shadow: none;
   }
+  .view.home .home-layout {
+    gap: 0.35rem;
+  }
+  .view.home .world-gap {
+    min-height: 44px;
+    padding-block: 0.3rem;
+  }
+  .view.home .entry-one > * {
+    gap: 0.3rem;
+    padding-block: 0.75rem 0.45rem;
+  }
+  .view.home {
+    gap: 0.4rem;
+  }
+  .view.home .home-card,
+  .view.home .world-card,
+  .view.home .home-world {
+    padding-block: 0.9rem 0.6rem;
+  }
 }
 
 /* As Fichas no celular, como no desenho: o alto numa linha curta (busca e Filtros lado a lado) e o grupo como uma etiqueta leve. */
@@ -18941,7 +18959,7 @@ body[data-nova] .entry-top h1 {
   }
   .entry-next {
     gap: 0.8rem;
-    padding-top: clamp(0.9rem, calc((100dvh - 640px) * 0.42), 6rem);
+    padding-top: clamp(0.9rem, calc((100dvh - 640px) * 0.36), 6rem);
   }
 }
 /* Tela baixa: a cena e o bilhete encolhem para as escolhas do dia caberem sem rolar. */

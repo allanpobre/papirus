@@ -27,6 +27,8 @@ export const MOVED = {
   /** Plano 11, fase 2: no celular, o livro, o aviso do exemplo e a saída foram para o botão do universo, no alto. */
   'topo-unico': { since: '2026-12-25a', until: '2027-02-11' },
   'modos-no-chip': { since: '2027-01-21a', until: '2027-02-15' },
+  /** Início e Boas-vindas numa tela só: no celular, 15 minutos, Nova cena e Compartilhar foram para o “⋯”. */
+  'inicio-unico': { since: '2027-02-02a', until: '2027-02-22' },
   /** O Escrever do celular ficou só com o texto: os momentos, o Sprint e as ações da cena foram para o ⋯ do alto. */
   'escrever-limpo': { since: '2027-01-31a', until: '2027-02-20' },
 } as const

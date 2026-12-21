@@ -105,7 +105,7 @@ test('imagens: retrato na ficha, capa do universo e imagem na cena, encolhidas e
   const p2 = await other.newPage()
   await p2.goto('/app/')
   await p2.locator('input[type=file][accept*="json"]').first().setInputFiles(file)
-  await expect(p2.locator('.home-id img.home-thumb')).toHaveAttribute('src', /^blob:/)
+  await expect(p2.locator('.entry-bg img')).toHaveAttribute('src', /^blob:/)
   // A versão guardada voltou junto.
   await irPara(p2, /^Ajustes/)
   await p2.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: 'Dados e backup' }).click()
