@@ -923,7 +923,8 @@
 
 .toasts {
   position: fixed;
-  z-index: 80;
+  /* Acima da moldura e abaixo das janelas (50), como sempre foi na prática. */
+  z-index: 45;
   left: 50%;
   bottom: max(20px, env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);

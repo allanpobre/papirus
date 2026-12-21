@@ -1055,25 +1055,29 @@ export function WorkspaceShell({ library, initial, askedView, recovered, prefsAp
         {changesOpen && <ChangesModal focusId={changesOpen.focusId} onClose={() => setChangesOpen(null)} />}
         {shortcutsOpen && <ShortcutsDialog onClose={() => setShortcutsOpen(false)} />}
 
-        <div className="toasts" aria-live="polite">
-          {toasts.map((t) => (
-            <div key={t.id} className={`toast${t.tone === 'erro' ? ' toast-error' : ''}`}>
-              <span>{t.message}</span>
-              {t.action && (
-                <button
-                  type="button"
-                  className="toast-action"
-                  onClick={() => {
-                    t.action!.run()
-                    setToasts((all) => all.filter((x) => x.id !== t.id))
-                  }}
-                >
-                  {t.action.label}
-                </button>
-              )}
-            </div>
-          ))}
-        </div>
+        {/* Fora da moldura: dentro dela, nenhuma camada passa por cima das janelas (o "Desfazer" do Dez minutos precisa). */}
+        {createPortal(
+          <div className="toasts" aria-live="polite">
+            {toasts.map((t) => (
+              <div key={t.id} className={`toast${t.tone === 'erro' ? ' toast-error' : ''}`}>
+                <span>{t.message}</span>
+                {t.action && (
+                  <button
+                    type="button"
+                    className="toast-action"
+                    onClick={() => {
+                      t.action!.run()
+                      setToasts((all) => all.filter((x) => x.id !== t.id))
+                    }}
+                  >
+                    {t.action.label}
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>,
+          document.body,
+        )}
       </div>
       {bookOpen !== null &&
         createPortal(

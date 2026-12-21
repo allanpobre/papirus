@@ -19761,4 +19761,5 @@ button.moving-box-label {
 /* O "Desfazer" fica por cima desta janela: aqui cada toque muda o mundo, e dá para voltar atrás na hora. */
 body:has(.overlay-is-care) .toasts {
   z-index: 96;
+  bottom: max(16px, env(safe-area-inset-bottom, 0px)) !important;
 }
