@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { fecharModos, irPara, openGraph, openPart, verModos } from './areas.ts'
+import { fecharModos, irPara, openGraph, openPart, verModos, momento } from './areas.ts'
 import { expect, test, type Page } from './fixtures.ts'
 
 const nav = (page: Page, name: string) => page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: new RegExp(`^${name}`) }).first()
@@ -38,9 +38,9 @@ for (const scheme of ['light', 'dark'] as const) {
       found.push(...(await audit(page, part)))
     }
     // Os outros dois momentos da escrita: o Mapa e a Página.
-    for (const mode of ['Estrutura', 'Página']) {
+    for (const mode of ['Estrutura', 'Página'] as const) {
       await irPara(page, /^Escrever/)
-      await page.getByRole('navigation', { name: 'Momento da escrita' }).getByRole('button', { name: mode }).click()
+      await momento(page, mode)
       await page.waitForTimeout(400)
       found.push(...(await audit(page, `Escrita/${mode}`)))
     }

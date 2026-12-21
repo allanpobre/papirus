@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { openPart, irPara, abrirCampanhas } from './areas.ts'
+import { openPart, irPara, abrirCampanhas, momento } from './areas.ts'
 import { runPageTour } from './pageTour.ts'
 import { expect, test } from './fixtures.ts'
 
@@ -217,7 +217,7 @@ test('Atlas com mapa e o Mapa da história em cada aba: o (?) explica o que est�
   expect(atlas.filter((s) => s.spot).map((s) => s.title)).toEqual(['As partes do Mundo', 'Rolar no mundo', 'Mapas', 'Marcar lugares', 'Caminho de', 'Rotas e dias de viagem', 'O mapa'])
 
   await irPara(page, /^Escrever/)
-  await page.getByRole('navigation', { name: 'Momento da escrita' }).getByRole('button', { name: 'Estrutura' }).click()
+  await momento(page, 'Estrutura')
   const abas: [string, string[]][] = [
     ['Cenas', ['Modelo da história', 'A faixa', 'Promessas', 'Vale olhar', 'Os cartões', 'Três jeitos de ver']],
     ['Presença', ['Três jeitos de ver', 'Presença']],

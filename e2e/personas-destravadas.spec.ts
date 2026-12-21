@@ -1,6 +1,6 @@
 import { zipSync, strToU8 } from 'fflate'
 import { expect, test } from './fixtures.ts'
-import { irPara, abrirCampanhas } from './areas.ts'
+import { irPara, abrirCampanhas, ferramentasDaCena } from './areas.ts'
 
 // Auditoria 26: onde cada persona travou, refeito do jeito que ela faria.
 
@@ -68,14 +68,14 @@ test.describe('no celular', () => {
     await page.getByRole('button', { name: /Começar a escrever/ }).first().click()
     await page.getByRole('textbox', { name: 'Texto da cena' }).click()
     await page.keyboard.type('Selene chegou ao porto de Varn. Selene sorriu para o mar.')
-    // O “Salvo” aparece embaixo, longe das abas Estrutura · Página · Revisão.
+    // O “Salvo” aparece embaixo, longe da linha do alto (a cena e o ⋯).
     const selo = page.locator('.mobile-save.is-shown')
     await expect(selo).toBeVisible({ timeout: 5000 })
-    const abas = (await page.locator('[data-tour="modos"]').boundingBox())!
+    const abas = (await page.locator('.clean-top').boundingBox())!
     expect((await selo.boundingBox())!.y).toBeGreaterThan(abas.y + abas.height + 200)
     // A Selene (duas vezes no começo da frase) está entre os nomes novos.
     await page.getByRole('button', { name: 'Fechar o teclado' }).click().catch(() => {})
-    await page.getByRole('button', { name: /nomes? novos?/ }).first().click()
+    await (await ferramentasDaCena(page)).getByRole('button', { name: /nomes? novos?/ }).click()
     await expect(page.getByRole('dialog').first()).toContainText('Selene')
     await expect(page.getByRole('dialog').first()).toContainText('Selecione ele no texto')
     await page.getByRole('dialog').first().getByRole('button', { name: /^Fechar/ }).first().click()

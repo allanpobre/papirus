@@ -15,6 +15,7 @@ test('sugestão de apelido na margem e "Muda ou revela" na seleção', async ({ 
   await page.getByRole('button', { name: 'Criar ficha' }).click()
   await irPara(page, 'Escrever')
   await page.getByRole('button', { name: 'Começar a escrever' }).click()
+  await expect(page.getByRole('textbox', { name: 'Texto da cena' })).toBeFocused()
   await page.keyboard.type('Ilvani Saren chegou ao porto. Ilvani perdeu a mão esquerda na luta.')
 
   // A margem propõe "Ilvani" como apelido; aceitar liga as duas menções.

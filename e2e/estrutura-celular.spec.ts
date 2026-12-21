@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { irPara } from './areas.ts'
+import { irPara, momento } from './areas.ts'
 
 /*
  * A Estrutura no celular (390 px): arrastar um cartão pela alça com o dedo (a tela rola sozinha perto da borda),
@@ -10,7 +10,7 @@ test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true
 async function abrirEstrutura(page: Page) {
   await page.goto('/app/?exemplo')
   await irPara(page, /^Escrever/)
-  await page.getByRole('navigation', { name: 'Momento da escrita' }).getByRole('button', { name: 'Estrutura' }).click()
+  await momento(page, 'Estrutura')
   await expect(page.locator('.cork-card').first()).toBeVisible()
 }
 

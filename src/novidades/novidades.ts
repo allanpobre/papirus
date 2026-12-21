@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-01-31a',
+    when: '21 de dezembro',
+    title: 'No celular, a Página é só o texto',
+    items: [
+      'Escrever no celular ficou limpo: no alto, a cena e quem está nela; embaixo, as palavras e o “Fechar o dia”. A página já abre onde você parou.',
+      'Estrutura, Revisão, Sprint, nomes novos e as outras ferramentas estão no “⋯” do alto. O Menu está no canto da barra de baixo.',
+      'O Fechar o dia não conta mais um mundo ou um livro trazido de fora como trabalho do dia.',
+    ],
+  },
+  {
     id: '2027-01-30a',
     when: '19 de dezembro',
     title: 'Escreva o treino ali mesmo',

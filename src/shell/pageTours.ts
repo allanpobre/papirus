@@ -73,9 +73,9 @@ export const PAGE_TOURS = {
     steps: [
       LIVRO_ATUAL,
       {
-        target: '[data-tour="modos"]',
+        target: '[data-tour="modos"], .clean-tools-btn',
         title: 'Estrutura, Página e Revisão',
-        body: 'Três momentos da escrita. A Estrutura mostra a história vista de cima. A Página é só o texto, sem nada em volta puxando o olho. A Revisão traz de volta a margem, com as perguntas e a lista da cena.',
+        body: 'No celular, tudo isto fica no “⋯” do alto, em Ferramentas da cena. Três momentos da escrita. A Estrutura mostra a história vista de cima. A Página é só o texto, sem nada em volta puxando o olho. A Revisão traz de volta a margem, com as perguntas e a lista da cena.',
       },
       { target: '.write-tree', title: 'Manuscrito', body: 'Histórias, capítulos e cenas, na ordem do livro. Toque numa cena para abrir. O botão no canto da barra esconde ou mostra esta lista.', optional: true },
       {
@@ -128,11 +128,11 @@ export const PAGE_TOURS = {
         optional: true,
       },
       {
-        target: '.write-bar-actions',
+        target: '.write-bar-actions, .clean-tools-btn',
         title: 'Detalhes da cena',
         body: `Estado, história, ponto de vista, local, data, elenco, sinopse e notas. No menu de três pontos: procurar e trocar (${modKey}+F, na cena ou no livro todo), versões da cena, ler, exportar e apagar. Ao lado, o modo foco (e, na Revisão, a margem).`,
       },
-      { target: '.write-foot', title: 'Rodapé', body: 'As palavras da cena e as de hoje (com a meta), o Sprint (escrever sem parar por alguns minutos) e, na Página, quantas perguntas esperam a Revisão.' },
+      { target: '.write-foot', title: 'Rodapé', body: 'As palavras da cena e as de hoje (com a meta), o Sprint (escrever sem parar por alguns minutos) e, na Página, quantas perguntas esperam a Revisão. No celular, ficam as palavras, “Fechar o dia” e, no canto, o Menu.' },
     ],
   },
   'escrever-vazio': {

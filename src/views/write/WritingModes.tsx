@@ -88,21 +88,22 @@ export function CardFields({ scene, autoFocus = false }: { scene: Scene; autoFoc
  * A moldura da Página (Anne Lamott: escreva só o que cabe numa moldura pequena): o que a cena
  * precisa fazer, em até três linhas. Sem nada preenchido, só um convite discreto.
  */
-export function SceneFrame({ scene, compact = false }: { scene: Scene; compact?: boolean }) {
+/** `quiet`: sem o convite quando está vazio (a página limpa do celular; quem quer abre pelas Ferramentas da cena, com `startEditing`). */
+export function SceneFrame({ scene, compact = false, quiet = false, startEditing = false, onDone }: { scene: Scene; compact?: boolean; quiet?: boolean; startEditing?: boolean; onDone?: () => void }) {
   const { readOnly } = useWorkspace()
-  const [editing, setEditing] = useState(false)
+  const [editing, setEditing] = useState(startEditing)
   const filled = FIELDS.filter(([key]) => scene[key].trim())
   if (editing)
     return (
       <section className="scene-frame is-editing" aria-label="O que esta cena precisa fazer">
         <CardFields scene={scene} autoFocus />
-        <button type="button" className="btn btn-sm" onClick={() => setEditing(false)}>
+        <button type="button" className="btn btn-sm" onClick={() => (setEditing(false), onDone?.())}>
           Pronto
         </button>
       </section>
     )
   if (!filled.length)
-    return readOnly ? null : (
+    return readOnly || quiet ? null : (
       <button type="button" className="link-btn scene-frame-add" onClick={() => setEditing(true)}>
         + O que esta cena precisa fazer
       </button>
