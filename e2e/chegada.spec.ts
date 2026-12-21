@@ -376,6 +376,8 @@ test('Ajustes: dá para desligar só a pergunta do dia, e as boas-vindas continu
 test('a Chegada de noite (luz quente) e de tarde: sem violações de acessibilidade', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 390, height: 780 })
+  // O relógio para antes de tudo: “há dois dias” sai da mesma data, e o teste não muda conforme o dia em que roda.
+  await page.clock.setFixedTime(new Date(2026, 11, 18, 10, 0, 0))
   await page.goto('/app/')
   await ligarChegada(page)
   await page.reload()

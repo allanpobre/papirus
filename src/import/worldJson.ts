@@ -18,6 +18,7 @@ import {
   type Universe,
 } from '../model/schema'
 import { CANON_LABEL, KIND_LABEL, KNOWLEDGE_LABEL, SCENE_STATUS_LABEL, SEED_STATUS_LABEL } from '../model/labels'
+import { arrivalStart, markArrival } from '../logic/arrivals'
 import { listsOf, MEMBER_TYPE } from '../model/lists'
 import {
   addScene,
@@ -1087,6 +1088,7 @@ export function applyWorldJson(
   plan: WorldPlan,
   { createMissing = false, skip = [] }: { createMissing?: boolean; skip?: string[] } = {},
 ): { universe: Universe; report: WorldReport } {
+  const from = arrivalStart()
   let u = start
   const report = emptyWorldReport()
   const skipped = new Set(skip.map(norm))
@@ -1660,7 +1662,7 @@ export function applyWorldJson(
   // Os que ficaram de fora, na ordem dos mais citados (o protagonista esquecido aparece primeiro).
   const rank = new Map(absent.map((m, i) => [norm(m.name), i]))
   report.unknown.sort((a, b) => (rank.get(norm(a)) ?? Infinity) - (rank.get(norm(b)) ?? Infinity))
-  return { universe: u, report }
+  return { universe: markArrival(start, u, from), report }
 }
 
 // ---------------------------------------------------------------------------

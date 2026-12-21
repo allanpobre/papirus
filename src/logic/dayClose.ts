@@ -1,5 +1,6 @@
 import type { Universe } from '../model/schema'
 import { sceneTitle } from '../model/universe'
+import { arrivedAt } from './arrivals'
 import { relationSentence } from './relations'
 import { todayKey, wordsToday } from './stats'
 
@@ -33,10 +34,13 @@ export interface DayClose {
 
 export function dayClose(u: Universe, now = new Date()): DayClose {
   const day = todayKey(now)
-  const today = (iso: string) => dayOf(iso) === day
-  const scenes = u.scenes.filter((s) => today(s.updatedAt)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+  const arrived = arrivedAt(u)
+  const today = (iso: string) => dayOf(iso) === day && !arrived(iso)
+  // Uma cena ou ficha da pessoa que o arquivo trazido só completou continua contando: só sai o que nasceu com ele.
+  const changed = (r: { createdAt: string; updatedAt: string }) => dayOf(r.updatedAt) === day && !(arrived(r.updatedAt) && arrived(r.createdAt))
+  const scenes = u.scenes.filter(changed).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
   const created = u.entities.filter((e) => today(e.createdAt))
-  const touched = u.entities.filter((e) => today(e.updatedAt) && !today(e.createdAt))
+  const touched = u.entities.filter((e) => changed(e) && !today(e.createdAt))
   const relations = u.relations.filter((r) => today(r.createdAt))
   const events = u.events.filter((e) => today(e.createdAt))
   const words = wordsToday(u)

@@ -1,4 +1,5 @@
 import type { Universe } from '../model/schema'
+import { arrivedAt } from './arrivals'
 import { todayKey, wordsByDay } from './stats'
 
 /*
@@ -36,7 +37,8 @@ export function weekLetter(u: Universe, now = new Date()): WeekLetter | null {
   const since = new Date(now)
   since.setDate(since.getDate() - 6)
   const first = todayKey(since)
-  const inWeek = (iso: string) => todayKey(new Date(iso)) >= first
+  const arrived = arrivedAt(u)
+  const inWeek = (iso: string) => todayKey(new Date(iso)) >= first && !arrived(iso)
   const perDay = wordsByDay(u, 7, now)
   const words = perDay.reduce((sum, d) => sum + d.words, 0)
   const daysWritten = perDay.filter((d) => d.words > 0).length

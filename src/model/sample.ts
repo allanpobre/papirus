@@ -1,6 +1,7 @@
 import { draftSheet } from '../rpg/sheets'
 import { systemFromTemplate } from '../rpg/systems'
 import { addBook, updateBook } from '../export/shelf'
+import { arrivalStart, markArrival } from '../logic/arrivals'
 import { docFromParagraphs } from './doc'
 import { ITAGUAI_MAP, ITAGUAI_MAP_H, ITAGUAI_MAP_W } from './sampleMap'
 import type { Universe } from './schema'
@@ -81,13 +82,19 @@ export const outdatedSampleKind = (u: Pick<Universe, 'description'>): SampleKind
  */
 export async function sampleUniverse(): Promise<Universe> {
   const [{ MAGICO_DE_OZ }, { OUTROS_LIVROS }, { buildOz }] = await Promise.all([import('./ozTexto'), import('./ozOutros'), import('./sampleOz')])
-  return buildOz(MAGICO_DE_OZ, OUTROS_LIVROS)
+  return ready(() => buildOz(MAGICO_DE_OZ, OUTROS_LIVROS))
+}
+
+/** O exemplo chega pronto: nada dele conta como trabalho de hoje. */
+function ready(build: () => Universe): Universe {
+  const from = arrivalStart()
+  return markArrival(createUniverse(''), build(), from)
 }
 
 /** O segundo exemplo: O Alienista inteiro, com tudo o que o Papirus faz montado a partir dele. */
 export async function alienistaUniverse(): Promise<Universe> {
   const { ALIENISTA } = await import('./alienistaTexto')
-  return buildSample(ALIENISTA)
+  return ready(() => buildSample(ALIENISTA))
 }
 
 /** Abre um exemplo pelo tipo ("Recomeçar" e o segundo exemplo no início). */
@@ -95,7 +102,10 @@ export const sampleOf = (kind: SampleKind): Promise<Universe> => (kind === 'alie
 
 /** Abre o exemplo pedido no endereço (`?exemplo` é Oz; `?exemplo=alienista`; `?exemplo=ostria`, o dos testes). */
 export async function sampleFor(which: string | null): Promise<Universe> {
-  if (which === 'ostria') return (await import('./sampleOstria')).ostriaUniverse()
+  if (which === 'ostria') {
+    const { ostriaUniverse } = await import('./sampleOstria')
+    return ready(ostriaUniverse)
+  }
   if (which === 'alienista') return alienistaUniverse()
   return sampleUniverse()
 }

@@ -1,5 +1,6 @@
 import type { CollectionKey, HistoryEntry, TrashItem, TrashRef, Universe } from '../model/schema'
 import { newId } from '../model/universe'
+import { startsWithout } from './arrivals'
 
 /**
  * Lixeira e histórico. Não dependem de cada tela: comparam o universo antes e depois
@@ -120,7 +121,10 @@ export function track(before: Universe, after: Universe, by: string | null, now 
   }
 
   // Ao apagar, as outras fichas e cenas mudam só para tirar as referências: não é edição de ninguém.
-  if (removedKinds.length) return { ...after, trash, history: trimHistory(history) }
+  if (removedKinds.length) {
+    const dailyStart = removed.scenes && after.dailyStart === before.dailyStart ? startsWithout(after, removed.scenes as unknown as Record<string, unknown>[], -1) : after.dailyStart
+    return { ...after, dailyStart, trash, history: trimHistory(history) }
+  }
 
   for (const [k, x] of created) {
     history = [entry('criou', k, x.id, recordLabel(k, x), at, by, null, via), ...history]
@@ -234,8 +238,10 @@ export function restoreTrash(u: Universe, trashId: string, by: string | null, vi
   let order = Math.max(-1, ...(next.scenes as Item[]).filter((s) => s.storyId === null).map((s) => Number(s.order))) + 1
   next.scenes = (next.scenes as Item[]).map((s) => (restoredScenes.has(s.id) && typeof s.storyId === 'string' && !have.has(s.storyId) ? { ...s, storyId: null, order: order++, updatedAt: at } : s))
   const first = item.records[item.kind]?.[0]
+  const already = new Set(u.scenes.map((s) => s.id))
   return {
     ...(next as Universe),
+    dailyStart: startsWithout(u, (next.scenes as (Item & Record<string, unknown>)[]).filter((s) => restoredScenes.has(s.id) && !already.has(s.id)), 1),
     trash: u.trash.filter((t) => t.id !== trashId),
     history: trimHistory([entry('recuperou', item.kind, first?.id ?? '', item.label, at, by, null, via), ...u.history]),
     updatedAt: at,

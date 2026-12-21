@@ -1,4 +1,5 @@
 import type { Universe } from '../model/schema'
+import { arrivedAt } from './arrivals'
 import { todayKey, wordsByDay } from './stats'
 
 /*
@@ -51,7 +52,8 @@ export interface YearReview {
 
 export function yearReview(u: Universe, now = new Date()): YearReview | null {
   const year = now.getFullYear()
-  const inYear = (iso: string) => new Date(iso).getFullYear() === year
+  const arrived = arrivedAt(u)
+  const inYear = (iso: string) => new Date(iso).getFullYear() === year && !arrived(iso)
   const start = new Date(year, 0, 1)
   const days = Math.floor((new Date(year, now.getMonth(), now.getDate()).getTime() - start.getTime()) / 86_400_000) + 1
   const perDay = wordsByDay(u, days, now).filter((d) => d.day >= todayKey(start))
@@ -60,7 +62,7 @@ export function yearReview(u: Universe, now = new Date()): YearReview | null {
   const newEntities = u.entities.filter((e) => inYear(e.createdAt)).length
   const newRelations = u.relations.filter((r) => inYear(r.createdAt)).length
 
-  const scenes = u.scenes.filter((s) => inYear(s.updatedAt)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+  const scenes = u.scenes.filter((s) => new Date(s.updatedAt).getFullYear() === year && !(arrived(s.updatedAt) && arrived(s.createdAt))).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
   const count = new Map<string, number>()
   for (const s of scenes) for (const id of new Set([s.povId, ...s.presentIds])) if (id) count.set(id, (count.get(id) ?? 0) + 1)
   const faceIds = [...count.entries()]
