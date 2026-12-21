@@ -4,13 +4,17 @@ import { parKey, similarPairs, textNames } from '../logic/tidyNames'
 import { KIND_LABEL, kindLabel } from '../model/labels'
 import { ENTITY_KINDS, type Entity } from '../model/schema'
 import { byId, draftEntity, insert, patch } from '../model/universe'
+import { recall, remember } from '../state/prefs'
 import { useWorkspace } from '../state/workspace'
 import { Select } from '../ui/bits'
 import { ViewTop } from '../ui/ViewTop'
 import { MergeDialog } from './MergeDialog'
+import { NameFocus } from './NameFocus'
 import { CandidateRow } from './write/CandidateRow'
 
 const PAGE = 30
+/** Como a pessoa prefere olhar os nomes: um por vez (padrão) ou a lista, para resolver vários de uma vez. */
+const VIEW_KEY = 'nomes-vista'
 
 /**
  * Nomes: o que as cenas citam e não tem ficha (criar a ficha, dizer que é outro nome de alguém, ignorar) e as fichas
@@ -32,9 +36,19 @@ export default function NamesView() {
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [bulkKind, setBulkKind] = useState('auto')
   const [limit, setLimit] = useState(PAGE)
+  const [asList, setAsList] = useState(() => recall(VIEW_KEY) === 'lista')
+  // Quantos havia ao abrir: "3 de 12" anda conforme a pessoa responde (e volta com o Desfazer).
+  const [startCount, setStartCount] = useState<number | null>(null)
   const [merging, setMerging] = useState<[Entity, Entity] | null>(null)
   const list = names.filter((n) => !later.has(n.text) && (showCommon || !n.common))
   const shown = list.slice(0, limit)
+  if (startCount === null || startCount < list.length) setStartCount(list.length)
+  const total = Math.max(startCount ?? 0, list.length)
+  const waiting = names.filter((n) => later.has(n.text) && (showCommon || !n.common)).length
+  const pickView = (next: boolean) => {
+    setAsList(next)
+    remember(VIEW_KEY, next ? 'lista' : null)
+  }
 
   // Criar, ignorar e "é outro nome de…" tiram o nome da lista pelo próprio universo (e o Desfazer o traz de volta);
   // só "Deixar em aberto" precisa lembrar nesta visita.
@@ -75,8 +89,6 @@ export default function NamesView() {
   return (
     <div className="view names-view">
       <ViewTop area="Nomes" tour="nomes" />
-      <p className="muted small tidy-intro">Nomes que as cenas citam e ainda não têm ficha, e fichas com nomes quase iguais. Nada é criado nem juntado sem o seu toque.</p>
-
       {empty && (
         <p className="tidy-empty" role="status">
           Nada por aqui: os nomes do texto têm ficha, e nenhuma ficha tem nome parecido com outra.
@@ -85,11 +97,36 @@ export default function NamesView() {
 
       {(list.length > 0 || commonCount > 0) && (
         <section className="names-section" aria-labelledby="nomes-texto" data-tour="nomes-texto">
-          <h2 id="nomes-texto" className="section-title">
-            No texto, sem ficha <span className="muted small">({list.length})</span>
-          </h2>
-          <p className="muted small">Nomes com maiúscula no meio da frase (ou que abrem duas frases), dos mais citados para os menos. Pode errar: use “Ignorar” para o que não é nome.</p>
-          {!readOnly && (
+          <div className="names-head">
+            <h2 id="nomes-texto" className="section-title">
+              Nomes sem ficha <span className="muted small">{asList || !list.length ? `(${list.length})` : `· ${total - list.length + 1} de ${total}`}</span>
+            </h2>
+            {list.length > 0 && (
+              <button type="button" className="btn btn-sm btn-ghost" onClick={() => pickView(!asList)}>
+                {asList ? 'Um por vez' : 'Ver em lista'}
+              </button>
+            )}
+          </div>
+          {!asList && list[0] && (
+            <NameFocus
+              key={list[0].text}
+              name={list[0]}
+              onCreate={(kind) => create([list[0].text], kind)}
+              onAlias={(id) => alias(list[0].text, id)}
+              onIgnore={() => ignore([list[0].text])}
+              onLater={() => gone([list[0].text])}
+            />
+          )}
+          {list.length === 0 && waiting > 0 && (
+            <p className="names-later" role="status">
+              Por hoje, acabou. {waiting === 1 ? '1 nome ficou' : `${waiting} nomes ficaram`} para depois.{' '}
+              <button type="button" className="btn btn-sm" onClick={() => setLater(new Set())}>
+                Ver agora
+              </button>
+            </p>
+          )}
+          {asList && <p className="muted small">Nomes com maiúscula no meio da frase (ou que abrem duas frases), dos mais citados para os menos. Pode errar: use “Ignorar” para o que não é nome.</p>}
+          {asList && !readOnly && (
             <div className="review-toolbar">
               <button type="button" className="btn btn-sm btn-ghost" onClick={() => setSelected(new Set(shown.map((n) => n.text)))}>
                 Marcar os {shown.length} da lista
@@ -108,7 +145,7 @@ export default function NamesView() {
               )}
             </div>
           )}
-          <ul className="candidates">
+          {asList && <ul className="candidates">
             {shown.map((c) => (
               <CandidateRow
                 key={c.text}
@@ -128,8 +165,8 @@ export default function NamesView() {
                 onLater={() => gone([c.text])}
               />
             ))}
-          </ul>
-          {list.length > shown.length && (
+          </ul>}
+          {asList && list.length > shown.length && (
             <button type="button" className="btn btn-sm btn-ghost" onClick={() => setLimit(limit + PAGE)}>
               Mostrar mais {Math.min(PAGE, list.length - shown.length)}
             </button>
@@ -150,7 +187,7 @@ export default function NamesView() {
           <h2 id="nomes-parecidos" className="section-title">
             Nomes parecidos <span className="muted small">({pairs.length})</span>
           </h2>
-          <p className="muted small">Pode ser um erro de digitação, ou duas fichas que são mesmo diferentes: só você sabe. Se for a mesma, use “Juntar”: você escolhe qual fica e o que está ligado à outra passa para ela.</p>
+          <p className="muted small names-pairs-hint">Pode ser um erro de digitação, ou duas fichas que são mesmo diferentes: só você sabe. Se for a mesma, use “Juntar”: você escolhe qual fica e o que está ligado à outra passa para ela.</p>
           <ul className="name-pairs">
             {pairs.map(({ a, b }) => (
               <li key={`${a.id}|${b.id}`} className="name-pair" data-pair={`${a.name}|${b.name}`}>

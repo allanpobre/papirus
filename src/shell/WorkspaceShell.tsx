@@ -71,6 +71,7 @@ import { syncMonstersFromWorld } from '../rpg/bestiary'
 import { newlyReady, waitingViews } from '../logic/firstSteps'
 import { firstView, hiddenViewsFor, universeKind } from '../model/kind'
 import { ALL_ITEMS, CONFIG_ITEM, TOOLS, type NavItem } from './nav'
+import { OtherUniverses } from './OtherUniverses'
 import { menuFacts } from './menuFacts'
 import { cleanModo, firstModo, fitModo, hasWriting, markedView, modeHome, modeOf, MODOS, modesShown, modeViews, type Modo } from './modes'
 import { OPEN_UNIVERSE_SHEET } from './universeSheetEvent'
@@ -82,6 +83,7 @@ import { findCopies } from '../logic/copies'
 import { PeekDrawer } from './PeekDrawer'
 import { SearchPalette } from './SearchPalette'
 import { ReplaceHost } from '../views/write/ReplaceHost'
+import { CareHost } from '../views/CareHost'
 import { DayCloseHost } from '../views/DayCloseHost'
 import { openVisit } from '../state/visit'
 import { VisitStamp } from '../views/VisitStamp'
@@ -132,6 +134,8 @@ interface Props {
   prefsApi: ReturnType<typeof usePrefs>
   onClose: () => void
   onOpenOther: (u: Universe) => void
+  /** Abre outro universo da biblioteca direto daqui (a folha do universo, no celular). */
+  onSwitch: (id: string) => void
   /** Universo de outra pessoa ou aberto pelo link de leitura. Padrão: deste navegador. */
   source?: LiveSource
 }
@@ -146,7 +150,7 @@ interface ToastItem extends ToastOptions {
 /** Universos que já avisaram das cópias de conflitos antigos nesta abertura do app. */
 const copiesWarned = new Set<string>()
 
-export function WorkspaceShell({ library, initial, askedView, recovered, prefsApi, onClose, onOpenOther, source = OWN }: Props) {
+export function WorkspaceShell({ library, initial, askedView, recovered, prefsApi, onClose, onOpenOther, onSwitch, source = OWN }: Props) {
   const { universe, status, saveError, update: write, flush, repo, parked, resume, reloads } = useUniverse(library, initial, recovered)
   // Parado: o mesmo universo foi aberto em outra aba (só leitura aqui até "Continuar aqui").
   const readOnly = isReadOnly(source) || parked
@@ -859,6 +863,18 @@ export function WorkspaceShell({ library, initial, askedView, recovered, prefsAp
               onClose={() => setChipOpen(false)}
               onRead={() => (setChipOpen(false), setReaderOpen(true))}
               onLeave={() => (setChipOpen(false), void ws.closeUniverse())}
+              others={
+                source.kind !== 'link' && (
+                  <OtherUniverses
+                    library={library}
+                    onOpen={async (id) => {
+                      // Grava o que faltava deste universo antes de abrir o outro.
+                      await flush()
+                      onSwitch(id)
+                    }}
+                  />
+                )
+              }
             />
           )}
           {phone && !chipOpen && <MobileSaveStatus status={status} saveError={saveError} cloud={!!userId && !isLocalOnly(universe)} onFreeSpace={() => go('config')} />}
@@ -1110,6 +1126,7 @@ export function WorkspaceShell({ library, initial, askedView, recovered, prefsAp
       )}
       {!readOnly && <ReplaceHost />}
       <DayCloseHost />
+      <CareHost />
       <VisitStamp />
       {readerOpen &&
         createPortal(
@@ -1209,7 +1226,7 @@ function shortUniverseName(name: string): string {
 }
 
 /** A folha do universo (celular): em qual livro se está, o aviso do exemplo e a saída para Seus universos. */
-function UniverseSheet({ modes, onClose, onRead, onLeave }: { modes?: ReactNode; onClose: () => void; onRead: () => void; onLeave: () => void }) {
+function UniverseSheet({ modes, others, onClose, onRead, onLeave }: { modes?: ReactNode; others?: ReactNode; onClose: () => void; onRead: () => void; onLeave: () => void }) {
   const { universe } = useWorkspace()
   const sample = isSample(universe)
   const books = universe.stories.length > 1
@@ -1229,6 +1246,7 @@ function UniverseSheet({ modes, onClose, onRead, onLeave }: { modes?: ReactNode;
           <BookCovers onPicked={onClose} />
         </section>
       )}
+      {others}
       <div className="universe-sheet-actions">
         {sample && (
           <button type="button" className="btn btn-primary" onClick={onRead}>

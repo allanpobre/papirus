@@ -1,4 +1,4 @@
-import type { Universe } from '../model/schema'
+import type { Entity, Universe } from '../model/schema'
 import type { View } from '../state/workspace'
 
 /** Uma coisa que falta no mundo, com quantas e para onde ir resolver. */
@@ -16,6 +16,29 @@ export interface WorldGap {
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
+/** As fichas que têm alguma ligação: dos dois lados, de quem está por trás dela, ou por morar dentro de outra ficha. */
+export function linkedIds(u: Universe): Set<string> {
+  const linked = new Set<string>()
+  for (const r of u.relations) {
+    linked.add(r.fromId)
+    linked.add(r.toId)
+    for (const v of r.via) linked.add(v.entityId)
+  }
+  for (const e of u.entities)
+    if (e.parentId) {
+      linked.add(e.id)
+      linked.add(e.parentId)
+    }
+  return linked
+}
+
+/** Os lugares que nenhum mapa marca (sem mapa, nenhum: não há onde marcar). */
+export function placesOffMap(u: Universe): Entity[] {
+  if (!u.maps.length) return []
+  const pinned = new Set(u.maps.flatMap((m) => m.pins.map((p) => p.entityId)))
+  return u.entities.filter((e) => e.kind === 'lugar' && !pinned.has(e.id))
+}
+
 /**
  * O que falta no mundo, do mais simples ao mais fino: fichas sem resumo, fichas soltas (sem
  * nenhuma ligação), lugares fora do mapa, personagens sem ano de nascimento e eventos sem ninguém.
@@ -24,20 +47,9 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 export function worldGaps(u: Universe, { full = true }: { full?: boolean } = {}): WorldGap[] {
   const all = u.entities
   const noSummary = all.filter((e) => !e.summary.trim())
-  const linked = new Set<string>()
-  for (const r of u.relations) {
-    linked.add(r.fromId)
-    linked.add(r.toId)
-    for (const v of r.via) linked.add(v.entityId)
-  }
-  for (const e of all)
-    if (e.parentId) {
-      linked.add(e.id)
-      linked.add(e.parentId)
-    }
+  const linked = linkedIds(u)
   const loose = all.length > 1 ? all.filter((e) => !linked.has(e.id)) : []
-  const pinned = new Set(u.maps.flatMap((m) => m.pins.map((p) => p.entityId)))
-  const offMap = u.maps.length ? all.filter((e) => e.kind === 'lugar' && !pinned.has(e.id)) : []
+  const offMap = placesOffMap(u)
   const noBirth = u.events.length ? all.filter((e) => e.kind === 'personagem' && e.startYear === null) : []
   const lonelyEvents = u.events.filter((ev) => !ev.entityIds.length && !ev.placeId)
 

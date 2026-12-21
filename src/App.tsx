@@ -290,6 +290,10 @@ export default function App() {
         setOpened(null)
         await refresh(library)
       }}
+      onSwitch={async (id) => {
+        await refresh(library)
+        await open(library, id)
+      }}
       onOpenOther={async (u) => {
         await library.repository(u.id).save(u)
         await library.touch(u)

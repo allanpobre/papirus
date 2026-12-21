@@ -1,8 +1,7 @@
-import type { Universe } from '../model/schema'
+import type { Entity, Universe } from '../model/schema'
 import { organizeShown } from './tidy'
 import { textNames, type TextName } from './tidyNames'
-import { worldGaps } from './worldGaps'
-import type { View } from '../state/workspace'
+import { linkedIds, placesOffMap } from './worldGaps'
 
 /*
  * Cuidar do mundo (plano 11, fase 7b): dez minutos, até três coisas pequenas, uma por vez, tiradas dos avisos do
@@ -11,7 +10,7 @@ import type { View } from '../state/workspace'
 
 export type CareTask =
   | { kind: 'nome'; key: string; name: TextName }
-  | { kind: 'solta' | 'mapa'; key: string; entityId: string; entityName: string; view: View }
+  | { kind: 'solta' | 'mapa'; key: string; entityId: string; entityName: string }
 
 export const DAY_NAMES = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'] as const
 
@@ -23,20 +22,27 @@ export function careTasks(u: Universe, skipped: string[] = []): CareTask[] {
   if (!organizeShown(u)) return []
   const off = new Set(skipped)
   const names = textNames(u).filter((n) => !n.common && !off.has(`nome:${n.text}`))
-  const gaps = worldGaps(u)
-  const pick = (key: 'soltas' | 'mapa', kind: 'solta' | 'mapa'): CareTask | null => {
-    const gap = gaps.find((g) => g.key === key)
-    if (!gap || !gap.id) return null
-    const k = `${kind}:${gap.id}`
-    if (off.has(k)) return null
-    const e = u.entities.find((x) => x.id === gap.id)
-    return e ? { kind, key: k, entityId: e.id, entityName: e.name || 'Sem nome', view: gap.view } : null
+  const linked = linkedIds(u)
+  // Sem uma segunda ficha não há a quem ligar.
+  const loose = u.entities.length > 1 ? u.entities.filter((e) => !linked.has(e.id)) : []
+  const pick = (kind: 'solta' | 'mapa', list: Entity[]): CareTask | null => {
+    const e = list.find((x) => !off.has(`${kind}:${x.id}`))
+    return e ? { kind, key: `${kind}:${e.id}`, entityId: e.id, entityName: e.name || 'Sem nome' } : null
   }
   const first = names[0] ? ({ kind: 'nome', key: `nome:${names[0].text}`, name: names[0] } as CareTask) : null
-  const tasks = [first, pick('soltas', 'solta'), pick('mapa', 'mapa')].filter((t): t is CareTask => !!t)
+  const tasks = [first, pick('solta', loose), pick('mapa', placesOffMap(u))].filter((t): t is CareTask => !!t)
   for (const n of names.slice(1)) {
     if (tasks.length >= 3) break
     tasks.push({ kind: 'nome', key: `nome:${n.text}`, name: n })
   }
   return tasks.slice(0, 3)
+}
+
+/** Onde fica guardado, no aparelho, o dia em que a pessoa cuidou deste universo pela última vez. */
+export const caredKey = (universeId: string) => `cuidou:${universeId}`
+
+/** Quantas fichas já têm alguma ligação (a constelação do Cuidar do mundo). */
+export const linkedCount = (u: Universe): number => {
+  const linked = linkedIds(u)
+  return u.entities.filter((e) => linked.has(e.id)).length
 }

@@ -67,6 +67,16 @@ export function textNames(u: Universe): TextName[] {
   return value
 }
 
+/**
+ * De quem este nome parece ser um pedaço: "Leão", com a ficha "Leão Covarde". Só quando uma única ficha tem essas palavras
+ * no nome ("Bruxa", com duas bruxas, não diz qual): aí a tela oferece "É o mesmo que…" num toque.
+ */
+export function likelyOwner(u: Universe, text: string): Entity | null {
+  const words = ` ${text.trim().toLocaleLowerCase('pt-BR')} `
+  const found = u.entities.filter((e) => ` ${e.name.trim().toLocaleLowerCase('pt-BR')} `.includes(words))
+  return found.length === 1 ? found[0] : null
+}
+
 /** A chave de um par "São diferentes" (em `settings.tidyDismissed`): os dois ids em ordem, para valer nos dois sentidos. */
 export const parKey = (a: string, b: string) => `par:${[a, b].sort().join('|')}`
 
