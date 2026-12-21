@@ -1,4 +1,4 @@
-import type { Universe } from '../model/schema'
+import type { Scene, Universe } from '../model/schema'
 import { sceneTitle } from '../model/universe'
 import { arrivedAt } from './arrivals'
 import { relationSentence } from './relations'
@@ -12,18 +12,57 @@ import { todayKey, wordsToday } from './stats'
 
 const dayOf = (iso: string) => todayKey(new Date(iso))
 const plural = (n: number, one: string, many: string) => `${n.toLocaleString('pt-BR')} ${n === 1 ? one : many}`
-const names = (list: string[], max = 3) => (list.length <= max ? list.join(', ') : `${list.slice(0, max).join(', ')} e mais ${list.length - max}`)
+const and = (list: string[]) => (list.length < 2 ? (list[0] ?? '') : `${list.slice(0, -1).join(', ')} e ${list[list.length - 1]}`)
+/** "Kansas" vira "por Kansas"; "A Casa Verde" vira "pela Casa Verde". */
+const through = (place: string) => {
+  const m = /^(o|a|os|as)\s+(.+)$/i.exec(place.trim())
+  return m ? `pel${m[1].toLowerCase()} ${m[2]}` : `por ${place.trim()}`
+}
+/** O nome do universo sem o "Exemplo —" dos exemplos. */
+export const shortName = (u: Universe) => u.name.replace(/^Exemplo\s*—\s*/, '').trim() || 'O seu mundo'
+
+/**
+ * A manchete do dia: conta o que aconteceu na história, não quantas palavras foram. Só diz o que está marcado na cena
+ * (quem está nela e onde ela acontece), sem adivinhar, e nunca cita uma ficha secreta.
+ */
+function headline(u: Universe, scenes: Scene[], words: number, counts: { created: string[]; touched: string[]; relations: number; events: number }): string {
+  const open = (id: string | null | undefined) => u.entities.find((e) => e.id === id && e.canon !== 'secreto' && e.name.trim())
+  const scene = scenes[0]
+  if (scene) {
+    const place = open(scene.placeId)
+    const people = [...new Set([scene.povId, ...scene.presentIds])].flatMap((id) => open(id)?.name ?? [])
+    if (people.length && place) return `Hoje ${people[0]} passou ${through(place.name)}.`
+    if (people.length) return `Hoje foi dia de ${and(people.slice(0, 2))}.`
+    if (place) return `Hoje a história passou ${through(place.name)}.`
+    if (words > 0) return `Hoje a história cresceu ${plural(words, 'palavra', 'palavras')}.`
+    return `Hoje foi dia de “${sceneTitle(scene)}”.`
+  }
+  const grew = [
+    ...(counts.created.length ? [plural(counts.created.length, 'ficha', 'fichas')] : []),
+    ...(counts.relations ? [plural(counts.relations, 'ligação', 'ligações')] : []),
+    ...(counts.events ? [plural(counts.events, 'data', 'datas')] : []),
+  ]
+  if (grew.length) return `Hoje ${shortName(u)} ganhou ${and(grew)}.`
+  if (counts.touched.length) return counts.touched.length === 1 ? `Hoje foi dia de ${counts.touched[0]}.` : `Hoje você cuidou de ${counts.touched.length} fichas.`
+  return `Hoje a história cresceu ${plural(words, 'palavra', 'palavras')}.`
+}
 
 export interface DayClose {
   day: string
   /** Palavras escritas hoje (a conta do Início). */
   words: number
-  /** O que se fez, uma frase por coisa: "Escreveu 312 palavras em 2 cenas". */
-  lines: string[]
+  /** A manchete: "Hoje Dorothy passou por Cidade das Esmeraldas." Vazia num dia sem nada. */
+  title: string
+  /** A conta curta, embaixo: "1 cena", "412 palavras", "2 fichas novas". */
+  counts: string[]
+  /** As ligações novas, em frases (até 2; nunca de uma ficha secreta). */
+  links: string[]
+  /** As cenas de hoje com texto, da mais recente para a mais antiga (para ver como ficam no livro). */
+  sceneIds: string[]
   /** Quem apareceu hoje (até 6): quem está nas cenas de hoje e as fichas criadas ou mexidas. */
   faceIds: string[]
   /** Frases das cenas de hoje que podem ser a frase do dia, da cena mais recente para a mais antiga (até 6). */
-  quotes: string[]
+  quotes: { text: string; scene: string }[]
   /** A cena mexida por último hoje (o bilhete para amanhã fica ligado a ela). */
   sceneId: string | null
   /** Id para dar cor ao livro do dia na estante: o lugar da cena mais recente (ou a própria cena). */
@@ -45,18 +84,20 @@ export function dayClose(u: Universe, now = new Date()): DayClose {
   const events = u.events.filter((e) => today(e.createdAt))
   const words = wordsToday(u)
 
-  const lines: string[] = []
-  if (scenes.length) {
-    const where = scenes.length === 1 ? ` na cena “${sceneTitle(scenes[0])}”` : ` em ${scenes.length} cenas`
-    lines.push(words > 0 ? `Escreveu ${plural(words, 'palavra', 'palavras')}${where}` : `Mexeu${scenes.length === 1 ? ` na cena “${sceneTitle(scenes[0])}”` : ` em ${scenes.length} cenas`}`)
-  } else if (words > 0) lines.push(`Escreveu ${plural(words, 'palavra', 'palavras')}`)
-  if (created.length) lines.push(`Deu vida a ${plural(created.length, 'ficha', 'fichas')} (${names(created.map((e) => e.name || 'Sem nome'))})`)
-  if (touched.length) lines.push(`Cuidou de ${plural(touched.length, 'ficha', 'fichas')} (${names(touched.map((e) => e.name || 'Sem nome'))})`)
-  if (relations.length) {
-    const first = relations.slice(0, 2).map((r) => relationSentence(u, r))
-    lines.push(`Ligou: ${first.join('; ')}${relations.length > 2 ? ` e mais ${relations.length - 2}` : ''}`)
-  }
-  if (events.length) lines.push(`Marcou ${plural(events.length, 'data', 'datas')} na linha do tempo`)
+  const secret = new Set(u.entities.filter((e) => e.canon === 'secreto').map((e) => e.id))
+  const named = (list: typeof u.entities) => list.filter((e) => !secret.has(e.id)).map((e) => e.name || 'uma ficha sem nome')
+  const counts = [
+    ...(scenes.length ? [plural(scenes.length, 'cena', 'cenas')] : []),
+    ...(words > 0 ? [plural(words, 'palavra', 'palavras')] : []),
+    ...(created.length ? [plural(created.length, 'ficha nova', 'fichas novas')] : []),
+    ...(touched.length ? [plural(touched.length, 'ficha cuidada', 'fichas cuidadas')] : []),
+    ...(relations.length ? [plural(relations.length, 'ligação', 'ligações')] : []),
+    ...(events.length ? [plural(events.length, 'data', 'datas')] : []),
+  ]
+  const links = relations
+    .filter((r) => !secret.has(r.fromId) && !secret.has(r.toId))
+    .slice(0, 2)
+    .map((r) => relationSentence(u, r))
 
   const known = new Set(u.entities.map((e) => e.id))
   const faceIds: string[] = []
@@ -68,24 +109,27 @@ export function dayClose(u: Universe, now = new Date()): DayClose {
   created.forEach((e) => addFace(e.id))
   touched.forEach((e) => addFace(e.id))
 
-  const quotes: string[] = []
+  const quotes: DayClose['quotes'] = []
   for (const s of scenes) {
     const sentences = (s.text || '').split(/(?<=[.!?…])\s+/).map((t) => t.replace(/\s+/g, ' ').trim())
     for (const t of sentences.reverse()) {
       // Trecho marcado como segredo nunca vira a frase do dia (ela fica na estante e pode aparecer em foto de tela).
-      if (t.length >= 40 && t.length <= 200 && !t.includes('[segredo') && !quotes.includes(t)) quotes.push(t)
+      if (t.length >= 40 && t.length <= 200 && !t.includes('[segredo') && !quotes.some((q) => q.text === t)) quotes.push({ text: t, scene: sceneTitle(s) })
     }
   }
 
   return {
     day,
     words,
-    lines,
+    title: counts.length ? headline(u, scenes, words, { created: named(created), touched: named(touched), relations: relations.length, events: events.length }) : '',
+    counts,
+    links,
+    sceneIds: scenes.filter((s) => s.text.trim()).map((s) => s.id),
     faceIds: faceIds.slice(0, 6),
     quotes: quotes.slice(0, 6),
     sceneId: scenes[0]?.id ?? null,
     colorId: scenes[0] ? (scenes[0].placeId ?? scenes[0].id) : null,
-    empty: lines.length === 0,
+    empty: counts.length === 0,
   }
 }
 

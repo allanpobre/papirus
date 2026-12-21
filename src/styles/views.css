@@ -17488,12 +17488,6 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
   letter-spacing: 0.08em;
   color: var(--ink-2);
 }
-.dayclose-lines {
-  margin: 0;
-  padding-left: 1.1rem;
-  display: grid;
-  gap: 0.25rem;
-}
 .dayclose-faces {
   display: flex;
   flex-wrap: wrap;
@@ -17691,10 +17685,9 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
   color: #2b1b1f;
   background: #f6d878;
   border-radius: 4px;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 1.1rem;
-  line-height: 1.4;
+  font-family: var(--font-hand);
+  font-size: 1.55rem;
+  line-height: 1.2;
   transform: rotate(-0.8deg);
   box-shadow: 0 10px 24px rgb(0 0 0 / 40%);
 }
@@ -18391,23 +18384,12 @@ body[data-nova] .home-hero .home-desc {
   font-size: 0.72rem;
   letter-spacing: 0.12em;
 }
-.is-dayclose section[aria-label='O que você fez hoje'] > .dayclose-h {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-}
 .dayclose-head {
   margin: 0 0 0.5rem;
   font-family: var(--font-display);
   font-size: clamp(1.55rem, 7vw, 2rem);
   line-height: 1.12;
   color: var(--ink);
-}
-.is-dayclose .dayclose-lines {
-  color: var(--ink-2);
-  font-size: 0.95rem;
 }
 .is-dayclose .dayclose-faces {
   gap: 0.7rem;
@@ -18490,17 +18472,14 @@ body[data-nova] .home-hero .home-desc {
   border-bottom: 1px dashed #b8913f;
   border-radius: 0;
   padding: 0.2rem 0;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 1.08rem;
+  font-family: var(--font-hand);
+  font-size: 1.55rem;
+  line-height: 1.2;
   color: var(--ink);
   box-shadow: none;
 }
 .dayclose-paper .textarea::placeholder {
   color: #7a5c3e;
-}
-.dayclose-paper .muted {
-  color: #6b4a2c;
 }
 
 /* A nova cara do Organizar (plano 11, "Cuidar do mundo"): o próximo passo no mesmo escuro do Início e das Boas-vindas. */
@@ -19263,5 +19242,249 @@ body[data-nova] .home-hero .home-desc {
     height: 40px;
     min-height: 0;
     aspect-ratio: auto;
+  }
+}
+
+/*
+ * Fechar o dia igual ao desenho (plano 11): no celular, a tela inteira; a manchete, os rostos, o cartão do lugar, a frase
+ * e o bilhete colado com fita. Depois, a página no livro e a estante clara, de madeira.
+ */
+.dayclose-paper {
+  position: relative;
+}
+.dayclose-paper::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 62px;
+  height: 18px;
+  margin-left: -31px;
+  background: rgb(255 255 255 / 45%);
+  transform: rotate(3deg);
+}
+.dayclose-counts {
+  margin: 0.15rem 0 0;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+.is-dayclose .dayclose-place {
+  padding: 0;
+  overflow: hidden;
+}
+.is-dayclose .dayclose-place > :last-child {
+  padding: 0.75rem 0.9rem 0.75rem 0;
+}
+.is-dayclose .dayclose-place-pic {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  width: 112px;
+  height: auto;
+  min-height: 86px;
+  border-radius: 0;
+  background: var(--surface-3);
+}
+.dayclose-link {
+  margin: 0;
+  font-weight: 600;
+}
+.dayclose-link + .dayclose-link {
+  margin-top: 0.35rem;
+}
+.is-dayclose .dayclose-quote::before {
+  content: '“';
+}
+.is-dayclose .dayclose-quote::after {
+  content: '”';
+}
+.dayclose-from {
+  margin: 0.35rem 0 0;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+.dayclose-from .link-btn {
+  color: var(--accent);
+}
+.dayclose-book-link {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.dayclose-book-link > :last-child {
+  margin-left: auto;
+}
+.dayclose-back {
+  min-height: 48px;
+  border-radius: 14px;
+  background: var(--surface-3);
+  color: var(--ink);
+}
+.today-page {
+  display: grid;
+  justify-items: center;
+}
+.today-page .dayclose-head {
+  justify-self: start;
+}
+.today-frame {
+  width: min(100%, 320px);
+  border: 0;
+  background: #fffdf7;
+  box-shadow: 0 16px 34px rgb(0 0 0 / 45%);
+}
+.today-frame.is-loading {
+  opacity: 0.35;
+}
+.today-note {
+  margin: 0.8rem 0 0;
+  font-size: 0.86rem;
+  color: var(--muted);
+  text-align: center;
+}
+/* A estante: papel claro nos dois temas, para as lombadas e a madeira valerem. */
+.modal.is-dayclose.is-estante {
+  --ink: #2b1b1f;
+  --ink-2: #4a343a;
+  --muted: #5f474d;
+  --surface: #fffaf3;
+  --surface-3: #ecdcc8;
+  --line: #d8c3a8;
+  --line-strong: #b89a76;
+  --accent: #7a2433;
+  --accent-hover: #5e1b28;
+  --accent-ink: #ffffff;
+  background-color: #f1e3d0;
+  background-image: linear-gradient(180deg, #f7ecdd 0%, #ecdac3 100%);
+}
+.estante-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 7.4vw, 2.1rem);
+  line-height: 1.12;
+}
+.estante-since {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.estante-books {
+  --andar: 130px;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  margin: 0 -0.35rem;
+  padding: 0 0.35rem;
+  list-style: none;
+  /* A tábua de cada prateleira. */
+  background: repeating-linear-gradient(180deg, transparent 0 calc(var(--andar) - 12px), #9a6a45 calc(var(--andar) - 12px) calc(var(--andar) - 9px), #6f4527 calc(var(--andar) - 9px) calc(var(--andar) - 2px), rgb(60 34 18 / 25%) calc(var(--andar) - 2px) var(--andar));
+}
+.estante-books > li {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: var(--andar);
+  padding: 0 1px 12px;
+}
+.estante-books > li.is-today::before {
+  content: 'hoje';
+  position: absolute;
+  bottom: calc(100% - 26px);
+  left: 0;
+  z-index: 1;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  background: #7a2433;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.estante-book {
+  width: 24px;
+  height: var(--alto);
+  padding: 0;
+  border: 0;
+  border-radius: 3px 3px 0 0;
+  background:
+    linear-gradient(90deg, rgb(255 255 255 / 22%), transparent 30%, rgb(0 0 0 / 22%)),
+    linear-gradient(180deg, transparent 12px, rgb(255 240 200 / 75%) 12px 14px, transparent 14px calc(100% - 14px), rgb(255 240 200 / 75%) calc(100% - 14px) calc(100% - 12px), transparent calc(100% - 12px)),
+    var(--livro);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.estante-book[aria-pressed='true'] {
+  transform: translateY(-6px);
+}
+.estante-book.is-today {
+  box-shadow: 0 0 0 2px #e0a92f;
+}
+.estante-book.is-done {
+  width: 32px;
+}
+.estante-card {
+  display: grid;
+  gap: 0.15rem;
+  margin-top: 1rem;
+  padding: 0.85rem 1rem 0.9rem 1.4rem;
+  border-radius: 16px;
+  background: linear-gradient(90deg, var(--livro) 0 6px, transparent 6px) 10px 12px / 6px calc(100% - 24px) no-repeat #fffaf3;
+  box-shadow: 0 10px 26px rgb(70 40 20 / 18%);
+}
+.estante-day {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.estante-name {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  line-height: 1.2;
+}
+.estante-words {
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+.estante-quote {
+  margin-top: 0.25rem;
+  font-family: var(--font-text);
+  font-style: italic;
+}
+.estante-calm {
+  margin: 1.4rem 0 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+  text-align: center;
+}
+@media (max-width: 760px) {
+  .overlay.overlay-is-dayclose,
+  .overlay[class*='overlay-is-dayclose'] {
+    padding: 0;
+  }
+  .modal.is-dayclose {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .modal.is-dayclose .modal-body {
+    flex: 1;
+  }
+  .modal.is-dayclose .modal-footer {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
   }
 }

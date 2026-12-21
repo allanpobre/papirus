@@ -243,6 +243,8 @@ export const paragraphs = (text: string) =>
 
 export interface BookChapter {
   id: string
+  /** As cenas que formam o capítulo. */
+  sceneIds: string[]
   label: string
   title: string
   html: string
@@ -270,12 +272,12 @@ export function bookContent(universe: Universe, d: BookDesign): { parts: { story
       if (withText.length) {
         n++
         const html = withText.map((s, i) => (i ? sceneBreak(d) : '') + body(s.doc, d, i === 0)).join('\n')
-        chapters.push({ id: `cap-${n}`, label: chapterLabel(d, n), title: story?.title ?? '', html })
+        chapters.push({ id: `cap-${n}`, sceneIds: withText.map((s) => s.id), label: chapterLabel(d, n), title: story?.title ?? '', html })
       }
     } else {
       for (const s of withText) {
         n++
-        chapters.push({ id: `cap-${n}`, label: chapterLabel(d, n), title: s.title, html: body(s.doc, d, true) })
+        chapters.push({ id: `cap-${n}`, sceneIds: [s.id], label: chapterLabel(d, n), title: s.title, html: body(s.doc, d, true) })
       }
     }
     return { story, chapters }
@@ -317,6 +319,29 @@ export function textWidthMm(d: BookDesign): number {
   return PAGE_SIZES[d.pageSize].w - inner - outer
 }
 
+function chapterHtml(c: BookChapter, d: BookDesign, title: string, first: boolean): string {
+  const showTitle = d.chapterTitles && c.title.trim()
+  const running = (showTitle ? c.title : c.label) || title
+  return `<section class="chapter${first ? ' first-chapter' : ''}" id="${c.id}"><header class="chapter-head"><span class="running">${esc(running)}</span>${
+    d.ornament.trim() ? `<p class="chapter-ornament" aria-hidden="true">${esc(d.ornament.trim())}</p>` : ''
+  }${
+    c.label ? `<p class="chapter-label">${esc(c.label)}</p>` : ''
+  }${showTitle ? `<h2 class="chapter-title">${esc(c.title)}</h2>` : ''}<div class="chapter-orn" aria-hidden="true"></div></header><div class="chapter-body">${c.html}</div></section>`
+}
+
+/**
+ * Só o capítulo de uma cena, com a cara do livro (o Fechar o dia mostra a página de hoje). O número da página fica de
+ * fora: sem montar o livro inteiro, não dá para saber qual é.
+ */
+export function buildChapter(universe: Universe, design: BookDesign, sceneId: string): { title: string; html: string; css: string; words: number } | null {
+  const d: BookDesign = { ...design, pageNumbers: 'nenhum', chapterRecto: false }
+  const title = bookTitle(universe, d)
+  const c = bookContent(universe, d).parts.flatMap((p) => p.chapters).find((x) => x.sceneIds.includes(sceneId))
+  if (!c) return null
+  const words = c.sceneIds.reduce((n, id) => n + (sceneWithoutSecrets(universe.scenes.find((s) => s.id === id)!).text.match(/\S+/g)?.length ?? 0), 0)
+  return { title, html: chapterHtml(c, d, title, true), css: bookCss(d, title), words }
+}
+
 /** O livro inteiro (HTML do corpo) e a folha de estilo de página. */
 export function buildBook(universe: Universe, design: BookDesign): { title: string; html: string; css: string; chapters: number; words: number } {
   const d = design
@@ -353,15 +378,7 @@ export function buildBook(universe: Universe, design: BookDesign): { title: stri
   parts.forEach((p, pi) => {
     if (useParts) sections.push(`<section class="part"><p class="part-label">Parte ${numberWords(pi + 1)}</p><h2 class="part-title">${esc(p.story?.title ?? '')}</h2></section>`)
     for (const c of p.chapters) {
-      const showTitle = d.chapterTitles && c.title.trim()
-      const running = (showTitle ? c.title : c.label) || title
-      sections.push(
-        `<section class="chapter${firstChapter ? ' first-chapter' : ''}" id="${c.id}"><header class="chapter-head"><span class="running">${esc(running)}</span>${
-          d.ornament.trim() ? `<p class="chapter-ornament" aria-hidden="true">${esc(d.ornament.trim())}</p>` : ''
-        }${
-          c.label ? `<p class="chapter-label">${esc(c.label)}</p>` : ''
-        }${showTitle ? `<h2 class="chapter-title">${esc(c.title)}</h2>` : ''}<div class="chapter-orn" aria-hidden="true"></div></header><div class="chapter-body">${c.html}</div></section>`,
-      )
+      sections.push(chapterHtml(c, d, title, firstChapter))
       firstChapter = false
     }
   })
