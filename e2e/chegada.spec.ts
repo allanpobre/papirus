@@ -211,7 +211,7 @@ test('A sua semana: no domingo, o Início conta o que nasceu na semana, e "Enten
 test('Estações: voltar depois de uma pausa oferece uma meta pequena, e em dezembro vem o ano', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 390, height: 780 })
-  await page.clock.setFixedTime(new Date('2026-12-20T10:00:00'))
+  await page.clock.setFixedTime(new Date('2026-11-10T10:00:00')) // o universo precisa ter mais de um mês para ter um ano
   await page.goto('/app/')
   await ligarChegada(page)
   await page.evaluate(() => {
@@ -222,6 +222,8 @@ test('Estações: voltar depois de uma pausa oferece uma meta pequena, e em deze
   await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Estações')
   await page.getByRole('button', { name: 'Criar universo' }).click()
   await expect(page.getByRole('navigation', { name: 'Áreas' })).toBeVisible()
+  await expect(page.getByRole('status').first()).toHaveText('Salvo')
+  await page.clock.setFixedTime(new Date('2026-12-20T10:00:00'))
   await page.getByRole('button', { name: 'Nova ficha', exact: true }).click()
   const criar = page.getByRole('dialog', { name: 'Nova ficha' })
   await criar.getByRole('textbox', { name: 'Nome' }).fill('Leão')
