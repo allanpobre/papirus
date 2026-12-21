@@ -19,8 +19,9 @@ const SCREEN = `
  * "Hoje virou 3 páginas": o capítulo da cena de hoje, montado com a diagramação do livro de verdade (a mesma do PDF).
  * Só o capítulo, para não esperar o livro inteiro: por isso a página não tem número.
  */
-export default function TodayPage({ universe, sceneId, words }: { universe: Universe; sceneId: string; /** Palavras escritas hoje. */ words: number }) {
+export default function TodayPage({ universe, sceneIds, words }: { universe: Universe; /** As cenas de hoje, da mais recente para a mais antiga. */ sceneIds: string[]; /** Palavras escritas hoje. */ words: number }) {
   const [snapshot] = useState(universe)
+  const sceneId = sceneIds[0]
   const design = useMemo(() => {
     const story = snapshot.scenes.find((s) => s.id === sceneId)?.storyId
     const books = shelf(snapshot)
@@ -46,8 +47,9 @@ export default function TodayPage({ universe, sceneId, words }: { universe: Univ
   }, [pages, size.w])
 
   if (!chapter) return <p className="dayclose-head">Esta cena ainda não entra em nenhum livro.</p>
-  // As páginas de hoje: a parte do capítulo que foi escrita hoje.
-  const today = pages === null || !words ? 0 : Math.max(1, Math.round((pages * Math.min(words, chapter.words)) / Math.max(1, chapter.words)))
+  // As páginas de hoje: a parte do capítulo que foi escrita hoje. Com cenas de outros capítulos no mesmo dia, não dá para
+  // saber quanto foi neste, então a frase não diz número.
+  const today = pages === null || !words || !sceneIds.every((id) => chapter.sceneIds.includes(id)) ? 0 : Math.max(1, Math.round((pages * Math.min(words, chapter.words)) / Math.max(1, chapter.words)))
   return (
     <section className="today-page" aria-label="No livro">
       <p className="dayclose-head" role="status">

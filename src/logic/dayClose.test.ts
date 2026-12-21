@@ -119,6 +119,25 @@ describe('a manchete do dia', () => {
     expect(d.title).toBe('Hoje foi dia de Leão.')
   })
 
+  it('um dia só de segredos não diz quais, nem conta “0 palavras”', () => {
+    const u = antigo()
+    const [a, b, c] = u.entities
+    const base = u.relations[0]
+    const nova = { ...base, createdAt: hoje, updatedAt: hoje }
+    const feito: Universe = {
+      ...u,
+      name: 'Oz',
+      entities: u.entities.map((e) => (e.id === a.id ? { ...e, canon: 'secreto' as const, createdAt: hoje, updatedAt: hoje } : e)),
+      relations: [],
+    }
+    expect(dayClose(feito, NOW).title).toBe('Hoje Oz cresceu.')
+    // Ligação secreta, ou com uma ficha secreta no meio ("a mando de…"): fica fora das frases.
+    const ligado = (r: Partial<typeof base>) => dayClose({ ...feito, relations: [{ ...nova, fromId: b.id, toId: c.id, canon: 'estabelecido', via: [], ...r }] }, NOW).links.length
+    expect(ligado({})).toBe(1)
+    expect(ligado({ canon: 'secreto' })).toBe(0)
+    expect(ligado({ via: [{ ...(base.via?.[0] ?? {}), entityId: a.id, role: 'a mando de' }] as typeof base.via })).toBe(0)
+  })
+
   it('num dia só de mundo, conta o que o mundo ganhou', () => {
     const u = antigo()
     const feito: Universe = {

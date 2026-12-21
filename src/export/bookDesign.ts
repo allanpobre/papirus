@@ -333,13 +333,13 @@ function chapterHtml(c: BookChapter, d: BookDesign, title: string, first: boolea
  * Só o capítulo de uma cena, com a cara do livro (o Fechar o dia mostra a página de hoje). O número da página fica de
  * fora: sem montar o livro inteiro, não dá para saber qual é.
  */
-export function buildChapter(universe: Universe, design: BookDesign, sceneId: string): { title: string; html: string; css: string; words: number } | null {
+export function buildChapter(universe: Universe, design: BookDesign, sceneId: string): { title: string; html: string; css: string; words: number; sceneIds: string[] } | null {
   const d: BookDesign = { ...design, pageNumbers: 'nenhum', chapterRecto: false }
   const title = bookTitle(universe, d)
   const c = bookContent(universe, d).parts.flatMap((p) => p.chapters).find((x) => x.sceneIds.includes(sceneId))
   if (!c) return null
   const words = c.sceneIds.reduce((n, id) => n + (sceneWithoutSecrets(universe.scenes.find((s) => s.id === id)!).text.match(/\S+/g)?.length ?? 0), 0)
-  return { title, html: chapterHtml(c, d, title, true), css: bookCss(d, title), words }
+  return { title, html: chapterHtml(c, d, title, true), css: bookCss(d, title), words, sceneIds: c.sceneIds }
 }
 
 /** O livro inteiro (HTML do corpo) e a folha de estilo de página. */

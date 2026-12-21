@@ -2,6 +2,8 @@ import '@fontsource/caveat/latin-600.css'
 import { ArrowLeft, BookOpen, ChevronRight } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { addToShelf, dayClose, readShelf, SHELF_EVENT, shelfKey, shortName, type ShelfBook } from '../logic/dayClose'
+import { bookTitle } from '../export/bookDesign'
+import { shelf as books } from '../export/shelf'
 import { nextNoteOf, setNextNote } from '../logic/homeToday'
 import { byId, sceneTitle } from '../model/universe'
 import { recall, remember } from '../state/prefs'
@@ -47,8 +49,12 @@ export function DayCloseDialog({ start = 'dia', onClose }: { start?: DayCloseSta
     setShelf(next)
     setStep('estante')
   }
-  /** O que deu cor ao livro: o lugar da cena ou a própria cena (nunca um segredo). */
+  /** O nome no cartão: o do livro pronto, ou o do lugar da cena do dia (sem lugar, a própria cena); nunca um segredo. */
   const nameOf = (b: ShelfBook) => {
+    if (b.done) {
+      const book = books(universe).find((x) => x.id === b.bookId)
+      return book ? bookTitle(universe, book) : ''
+    }
     const e = byId(universe, 'entities', b.colorId ?? '')
     if (e) return e.canon === 'secreto' ? '' : e.name
     const s = byId(universe, 'scenes', b.colorId ?? '')
@@ -99,7 +105,7 @@ export function DayCloseDialog({ start = 'dia', onClose }: { start?: DayCloseSta
         <EstantePage books={shelf} today={day.day} nameOf={nameOf} />
       ) : step === 'livro' && day.sceneIds[0] ? (
         <Suspense fallback={<p className="dayclose-head">Montando a página…</p>}>
-          <TodayPage universe={universe} sceneId={day.sceneIds[0]} words={day.words} />
+          <TodayPage universe={universe} sceneIds={day.sceneIds} words={day.words} />
         </Suspense>
       ) : day.empty ? (
         <p className="dayclose-head">Hoje ainda não teve nada por aqui, e tudo bem.</p>

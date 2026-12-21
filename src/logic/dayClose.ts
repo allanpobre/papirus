@@ -44,7 +44,8 @@ function headline(u: Universe, scenes: Scene[], words: number, counts: { created
   ]
   if (grew.length) return `Hoje ${shortName(u)} ganhou ${and(grew)}.`
   if (counts.touched.length) return counts.touched.length === 1 ? `Hoje foi dia de ${counts.touched[0]}.` : `Hoje você cuidou de ${counts.touched.length} fichas.`
-  return `Hoje a história cresceu ${plural(words, 'palavra', 'palavras')}.`
+  // Só fichas secretas hoje: a manchete não diz qual foi.
+  return words > 0 ? `Hoje a história cresceu ${plural(words, 'palavra', 'palavras')}.` : `Hoje ${shortName(u)} cresceu.`
 }
 
 export interface DayClose {
@@ -95,7 +96,7 @@ export function dayClose(u: Universe, now = new Date()): DayClose {
     ...(events.length ? [plural(events.length, 'data', 'datas')] : []),
   ]
   const links = relations
-    .filter((r) => !secret.has(r.fromId) && !secret.has(r.toId))
+    .filter((r) => r.canon !== 'secreto' && !secret.has(r.fromId) && !secret.has(r.toId) && !(r.via ?? []).some((v) => secret.has(v.entityId)))
     .slice(0, 2)
     .map((r) => relationSentence(u, r))
 
