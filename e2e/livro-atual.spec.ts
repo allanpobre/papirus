@@ -109,7 +109,7 @@ test.describe('o livro escolhido no alto', () => {
     // Estrutura: só o mapa deste livro.
     await irPara(page, /^Escrever/)
     await page.getByRole('link', { name: 'Estrutura' }).or(page.getByRole('button', { name: 'Estrutura' })).first().click()
-    await expect(page.locator('.cork-group')).toHaveCount(1)
+    await expect(page.locator('.cork-group, .scene-list-group')).toHaveCount(1)
   })
 
   test('lugar novo, que ainda não está em cena nenhuma, não fica apagado nos Mapas', async ({ page }) => {

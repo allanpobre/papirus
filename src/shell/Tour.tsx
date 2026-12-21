@@ -83,9 +83,9 @@ const DEEP: Step[] = [
   { view: 'conhecimento', title: 'Quem sabe o quê', body: 'Cada fato numa frase: se é verdade, quem sabe, desde quando e se o leitor já viu. Útil para não deixar um personagem saber algo antes da hora.' },
   {
     view: 'organizar',
-    target: '.story-map',
+    target: '.scene-list, .story-map',
     title: 'Estrutura',
-    body: 'A história vista de cima: cada cena do tamanho que tem, na cor de como termina, com os atos do modelo que você escolher e as promessas como linhas. Embaixo, os cartões: arraste pela alça para mudar a ordem.',
+    body: 'A história vista de cima. Na Lista, uma linha por cena: arraste pelo número para mudar a ordem. No Mural, os cartões, os atos do modelo que você escolher e as promessas como linhas.',
   },
   { view: 'livro', title: 'Publicar', body: 'Escolha capa, fonte e estilo: o Papirus diagrama e gera PDF, Word ou EPUB. Daqui o livro também vai para a sua estante, para amigos ou para todo mundo.' },
   { view: 'rpg', title: 'Mesa', body: 'Sessões, grupos, fichas de jogo, iniciativa, dados e o Codex: o que os jogadores já descobriram, ao vivo no celular deles.' },

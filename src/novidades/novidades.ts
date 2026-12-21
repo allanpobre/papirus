@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-02-04a',
+    when: '21 de dezembro',
+    title: 'A Estrutura em lista',
+    items: [
+      'Uma linha por cena, com a cor do lugar, as palavras e quem está nela. Arraste pelo número para mudar a ordem; “+ Cena entre…” põe uma nova logo depois de onde você parou.',
+      'Por lugar e Por pessoa: as cenas juntas de cada lugar e de cada personagem.',
+      'Os cartões, a faixa e as promessas estão no Mural. No celular a Estrutura abre na Lista; no computador, no Mural.',
+    ],
+  },
+  {
     id: '2027-02-03a',
     when: '21 de dezembro',
     title: 'O Menu do celular em blocos',

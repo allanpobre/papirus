@@ -15,6 +15,7 @@ import { Rosto } from '../ui/Rosto'
 import { recall, remember } from '../state/prefs'
 import { useBookUniverse, useWorkspace } from '../state/workspace'
 import { Empty, Select } from '../ui/bits'
+import { MovedHint } from '../ui/MovedHint'
 import { PageHelp } from '../ui/PageTour'
 import { SceneFrame, ShiftPicker, WritingModes } from './write/WritingModes'
 import { saveMode, SHIFT_LABEL } from './write/writingModeStore'
@@ -88,7 +89,16 @@ export default function OrganizeView() {
           {tabs}
         </header>
       )}
-      {phone && universe.scenes.length > 0 && tabs}
+      {phone && universe.scenes.length > 0 && (
+        <>
+          {tabs}
+          {tab === 'lista' && (
+            <MovedHint id="estrutura-lista" action={{ label: 'Abrir o Mural', run: () => setTab('mapa') }}>
+              Os cartões, a faixa e as promessas agora ficam no Mural. Página e Revisão, no Escrever.
+            </MovedHint>
+          )}
+        </>
+      )}
       {universe.scenes.length === 0 ? (
         <Empty icon={<PanelsTopLeft size={32} />} title="Nada para organizar ainda.">
           <p>Escreva algumas cenas; elas aparecem aqui, uma por linha.</p>
