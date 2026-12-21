@@ -53,7 +53,7 @@ const log = (...a) => console.log(...a)
   log('scroll lateral:', await p.evaluate(() => document.documentElement.scrollWidth - innerWidth))
   // Oz com vários livros: o Início
   await p.goto(BASE + '/app/?exemplo'); await p.waitForTimeout(1500); await shot('lia-8-oz-inicio')
-  const cont = await p.getByRole('button', { name: 'Continuar escrevendo' }).boundingBox().catch(() => null)
+  const cont = await p.getByRole('button', { name: /^Escrever: continuar/ }).boundingBox().catch(() => null)
   log('Oz: Continuar em y=', cont && Math.round(cont.y), 'altura tela 664')
   // Novela visual (plano 09): na prévia, Lia corrige uma fala sem rosto e aceita o apelido sugerido.
   await step('novela: corrigir quem fala', async () => {

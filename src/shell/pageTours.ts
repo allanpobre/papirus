@@ -45,16 +45,19 @@ export const PAGE_TOURS = {
       },
       { target: '.world-level', title: 'O nível do mundo', body: 'O desenho cresce com o seu mundo: de Semente a Lenda, passando por vilarejo, cidade, reino, império e continente. Contam as fichas com resumo, as ligações, as datas, os lugares no mapa, as cenas escritas e as sessões de jogo encerradas. “Como o mundo cresce” mostra a conta; não tem cobrança nem perda.', optional: true },
       {
+        target: '[data-tour="continuar"]',
+        title: 'Bom te ver',
+        body: 'Onde você parou: a cena, com a última frase e quem estava nela. Se você cria mundos, a última ficha; numa campanha, a mesa e a próxima sessão. Na primeira vez do dia, o universo abre aqui.',
+      },
+      { target: '.entry-today', title: 'Hoje é dia de…', body: 'Os caminhos do dia, a um toque. O amarelo é o que continua de onde você parou.' },
+      { target: '.home-quick', title: 'Atalhos', body: `Fechar o dia, Ideia (anotar rápido) e Buscar (${modKey} K). No ⋯ ficam a capa do universo, Seus universos e, no celular, 15 minutos, Nova cena e Compartilhar.` },
+      {
         target: '.home-stats',
         title: 'O seu dia',
         body: 'As palavras de hoje, com a meta do dia (ou a que sai do prazo do livro), a semana em bolinhas e os dias seguidos. Se ontem não deu, tudo bem: hoje conta.',
+        optional: true,
       },
-      { target: '.home-quick', title: 'Atalhos', body: `Ideia (anotar rápido), Buscar (${modKey} K), Ler (o livro como leitor) e Compartilhar. No ⋯ ficam a capa do universo e Seus universos.` },
-      {
-        target: '[data-tour="continuar"]',
-        title: 'O próximo passo',
-        body: 'A cena em que você parou, com a última frase. Continue, faça um sprint de 15 minutos ou comece uma cena nova. Embaixo, outras cenas recentes. Numa campanha, aqui aparece a próxima sessão.',
-      },
+      { target: '.entry-one > :first-child', title: 'Uma coisa por vez', body: 'Uma pergunta do seu mundo, a carta da semana ou dez minutos para cuidar das fichas. Dá para pular, e só vem uma por vez.', optional: true },
       {
         target: '.next-note, .next-note-add',
         title: 'Bilhete para amanhã',

@@ -15003,15 +15003,22 @@ button.presence-dot::before { content: ''; position: absolute; inset: -9px; }
 
 /* O nível do mundo no cartão do Início: a ilustração do mundo crescendo e a barra até o próximo estágio. */
 .world-level {
+  margin-top: 0.7rem;
+}
+.world-level > summary {
+  min-height: 32px;
+  padding-block: 0.3rem;
+  cursor: pointer;
+}
+.world-level > summary strong {
+  font-family: var(--font-display);
+}
+.world-level-body {
   display: grid;
-  grid-template-columns: minmax(120px, 180px) minmax(0, 1fr);
-  gap: 0.9rem;
+  grid-template-columns: minmax(104px, 160px) minmax(0, 1fr);
+  gap: 0.8rem;
   align-items: center;
-  margin: 0.4rem 0 0.9rem;
-  padding: 0.7rem 0.8rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-l);
-  background: var(--surface);
+  margin: 0.3rem 0 0.6rem;
 }
 .world-stage {
   width: 100%;
@@ -15023,41 +15030,21 @@ button.presence-dot::before { content: ''; position: absolute; inset: -9px; }
   gap: 0.3rem;
   min-width: 0;
 }
-.world-level-name {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.1rem;
-}
 .world-level-text p.tiny {
   margin: 0;
 }
-.world-level-how > summary {
-  cursor: pointer;
-  color: var(--accent);
-  font-weight: 600;
-}
-.world-level-how ul {
-  list-style: none;
-  margin: 0.4rem 0 0;
-  padding: 0;
+.world-level-how {
   display: grid;
   gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 .world-level-how li {
   display: flex;
   justify-content: space-between;
   gap: 0.5rem;
 }
-@media (max-width: 420px) {
-  /* No celular o desenho fica ao lado do texto (o Início tem que caber em duas telas). */
-  .world-level {
-    grid-template-columns: 104px minmax(0, 1fr);
-    gap: 0.6rem;
-    margin: 0.3rem 0 0.6rem;
-    padding: 0.5rem 0.6rem;
-  }
-}
-
 /* Janela "Nova ficha" (o "+" das Fichas): "O que vamos criar hoje?", os tipos mais usados num toque, e o que
    também nasce por ali (árvore, tabela, mapa, linha do tempo). */
 .create-today {
@@ -17719,7 +17706,7 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
   .view.home .world-card,
   .view.home .first-steps {
     border-color: rgb(255 255 255 / 10%);
-    background: #261829;
+    background-color: #1d1220;
     box-shadow: none;
   }
 }
@@ -18572,6 +18559,9 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
   border-radius: var(--radius-l);
   color: var(--ink);
   background-color: #1d1220;
+  /* Sem nenhuma imagem no universo, a luz da hora faz as vezes do lugar. */
+  background-image: radial-gradient(130% 340px at 85% 0, #6b3350 0%, transparent 70%), radial-gradient(110% 380px at 0% 60px, #3f3557 0%, transparent 72%);
+  background-repeat: no-repeat;
 }
 .entry-bg {
   position: absolute;

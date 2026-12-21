@@ -5,7 +5,7 @@ import { useImagePicker } from '../images/useImagePicker'
 import { dayPart, entryKind, entryTitle, lastTimeLine, nextSessionLine, tailOf } from '../logic/arrival'
 import { atlasKey, atlasOf, lastFicha, readAtlas } from '../logic/atlas'
 import { isCareDay } from '../logic/care'
-import { bookGoal, streakLine, todayTarget, weekDots } from '../logic/homeToday'
+import { bookGoal, nextNoteOf, streakLine, todayTarget, weekDots } from '../logic/homeToday'
 import { lastSceneOf } from '../logic/lastScene'
 import { wordsToday } from '../logic/stats'
 import { worldFaceImage } from '../logic/worldFace'
@@ -244,7 +244,8 @@ export function HomeEntry({ onNewScene, onSprint }: { onNewScene: () => void; on
           </>
         )}
 
-        <NextNote sceneId={last?.id ?? null} place="inicio" />
+        {/* Na primeira página não há o que continuar amanhã: o convite do bilhete espera a primeira cena. */}
+        {(kind !== 'primeira' || nextNoteOf(universe)) && <NextNote sceneId={last?.id ?? null} place="inicio" />}
 
         <div className="entry-today">
           <h2 className="entry-label">Hoje é dia de…</h2>

@@ -71,12 +71,12 @@ test('imagens: retrato na ficha, capa do universo e imagem na cena, encolhidas e
   // Capa do universo, no Início (em miniatura, na faixa do alto).
   await irPara(page, /^Início/)
   await page.locator('.home-quick input[type=file]').setInputFiles(await photo(page, '#1d6b58'))
-  await expect(page.locator('.home-id img.home-thumb')).toHaveAttribute('src', /^blob:/)
+  await expect(page.locator('.entry-bg img')).toHaveAttribute('src', /^blob:/)
 
   // Tudo continua depois de recarregar (as imagens ficam neste navegador).
   await expect(page.getByRole('status').first()).toHaveText('Salvo')
   await page.reload()
-  await expect(page.locator('.home-id img.home-thumb')).toHaveAttribute('src', /^blob:/)
+  await expect(page.locator('.entry-bg img')).toHaveAttribute('src', /^blob:/)
   await page.getByRole('button', { name: 'Mais do universo' }).click()
   await page.getByRole('button', { name: 'Seus universos' }).click()
   await expect(page.locator('.hub-continue-cover')).toHaveAttribute('src', /^blob:/)

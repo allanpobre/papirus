@@ -54,9 +54,9 @@ test('o tour não abre sozinho; pelos Ajustes, destaca as partes, pode ser pulad
   for (let i = 0; i < 9; i++) await page.keyboard.press('ArrowRight')
   await expect(page.getByRole('dialog', { name: 'Ligações' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Ligações' }).first()).toBeAttached()
-  for (let i = 0; i < 30 && !(await page.getByRole('button', { name: 'Começar', exact: true }).count()); i++) await page.keyboard.press('ArrowRight')
+  for (let i = 0; i < 30 && !(await page.getByRole('dialog', { name: 'Pronto!' }).count()); i++) await page.keyboard.press('ArrowRight')
   await expect(page.getByRole('dialog', { name: 'Pronto!' })).toBeVisible()
-  await page.getByRole('button', { name: 'Começar', exact: true }).click()
+  await page.getByRole('dialog', { name: 'Pronto!' }).getByRole('button', { name: 'Começar', exact: true }).click()
   await expect(page.locator('.tour')).toHaveCount(0)
 })
 

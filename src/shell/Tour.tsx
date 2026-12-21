@@ -49,7 +49,7 @@ const QUICK: Step[] = [
   { target: '[data-tour="conta"]', title: 'Conta (opcional)', body: 'Sem conta, tudo fica neste navegador. Com conta, seus universos aparecem em todos os seus aparelhos, e você ganha perfil, amigos e desafios.' },
   { target: '[data-tour="salvo"]', title: 'Salvo sozinho', body: 'Cada mudança é salva na hora. Daqui a uma semana, o Papirus lembra você de fazer um backup.' },
   { target: '[data-tour="ajuda"]', view: 'inicio', title: 'Ajuda em cada tela', body: 'Este (?) aparece no alto de cada tela. Ele mostra, parte por parte, como aquela tela funciona.' },
-  { title: 'Pronto!', body: 'É isso. Comece por “Continuar escrevendo” no Início. Quando tiver um tempinho, faça o tour completo: ele mostra cada área.' },
+  { title: 'Pronto!', body: 'É isso. Comece por “Escrever” no Início. Quando tiver um tempinho, faça o tour completo: ele mostra cada área.' },
 ]
 
 /** O tour completo: passa por cada área. Melhor no exemplo, onde tudo já está preenchido. */

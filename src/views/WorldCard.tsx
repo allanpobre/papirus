@@ -56,35 +56,6 @@ export function WorldCard() {
         <Earth size={16} aria-hidden="true" /> {empty ? 'Comece o mundo' : 'O que falta no mundo'}
       </h2>
 
-      {/* O nível do mundo: o próprio mundo crescendo (de Semente a Lenda), e o caminho até o próximo é o que falta. */}
-      <div className="world-level" role="group" aria-label={`Este mundo: nível ${level.n}, ${level.name}`}>
-        <WorldStage level={level.n} />
-        <div className="world-level-text">
-          <p className="world-level-name">
-            <strong>{level.name}</strong> <span className="muted small">· nível {level.n} de {WORLD_LEVELS.length}</span>
-          </p>
-          <span className="resource-bar" aria-hidden="true">
-            <span style={{ width: `${level.to ? Math.round(((points.total - level.from) / (level.to - level.from)) * 100) : 100}%` }} />
-          </span>
-          <p className="tiny muted">
-            {level.to ? `${points.total} pontos · faltam ${level.to - points.total} para virar ${WORLD_LEVELS[level.n].name}` : `${points.total} pontos · o mundo virou lenda`}
-          </p>
-          <details className="world-level-how">
-            <summary className="tiny">Como o mundo cresce</summary>
-            <ul className="tiny">
-              {WORLD_POINTS.map((p) => (
-                <li key={p.key}>
-                  <span>
-                    {p.label} <span className="muted">(+{p.each})</span>
-                  </span>
-                  <span className="tabular">{points.parts[p.key]}</span>
-                </li>
-              ))}
-            </ul>
-          </details>
-        </div>
-      </div>
-
       {written > 0 && !readOnly && (
         <button type="button" className="world-gap world-gap-links" onClick={() => go('relacoes')}>
           <span>
@@ -171,6 +142,34 @@ export function WorldCard() {
           </button>
         )}
       </div>
+
+      {/* O nível do mundo (de Semente a Lenda): uma linha só, para quem gosta de ver crescer. O detalhe abre com um toque. */}
+      <details className="world-level">
+        <summary>
+          <strong>{level.name}</strong> <span className="muted small">· nível {level.n} de {WORLD_LEVELS.length}</span>
+        </summary>
+        <div className="world-level-body">
+          <WorldStage level={level.n} />
+          <div className="world-level-text">
+            <span className="resource-bar" aria-hidden="true">
+              <span style={{ width: `${level.to ? Math.round(((points.total - level.from) / (level.to - level.from)) * 100) : 100}%` }} />
+            </span>
+            <p className="tiny muted">
+              {level.to ? `${points.total} pontos · faltam ${level.to - points.total} para virar ${WORLD_LEVELS[level.n].name}` : `${points.total} pontos · o mundo virou lenda`}
+            </p>
+          </div>
+        </div>
+        <ul className="world-level-how tiny" aria-label="Como o mundo cresce">
+          {WORLD_POINTS.map((p) => (
+            <li key={p.key}>
+              <span>
+                {p.label} <span className="muted">(+{p.each})</span>
+              </span>
+              <span className="tabular">{points.parts[p.key]}</span>
+            </li>
+          ))}
+        </ul>
+      </details>
     </section>
   )
 }

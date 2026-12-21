@@ -8,7 +8,7 @@ test('o próximo passo: a última frase, o bilhete para amanhã e 15 minutos', a
   await expect(next(page).getByRole('heading', { name: 'A chegada' })).toBeVisible()
   await expect(next(page)).toContainText('impossível ver os olhos de alguém naquela neblina')
   const note = next(page).getByRole('note', { name: 'Bilhete para amanhã' })
-  await expect(note).toContainText('Seu bilhete: Kael segue o estranho até a taverna')
+  await expect(note).toContainText('Kael segue o estranho até a taverna')
 
   // Mudar o bilhete no próprio Início; Enter guarda.
   await note.getByRole('button', { name: 'Mudar o bilhete' }).click()
@@ -29,7 +29,7 @@ test('o próximo passo: a última frase, o bilhete para amanhã e 15 minutos', a
     .getByRole('button', { name: /^Início/ })
     .click()
   await expect(next(page).getByRole('note')).toHaveCount(0)
-  await next(page).getByRole('button', { name: '15 minutos' }).click()
+  await page.getByRole('button', { name: '15 minutos' }).click()
   await expect(page.getByRole('timer', { name: /^Sprint: faltam 1[45]:/ })).toBeVisible()
   await expect(page.getByRole('textbox', { name: 'Título da cena' })).toHaveValue('A chegada')
 })
@@ -67,6 +67,7 @@ test('universo novo: só a primeira cena; depois de escrever, o dia e o bilhete'
   await expect(page.getByRole('navigation', { name: 'O seu mundo' })).toHaveCount(0)
   await expect(page.getByText('Seu ritmo', { exact: true })).toHaveCount(0)
   await expect(page.locator('.home-stats')).toHaveText('')
+  await expect(next(page).getByText('Deixar um bilhete para amanhã')).toHaveCount(0)
 
   await next(page).getByRole('button', { name: 'Começar a escrever' }).click()
   await page.getByRole('textbox', { name: 'Texto da cena' }).click()
@@ -131,9 +132,9 @@ for (const [largura, altura] of [
     await page.goto('/app/?exemplo')
     const continuar = next(page).getByRole('button', { name: 'Continuar escrevendo' })
     await expect(continuar).toBeVisible()
-    // Sem rolar: "Continuar escrevendo" fica acima da barra de baixo (uns 60 px).
+    // Sem rolar: "Escrever" fica acima da barra de baixo (uns 60 px).
     const caixa = (await continuar.boundingBox())!
-    expect(caixa.y + caixa.height, 'Continuar escrevendo na primeira tela').toBeLessThan(altura - 64)
+    expect(caixa.y + caixa.height, 'Escrever na primeira tela').toBeLessThan(altura - 64)
     expect(caixa.height, 'área de toque do botão').toBeGreaterThanOrEqual(44)
 
     // Nada passa da borda: nem a página, nem os botões do alto.
