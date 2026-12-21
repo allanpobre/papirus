@@ -56,8 +56,9 @@ export function SceneList({ hereId }: { hereId: string | null }) {
                   className={`${drag?.id === s.id ? ' is-dragged' : ''}${drag && drag.story === g.id && drag.before === s.id && drag.id !== s.id ? ' drop-before' : ''}`}
                   grip={readOnly ? undefined : handle(s.id, g.id, scenes[i + 1]?.id ?? null)}
                   after={
-                    !readOnly && !drag && s.id === hereId ? (
-                      <button type="button" className="scene-list-add" onClick={() => insertAfter(s.id)}>
+                    !readOnly && s.id === hereId ? (
+                      // Fica no lugar durante o arraste: se saísse, as linhas de baixo subiriam debaixo do dedo.
+                      <button type="button" className="scene-list-add" disabled={!!drag} onClick={() => insertAfter(s.id)}>
                         <Plus size={15} aria-hidden="true" /> {i + 1 < scenes.length ? `Cena entre a ${i + 1} e a ${i + 2}` : `Cena depois da ${i + 1}`}
                       </button>
                     ) : null

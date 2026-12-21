@@ -42,12 +42,12 @@ test('a Lista: uma linha por cena, com "você está aqui"; arrastar pelo número
   const x = de.x + de.width / 2
   await toque('touchStart', [[x, de.y + de.height / 2]])
   await expect(page.locator('.scene-list-board.is-dragging')).toBeAttached()
-  // O botão "+ Cena entre…" some enquanto se arrasta: o alvo é medido de novo.
-  const alvo = (await linhas.nth(2).boundingBox())!
-  await toque('touchMove', [[x, alvo.y + 5]])
-  await toque('touchMove', [[x, alvo.y + alvo.height * 0.8]])
+  // As linhas não saem do lugar com o arraste, e soltar no vão entre duas cenas põe a cena ali.
+  expect((await linhas.nth(2).boundingBox())!.y).toBeCloseTo(ate.y, 0)
+  const quarta = (await linhas.nth(3).boundingBox())!
+  await toque('touchMove', [[x, ate.y + 5]])
+  await toque('touchMove', [[x, (ate.y + ate.height + quarta.y) / 2]])
   await toque('touchEnd', [])
-  expect(ate.height).toBeGreaterThan(40)
   await expect.poll(titulos).toEqual([antes[0], antes[2], antes[1], ...antes.slice(3)])
 
   await page.getByRole('button', { name: 'Cena entre a 1 e a 2' }).click()

@@ -22,7 +22,15 @@ export function useSceneDrag(axis: 'x' | 'y') {
     const group = el?.closest<HTMLElement>('[data-group]')
     if (!group) return null
     const story = group.dataset.group === '' ? null : group.dataset.group!
-    if (!card) return { story, before: null }
+    if (!card) {
+      if (axis === 'x') return { story, before: null }
+      // Na Lista, o vão entre as linhas (e o título do livro) vale pela próxima cena abaixo do dedo; sem nenhuma, é o fim.
+      const below = [...group.querySelectorAll<HTMLElement>('[data-scene]')].find((c) => {
+        const b = c.getBoundingClientRect()
+        return y < b.top + b.height / 2
+      })
+      return { story, before: below?.dataset.scene ?? null }
+    }
     const box = card.getBoundingClientRect()
     const after = axis === 'x' ? x > box.left + box.width / 2 : y > box.top + box.height / 2
     // A próxima cena na ordem da história (os atos podem estar em colunas separadas).

@@ -19262,3 +19262,6 @@ button.scene-row-num {
     color: var(--paper);
   }
 }
+.scene-list-add:disabled {
+  opacity: 0.5;
+}
