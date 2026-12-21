@@ -56,6 +56,7 @@ test('conta opcional: entrar, levar os universos para a nuvem e sair sem perder 
   await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Ostria')
   await page.getByRole('button', { name: 'Criar universo' }).click()
   await page.getByRole('button', { name: 'Começar a escrever' }).click()
+  await expect(page.getByRole('textbox', { name: 'Texto da cena' })).toBeFocused()
   await page.keyboard.type('Era noite em Ostria.')
   await expect(page.getByRole('status').first()).toHaveText('Salvo')
 
@@ -101,6 +102,7 @@ test('duplas: a cópia antiga vira versão guardada dentro do universo, e na nuv
   await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Ostria')
   await page.getByRole('button', { name: 'Criar universo' }).click()
   await page.getByRole('button', { name: 'Começar a escrever' }).click()
+  await expect(page.getByRole('textbox', { name: 'Texto da cena' })).toBeFocused()
   await page.keyboard.type('Era noite em Ostria.')
   await expect(page.getByRole('status').first()).toHaveText('Salvo')
 
@@ -166,6 +168,7 @@ test('duplas: arrumar os repetidos deixa um universo e um só na nuvem; importar
   await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Ostria')
   await page.getByRole('button', { name: 'Criar universo' }).click()
   await page.getByRole('button', { name: 'Começar a escrever' }).click()
+  await expect(page.getByRole('textbox', { name: 'Texto da cena' })).toBeFocused()
   await page.keyboard.type('Era noite em Ostria.')
   await expect(page.getByRole('status').first()).toHaveText('Salvo')
   await irPara(page, /Ajustes e dados/)
@@ -256,6 +259,7 @@ test('duplas: mudou dos dois lados; junta sozinho quando não se cruzam e pergun
   await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Ostria')
   await page.getByRole('button', { name: 'Criar universo' }).click()
   await page.getByRole('button', { name: 'Começar a escrever' }).click()
+  await expect(page.getByRole('textbox', { name: 'Texto da cena' })).toBeFocused()
   await page.keyboard.type('Era noite em Ostria.')
   await expect(page.getByRole('status').first()).toHaveText('Salvo')
   await page.getByRole('button', { name: 'Entrar', exact: true }).click()
