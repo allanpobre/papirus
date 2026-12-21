@@ -10472,15 +10472,6 @@ h3.cork-act {
   gap: 0.4rem;
 }
 
-/* O "Mais" do celular em grupos. */
-.rail-more-group-label {
-  margin: 0.4rem 0 0.2rem;
-  color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
 
 /* Simples ou Completo: dois cartões que dizem o que muda. */
 .level-choice {
