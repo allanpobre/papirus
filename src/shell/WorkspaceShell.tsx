@@ -125,6 +125,8 @@ const STATUS_LABEL: Record<SaveStatus, string> = {
 interface Props {
   library: Library
   initial: Universe
+  /** A tela que a pessoa pediu ao abrir; com ela, o universo não abre no Início. */
+  askedView?: View
   recovered: boolean
   prefsApi: ReturnType<typeof usePrefs>
   onClose: () => void
@@ -143,7 +145,7 @@ interface ToastItem extends ToastOptions {
 /** Universos que já avisaram das cópias de conflitos antigos nesta abertura do app. */
 const copiesWarned = new Set<string>()
 
-export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose, onOpenOther, source = OWN }: Props) {
+export function WorkspaceShell({ library, initial, askedView, recovered, prefsApi, onClose, onOpenOther, source = OWN }: Props) {
   const { universe, status, saveError, update: write, flush, repo, parked, resume, reloads } = useUniverse(library, initial, recovered)
   // Parado: o mesmo universo foi aberto em outra aba (só leitura aqui até "Continuar aqui").
   const readOnly = isReadOnly(source) || parked
@@ -220,7 +222,7 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
     const last = recall(`vista:${initial.id}`) as View | null
     const usual: Nav = back.u === initial.id && back.view && back.view !== 'oficina' ? { view: back.view, id: back.id ?? null } : { view: last && last !== 'oficina' ? last : firstView(initial) }
     // Primeira vez no dia (ou depois de horas fora): o universo abre no Início, que recebe a pessoa. Desliga-se em Ajustes.
-    const visit = openVisit(initial, { enabled: prefs.chegada !== false, wouldOpen: usual.view })
+    const visit = openVisit(initial, { enabled: prefs.chegada !== false && !askedView, wouldOpen: usual.view })
     return visit.arrived ? { view: 'inicio' } : usual
   })
   const navRef = useRef(nav)

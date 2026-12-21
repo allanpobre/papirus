@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { irPara, sairDoUniverso } from './areas.ts'
+import { irPara, sairDoUniverso, abrirCampanhas } from './areas.ts'
 import { expect, test, type Page } from './fixtures.ts'
 
 /** Abre Ajustes pelo Menu (no celular, a barra de baixo). */
@@ -96,6 +96,41 @@ test('a chegada oferece voltar para onde a pessoa estava, e desligada em Ajustes
   await page.reload()
   await expect(page.getByRole('heading', { name: /Fichas/ }).first()).toBeVisible()
   await expect(inicio(page)).toHaveCount(0)
+})
+
+test('abrir um livro pedindo a Mesa leva à Mesa, mesmo na primeira vez do dia', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 780 })
+  await page.goto('/app/')
+  await ligarChegada(page)
+  await page.reload()
+  await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Mesa pedida')
+  await page.getByRole('button', { name: 'Criar universo' }).click()
+  await expect(inicio(page)).toBeVisible()
+  await sairDoUniverso(page)
+  await abrirCampanhas(page)
+  await page.evaluate(() => {
+    const dois = new Date(Date.now() - 2 * 86_400_000).toISOString()
+    for (const k of Object.keys(localStorage)) if (k.startsWith('papirus:visto:')) localStorage.setItem(k, dois)
+  })
+  await page.getByRole('list', { name: 'Livros para jogar' }).getByRole('button', { name: /Mesa pedida/ }).first().click()
+  await expect(page.locator(".shell[data-view='rpg']")).toBeVisible()
+  await expect(inicio(page)).toHaveCount(0)
+})
+
+test('o “⋯” do Início abre inteiro, sem ser cortado pelo quadro', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 780 })
+  await page.goto('/app/?exemplo')
+  await irPara(page, 'Início')
+  await inicio(page).getByRole('button', { name: 'Mais do universo' }).click()
+  const ultimo = page.getByRole('button', { name: 'Seus universos' }).last()
+  await ultimo.scrollIntoViewIfNeeded()
+  // O que está na tela no meio do último item é ele mesmo (nada por cima, nada cortado).
+  expect(await ultimo.evaluate((el) => {
+    const r = el.getBoundingClientRect()
+    return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+  })).toBe(true)
+  await ultimo.click()
+  await expect(page.getByRole('navigation', { name: 'Setores' })).toBeVisible()
 })
 
 test('quem cria mundos: o mapa, a última ficha e quatro caminhos, também no exemplo', async ({ page }) => {
