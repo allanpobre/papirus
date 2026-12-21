@@ -670,6 +670,7 @@ export function WorkspaceShell({ library, initial, askedView, recovered, prefsAp
   const phone = useMediaQuery('(max-width: 760px)')
   // A folha do universo (celular): o livro, o exemplo e a saída para Seus universos.
   const [chipOpen, setChipOpen] = useState(false)
+  const closeSheet = useCallback(() => setChipOpen(false), [])
   useEffect(() => {
     const open = () => setChipOpen(true)
     addEventListener(OPEN_UNIVERSE_SHEET, open)
@@ -867,6 +868,7 @@ export function WorkspaceShell({ library, initial, askedView, recovered, prefsAp
                 source.kind !== 'link' && (
                   <OtherUniverses
                     library={library}
+                    onClose={closeSheet}
                     onOpen={async (id) => {
                       // Grava o que faltava deste universo antes de abrir o outro.
                       await flush()

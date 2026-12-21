@@ -1,6 +1,6 @@
 import { Check, Minus } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { caredKey, careTasks, linkedCount, type CareTask } from '../logic/care'
+import { caredKey, careTasks, linkedCount, stillToDo, type CareTask } from '../logic/care'
 import { shortName } from '../logic/dayClose'
 import { todayKey } from '../logic/stats'
 import { likelyOwner } from '../logic/tidyNames'
@@ -33,13 +33,19 @@ export function CareDialog({ onClose }: { onClose: () => void }) {
   const [tasks] = useState(() => careTasks(universe))
   const [weekday] = useState(() => WEEKDAYS[new Date().getDay()])
   const [before] = useState(() => linkedCount(universe))
-  const [results, setResults] = useState<Record<string, 'feito' | 'pulado'>>({})
+  const [touched, setTouched] = useState<Record<string, 'feito' | 'pulado'>>({})
+  // Desfeito no aviso (Desfazer), a coisa volta a esperar: não fica marcada como feita.
+  const results: typeof touched = Object.fromEntries(Object.entries(touched).filter(([key, how]) => how === 'pulado' || !stillToDo(universe, tasks.find((t) => t.key === key)!)))
   const current = tasks.find((t) => !results[t.key])
   const now = linkedCount(universe)
   const name = shortName(universe)
   const finish = (t: CareTask, how: 'feito' | 'pulado') => {
-    remember(caredKey(universe.id), todayKey())
-    setResults((r) => ({ ...r, [t.key]: how }))
+    setTouched((r) => ({ ...r, [t.key]: how }))
+  }
+  // Olhou alguma coisa: o convite do Início só volta amanhã. Só abriu e fechou (ou desfez tudo): continua lá.
+  const close = () => {
+    if (Object.keys(results).length > 0) remember(caredKey(universe.id), todayKey())
+    onClose()
   }
   const done = Object.values(results).filter((r) => r === 'feito').length
   const openMap = (t: CareTask) => {
@@ -49,7 +55,7 @@ export function CareDialog({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <Modal title={`${weekday} · cuidar do mundo`} className="is-care" onClose={onClose}>
+    <Modal title={`${weekday} · cuidar do mundo`} className="is-care" onClose={close}>
       <div className="care">
         <header>
           <h3 className="care-title">{current ? `Dez minutos por ${name}` : 'Por hoje está bom.'}</h3>
@@ -93,13 +99,13 @@ export function CareDialog({ onClose }: { onClose: () => void }) {
               type="button"
               className="btn"
               onClick={() => {
-                onClose()
+                close()
                 go('arrumar')
               }}
             >
               Ver o Para arrumar
             </button>
-            <button type="button" className="btn btn-primary" onClick={onClose}>
+            <button type="button" className="btn btn-primary" onClick={close}>
               Pronto
             </button>
           </div>

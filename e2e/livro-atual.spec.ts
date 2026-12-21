@@ -284,8 +284,7 @@ test('no celular, a folha do universo leva direto a outro universo, guardando o 
   const folha = page.locator('.universe-sheet')
   await folha.getByRole('button', { name: 'Deixar um bilhete para amanhã' }).click()
   await folha.getByRole('textbox', { name: 'Bilhete para amanhã' }).fill('Bacamarte desconfia do barbeiro.')
-  await folha.getByRole('button', { name: 'Guardar o bilhete' }).click()
-  // Sai na hora, sem esperar o salvar: o bilhete tem de estar lá na volta.
+  // Sai na hora, sem tocar em Guardar: o bilhete tem de estar lá na volta.
   await folha.getByRole('button', { name: /As Cinzas de Ostria/ }).click()
   await expect(page.getByRole('heading', { level: 1, name: /As Cinzas de Ostria/ })).toBeVisible()
   await expect(folha).toHaveCount(0)

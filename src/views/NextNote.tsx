@@ -10,7 +10,7 @@ import { useWorkspace } from '../state/workspace'
  * (Hemingway parava sabendo o que vinha a seguir, para não travar no dia seguinte). É um
  * só por universo, ligado à cena em que foi escrito; aparece no fim dela e no Início.
  */
-export function NextNote({ sceneId, place }: { sceneId: string | null; place: 'pagina' | 'inicio' }) {
+export function NextNote({ sceneId, place, onDraft }: { sceneId: string | null; place: 'pagina' | 'inicio'; /** O que está sendo escrito e ainda não foi guardado (nada = não está escrevendo). */ onDraft?: (text: string | null) => void }) {
   const { universe, update, readOnly, go } = useWorkspace()
   const note = nextNoteOf(universe)
   const [editing, setEditing] = useState(false)
@@ -20,9 +20,13 @@ export function NextNote({ sceneId, place }: { sceneId: string | null; place: 'p
   const shown = note && (place === 'inicio' || note.sceneId === sceneId) ? note : null
   const other = shown?.sceneId && shown.sceneId !== sceneId ? byId(universe, 'scenes', shown.sceneId) : undefined
 
+  const stop = () => {
+    setEditing(false)
+    onDraft?.(null)
+  }
   const save = () => {
     update((u) => setNextNote(u, draft, sceneId))
-    setEditing(false)
+    stop()
   }
   const edit = () => {
     setDraft(shown?.text ?? '')
@@ -43,14 +47,17 @@ export function NextNote({ sceneId, place }: { sceneId: string | null; place: 'p
           autoFocus
           value={draft}
           placeholder="O que acontece depois? Uma linha para começar amanhã sem travar."
-          onChange={(e) => setDraft(e.target.value)}
+          onChange={(e) => {
+            setDraft(e.target.value)
+            onDraft?.(e.target.value)
+          }}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey) {
               e.preventDefault()
               save()
             } else if (e.key === 'Escape') {
               e.stopPropagation()
-              setEditing(false)
+              stop()
             }
           }}
         />
@@ -58,7 +65,7 @@ export function NextNote({ sceneId, place }: { sceneId: string | null; place: 'p
           <button type="button" className="btn btn-sm btn-primary" onClick={save}>
             Guardar o bilhete
           </button>
-          <button type="button" className="btn btn-sm btn-ghost" onClick={() => setEditing(false)}>
+          <button type="button" className="btn btn-sm btn-ghost" onClick={stop}>
             Cancelar
           </button>
           <span className="muted tiny">Pare sabendo o que vem depois: amanhã começa mais fácil.</span>

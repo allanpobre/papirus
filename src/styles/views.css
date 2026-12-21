@@ -19341,7 +19341,7 @@ button.scene-row-num {
   gap: 0.5rem;
 }
 .name-focus-dock > .name-focus-create,
-.name-focus-dock > .entity-picker {
+.name-focus-dock > .picker {
   grid-column: 1 / -1;
 }
 .name-focus-dock .btn {
@@ -19372,6 +19372,11 @@ button.scene-row-num {
     z-index: 6;
     padding: 0.7rem 0 calc(0.4rem + env(safe-area-inset-bottom, 0px));
     background: linear-gradient(to top, var(--bg) 82%, transparent);
+  }
+  /* As respostas estão embaixo da tela: a lista de fichas abre para cima. */
+  .name-focus-dock .picker-list {
+    top: auto;
+    bottom: calc(100% + 4px);
   }
 }
 
@@ -19752,4 +19757,8 @@ button.moving-box-label {
   justify-content: center;
   width: 100%;
   min-height: 52px;
+}
+/* O "Desfazer" fica por cima desta janela: aqui cada toque muda o mundo, e dá para voltar atrás na hora. */
+body:has(.overlay-is-care) .toasts {
+  z-index: 96;
 }

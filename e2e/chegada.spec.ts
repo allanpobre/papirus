@@ -286,6 +286,8 @@ test('Estações: voltar depois de uma pausa oferece uma meta pequena, e em deze
   await expect(recomeco.getByRole('status')).toContainText('300 palavras por dia')
   // Ao voltar ao Início no mesmo dia, o recomeço já foi respondido: vem o próximo.
   await irPara(page, 'Fichas')
+  // Espera as Fichas chegarem: voltar antes disso nunca sai do Início, e a resposta continua à vista (certo).
+  await expect(page.getByRole('heading', { name: 'Fichas' }).first()).toBeVisible()
   await irPara(page, /^Início/)
   await expect(recomeco).toHaveCount(0)
   await expect(ano).toContainText('Deu vida a 1 ficha')
@@ -353,6 +355,10 @@ test('Dez minutos, pelo Para arrumar: ligar uma ficha ali mesmo acende a constel
   // "Leão" é um pedaço do nome de "Leão Covarde": a resposta de um toque é essa, e não uma ficha repetida.
   await janela.getByRole('button', { name: 'É Leão Covarde' }).click()
   await expect(janela.locator('[data-state="feito"]')).toHaveCount(1)
+  // Desfazer devolve a tarefa, em vez de deixá-la riscada.
+  await page.locator('.toast', { hasText: 'agora é um nome de Leão Covarde' }).getByRole('button', { name: 'Desfazer' }).click()
+  await expect(janela.locator('[data-state="feito"]')).toHaveCount(0)
+  await janela.getByRole('button', { name: 'É Leão Covarde' }).click()
   const linha = janela.locator('.care-sky p')
   const antes = Number((await linha.innerText()).match(/^\d+/)![0])
   await expect(janela.getByRole('button', { name: 'Ligar', exact: true })).toBeDisabled()

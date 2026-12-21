@@ -38,6 +38,13 @@ export function careTasks(u: Universe, skipped: string[] = []): CareTask[] {
   return tasks.slice(0, 3)
 }
 
+/** A coisa ainda está por fazer? (O Desfazer devolve a tarefa: feito é o que o mundo mostra, não o que se tocou.) */
+export function stillToDo(u: Universe, t: CareTask): boolean {
+  if (t.kind === 'nome') return textNames(u).some((n) => n.text === t.name.text)
+  if (t.kind === 'mapa') return placesOffMap(u).some((e) => e.id === t.entityId)
+  return u.entities.some((e) => e.id === t.entityId) && !linkedIds(u).has(t.entityId)
+}
+
 /** Onde fica guardado, no aparelho, o dia em que a pessoa cuidou deste universo pela última vez. */
 export const caredKey = (universeId: string) => `cuidou:${universeId}`
 

@@ -112,6 +112,11 @@ test('um nome por vez: onde aparece, quem é, criar, outro nome, não é nome, d
   await kael.getByRole('button', { name: 'Depois' }).click()
   const ana = page.getByRole('article', { name: 'Velha Ana' })
   await ana.getByRole('button', { name: 'É outro nome…' }).click()
+  // No celular a busca ocupa a largura toda, e a lista abre para cima, à vista.
+  const busca = page.getByRole('combobox', { name: /Velha Ana.*outro nome de/ })
+  expect((await busca.boundingBox())!.width).toBeGreaterThan(300)
+  await busca.fill('Mira')
+  await expect(page.getByRole('option', { name: /Mira/ })).toBeInViewport()
   await page.getByRole('combobox', { name: /Velha Ana.*outro nome de/ }).fill('Mira')
   await page.getByRole('option', { name: /Mira/ }).click()
   await expect(page.getByText('“Velha Ana” agora é um nome de Mira')).toBeVisible()

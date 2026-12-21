@@ -291,6 +291,9 @@ export default function App() {
         await refresh(library)
       }}
       onSwitch={async (id) => {
+        // Direto de um universo para outro não se passa pela biblioteca, que é quem sincroniza: o que acabou de ser
+        // escrito sobe daqui (a gravação no aparelho já terminou), em segundo plano.
+        if (userId && account.server) void syncLibrary(library, account.server, userId).then((r) => r && refresh(library))
         await refresh(library)
         await open(library, id)
       }}
