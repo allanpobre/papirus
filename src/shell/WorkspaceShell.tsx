@@ -72,6 +72,7 @@ import { newlyReady, waitingViews } from '../logic/firstSteps'
 import { firstView, hiddenViewsFor, universeKind } from '../model/kind'
 import { ALL_ITEMS, CONFIG_ITEM, TOOLS, type NavItem } from './nav'
 import { cleanModo, firstModo, fitModo, hasWriting, markedView, modeHome, modeOf, MODOS, modesShown, modeViews, type Modo } from './modes'
+import { OPEN_UNIVERSE_SHEET } from './universeSheetEvent'
 import { MESA_PARTS, openMesaPart, type RpgPart } from '../views/rpg/mesaParts'
 import { CaptureDialog } from './CaptureDialog'
 import { ChangesModal } from '../views/WhatChanged'
@@ -659,6 +660,11 @@ export function WorkspaceShell({ library, initial, recovered, prefsApi, onClose,
   const phone = useMediaQuery('(max-width: 760px)')
   // A folha do universo (celular): o livro, o exemplo e a saída para Seus universos.
   const [chipOpen, setChipOpen] = useState(false)
+  useEffect(() => {
+    const open = () => setChipOpen(true)
+    addEventListener(OPEN_UNIVERSE_SHEET, open)
+    return () => removeEventListener(OPEN_UNIVERSE_SHEET, open)
+  }, [])
   // Uma sessão de RPG ao vivo: de qualquer área, um toque volta para ela.
   const liveSession = universe.sessions.find((x) => x.status === 'em-andamento')
   // Num livro sem Mesa: o caminho para jogar no mesmo mundo, com as fichas do livro.

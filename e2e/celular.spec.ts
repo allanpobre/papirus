@@ -1,4 +1,5 @@
 import { devices } from '@playwright/test'
+import { momento } from './areas.ts'
 import { expect, test } from './fixtures.ts'
 
 const { defaultBrowserType: _ignored, ...pixel } = devices['Pixel 7']
@@ -47,7 +48,7 @@ test('Revisão no celular: a margem numa gaveta, sem cobrir o texto nem as abas'
   await page.goto('/app/?exemplo=ostria')
   await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Escrever' }).tap()
   const modes = page.getByRole('navigation', { name: 'Momento da escrita' })
-  await modes.getByRole('button', { name: 'Revisão' }).tap()
+  await momento(page, 'Revisão')
   const handle = page.getByRole('button', { name: /^Margem/ })
   await expect(handle).toContainText('1 pergunta')
   await expect(handle).toHaveAttribute('aria-expanded', 'true')

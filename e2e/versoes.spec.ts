@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { irPara } from './areas.ts'
+import { ferramentasDaCena, irPara, momento } from './areas.ts'
 
 /*
  * Comparar versões da cena: uma versão com o texto atual (padrão) ou com outra versão; juntos ou lado a lado.
@@ -8,11 +8,17 @@ import { irPara } from './areas.ts'
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 
 async function abrirVersoes(page: Page) {
-  await page.getByRole('button', { name: 'Mais ações da cena' }).click()
-  await page.getByRole('button', { name: 'Versões da cena' }).click()
+  await (await ferramentasDaCena(page)).getByRole('button', { name: /^Versões da cena/ }).click()
   await expect(page.getByRole('dialog', { name: /^Versões de/ })).toBeVisible()
 }
 
+/** Quantas versões a cena tem, pelo menu das Ferramentas da cena. */
+async function conferirVersoes(page: Page, quantas: number) {
+  const folha = await ferramentasDaCena(page)
+  await expect(folha.getByRole('button', { name: `Versões da cena (${quantas})` })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(folha).toBeHidden()
+}
 async function guardar(page: Page, nome: string) {
   await abrirVersoes(page)
   const janela = page.getByRole('dialog', { name: /^Versões de/ })
@@ -25,7 +31,7 @@ test('comparar duas versões da cena, juntas ou lado a lado (um embaixo do outro
   await page.goto('/app/?exemplo=ostria')
   await irPara(page, /^Escrever/)
   await page.evaluate(() => localStorage.setItem('papirus:escrita-modo', 'pagina'))
-  await page.getByRole('navigation', { name: 'Momento da escrita' }).getByRole('button', { name: 'Página' }).click()
+  await momento(page, 'Página')
   const editor = page.getByRole('textbox', { name: 'Texto da cena' })
   await editor.click()
   await page.keyboard.press('Control+End')
@@ -69,13 +75,13 @@ test('a versão do dia fica guardada no aparelho: aparece em Versões, sobrevive
   await page.goto('/app/?exemplo=ostria')
   await irPara(page, /^Escrever/)
   await page.evaluate(() => localStorage.setItem('papirus:escrita-modo', 'pagina'))
-  await page.getByRole('navigation', { name: 'Momento da escrita' }).getByRole('button', { name: 'Página' }).click()
+  await momento(page, 'Página')
   const editor = page.getByRole('textbox', { name: 'Texto da cena' })
   await editor.click()
   await page.keyboard.press('Control+End')
   await page.keyboard.type(' Uma frase de hoje.')
-  // A primeira mudança do dia guardou como a cena estava: a contagem no rodapé já mostra.
-  await expect(page.getByRole('button', { name: 'Versões desta cena (1)' })).toBeVisible()
+  // A primeira mudança do dia guardou como a cena estava: a contagem nas Ferramentas da cena já mostra.
+  await conferirVersoes(page, 1)
   await expect(page.getByRole('status').first()).toHaveText('Salvo')
   // O universo gravado não leva a versão do dia (nem o texto puro): ela mora à parte.
   const gravado = await page.evaluate(
@@ -103,8 +109,7 @@ test('a versão do dia fica guardada no aparelho: aparece em Versões, sobrevive
   expect(gravado).toEqual({ versoes: 0, comTexto: false, autos: 1 })
 
   await page.reload()
-  await expect(page.getByRole('button', { name: 'Versões desta cena (1)' })).toBeVisible()
-  await page.getByRole('button', { name: 'Versões desta cena (1)' }).click()
+  await (await ferramentasDaCena(page)).getByRole('button', { name: 'Versões da cena (1)' }).click()
   const janela = page.getByRole('dialog', { name: /^Versões de/ })
   await expect(janela.getByRole('button', { name: /^Guardada sozinha em/ })).toBeVisible()
   await expect(janela.locator('.diff ins')).toContainText('hoje')
@@ -112,5 +117,5 @@ test('a versão do dia fica guardada no aparelho: aparece em Versões, sobrevive
   await janela.getByRole('button', { name: 'Voltar', exact: true }).click()
   await expect(editor).not.toContainText('Uma frase de hoje.')
   // O texto de antes de voltar virou uma versão da cena (essa sobe com o universo): agora são duas.
-  await expect(page.getByRole('button', { name: 'Versões desta cena (2)' })).toBeVisible()
+  await conferirVersoes(page, 2)
 })

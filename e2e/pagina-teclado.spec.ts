@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { irPara } from './areas.ts'
+import { irPara, momento } from './areas.ts'
 
 /*
  * Escrever no celular com o teclado aberto: o texto precisa de espaço. Enquanto se digita na Página, a linha dos
@@ -38,32 +38,33 @@ const linhasVisiveis = (page: Page) =>
     return [...linhas.values()].filter((c) => c.top >= 0 && c.bottom <= limite).length
   })
 
-test('Página com o teclado aberto: a linha dos modos some, o texto ganha espaço e dá para voltar', async ({ page }) => {
+test('Página com o teclado aberto: a pílula de baixo sai, o texto ganha espaço e dá para voltar', async ({ page }) => {
   await prepararTecladoDeMentira(page)
   await page.addInitScript(() => localStorage.setItem('papirus:escrita-modo', 'pagina'))
   // Um livro só: sem a faixa de livro do alto (que também ocupa espaço).
   await page.goto('/app/?exemplo=alienista')
   await irPara(page, /^Escrever/)
-  const barraDoAlto = page.locator('.write-bar')
-  await expect(barraDoAlto).toBeVisible()
+  const linhaDoAlto = page.locator('.clean-top')
+  const pilula = page.locator('.write-foot')
+  await expect(linhaDoAlto).toBeVisible()
 
-  // Teclado fechado: a linha dos modos está lá.
+  // Teclado fechado: a pílula com o Menu, as palavras e o Fechar o dia está lá.
   await page.getByRole('textbox', { name: 'Texto da cena' }).click()
-  await expect(barraDoAlto).toBeVisible()
+  await expect(pilula).toBeVisible()
 
-  // Teclado aberto: some a linha dos modos; a barra de formatação (acima do teclado) fica.
+  // Teclado aberto: some a pílula; a barra de formatação (acima do teclado) fica.
   await page.evaluate(() => (window as unknown as { __teclado: (a: boolean) => void }).__teclado(true))
-  await expect(barraDoAlto).toBeHidden()
+  await expect(pilula).toBeHidden()
   await expect(page.getByRole('toolbar', { name: 'Formatação' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Fechar o teclado' })).toBeVisible()
-  // Antes eram 13 linhas inteiras (com a linha dos modos); agora cabem pelo menos 14.
+  // Com a linha dos modos eram 13 linhas inteiras; na página limpa cabem pelo menos 14.
   expect(await linhasVisiveis(page), 'linhas do texto à vista com o teclado aberto').toBeGreaterThanOrEqual(14)
 
-  // Fechar o teclado (o sistema encolhe o teclado e o foco sai do texto): a linha dos modos volta e dá para trocar de modo.
+  // Fechar o teclado (o sistema encolhe o teclado e o foco sai do texto): a pílula volta e dá para trocar de modo.
   await page.getByRole('button', { name: 'Fechar o teclado' }).click()
   await page.evaluate(() => (window as unknown as { __teclado: (a: boolean) => void }).__teclado(false))
-  await expect(barraDoAlto).toBeVisible()
-  await page.getByRole('navigation', { name: 'Momento da escrita' }).getByRole('button', { name: 'Revisão' }).click()
+  await expect(pilula).toBeVisible()
+  await momento(page, 'Revisão')
   await expect(page.locator('.view.write.is-revisao')).toBeVisible()
 })
 

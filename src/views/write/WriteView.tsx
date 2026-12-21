@@ -10,6 +10,7 @@ import {
   Lock,
   Maximize2,
   Minimize2,
+  MoreHorizontal,
   PanelLeftClose,
   PanelLeftOpen,
   PanelRightClose,
@@ -21,6 +22,10 @@ import {
   SlidersHorizontal,
   Trash2,
 } from 'lucide-react'
+import { createPortal } from 'react-dom'
+import { PAGE_TOURS } from '../../shell/pageTours'
+import { MovedHint } from '../../ui/MovedHint'
+import { SceneTools } from './SceneTools'
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { SceneEditor, type SelectionInfo } from '../../editor/SceneEditor'
 import { ageIn, ageLabel } from '../../logic/age'
@@ -75,7 +80,7 @@ import { ReadingMode } from './ReadingMode'
 import { ReviewDialog } from './ReviewDialog'
 import { VersionsDialog } from './VersionsDialog'
 import { useSceneVersions } from './sceneVersions'
-import { PageHelp } from '../../ui/PageTour'
+import { PageHelp, PageTour } from '../../ui/PageTour'
 import { SceneReview } from './SceneReview'
 import { NextNote } from '../NextNote'
 import { nextNoteOf, todayTarget } from '../../logic/homeToday'
@@ -138,6 +143,13 @@ export default function WriteView() {
   const sheet = phone && !drafting
   // Na Página, a lista de cenas abre por cima do texto (e fecha ao escolher).
   const treeOverlay = phone || drafting
+  // A página limpa (o desenho "mergulhar" do plano 11): no celular, a Página é só a cena, o texto e a pílula de baixo.
+  // Todo o resto mora em "Ferramentas da cena", um toque no ⋯ do alto.
+  const clean = phone && drafting && !focus
+  const [toolsOpen, setToolsOpen] = useState(false)
+  const [tour, setTour] = useState(false)
+  const [frameOpen, setFrameOpen] = useState(false)
+  const scroller = useRef<HTMLDivElement>(null)
   // "Onde você parou": no toque o cursor não vai sozinho para o fim (abriria o teclado), então a
   // Página mostra a última frase e um botão para continuar dali. Some ao escrever.
   const touch = useMediaQuery('(pointer: coarse), (max-width: 760px)')
@@ -183,6 +195,24 @@ export default function WriteView() {
     const query = takeSceneFind(openedSceneId)
     if (query) setFind((f) => ({ query, n: (f?.n ?? 0) + 1, jump: true }))
   }, [openedSceneId])
+  // Na página limpa do celular, abre onde a pessoa parou: o fim do texto à vista, sem chamar o teclado.
+  useEffect(() => {
+    if (!clean || !resume || !editor || !scene?.text.trim()) return
+    const frame = requestAnimationFrame(() => {
+      const box = scroller.current
+      if (!box || editor.isDestroyed || document.querySelector('.find-bar')) return
+      const last = editor.view.dom.lastElementChild
+      if (last) box.scrollTop += last.getBoundingClientRect().bottom - box.getBoundingClientRect().top - box.clientHeight * 0.62
+      setResume(false)
+    })
+    return () => cancelAnimationFrame(frame)
+    // Só ao abrir a tela: depois disso, a rolagem é da pessoa.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editor])
+  // Os detalhes da cena ficam no alto da página: ao abrir pelas Ferramentas, a página sobe até eles.
+  useEffect(() => {
+    if (metaOpen && clean) scroller.current?.scrollTo({ top: 0 })
+  }, [metaOpen, clean])
   // Num AU, as cenas do original são lore: dá para ler, não para mudar.
   const lore = isLore(universe, scene?.id)
   // Quem está na cena (ponto de vista e presentes), sem fichas secretas: os rostos no alto da página.
@@ -479,9 +509,131 @@ export default function WriteView() {
   const story = scene.storyId ? byId(universe, 'stories', scene.storyId) : undefined
   const storyName = story ? story.title || 'Sem título' : 'Sem capítulo'
 
+  /** As ações da cena: no ⋯ da barra e, na página limpa do celular, nas Ferramentas da cena. */
+  const sceneItems = (close: () => void) => (
+    <>
+      {phone && (
+        <button
+          type="button"
+          className="more-menu-item"
+          aria-expanded={metaOpen}
+          onClick={() => {
+            close()
+            setMetaOpen(!metaOpen)
+          }}
+        >
+          <SlidersHorizontal size={16} /> Detalhes da cena
+        </button>
+      )}
+      {phone && (
+        <button
+          type="button"
+          className="more-menu-item"
+          onClick={() => {
+            close()
+            setFocus(!focus)
+          }}
+        >
+          {focus ? <Minimize2 size={16} /> : <Maximize2 size={16} />} {focus ? 'Sair do modo foco' : 'Modo foco'}
+        </button>
+      )}
+      <button
+        type="button"
+        className="more-menu-item"
+        onClick={() => {
+          close()
+          openFind()
+        }}
+      >
+        <SearchIcon size={16} /> Procurar e trocar
+      </button>
+      <button
+        type="button"
+        className="more-menu-item"
+        onClick={() => {
+          close()
+          setDialog({ kind: 'versions' })
+        }}
+      >
+        <History size={16} /> Versões da cena <VersionCount scene={scene} />
+      </button>
+      <button
+        type="button"
+        className="more-menu-item"
+        onClick={() => {
+          close()
+          setDialog({ kind: 'reading' })
+        }}
+      >
+        <BookOpen size={16} /> Ler
+      </button>
+      <button
+        type="button"
+        className="more-menu-item"
+        onClick={() => {
+          close()
+          downloadText(fileNameFor(scene.title, 'md'), sceneToMarkdown(scene))
+        }}
+      >
+        <Download size={16} /> Exportar cena
+      </button>
+      <ConfirmButton
+        className="more-menu-item more-menu-danger"
+        question="Apagar esta cena?"
+        confirmLabel="Apagar cena"
+        onConfirm={() => {
+          close()
+          const next = order.find((s) => s.id !== scene.id)
+          undoable(`Cena “${sceneTitle(scene)}” apagada`, (u) => removeScene(u, scene.id))
+          setSceneId(next?.id ?? null)
+        }}
+      >
+        <Trash2 size={16} /> Apagar cena
+      </ConfirmButton>
+    </>
+  )
+  /** Quem está na cena: um toque não faz nada, é só para lembrar quem está ali. */
+  const faces = sceneFaces.length > 0 && (
+    <span className="page-faces" role="img" aria-label={`Na cena: ${sceneFaces.map((e) => e.name || 'Sem nome').join(', ')}`}>
+      {sceneFaces.map((e) => (
+        <Rosto key={e.id} ficha={e} size="p" />
+      ))}
+    </span>
+  )
+  const titleField = (
+    <>
+      <label htmlFor="scene-title" className="sr-only">
+        Título da cena
+      </label>
+      <textarea
+        key={scene.id}
+        id="scene-title"
+        data-scene={scene.id}
+        className="scene-title"
+        rows={1}
+        value={scene.title === DEFAULT_SCENE_TITLE ? '' : scene.title}
+        placeholder="Título (opcional)"
+        readOnly={ws.readOnly || lore}
+        // O título quebra a linha em vez de ser cortado; Enter não cria parágrafo.
+        ref={growTitle}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault()
+            e.currentTarget.blur()
+          }
+        }}
+        onChange={(e) => {
+          growTitle(e.currentTarget)
+          set({ title: e.target.value.replace(/\n/g, ' ') })
+        }}
+      />
+    </>
+  )
+  const openQuestions = sceneQuestions.filter(isOpen).length
+
   return (
     <div
-      className={`view write is-${mode}${treeOpen && !treeOverlay ? '' : ' tree-closed'}${marginVisible && !sheet ? '' : ' margin-closed'}${focus ? ' is-focus' : ''}${sheet && narrowMargin && !focus ? ' sheet-open' : ''}${phone && mode === 'pagina' && keyboard >= KEYBOARD_MIN_INSET ? ' is-typing' : ''}`}
+      className={`view write is-${mode}${treeOpen && !treeOverlay ? '' : ' tree-closed'}${marginVisible && !sheet ? '' : ' margin-closed'}${focus ? ' is-focus' : ''}${sheet && narrowMargin && !focus ? ' sheet-open' : ''}${phone && mode === 'pagina' && keyboard >= KEYBOARD_MIN_INSET ? ' is-typing' : ''}${clean ? ' is-clean' : ''}`}
     >
       {treeOpen && !focus && (
         <aside className={`write-tree${treeOverlay ? ' write-overlay write-overlay-left' : ''}`} aria-label="Manuscrito">
@@ -493,150 +645,94 @@ export default function WriteView() {
       )}
 
       <div className="write-main">
-        <header className="write-bar">
-          <button
-            type="button"
-            className="btn-icon"
-            aria-label={treeOpen ? 'Esconder manuscrito' : 'Mostrar manuscrito'}
-            title={treeOpen ? 'Esconder a lista de cenas' : 'Mostrar a lista de cenas'}
-            onClick={() => {
-              setTreeOpen(!treeOpen)
-              if (!treeOverlay) remember('arvore', treeOpen ? 'fechada' : 'aberta')
-            }}
-          >
-            {treeOpen ? <PanelLeftClose size={18} /> : <PanelLeftOpen size={18} />}
-          </button>
-          <WritingModes current={mode} onPick={setMode} />
-          <div className="write-bar-meta">
-            {/* Onde esta cena está no livro; um toque abre a lista de cenas. */}
-            <button type="button" className="write-pos" title="Ver a lista de cenas" aria-expanded={treeOpen} onClick={() => setTreeOpen(!treeOpen)}>
-              <span className="write-pos-story">{storyName}</span>
-              <span className="write-pos-at">
-                {' '}
-                · cena {at + 1} de {siblings.length}
-              </span>
+        {clean && (
+          <header className="clean-top">
+            {goal > 0 && <span className="clean-goal" style={{ width: `${Math.max(0, Math.min(100, (today / goal) * 100))}%` }} aria-hidden="true" />}
+            <div className="clean-scene">
+              <button type="button" className="page-pos" aria-expanded={treeOpen} onClick={() => setTreeOpen(true)}>
+                <span className="sr-only">{storyName} · </span>
+                cena {at + 1}
+                <span className="sr-only"> de {siblings.length}. Ver a lista de cenas</span>
+                <span aria-hidden="true"> ·</span>
+              </button>
+              {titleField}
+            </div>
+            {faces}
+            <button type="button" className={`btn-icon clean-tools-btn${candidates + openQuestions > 0 ? ' has-news' : ''}`} aria-label="Ferramentas da cena" title="Ferramentas da cena" aria-haspopup="dialog" onClick={() => setToolsOpen(true)}>
+              <MoreHorizontal size={20} />
             </button>
-            <span className={`status-dot status-${scene.status}`} title={SCENE_STATUS_LABEL[scene.status]} aria-hidden="true" />
-            <span className="muted small write-bar-status">{SCENE_STATUS_LABEL[scene.status]}</span>
-            {scene.date && <span className="muted small write-bar-date">· {formatDate(universe, scene.date)}</span>}
-          </div>
-          <div className="write-bar-actions">
-            <PageHelp tour="escrever" />
-            <TextMenu phone={phone} />
-            {/* No celular, Detalhes da cena e Modo foco moram no ⋯: assim os três modos cabem com o nome. */}
-            {!phone && (
-              <button type="button" className="btn btn-ghost btn-sm" aria-expanded={metaOpen} onClick={() => setMetaOpen(!metaOpen)}>
-                <SlidersHorizontal size={15} /> Detalhes da cena
+          </header>
+        )}
+        {clean && (
+          <MovedHint id="escrever-limpo" action={{ label: 'Mostrar', run: () => setToolsOpen(true) }}>
+            A página ficou só com o texto. Estrutura, Revisão, Sprint e os nomes novos estão no ⋯ do alto; o Menu, na barra de baixo.
+          </MovedHint>
+        )}
+        {!clean && (
+          <header className="write-bar">
+            <button
+              type="button"
+              className="btn-icon"
+              aria-label={treeOpen ? 'Esconder manuscrito' : 'Mostrar manuscrito'}
+              title={treeOpen ? 'Esconder a lista de cenas' : 'Mostrar a lista de cenas'}
+              onClick={() => {
+                setTreeOpen(!treeOpen)
+                if (!treeOverlay) remember('arvore', treeOpen ? 'fechada' : 'aberta')
+              }}
+            >
+              {treeOpen ? <PanelLeftClose size={18} /> : <PanelLeftOpen size={18} />}
+            </button>
+            <WritingModes current={mode} onPick={setMode} />
+            <div className="write-bar-meta">
+              {/* Onde esta cena está no livro; um toque abre a lista de cenas. */}
+              <button type="button" className="write-pos" title="Ver a lista de cenas" aria-expanded={treeOpen} onClick={() => setTreeOpen(!treeOpen)}>
+                <span className="write-pos-story">{storyName}</span>
+                <span className="write-pos-at">
+                  {' '}
+                  · cena {at + 1} de {siblings.length}
+                </span>
               </button>
-            )}
-            <MoreMenu label="Mais ações da cena">
-              {(close) => (
-                <>
-                  {phone && (
-                    <button
-                      type="button"
-                      className="more-menu-item"
-                      aria-expanded={metaOpen}
-                      onClick={() => {
-                        close()
-                        setMetaOpen(!metaOpen)
-                      }}
-                    >
-                      <SlidersHorizontal size={16} /> Detalhes da cena
-                    </button>
-                  )}
-                  {phone && (
-                    <button
-                      type="button"
-                      className="more-menu-item"
-                      onClick={() => {
-                        close()
-                        setFocus(!focus)
-                      }}
-                    >
-                      {focus ? <Minimize2 size={16} /> : <Maximize2 size={16} />} {focus ? 'Sair do modo foco' : 'Modo foco'}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className="more-menu-item"
-                    onClick={() => {
-                      close()
-                      openFind()
-                    }}
-                  >
-                    <SearchIcon size={16} /> Procurar e trocar
-                  </button>
-                  <button
-                    type="button"
-                    className="more-menu-item"
-                    onClick={() => {
-                      close()
-                      setDialog({ kind: 'versions' })
-                    }}
-                  >
-                    <History size={16} /> Versões da cena
-                  </button>
-                  <button
-                    type="button"
-                    className="more-menu-item"
-                    onClick={() => {
-                      close()
-                      setDialog({ kind: 'reading' })
-                    }}
-                  >
-                    <BookOpen size={16} /> Ler
-                  </button>
-                  <button
-                    type="button"
-                    className="more-menu-item"
-                    onClick={() => {
-                      close()
-                      downloadText(fileNameFor(scene.title, 'md'), sceneToMarkdown(scene))
-                    }}
-                  >
-                    <Download size={16} /> Exportar cena
-                  </button>
-                  <ConfirmButton
-                    className="more-menu-item more-menu-danger"
-                    question="Apagar esta cena?"
-                    confirmLabel="Apagar cena"
-                    onConfirm={() => {
-                      close()
-                      const next = order.find((s) => s.id !== scene.id)
-                      undoable(`Cena “${sceneTitle(scene)}” apagada`, (u) => removeScene(u, scene.id))
-                      setSceneId(next?.id ?? null)
-                    }}
-                  >
-                    <Trash2 size={16} /> Apagar cena
-                  </ConfirmButton>
-                </>
+              <span className={`status-dot status-${scene.status}`} title={SCENE_STATUS_LABEL[scene.status]} aria-hidden="true" />
+              <span className="muted small write-bar-status">{SCENE_STATUS_LABEL[scene.status]}</span>
+              {scene.date && <span className="muted small write-bar-date">· {formatDate(universe, scene.date)}</span>}
+            </div>
+            <div className="write-bar-actions">
+              <PageHelp tour="escrever" />
+              <TextMenu phone={phone} />
+              {/* No celular, Detalhes da cena e Modo foco moram no ⋯: assim os três modos cabem com o nome. */}
+              {!phone && (
+                <button type="button" className="btn btn-ghost btn-sm" aria-expanded={metaOpen} onClick={() => setMetaOpen(!metaOpen)}>
+                  <SlidersHorizontal size={15} /> Detalhes da cena
+                </button>
               )}
-            </MoreMenu>
-            {!phone && (
-              <button
-                type="button"
-                className="btn-icon"
-                aria-label={focus ? 'Sair do modo foco' : 'Modo foco'}
-                title={focus ? 'Sair do modo foco (Esc)' : 'Modo foco (Ctrl+Shift+F)'}
-                onClick={() => setFocus(!focus)}
-              >
-                {focus ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
-              </button>
-            )}
-            {!drafting && !sheet && (
-              <button
-                type="button"
-                className="btn-icon"
-                aria-label={marginVisible ? 'Esconder margem' : 'Mostrar margem'}
-                title={marginVisible ? 'Esconder a margem (nomes, perguntas e cartão da cena)' : 'Mostrar a margem (nomes, perguntas e cartão da cena)'}
-                onClick={() => (narrow ? setNarrowMargin(!narrowMargin) : setPref('margin', !prefs.margin))}
-              >
-                {marginVisible ? <PanelRightClose size={18} /> : <PanelRightOpen size={18} />}
-              </button>
-            )}
-          </div>
-        </header>
+              <MoreMenu label="Mais ações da cena">
+                {sceneItems}
+              </MoreMenu>
+              {!phone && (
+                <button
+                  type="button"
+                  className="btn-icon"
+                  aria-label={focus ? 'Sair do modo foco' : 'Modo foco'}
+                  title={focus ? 'Sair do modo foco (Esc)' : 'Modo foco (Ctrl+Shift+F)'}
+                  onClick={() => setFocus(!focus)}
+                >
+                  {focus ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
+                </button>
+              )}
+              {!drafting && !sheet && (
+                <button
+                  type="button"
+                  className="btn-icon"
+                  aria-label={marginVisible ? 'Esconder margem' : 'Mostrar margem'}
+                  title={marginVisible ? 'Esconder a margem (nomes, perguntas e cartão da cena)' : 'Mostrar a margem (nomes, perguntas e cartão da cena)'}
+                  onClick={() => (narrow ? setNarrowMargin(!narrowMargin) : setPref('margin', !prefs.margin))}
+                >
+                  {marginVisible ? <PanelRightClose size={18} /> : <PanelRightOpen size={18} />}
+                </button>
+              )}
+            </div>
+          </header>
+        )}
 
         {find && (
           <FindBar
@@ -652,7 +748,7 @@ export default function WriteView() {
           />
         )}
 
-        <div className="page-scroll">
+        <div className="page-scroll" ref={scroller}>
           <article
             data-tour="editor"
             className={`page page-${prefs.editorWidth} font-${prefs.editorFont}${prefs.typewriter ? ' typewriter' : ''}${prefs.focusParagraph ? ' focus-paragraph' : ''}${drafting ? ' is-drafting' : ''}`}
@@ -661,8 +757,7 @@ export default function WriteView() {
             // Tocou no texto para escrever: o cartão sai da frente (o botão "Continuar" dele não conta).
             onFocusCapture={resume ? (e) => (e.target as Element).closest?.('.ProseMirror') && setResume(false) : undefined}
           >
-            {/* No celular a barra não tem lugar: a posição fica em cima do título. */}
-            {((phone && !focus) || sceneFaces.length > 0) && (
+            {!clean && ((phone && !focus) || sceneFaces.length > 0) && (
               <div className="page-head">
                 {phone && !focus && (
                   <button type="button" className="page-pos" onClick={() => setTreeOpen(true)}>
@@ -670,44 +765,13 @@ export default function WriteView() {
                     {universe.stories.length > 1 && <ChevronDown size={14} aria-hidden="true" />}
                   </button>
                 )}
-                {/* Quem está na cena, no alto da página (a nova cara): um toque não faz nada, é só para lembrar quem está ali. */}
-                {sceneFaces.length > 0 && (
-                  <span className="page-faces" role="img" aria-label={`Na cena: ${sceneFaces.map((e) => e.name || 'Sem nome').join(', ')}`}>
-                    {sceneFaces.map((e) => (
-                      <Rosto key={e.id} ficha={e} size="p" />
-                    ))}
-                  </span>
-                )}
+                {faces}
               </div>
             )}
-            <label htmlFor="scene-title" className="sr-only">
-              Título da cena
-            </label>
-            <textarea
-              key={scene.id}
-              id="scene-title"
-              data-scene={scene.id}
-              className="scene-title"
-              rows={1}
-              value={scene.title === DEFAULT_SCENE_TITLE ? '' : scene.title}
-              placeholder="Título (opcional)"
-              readOnly={ws.readOnly || lore}
-              // O título quebra a linha em vez de ser cortado; Enter não cria parágrafo.
-              ref={growTitle}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault()
-                  e.currentTarget.blur()
-                }
-              }}
-              onChange={(e) => {
-                growTitle(e.currentTarget)
-                set({ title: e.target.value.replace(/\n/g, ' ') })
-              }}
-            />
+            {!clean && titleField}
 
-            {drafting && <SceneFrame scene={scene} compact={phone} />}
-            {drafting && touch && resume && scene.text.trim() && (
+            {drafting && <SceneFrame key={`${scene.id}:${frameOpen}`} scene={scene} compact={phone} quiet={clean} startEditing={frameOpen} onDone={() => setFrameOpen(false)} />}
+            {drafting && !clean && touch && resume && scene.text.trim() && (
               <div className="resume" role="status">
                 <span className="resume-label">Onde você parou</span>
                 <span className="resume-text">“{lastSentence(scene.text)}”</span>
@@ -898,56 +962,89 @@ export default function WriteView() {
           </section>
         )}
 
-        <footer className="write-foot">
-          {/* No celular, o rodapé cabe numa linha: o complemento de cada rótulo fica só para o leitor de tela. */}
-          <span>
-            {num(words)} palavras<span className="foot-long"> na cena</span>
-          </span>
-          <span className="write-goal">
-            Hoje: {num(today)}
-            {goal > 0 && (
-              <>
-                {' '}
-                / {num(goal)}
-                <span className="goal-bar" aria-hidden="true">
-                  <span style={{ width: `${Math.min(100, (today / goal) * 100)}%` }} />
-                </span>
-              </>
-            )}
-          </span>
-          {!ws.readOnly && <SprintButton />}
-          {/* As versões da cena (uma por dia, guardadas sozinhas) à mão, como o histórico do Docs (auditoria 26, Lia). */}
-          <VersionsButton scene={scene} onOpen={() => setDialog({ kind: 'versions' })} />
-          {/* Os nomes que o Papirus percebeu no texto, à vista enquanto se escreve: um toque abre a lista. */}
-          {!ws.readOnly && candidates > 0 && (
-            <button type="button" className="link-btn write-waiting write-names" onClick={() => setDialog({ kind: 'review' })}>
-              <span className="write-waiting-dot" aria-hidden="true" />
-              {candidates === 1 ? '1 nome' : `${candidates} nomes`}
-              <span className="foot-long">{candidates === 1 ? ' novo' : ' novos'}</span>
-            </button>
-          )}
-          {!ws.readOnly && (
-            <button type="button" className="btn btn-primary btn-sm write-close" onClick={openDayClose}>
-              Fechar o dia
-            </button>
-          )}
-          {sceneQuestions.filter(isOpen).length > 0 &&
-            (drafting ? (
-              <button type="button" className="link-btn write-waiting" onClick={() => setMode('revisao')}>
-                <span className="write-waiting-dot" aria-hidden="true" />
-                {sceneQuestions.filter(isOpen).length === 1 ? '1 pergunta' : `${sceneQuestions.filter(isOpen).length} perguntas`}
-                <span className="foot-long"> esperando a revisão</span>
+        {clean ? (
+          <footer className="write-foot">
+            <span className="clean-count">
+              {num(words)} {words === 1 ? 'palavra' : 'palavras'}
+              {today > 0 && <span className="clean-today"> · +{num(today)} hoje</span>}
+            </span>
+            {!ws.readOnly && <SprintButton quiet />}
+            {!ws.readOnly && (
+              <button type="button" className="btn btn-primary btn-sm write-close" onClick={openDayClose}>
+                Fechar o dia
               </button>
-            ) : (
-              !marginVisible &&
-              !sheet && (
-                <button type="button" className="link-btn" onClick={() => setDialog({ kind: 'review' })}>
-                  {sceneQuestions.filter(isOpen).length} perguntas
+            )}
+          </footer>
+        ) : (
+          <footer className="write-foot">
+            {/* No celular, o rodapé cabe numa linha: o complemento de cada rótulo fica só para o leitor de tela. */}
+            <span>
+              {num(words)} palavras<span className="foot-long"> na cena</span>
+            </span>
+            <span className="write-goal">
+              Hoje: {num(today)}
+              {goal > 0 && (
+                <>
+                  {' '}
+                  / {num(goal)}
+                  <span className="goal-bar" aria-hidden="true">
+                    <span style={{ width: `${Math.min(100, (today / goal) * 100)}%` }} />
+                  </span>
+                </>
+              )}
+            </span>
+            {!ws.readOnly && <SprintButton />}
+            {/* As versões da cena (uma por dia, guardadas sozinhas) à mão, como o histórico do Docs (auditoria 26, Lia). */}
+            <VersionsButton scene={scene} onOpen={() => setDialog({ kind: 'versions' })} />
+            {/* Os nomes que o Papirus percebeu no texto, à vista enquanto se escreve: um toque abre a lista. */}
+            {!ws.readOnly && candidates > 0 && (
+              <button type="button" className="link-btn write-waiting write-names" onClick={() => setDialog({ kind: 'review' })}>
+                <span className="write-waiting-dot" aria-hidden="true" />
+                {candidates === 1 ? '1 nome' : `${candidates} nomes`}
+                <span className="foot-long">{candidates === 1 ? ' novo' : ' novos'}</span>
+              </button>
+            )}
+            {!ws.readOnly && (
+              <button type="button" className="btn btn-primary btn-sm write-close" onClick={openDayClose}>
+                Fechar o dia
+              </button>
+            )}
+            {sceneQuestions.filter(isOpen).length > 0 &&
+              (drafting ? (
+                <button type="button" className="link-btn write-waiting" onClick={() => setMode('revisao')}>
+                  <span className="write-waiting-dot" aria-hidden="true" />
+                  {sceneQuestions.filter(isOpen).length === 1 ? '1 pergunta' : `${sceneQuestions.filter(isOpen).length} perguntas`}
+                  <span className="foot-long"> esperando a revisão</span>
                 </button>
-              )
-            ))}
-        </footer>
+              ) : (
+                !marginVisible &&
+                !sheet && (
+                  <button type="button" className="link-btn" onClick={() => setDialog({ kind: 'review' })}>
+                    {sceneQuestions.filter(isOpen).length} perguntas
+                  </button>
+                )
+              ))}
+          </footer>
+        )}
       </div>
+
+      {clean && toolsOpen && (
+        <SceneTools
+          candidates={ws.readOnly ? 0 : candidates}
+          questions={openQuestions}
+          onClose={() => setToolsOpen(false)}
+          onMode={setMode}
+          onNames={() => setDialog({ kind: 'review' })}
+          onTree={() => setTreeOpen(true)}
+          onFrame={() => {
+            setFrameOpen(true)
+            scroller.current?.scrollTo({ top: 0 })
+          }}
+          onTour={() => setTour(true)}
+          items={sceneItems}
+        />
+      )}
+      {tour && createPortal(<PageTour title={PAGE_TOURS.escrever.title} steps={PAGE_TOURS.escrever.steps} onClose={() => setTour(false)} />, document.body)}
 
       {marginVisible && !focus && !sheet && (
         <LiveMargin
@@ -1033,6 +1130,12 @@ export default function WriteView() {
 }
 
 /** As versões da cena (as dela e as guardadas sozinhas neste aparelho) à mão, como o histórico do Docs. */
+/** Quantas versões a cena tem, ao lado de "Versões da cena" no menu: a prova de que o texto está guardado. */
+function VersionCount({ scene }: { scene: Scene }) {
+  const n = useSceneVersions(scene).versions.length
+  return n ? <span className="muted">({n})</span> : null
+}
+
 function VersionsButton({ scene, onOpen }: { scene: Scene; onOpen: () => void }) {
   const n = useSceneVersions(scene).versions.length
   if (!n) return null

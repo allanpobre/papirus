@@ -16,6 +16,34 @@ export async function openPart(page: Page, part: Part) {
   await botao.click()
 }
 
+/**
+ * No celular, a Página é só o texto (plano 11): o alto do app e a barra de áreas saem, e o Menu mora na barra de baixo.
+ * Para usar o resto do app, volta ao Início pelo Menu. Não faz nada fora dela.
+ */
+export async function sairDaPaginaLimpa(page: Page) {
+  if (!(await page.locator('.view.write.is-clean').isVisible())) return
+  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Menu', exact: true }).click()
+  await page.locator('#menu-mais').getByRole('button', { name: 'Início', exact: true }).click()
+  await page.locator('.view.write').waitFor({ state: 'detached' })
+}
+
+/** Abre as Ferramentas da cena: no celular, o "⋯" do alto da Página. */
+export async function ferramentasDaCena(page: Page) {
+  await page.getByRole('button', { name: 'Ferramentas da cena' }).click()
+  const folha = page.getByRole('dialog', { name: 'Ferramentas da cena' })
+  await folha.waitFor()
+  return folha
+}
+
+/** Os momentos da escrita (Estrutura, Página, Revisão): à vista ou, na Página do celular, nas Ferramentas da cena. */
+export async function momento(page: Page, nome: 'Estrutura' | 'Página' | 'Revisão') {
+  await page.locator('.view.write, .organize').first().waitFor()
+  const limpa = await page.locator('.view.write.is-clean').isVisible()
+  if (limpa && nome === 'Página') return
+  const onde = limpa ? await ferramentasDaCena(page) : page
+  await onde.getByRole('navigation', { name: 'Momento da escrita' }).getByRole('button', { name: nome }).click()
+}
+
 /** As áreas de cada modo: para chegar a uma área que não está no menu do modo aberto. */
 const MODO_DA_AREA: Record<string, string> = {
   Início: 'Escrita',
@@ -36,6 +64,9 @@ const MODO_DA_AREA: Record<string, string> = {
 export async function irPara(page: Page, nome: string | RegExp, { exact = false }: { exact?: boolean } = {}) {
   const areas = page.getByRole('navigation', { name: 'Áreas' })
   await areas.first().waitFor()
+  const mesma = typeof nome === 'string' ? nome === 'Escrever' : nome.test('Escrever')
+  if (!mesma) await sairDaPaginaLimpa(page)
+  else if (await page.locator('.view.write.is-clean').isVisible()) return
   const opcao = typeof nome === 'string' ? { name: nome, exact } : { name: nome }
   // No celular, os modos moram na folha do universo (o botão com a capa, no alto); no computador, à vista.
   const chip = page.locator('.phone-top .universe-chip')
@@ -62,6 +93,12 @@ export async function irPara(page: Page, nome: string | RegExp, { exact = false 
     if (outro) await lista.getByRole('button', { name: outro, exact: true }).click()
     else if (folha) await page.keyboard.press('Escape')
   }
+  if (mesma) {
+    // Escolher a Escrita pode já abrir a Página, que no celular não tem a barra de áreas.
+    const limpa = page.locator('.view.write.is-clean')
+    await area.or(limpa).first().waitFor()
+    if (await limpa.isVisible()) return
+  }
   await area.click()
 }
 
@@ -82,6 +119,7 @@ export async function escolherLivro(page: Page, nome: RegExp) {
 
 /** No celular: abre a folha do universo (o botão com a capa, no alto). */
 export async function abrirUniverso(page: Page) {
+  await sairDaPaginaLimpa(page)
   await page.locator('.universe-chip').click()
   await page.getByRole('dialog').waitFor()
 }
@@ -169,6 +207,7 @@ export async function lerComoLivro(page: Page) {
  * feche com `fecharModos`.
  */
 export async function verModos(page: Page) {
+  await sairDaPaginaLimpa(page)
   const aVista = page.getByRole('navigation', { name: 'Modos' })
   const chip = page.locator('.phone-top .universe-chip')
   // Espera a tela do universo: ou os modos à vista (computador) ou a capa no alto (celular).

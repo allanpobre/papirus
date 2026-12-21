@@ -2520,3 +2520,182 @@ body.escrevendo-no-celular .shared-banner {
     display: none;
   }
 }
+
+/*
+ * A página limpa (celular, "mergulhar" do plano 11): em cima a cena e os rostos, embaixo a pílula com o Menu, as palavras
+ * e o Fechar o dia. A barra de áreas encolhe até o botão do Menu e mora dentro da pílula; o alto do app sai.
+ */
+@media (max-width: 760px) {
+  main:has(> .view.write.is-clean) > .phone-top {
+    display: none;
+  }
+  .clean-top {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: calc(0.5rem + env(safe-area-inset-top, 0px)) 0.6rem 0.35rem 1.25rem;
+    background: var(--paper);
+  }
+  /* A linha dourada na beirada enche com a meta do dia. */
+  .clean-goal {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #f2c879, #e89b3c);
+    border-radius: 0 3px 3px 0;
+  }
+  /* "Cena 10 · O Guardião dos Portões", numa linha só. */
+  .clean-scene {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: baseline;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+  .clean-scene .page-pos {
+    display: inline-block;
+    flex: none;
+    min-width: 0;
+    margin: 0;
+    padding: 0.6rem 0;
+    overflow: visible;
+    color: var(--ink-2);
+    font-size: 0.86rem;
+  }
+  .clean-scene .page-pos::first-letter {
+    text-transform: uppercase;
+  }
+  .view.write .clean-scene #scene-title {
+    margin: 0;
+    padding: 0;
+    flex: 1 1 auto;
+    min-width: 0;
+    font-family: var(--font-ui);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .clean-top .page-faces {
+    flex: none;
+  }
+  .view.write .clean-tools-btn {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-left: -0.25rem;
+  }
+  /* Um pontinho: há nomes novos ou perguntas esperando. */
+  .clean-tools-btn.has-news::after {
+    content: '';
+    position: absolute;
+    top: 9px;
+    right: 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 2px var(--paper);
+  }
+  .view.write.is-typing .clean-top .page-faces,
+  .view.write.is-typing.is-clean .write-foot {
+    display: none;
+  }
+  .view.write.is-clean .write-foot {
+    min-height: 56px;
+    margin: 0.3rem 14px max(12px, env(safe-area-inset-bottom, 0px));
+    padding: 0.4rem 0.5rem 0.4rem 58px;
+    font-size: 0.85rem;
+  }
+  .view.write.is-clean .write-close {
+    min-height: 40px;
+    padding-inline: 1rem;
+    border-radius: 14px;
+    box-shadow: none;
+    background-image: none;
+  }
+  .clean-count {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .view.write.is-clean .write-foot > .clean-count {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  /* A barra de áreas vira só o botão do Menu, por cima da pílula. */
+  .shell:has(.view.write.is-clean) .rail.rail-phone {
+    position: fixed;
+    left: 20px;
+    right: auto;
+    bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 6px);
+    z-index: 41;
+    width: 44px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .shell:has(.view.write.is-clean) .rail.rail-phone > :not(.rail-more-btn, .rail-more, .rail-more-backdrop),
+  .shell:has(.view.write.is-clean) .rail.rail-phone::before,
+  .shell:has(.view.write.is-clean) .rail.rail-phone > .rail-more-btn .rail-label {
+    display: none;
+  }
+  .shell:has(.view.write.is-clean) .rail.rail-phone > .rail-more-btn {
+    width: 44px;
+    height: 44px;
+    background: none;
+    box-shadow: none;
+  }
+  .shell:has(.view.write.is-clean) .rail.rail-phone > .rail-more-btn svg {
+    width: 22px;
+    height: 22px;
+    color: var(--tela-ink, var(--ink));
+  }
+  .shell:has(.view.write.is-clean) .rail.rail-phone > .rail-more-btn .rail-badge {
+    top: 6px;
+    right: 6px;
+    background: var(--accent);
+  }
+}
+.scene-tools .writing-modes {
+  display: flex;
+  margin-bottom: 0.75rem;
+}
+.scene-tools .writing-modes button {
+  flex: 1;
+  justify-content: center;
+}
+.scene-tools .more-menu-item {
+  width: 100%;
+  min-height: 44px;
+}
+.scene-tools-news {
+  margin-bottom: 0.75rem;
+  border-radius: var(--radius);
+  background: var(--accent-faint);
+}
+.scene-tools-sprint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  padding: 0.25rem 0.6rem 0.75rem;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+}
+.scene-tools-sprint .sprint-options {
+  position: static;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.scene-tools-text {
+  padding: 0.25rem 0.6rem 0.75rem;
+}

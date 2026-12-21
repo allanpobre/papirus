@@ -11,8 +11,9 @@ const mmss = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 }
 
-export function SprintButton() {
-  const { universe, toast, prefs, bookId } = useWorkspace()
+/** `quiet`: só aparece com um sprint correndo (a página do celular; começar mora nas Ferramentas da cena). */
+export function SprintButton({ quiet = false }: { quiet?: boolean }) {
+  const { universe, toast, prefs } = useWorkspace()
   const sprint = useSyncExternalStore(subscribe, sprintNow)
   const [open, setOpen] = useState(false)
   const [now, setNow] = useState(() => Date.now())
@@ -42,30 +43,43 @@ export function SprintButton() {
       </span>
     )
   }
+  if (quiet) return null
   return (
     <span className="sprint">
       <button type="button" className="link-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
         <Timer size={14} aria-hidden="true" /> Sprint
       </button>
       {open && (
-        <span className="sprint-options" role="group" aria-label="Duração do sprint">
-          {OPTIONS.map((m) => (
-            <button
-              key={m}
-              type="button"
-              className="btn btn-sm"
-              onClick={() => {
-                unlockAudio()
-                setOpen(false)
-                setNow(Date.now())
-                set(newSprint(universe, m, bookId))
-              }}
-            >
-              {m} min
-            </button>
-          ))}
-        </span>
+        <SprintOptions
+          onStart={() => {
+            setOpen(false)
+            setNow(Date.now())
+          }}
+        />
       )}
+    </span>
+  )
+}
+
+/** Quantos minutos: um toque começa o sprint. */
+export function SprintOptions({ onStart }: { onStart: () => void }) {
+  const { universe, bookId } = useWorkspace()
+  return (
+    <span className="sprint-options" role="group" aria-label="Duração do sprint">
+      {OPTIONS.map((m) => (
+        <button
+          key={m}
+          type="button"
+          className="btn btn-sm"
+          onClick={() => {
+            unlockAudio()
+            set(newSprint(universe, m, bookId))
+            onStart()
+          }}
+        >
+          {m} min
+        </button>
+      ))}
     </span>
   )
 }

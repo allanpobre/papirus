@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { openGraph, fichaModo, openPart, irPara, abrirCampanhas } from './areas.ts'
+import { openGraph, fichaModo, openPart, irPara, abrirCampanhas, momento } from './areas.ts'
 import { readFile } from 'node:fs/promises'
 
 const editor = (page: Page) => page.getByRole('textbox', { name: 'Texto da cena' })
@@ -132,7 +132,7 @@ test('calendário próprio: meses nomeados nas datas das cenas', async ({ page }
   await page.getByRole('combobox', { name: 'Mês' }).selectOption({ label: 'Neblina' })
   await page.getByRole('textbox', { name: 'Dia do mês' }).fill('12')
   // A data aparece na barra da Página (na Revisão com a lista e a margem abertas, a barra só mostra o essencial).
-  await page.getByRole('navigation', { name: 'Momento da escrita' }).getByRole('button', { name: 'Página' }).click()
+  await momento(page, 'Página')
   await expect(page.getByText(/12 de Neblina de 359/).first()).toBeVisible()
 })
 

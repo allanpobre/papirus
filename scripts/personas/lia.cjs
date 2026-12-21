@@ -31,7 +31,11 @@ const log = (...a) => console.log(...a)
   log('depois da Ficha: dialogs', await p.locator('[role=dialog]').evaluateAll((d) => d.map((x) => x.getAttribute('aria-label'))))
   await p.keyboard.press('Escape')
   // Revisão
-  await step('Revisão', () => tap(p.getByRole('button', { name: /^Revis/ }).first()))
+  await step('Revisão', async () => {
+    // No celular, os momentos moram nas Ferramentas da cena (o ⋯ do alto).
+    await tap(p.getByRole('button', { name: 'Ferramentas da cena' }))
+    await tap(p.getByRole('button', { name: /^Revis/ }).first())
+  })
   await p.waitForTimeout(800); await shot('lia-4-revisao')
   // Linha do tempo: mora no Mundo (plano 08, D3). A História fica escondida no Simples, o nível do primeiro universo.
   // Nos Primeiros passos, ela só aparece quando houver uma data: o aviso do alto tem de dizer isso.

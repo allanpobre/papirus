@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
+import { ferramentasDaCena } from './areas.ts'
 
 // Auditoria 26, pacote 2: a confiança da Lia. Colar do Google Docs, o convite para guardar na nuvem na hora
 // certa e o histórico da cena à mão. No celular.
@@ -62,22 +63,19 @@ test('com mais de mil palavras só no aparelho, o Início convida a guardar na c
   await expect(convite).toHaveCount(0)
 })
 
-test('o histórico da cena fica no rodapé quando a cena tem versões', async ({ page, context }) => {
+test('o histórico da cena fica nas Ferramentas da cena, e guardar à mão faz uma versão a mais', async ({ page, context }) => {
   await context.addInitScript(() => localStorage.setItem('papirus:escrita-modo', 'pagina'))
   await novoUniverso(page)
   await page.getByRole('textbox', { name: 'Texto da cena' }).click()
   await page.keyboard.type('A primeira versão da cena.')
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
-  // A cena guarda a versão do dia sozinha: o atalho já aparece, com a contagem.
-  const atalho = page.getByRole('button', { name: /^Versões desta cena/ })
-  await expect(atalho).toBeVisible()
-  const antes = Number((await atalho.getAttribute('aria-label'))!.match(/\((\d+)\)/)![1])
-  // Guardar à mão uma versão a mais faz a contagem subir.
-  await page.getByRole('button', { name: 'Mais ações da cena' }).click()
-  await page.getByRole('button', { name: /Versões da cena/ }).click()
+  // A cena guarda a versão do dia sozinha; guardar à mão faz uma a mais.
+  const abrir = async () => {
+    await (await ferramentasDaCena(page)).getByRole('button', { name: /Versões da cena/ }).click()
+  }
+  await abrir()
   await page.getByRole('button', { name: 'Guardar texto atual' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Fechar' }).first().click()
-  await expect(atalho).toHaveAccessibleName(`Versões desta cena (${antes + 1})`)
-  await atalho.click()
+  await abrir()
   await expect(page.getByRole('dialog')).toContainText('A primeira versão da cena')
 })

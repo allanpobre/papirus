@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { openPart, fichaModo, irPara } from './areas.ts'
+import { openPart, fichaModo, irPara, momento } from './areas.ts'
 import { readFile } from 'node:fs/promises'
 
 const editor = (page: Page) => page.getByRole('textbox', { name: 'Texto da cena' })
@@ -481,7 +481,7 @@ test('Mapa, Página e Revisão: escreve com a porta fechada e revisa com ela abe
 
 test('no Mapa, o cartão da cena se escreve ali mesmo', async ({ page }) => {
   await openSample(page)
-  await page.getByRole('navigation', { name: 'Momento da escrita' }).getByRole('button', { name: 'Estrutura' }).click()
+  await momento(page, 'Estrutura')
   const card = page.locator('[data-scene]').filter({ hasText: 'Nas brumas' })
   await card.getByRole('button', { name: '+ O que esta cena precisa fazer' }).click()
   await card.getByRole('textbox', { name: 'Quem quer o quê' }).fill('Kael quer achar o caminho')
@@ -540,7 +540,7 @@ test('o Aa muda a letra e a largura sem sair da cena', async ({ page }) => {
 
 test('procurar e trocar: na cena, no livro todo e ao renomear uma ficha', async ({ page }) => {
   await openSample(page)
-  await page.getByRole('navigation', { name: 'Momento da escrita' }).getByRole('button', { name: 'Página' }).click()
+  await momento(page, 'Página')
   await expect(page.getByRole('textbox', { name: 'Título da cena' })).toHaveValue('A chegada')
   await editor(page).click()
 
