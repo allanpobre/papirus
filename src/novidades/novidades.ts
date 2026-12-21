@@ -13,6 +13,17 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-02-01a',
+    when: '21 de dezembro',
+    title: 'Fechar o dia conta a sua história',
+    items: [
+      'No lugar da lista de números, uma manchete do que aconteceu (“Hoje Dorothy passou por Kansas”), quem apareceu e onde foi.',
+      '“Ver como fica no livro” mostra a página de hoje já diagramada, com a cara do seu livro.',
+      'O livro do dia vai para a estante inteira, em prateleiras. Toque num livro para lembrar daquele dia. No Início, “Ver a estante” abre ela a qualquer hora.',
+      'O bilhete para amanhã ganhou letra de mão.',
+    ],
+  },
+  {
     id: '2027-01-31a',
     when: '21 de dezembro',
     title: 'No celular, a Página é só o texto',

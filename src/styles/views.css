@@ -19488,3 +19488,43 @@ body[data-nova] .home-hero .home-desc {
     padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
   }
 }
+/* O bilhete guardado, com a letra de quem escreveu à mão. */
+.next-note:not(.is-editing) p {
+  font-family: var(--font-hand);
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.dayclose-paper .textarea,
+.arrival-note {
+  font-weight: 600;
+}
+.modal.is-dayclose .modal-header h2 {
+  font-family: var(--font-ui);
+}
+.modal.is-dayclose:not(.is-estante) {
+  --accent: #f3c04f;
+  --accent-hover: #f7d07a;
+}
+.modal.is-dayclose .modal-footer .btn-primary {
+  box-shadow: none;
+}
+.dayclose-face {
+  align-content: start;
+  width: 3.9rem;
+}
+.dayclose-face > :last-child {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.15;
+  text-align: center;
+}
+.is-dayclose .dayclose-faces {
+  gap: 0.35rem;
+  margin-inline: -0.4rem;
+}
+.home-shelf > .btn {
+  margin-top: 0.4rem;
+}

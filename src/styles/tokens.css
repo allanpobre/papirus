@@ -48,6 +48,8 @@
   --font-ui: 'Instrument Sans Variable', 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-text: 'Literata Variable', 'Literata', Georgia, 'Iowan Old Style', 'Times New Roman', serif;
   --font-display: 'Young Serif', 'Literata Variable', Georgia, serif;
+  /* A letra dos bilhetes (carregada só onde há um). */
+  --font-hand: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
   --radius-s: 6px;

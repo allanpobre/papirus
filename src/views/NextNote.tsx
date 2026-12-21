@@ -1,3 +1,4 @@
+import '@fontsource/caveat/latin-600.css'
 import { NotebookPen, Pencil, X } from 'lucide-react'
 import { useId, useState } from 'react'
 import { nextNoteOf, setNextNote } from '../logic/homeToday'

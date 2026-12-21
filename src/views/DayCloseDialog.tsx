@@ -1,3 +1,4 @@
+import '@fontsource/caveat/latin-600.css'
 import { ArrowLeft, BookOpen, ChevronRight } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { addToShelf, dayClose, readShelf, SHELF_EVENT, shelfKey, shortName, type ShelfBook } from '../logic/dayClose'
@@ -68,7 +69,7 @@ export function DayCloseDialog({ start = 'dia', onClose }: { start?: DayCloseSta
 
   return (
     <Modal
-      title={step === 'estante' ? `A estante · ${shortName(universe)}` : `Fechar o dia · ${step === 'livro' ? 'no livro' : WEEKDAYS[new Date().getDay()]}`}
+      title={step === 'estante' ? `A estante · ${shortName(universe)}` : `Fechar o dia · ${step === 'livro' ? 'no livro' : WEEKDAYS[new Date(`${day.day}T12:00:00`).getDay()]}`}
       className={step === 'estante' ? 'is-dayclose is-estante' : 'is-dayclose'}
       onClose={onClose}
       footer={
@@ -112,7 +113,7 @@ export function DayCloseDialog({ start = 'dia', onClose }: { start?: DayCloseSta
                 {faces.map((e) => (
                   <span key={e.id} className="dayclose-face">
                     <Rosto ficha={e} size="m" />
-                    <span aria-hidden="true">{(e.name || 'Sem nome').split(/\s+/)[0]}</span>
+                    <span aria-hidden="true">{e.name || 'Sem nome'}</span>
                   </span>
                 ))}
               </div>

@@ -1,3 +1,4 @@
+import '@fontsource/caveat/latin-600.css'
 import { Feather, Globe2, Dices } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { lastFicha } from '../logic/atlas'
