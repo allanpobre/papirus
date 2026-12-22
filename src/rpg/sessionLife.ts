@@ -39,7 +39,9 @@ export function beginSession(u: Universe, groupId: string, id: string | null, no
   const first = s.startedAt === null
   next = patch(next, 'sessions', s.id, {
     status: 'em-andamento',
-    startedAt: s.startedAt ?? now.toISOString(),
+    // Reaberta depois de encerrada: o relógio continua de onde parou, sem contar os dias no meio.
+    startedAt: s.startedAt && s.endedAt ? new Date(now.getTime() - Math.max(0, Date.parse(s.endedAt) - Date.parse(s.startedAt))).toISOString() : (s.startedAt ?? now.toISOString()),
+    endedAt: undefined,
     log: first ? [...s.log, { id: newId(), at: clock(now), text: START_NOTE, kind: 'nota' }] : s.log,
   })
   return [next, s.id]
@@ -53,7 +55,7 @@ export function finishSession(u: Universe, id: string, groupName: string, now = 
   const s = byId(u, 'sessions', id)
   if (!s) return { universe: u, sent: false }
   const log = s.startedAt ? [...s.log, { id: newId(), at: clock(now), text: END_NOTE, kind: 'nota' as const }] : s.log
-  let next = patch(u, 'sessions', s.id, { status: 'encerrada', log })
+  let next = patch(u, 'sessions', s.id, { status: 'encerrada', log, ...(s.startedAt ? { endedAt: now.toISOString() } : {}) })
   const sent = playedLog(s).length > 0
   if (sent) {
     const who = rollCall(u, s)
@@ -67,7 +69,7 @@ export function finishSession(u: Universe, id: string, groupName: string, now = 
 export function sessionSummary(u: Universe, s: Session, now = Date.now()) {
   const played = playedLog(s)
   return {
-    minutes: s.startedAt ? Math.max(0, Math.round((now - Date.parse(s.startedAt)) / 60_000)) : null,
+    minutes: s.startedAt ? Math.max(0, Math.round(((s.status === 'encerrada' && s.endedAt ? Date.parse(s.endedAt) : now) - Date.parse(s.startedAt)) / 60_000)) : null,
     rolls: played.filter((l) => l.kind === 'rolagem').length,
     notes: played.filter((l) => l.kind === 'nota' && !/^Rodada \d+$/.test(l.text)).length,
     revelations: u.revelations.filter((r) => r.sessionId === s.id).length,

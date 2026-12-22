@@ -614,6 +614,15 @@ export const sessionSchema = z.object({
   beatId: ref.default(null),
   /** Quando a sessão começou (a abertura e o tempo de jogo contam daí). */
   startedAt: z.string().nullable().default(null),
+  /** Quando ela terminou (para o tempo de jogo na estrada do grupo). */
+  endedAt: z.string().optional().catch(undefined),
+  /** Onde o grupo parou no fim da sessão: o ponto dela na estrada do grupo. */
+  placeId: z.string().nullable().optional().catch(undefined),
+  /** Estrelas e desejos: do que cada um gostou e o que quer ver na próxima. */
+  voices: z
+    .array(z.object({ id, kind: z.enum(['estrela', 'desejo']), who: z.string(), text: z.string() }))
+    .optional()
+    .catch(undefined),
   /**
    * Quem joga nesta sessão, por ficha de personagem de jogador: joga (o padrão), o mestre
    * conduz (vira NPC por esta sessão) ou fica de fora.

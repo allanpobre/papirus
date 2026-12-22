@@ -1,6 +1,6 @@
 # Plano 11 — O ritual de criação (mega rework)
 
-**Estado (18/12/2026):** o ritual está no ar e o plano chegou ao fim do que dá para fazer e testar sozinho. **Feito:** a base visual e o alto único (fases 1 e 2), as telas de trabalho (3), Fechar o dia e a estante (4), as Boas-vindas (5), a Casa (6), Nomes um por vez e “cuidar do mundo” (7b), o atlas e a ficha onde parou (8a), o livro pronto na estante (9b), a mesa nas Boas-vindas (10a), a folga por semana (11b), o recomeço, a retrospectiva do ano e a carta da semana (13). **Não feito (de propósito, e por quê):** ver o quadro no fim desta página, em “Fechamento (18/12)”. A apresentação com os desenhos de todas as telas (hoje e depois) é a referência visual: https://claude.ai/artifact/Uq57JCnddH1B8xZdrEfSX3 (41 slides; privada, só o dono abre; ainda mostra “Bancada” e “Chegada”, que viraram Menu e Boas-vindas).
+**Estado (22/12/2026):** as telas foram refeitas para ficar iguais aos desenhos; o que entrou está em “Segunda rodada (19 a 22/12)”, no fim desta página, e vale mais que as anotações “Feito” da seção 18. **Antes disso (18/12):** o ritual foi ao ar e o plano chegou ao fim do que dá para fazer e testar sozinho. **Feito:** a base visual e o alto único (fases 1 e 2), as telas de trabalho (3), Fechar o dia e a estante (4), as Boas-vindas (5), a Casa (6), Nomes um por vez e “cuidar do mundo” (7b), o atlas e a ficha onde parou (8a), o livro pronto na estante (9b), a mesa nas Boas-vindas (10a), a folga por semana (11b), o recomeço, a retrospectiva do ano e a carta da semana (13). **Não feito (de propósito, e por quê):** ver o quadro no fim desta página, em “Fechamento (18/12)”. A apresentação com os desenhos de todas as telas (hoje e depois) é a referência visual: https://claude.ai/artifact/Uq57JCnddH1B8xZdrEfSX3 (41 slides; privada, só o dono abre; ainda mostra “Bancada” e “Chegada”, que viraram Menu e Boas-vindas).
 
 **Pedido do dono:** “Não quero que seja apenas um app. Quero que seja uma experiência nova.” Das três ideias que ofereci (um lugar para entrar, um ritual de criação, a obra ganha vida), ele escolheu **o ritual**, e disse que **tudo pode mudar**, desde que nada do que a pessoa guardou se perca. Depois de ver os desenhos, pediu: “é um rework! Coloque tudo o que for mudar”.
 
@@ -586,10 +586,10 @@ Além das do `docs/10`:
 |---|---|---|
 | A estante dos amigos (Comunidade) | não feito | precisa do servidor e de pessoas de verdade |
 | O jogador entre as sessões | não feito | precisa de duas pessoas ao vivo na Mesa |
-| Preparar em 15 minutos, Estrelas e desejos, a estrada do grupo (fase 10) | não feito | só a chegada da mesa entrou |
+| Preparar em 15 minutos, Estrelas e desejos, a estrada do grupo (fase 10) | feito na segunda rodada | — |
 | Atlas com mapa desenhado ou em planta, ficha em foco (fase 8) | não feito | a leitura da ficha já tem retrato grande; o atlas hoje é uma lista de lugares |
 | Computador e tablet | só o celular foi pensado | decisão do dono (tablet fica para depois) |
-| Telas de Oficina, Comunidade e Casa com a cara dos desenhos | parcial | o que existia já funcionava; só entrou o que mudava o uso |
+| Telas de Oficina, Comunidade e Casa com a cara dos desenhos | feito na segunda rodada | — |
 
 **Para desfazer:** cada fase é um PR, então basta reverter o PR dela. Em Ajustes dá para desligar as Boas-vindas, a Pergunta do dia, a folga da sequência e o dia de cuidar do mundo, cada um sozinho.
 
@@ -600,3 +600,33 @@ Além das do `docs/10`:
 4. **Dias de uso de verdade:** a carta da semana, a retrospectiva do ano, o recomeço depois de uma pausa e a folga da sequência foram testados com datas simuladas.
 5. **O site publicado depois do deploy** (os retratos do Oz e as telas novas).
 
+
+## Segunda rodada (19 a 22/12): igual ao desenho
+
+O dono olhou o app e disse: “não se parece ainda com o da apresentação”. Tinha razão. A primeira rodada **somou** peças novas dentro das telas velhas e fechou fases porque os testes passavam. As regras desta rodada, que ficam para as próximas:
+
+1. **Trocar em vez de somar.** Peça nova entra no lugar de uma velha; o que sai da vista continua a um toque, com dica de onde foi parar.
+2. **Pronto é visual.** Só fecha com a foto ao lado do desenho, em 390 e 360 px, claro e escuro.
+3. **O ritual aparece também no exemplo.** Quem conhece o app pelo Oz tem de ver a novidade.
+
+| Tela | O que ficou | PR |
+|---|---|---|
+| Alto do celular, Mesa, Busca, Ligações, Linha do tempo, Mapa, Publicar, ficha | uma linha só no alto; cada tela refeita pelo desenho; “Preparar em 15 minutos” | #434 a #438 |
+| Casa e Oficina | os universos em capas, Histórias e Campanhas juntas na **Casa**, o treino escrito ali mesmo | #439 a #443 |
+| Conta do dia | o que se traz de fora não conta como feito hoje (“Deu vida a 75 fichas”) | #444 |
+| Escrever | a página limpa, com uma linha fina de avanço | #445 |
+| Fechar o dia e a estante | o dia contado como história, a página do dia e a estante grande | #446 |
+| Início | as Boas-vindas e o Início são **uma tela só**, que aparece também no exemplo | #447 |
+| Menu | quatro blocos coloridos no celular | #448 |
+| Estrutura | Lista, Mural, Por lugar, Por pessoa | #449 |
+| Organizar | “Dez minutos por…” com a constelação, Nomes um por vez, Trazer em caixas, “Para onde agora?” | #450 |
+| Mesa | Estrelas e desejos, a estrada do grupo, “O mestre mostrou” | #451 |
+
+**A Mesa, por dentro.** `rpg/road.ts` (a estrada e as vozes), `views/rpg/Road.tsx`, `player/PlayerVoice.tsx`. A sessão ganhou `endedAt`, `placeId` (onde o grupo parou) e `voices` (estrelas e desejos), todos opcionais. O celular manda a estrela pelo canal da mesa (evento `voz`, **sem script novo no servidor**) e repete até o mestre confirmar; as estrelas não entram no Codex, então um jogador não vê a do outro. “O mestre mostrou” usa o mesmo filtro do Codex (revelou só o nome, mostra só o nome).
+
+**O que continua diferente do desenho, de propósito.**
+- A Mesa fica sempre no escuro no celular (o desenho da estrada é claro): é a decisão de 18/12.
+- Os jogadores não veem a estrada: só o mestre. Mostrá-la pede decidir quais lugares já são conhecidos.
+- O tablet e a estante dos amigos continuam de fora.
+
+**O que falta de verdade** não é código: um celular de verdade, uma sessão com duas pessoas e 2 ou 3 pessoas de fora usando o app (as listas de “só o dono pode fazer”, acima, continuam valendo).

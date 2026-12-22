@@ -17,7 +17,7 @@ import { PrepQuick } from './PrepQuick'
 import { prepSteps } from '../../rpg/prep15'
 
 /** Visão rápida do mestre: sistema, grupo, próxima sessão, segredos guardados, mistérios, elenco. */
-export function GmTab({ onGo }: { onGo: (t: RpgTab) => void }) {
+export function GmTab({ onGo, onSession }: { onGo: (t: RpgTab) => void; /** Abre uma sessão na parte Sessões. */ onSession: (id: string) => void }) {
   const { universe, update, go, peek, undoable, readOnly } = useWorkspace()
   const { group, system, startSession, invite, enterSession } = useRpg()
   const [newGroup, setNewGroup] = useState('')
@@ -39,8 +39,13 @@ export function GmTab({ onGo }: { onGo: (t: RpgTab) => void }) {
 
   const newSession = () => {
     const number = (sessions.at(-1)?.number ?? 0) + 1
-    update((u) => insert(u, 'sessions', draftSession(number, group.id))[0])
-    onGo('sessoes')
+    let id = ''
+    update((u) => {
+      const [made, s] = insert(u, 'sessions', draftSession(number, group.id))
+      id = s.id
+      return made
+    })
+    onSession(id)
   }
 
   const chooseSystem = (value: string) => {
@@ -80,7 +85,7 @@ export function GmTab({ onGo }: { onGo: (t: RpgTab) => void }) {
                   </button>
                 )
               )}
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => onGo('sessoes')}>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => onSession(next.id)}>
                 Abrir sessão
               </button>
             </div>

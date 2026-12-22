@@ -5,6 +5,7 @@ import { newId, patch } from '../model/universe'
 import { combatTargets } from '../rpg/combat'
 import { aimAt, describeOutcome, resolveRoll, type RollOutcome } from '../rpg/rolls'
 import { makeSystem } from '../rpg/systems'
+import { addVoice } from '../rpg/road'
 import { judge, recordResult } from '../rpg/requests'
 import { playerTurn } from '../rpg/fight'
 import type { Prefs } from '../state/prefs'
@@ -149,6 +150,16 @@ export function useTableRolls(universe: Universe, prefs: Prefs, update: (change:
           if (seen.has(v.id)) return
           seen.add(v.id)
           latest.current.update((w) => playerTurn(w, groupId, v.who, v.to))
+        },
+        // Estrelas e desejos, no fim da sessão. Confirma sempre (o celular manda de novo até saber que chegou).
+        voice: (v) => {
+          const s = latest.current.universe.sessions.find((x) => x.groupId === groupId && x.id === v.session)
+          if (!s) return
+          if (!seen.has(v.id)) {
+            seen.add(v.id)
+            latest.current.update((w) => addVoice(w, s.id, v.who, v.star, v.wish, v.id))
+          }
+          void t.sendCheck({ id: v.id, verdict: 'Recebido', tone: 'neutro' }).catch(() => undefined)
         },
         // Quem está na mesa: cada celular avisa; quem chega pergunta, e o mestre responde também.
         presence: (p) => notePresence(groupId, p),

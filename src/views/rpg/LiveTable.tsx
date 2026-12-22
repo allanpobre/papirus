@@ -10,6 +10,7 @@ import { Modal } from '../../ui/Modal'
 import { trapFocus } from '../../ui/trapFocus'
 import { useBackLayer } from '../../ui/useBackLayer'
 import { RecapEditor } from './Journal'
+import { PlaceStop, StarsAndWishes } from './Road'
 import { AttendanceList } from './Attendance'
 import { useMesaLink } from './useMesaLink'
 
@@ -303,6 +304,8 @@ export function SessionClosing({ group, session, onClose }: { group: Group; sess
         {sent ? 'O registro inteiro foi para Ideias: revise com calma e transforme o que aconteceu em fatos do mundo.' : 'Nada foi anotado nesta sessão.'}
         {group.share && ' Os celulares do grupo já sabem que a sessão terminou.'}
       </p>
+      {/* A sessão fecha pelo que foi bom: as estrelas e os desejos vêm antes do registro (plano 11, 12.4). */}
+      <StarsAndWishes session={session} />
       {/* O que aconteceu: fica na sessão, entra na Linha do tempo e no "Aparece em" das fichas citadas. */}
       {!readOnly && (
         <section className="session-opening-card session-what" aria-labelledby="fim-o-que">
@@ -311,6 +314,7 @@ export function SessionClosing({ group, session, onClose }: { group: Group; sess
           </h3>
           <p className="muted small">Em poucas linhas. Entra no “Aparece em” das fichas citadas e, com o ano no mundo, na Linha do tempo. Os jogadores só veem se você publicar.</p>
           <RecapEditor session={session} />
+          <PlaceStop session={session} />
           <Field label="Ano no mundo">{(id) => <YearInput id={id} value={session.worldYear} onChange={(v) => update((u) => patch(u, 'sessions', session.id, { worldYear: v }))} />}</Field>
         </section>
       )}

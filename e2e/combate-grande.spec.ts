@@ -13,6 +13,8 @@ async function combateDeQuinze(page: Page) {
   await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /^Preparar/ }).click()
   await page.getByRole('tab', { name: 'Preparar' }).click()
   await page.getByRole('tab', { name: 'Sessões' }).click()
+  // No celular, a parte abre na estrada do grupo: a sessão planejada é a primeira.
+  await page.locator('.road-step.is-planejada').first().click()
   await page.getByRole('button', { name: 'Começar', exact: true }).click()
   await page.getByRole('button', { name: 'Começar a jogar' }).click()
   const init = page.getByRole('region', { name: 'Iniciativa' })
