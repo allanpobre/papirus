@@ -51,6 +51,7 @@ App (PWA) de escrita, mundo (worldbuilding) e RPG de mesa. React + TypeScript + 
 - `book/` — diagramação com Paged.js (`pagedDocument.ts`) e Folhear (`flip.ts` + `BookFlip.tsx`). O livro 3D fica em `views/BookView.tsx`.
 - `import/` — trazer de outros apps (`foreignWorld.ts`: Obsidian/Markdown, Kanka, World Anvil, .zip via `fflate`).
 - `rpg/` — sistemas, fichas de jogo, rolagens, combate; `worldBonuses.ts` leva os bônus da espécie/cultura para a ficha de jogo.
+- `views/rpg/GmHero.tsx` — o alto do Painel do mestre (usa as peças `.entry` do Início).
 - `rpg/road.ts` + `views/rpg/Road.tsx` — a estrada do grupo e as Estrelas e desejos (as do jogador em `player/PlayerVoice.tsx`, pelo canal da mesa).
 - `player/`, `share/` — celular do jogador, canal da mesa, compartilhar e presença ao vivo (`useLiveSync.ts`, com a ficha aberta).
 - `landing/` — a apresentação (`/`): `Landing.tsx`, telinhas em `Demos.tsx`, Mundo e Livro em `WorldDemos.tsx`.

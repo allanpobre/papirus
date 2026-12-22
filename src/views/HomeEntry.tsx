@@ -11,7 +11,6 @@ import { wordsToday } from '../logic/stats'
 import { worldFaceImage } from '../logic/worldFace'
 import { universeKind } from '../model/kind'
 import { kindLabel } from '../model/labels'
-import type { Entity } from '../model/schema'
 import { bookScenes, byId, sceneTitle } from '../model/universe'
 import { mesaArrival } from '../rpg/mesaArrival'
 import { ALL_ITEMS } from '../shell/nav'
@@ -23,7 +22,7 @@ import { MovedHint } from '../ui/MovedHint'
 import { CountUp } from '../ui/CountUp'
 import { MoreMenu } from '../ui/MoreMenu'
 import { PageHelp } from '../ui/PageTour'
-import { Rosto } from '../ui/Rosto'
+import { Rosto, type RostoFicha } from '../ui/Rosto'
 import { useMediaQuery } from '../ui/useMediaQuery'
 import { CareCard } from './CareCard'
 import { DailyQuestionCard } from './DailyQuestionCard'
@@ -43,7 +42,7 @@ interface Tile {
 const untilFmt = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', timeZone: 'UTC' })
 const plural = (n: number, one: string, many: string) => `${n.toLocaleString('pt-BR')} ${n === 1 ? one : many}`
 
-function Faces({ people, label }: { people: Entity[]; label: string }) {
+export function Faces({ people, label }: { people: RostoFicha[]; label: string }) {
   if (!people.length) return null
   return (
     <span className="entry-faces" role="img" aria-label={`${label}: ${people.map((e) => e.name || 'Sem nome').join(', ')}`}>
@@ -228,7 +227,7 @@ export function HomeEntry({ onNewScene, onSprint }: { onNewScene: () => void; on
             <div className="entry-where">
               <div className="entry-where-head">
                 <p className="entry-eyebrow">{mesa.last ? 'Da última vez' : mesa.groupName}</p>
-                <Faces people={mesa.party.flatMap((id) => open(id) ?? [])} label="No grupo" />
+                <Faces people={mesa.party} label="No grupo" />
               </div>
               {mesa.last ? (
                 <p className="entry-excerpt">{mesa.last.lines.join(' ')}</p>

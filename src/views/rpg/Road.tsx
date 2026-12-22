@@ -21,7 +21,7 @@ const day = (iso: string) => {
 }
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
-function RoadMap({ map, points, last }: { map: AtlasMap; points: RoadPoint[]; /** O número da última sessão jogada (pode não ter ponto no mapa). */ last: number }) {
+export function RoadMap({ map, points, last }: { map: AtlasMap; points: RoadPoint[]; /** O número da última sessão jogada (pode não ter ponto no mapa). */ last: number }) {
   const src = useImageSrc(map.image)
   // Duas sessões no mesmo lugar: as bolinhas ficam lado a lado, em vez de uma tampar a outra.
   const seen = new Map<string, number>()

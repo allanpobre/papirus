@@ -17,6 +17,13 @@ describe('a chegada da mesa', () => {
     expect(m?.next.playedOn).toBe('')
     expect(m?.ready).toEqual([])
   })
+  it('no Painel, fala da mesa aberta; os rostos vêm da ficha de jogo quando não há ficha no mundo', () => {
+    const u = { ...mesa([sess({ id: 'x', groupId: 'g2', number: 4, title: 'Sessão 4 — O farol' })]), groups: [{ id: 'g', name: 'Sábado' }, { id: 'g2', name: 'Domingo' }], entities: [], sheets: [{ id: 'f', name: 'Tila', role: 'pj', groupId: 'g', entityId: null, image: null }] } as unknown as Universe
+    expect(mesaArrival(u)?.groupName).toBe('Domingo')
+    const m = mesaArrival(u, 'g')
+    expect(m).toMatchObject({ groupName: 'Sábado', next: { number: 1 } })
+    expect(m?.party.map((p) => p.name)).toEqual(['Tila'])
+  })
   it('uma mesa sem sessão oferece a primeira', () => {
     const m = mesaArrival(mesa([]))
     expect(m?.next).toMatchObject({ id: null, number: 1 })
