@@ -1,7 +1,7 @@
-import { Clock, Eye, EyeOff, Play, Plus, Swords, Trash2, UserPlus } from 'lucide-react'
+import { ChevronDown, Eye, Plus, Trash2, UserPlus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { codexFor } from '../../logic/codex'
-import { kindLabel, SESSION_STATUS_LABEL } from '../../model/labels'
+import { kindLabel } from '../../model/labels'
 import { draftGroup, draftSession, insert, patch, removeGroup } from '../../model/universe'
 import { SYSTEM_TEMPLATES, systemFromTemplate } from '../../rpg/systems'
 import { clearOpen, isPending } from '../../state/pendingOpen'
@@ -14,19 +14,21 @@ import { attendanceOf } from '../../rpg/sessionLife'
 import { formulaText } from '../../rpg/formulaText'
 import { useRpg } from './rpgContext'
 import { PrepQuick } from './PrepQuick'
-import { prepSteps } from '../../rpg/prep15'
+import { GmHero } from './GmHero'
+import { Rosto } from '../../ui/Rosto'
 
-/** Visão rápida do mestre: sistema, grupo, próxima sessão, segredos guardados, mistérios, elenco. */
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+
+/** O Painel do mestre: a próxima sessão no alto (`GmHero`), o elenco e, recolhido, o que se arruma uma vez (sistema e grupos). */
 export function GmTab({ onGo, onSession }: { onGo: (t: RpgTab) => void; /** Abre uma sessão na parte Sessões. */ onSession: (id: string) => void }) {
   const { universe, update, go, peek, undoable, readOnly } = useWorkspace()
-  const { group, system, startSession, invite, enterSession } = useRpg()
+  const { group, system, invite } = useRpg()
   const [newGroup, setNewGroup] = useState('')
   // O "Preparar" do Início chega com a janela já aberta.
   const [prepping, setPrepping] = useState(() => isPending('preparar'))
   useEffect(() => clearOpen('preparar'), [])
   const sessions = universe.sessions.filter((s) => s.groupId === group.id).sort((a, b) => a.number - b.number)
   const next = sessions.find((s) => s.status !== 'encerrada')
-  const last = [...sessions].reverse().find((s) => s.status === 'encerrada')
   const codex = codexFor(universe, group.id)
   const revealed = new Set(codex.entries.map((e) => e.entity.id))
   const secrets = universe.entities.filter((e) => (e.canon === 'secreto' || e.canon === 'desconhecido') && !revealed.has(e.id))
@@ -36,6 +38,8 @@ export function GmTab({ onGo, onSession }: { onGo: (t: RpgTab) => void; /** Abre
   const mysteries = universe.seeds.filter((s) => s.kind === 'misterio' && s.status !== 'resolvida' && s.status !== 'abandonada')
   const party = universe.sheets.filter((s) => s.groupId === group.id && s.role === 'pj')
   const main = system?.resources.find(isPool)
+  // A campanha nova já nasce com um sistema: a escolha fica à vista até existir o primeiro personagem.
+  const [setupOpen, setSetupOpen] = useState(!group.systemId || party.length === 0)
 
   const newSession = () => {
     const number = (sessions.at(-1)?.number ?? 0) + 1
@@ -57,82 +61,76 @@ export function GmTab({ onGo, onSession }: { onGo: (t: RpgTab) => void; /** Abre
     } else update((u) => patch(u, 'groups', group.id, { systemId: value || null }))
   }
 
+  const hiddenCount = secrets.length + secretFacts.length
+  const secretBody = (
+    <div className="gm-hero-secrets-body">
+      {secrets.length === 0 && secretFacts.length === 0 ? (
+        <p className="muted small">Nada secreto escondido deste grupo.</p>
+      ) : (
+        <ul className="plain-list small">
+          {secrets.map((e) => (
+            <li key={e.id}>
+              <button type="button" className="link-btn" onClick={() => peek(e.id)}>
+                {e.name}
+              </button>{' '}
+              <span className="muted">{kindLabel(e.kind)}</span>
+            </li>
+          ))}
+          {secretFacts.map((f) => (
+            <li key={f.id}>
+              <span className="muted">Fato:</span> {[universe.entities.find((e) => e.id === f.subjectId)?.name, f.predicate, f.objectId ? universe.entities.find((e) => e.id === f.objectId)?.name : f.value].filter(Boolean).join(' ')}
+            </li>
+          ))}
+        </ul>
+      )}
+      {partially.length > 0 && (
+        <>
+          <h3 className="section-label">Conhecidos só em parte</h3>
+          <ul className="plain-list small">
+            {partially.map(({ entity, depth }) => (
+              <li key={entity.id}>
+                {entity.name} <span className="muted">— só {depth === 'nome' ? 'o nome' : 'o resumo'}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <h3 className="section-label">Mistérios em jogo</h3>
+      {mysteries.length === 0 ? (
+        <p className="muted small">Nenhum mistério aberto.</p>
+      ) : (
+        <ul className="plain-list small">
+          {mysteries.map((m) => (
+            <li key={m.id}>
+              <button type="button" className="link-btn" onClick={() => go('tramas', m.id)}>
+                {m.title}
+              </button>{' '}
+              <span className="muted">{m.clues.length} pistas</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <button type="button" className="btn btn-ghost btn-sm" onClick={() => onGo('codex')}>
+        <Eye size={14} /> Gerenciar revelações
+      </button>
+    </div>
+  )
+
   return (
+    <>
+      <GmHero
+        next={next}
+        onPrep={() => setPrepping(true)}
+        onOpen={onSession}
+        onPlan={newSession}
+        secrets={{
+          title: hiddenCount ? `${count(hiddenCount, 'segredo', 'segredos')} que o grupo não sabe` : 'Nenhum segredo guardado',
+          note: [partially.length > 0 && `${count(partially.length, 'coisa conhecida', 'coisas conhecidas')} só em parte`, mysteries.length > 0 && count(mysteries.length, 'mistério em jogo', 'mistérios em jogo')].filter(Boolean).join(' · ') || 'Nenhum mistério em jogo',
+          body: secretBody,
+        }}
+      />
+      {next && prepping && <PrepQuick session={next} onClose={() => setPrepping(false)} />}
     <div className="gm">
-      <section className="gm-card gm-next">
-        <h2 className="section-title">Próxima sessão</h2>
-        {next ? (
-          <>
-            <p className="gm-session-title">{next.title}</p>
-            <p className="muted small">
-              {SESSION_STATUS_LABEL[next.status]} · {new Date(next.playedOn + 'T12:00').toLocaleDateString('pt-BR')}
-            </p>
-            {next.prep ? <p className="gm-prep">{next.prep}</p> : <p className="muted small">Sem preparação ainda.</p>}
-            {(next.cast ?? []).length > 0 && (
-              <p className="small">
-                <span className="muted">Nesta sessão:</span> {(next.cast ?? []).map((id) => universe.entities.find((e) => e.id === id)?.name).filter(Boolean).join(', ')}
-              </p>
-            )}
-            <div className="inline-fields">
-              {next.status === 'em-andamento' ? (
-                <button type="button" className="btn btn-primary btn-sm" onClick={enterSession}>
-                  <Swords size={14} /> Entrar na sessão
-                </button>
-              ) : (
-                !readOnly && (
-                  <button type="button" className="btn btn-primary btn-sm" onClick={() => startSession(next.id)}>
-                    <Play size={14} /> Começar agora
-                  </button>
-                )
-              )}
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => onSession(next.id)}>
-                Abrir sessão
-              </button>
-            </div>
-            {!readOnly && next.status === 'planejada' && (
-              <button type="button" className="gm-prep15" onClick={() => setPrepping(true)}>
-                <Clock size={16} aria-hidden="true" />
-                <span>
-                  <strong>Preparar em 15 minutos</strong>
-                  <span className="muted small"> · {prepSteps(universe, next).filter((s) => s.done).length} de 6 passos</span>
-                </span>
-              </button>
-            )}
-            {prepping && <PrepQuick session={next} onClose={() => setPrepping(false)} />}
-          </>
-        ) : (
-          <>
-            <p className="muted small">{last ? `Última: ${last.title}.` : 'Nenhuma sessão ainda.'}</p>
-            <button type="button" className="btn btn-primary btn-sm" onClick={newSession}>
-              <Plus size={14} /> Planejar sessão {(sessions.at(-1)?.number ?? 0) + 1}
-            </button>
-          </>
-        )}
-      </section>
-
-      <section className="gm-card" data-tour="gm-sistema">
-        <h2 className="section-title">Sistema do grupo</h2>
-        <Select
-          label="Sistema do grupo"
-          value={group.systemId ?? ''}
-          onChange={chooseSystem}
-          options={[
-            { value: '', label: 'Sem sistema' },
-            ...universe.systems.map((s) => ({ value: s.id, label: s.name })),
-            // Os modelos (os mesmos de Regras): o nome diz como se rola, sem o nome de nenhum jogo.
-            ...SYSTEM_TEMPLATES.map((t) => ({ value: `modelo:${t.id}`, label: `+ Novo: ${t.name}` })),
-          ]}
-        />
-        <p className="muted small">
-          {system
-            ? `${system.attributes.length} atributos, ${system.resources.length} recursos, ${system.skills.length} perícias. Iniciativa: ${formulaText(system, system.initiativeFormula)}.`
-            : 'Sem sistema, o grupo usa d20 simples e fichas só com anotações.'}
-        </p>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => onGo('sistemas')}>
-          Editar sistemas
-        </button>
-      </section>
-
       <section className="gm-card" data-tour="gm-grupo">
         <h2 className="section-title">Personagens ({party.length})</h2>
         {party.length === 0 ? (
@@ -144,6 +142,7 @@ export function GmTab({ onGo, onSession }: { onGo: (t: RpgTab) => void; /** Abre
               const pct = r && r.max > 0 ? Math.max(0, Math.min(100, (r.current / r.max) * 100)) : 0
               return (
                 <li key={p.id} className="party-member">
+                  <Rosto ficha={{ id: p.entityId ?? p.id, name: p.name, kind: 'personagem', image: p.image ?? universe.entities.find((e) => e.id === p.entityId)?.image }} size="m" />
                   <span className="party-name">{p.name}</span>
                   <span className="muted tiny">{p.player}</span>
                   {next && attendanceOf(next, p.id) !== 'joga' && <span className="party-away tiny">{attendanceOf(next, p.id) === 'fora' ? 'de fora' : 'mestre conduz'}</span>}
@@ -186,95 +185,70 @@ export function GmTab({ onGo, onSession }: { onGo: (t: RpgTab) => void; /** Abre
         </div>
       </section>
 
-      <section className="gm-card" data-tour="gm-segredos">
-        <h2 className="section-title">
-          <EyeOff size={15} aria-hidden="true" /> Segredos ainda guardados
-        </h2>
-        {secrets.length === 0 && secretFacts.length === 0 ? (
-          <p className="muted small">Nada secreto escondido deste grupo.</p>
-        ) : (
-          <ul className="plain-list small">
-            {secrets.map((e) => (
-              <li key={e.id}>
-                <button type="button" className="link-btn" onClick={() => peek(e.id)}>
-                  {e.name}
-                </button>{' '}
-                <span className="muted">{kindLabel(e.kind)}</span>
-              </li>
-            ))}
-            {secretFacts.map((f) => (
-              <li key={f.id}>
-                <span className="muted">Fato:</span> {[universe.entities.find((e) => e.id === f.subjectId)?.name, f.predicate, f.objectId ? universe.entities.find((e) => e.id === f.objectId)?.name : f.value].filter(Boolean).join(' ')}
-              </li>
-            ))}
-          </ul>
-        )}
-        {partially.length > 0 && (
-          <>
-            <h3 className="section-label">Conhecidos só em parte</h3>
-            <ul className="plain-list small">
-              {partially.map(({ entity, depth }) => (
-                <li key={entity.id}>
-                  {entity.name} <span className="muted">— só {depth === 'nome' ? 'o nome' : 'o resumo'}</span>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => onGo('codex')}>
-          <Eye size={14} /> Gerenciar revelações
-        </button>
-      </section>
-
-      <section className="gm-card" data-tour="gm-misterios">
-        <h2 className="section-title">Mistérios em jogo</h2>
-        {mysteries.length === 0 ? (
-          <p className="muted small">Nenhum mistério aberto.</p>
-        ) : (
-          <ul className="plain-list small">
-            {mysteries.map((m) => (
-              <li key={m.id}>
-                <button type="button" className="link-btn" onClick={() => go('tramas', m.id)}>
-                  {m.title}
-                </button>{' '}
-                <span className="muted">{m.clues.length} pistas</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section className="gm-card" data-tour="gm-mesas">
-        <h2 className="section-title">Grupos de jogo</h2>
-        <ul className="plain-list">
-          {universe.groups.map((g) => (
-            <li key={g.id} className="group-row">
-              <input className="input input-sm" aria-label="Nome do grupo" value={g.name} onChange={(e) => update((u) => patch(u, 'groups', g.id, { name: e.target.value }))} />
-              <ConfirmButton className="btn-icon btn-sm" title="Apagar grupo" question="Apagar o grupo e as revelações dele?" confirmLabel="Apagar" onConfirm={() => undoable('Grupo apagado', (u) => removeGroup(u, g.id))}>
-                <Trash2 size={14} aria-label="Apagar grupo" />
-              </ConfirmButton>
-            </li>
-          ))}
-        </ul>
-        <form
-          className="inline-fields"
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (!newGroup.trim()) return
-            update((u) => insert(u, 'groups', draftGroup(newGroup.trim(), group.systemId))[0])
-            setNewGroup('')
-          }}
-        >
-          <label htmlFor="grupo-extra" className="sr-only">
-            Novo grupo
-          </label>
-          <input id="grupo-extra" className="input input-sm" placeholder="Outro grupo…" value={newGroup} onChange={(e) => setNewGroup(e.target.value)} />
-          <button type="submit" className="btn btn-ghost btn-sm">
-            <Plus size={14} /> Grupo
+      {/* O que se arruma uma vez e se esquece: recolhido depois que o grupo tem sistema e personagens. */}
+      <details className="gm-card gm-setup" open={setupOpen} onToggle={(e) => setSetupOpen(e.currentTarget.open)}>
+        <summary>
+          <h2 className="section-title">Sistema e grupos</h2>
+          <span className="muted small">
+            {system ? system.name : 'Sem sistema'} · {universe.groups.length === 1 ? '1 grupo' : `${universe.groups.length} grupos`}
+          </span>
+          <ChevronDown size={18} aria-hidden="true" className="gm-chevron" />
+        </summary>
+        <div className="gm-setup-part" data-tour="gm-sistema">
+          <h3 className="section-label">Sistema do grupo</h3>
+          <Select
+            label="Sistema do grupo"
+            value={group.systemId ?? ''}
+            onChange={chooseSystem}
+            options={[
+              { value: '', label: 'Sem sistema' },
+              ...universe.systems.map((s) => ({ value: s.id, label: s.name })),
+              // Os modelos (os mesmos de Regras): o nome diz como se rola, sem o nome de nenhum jogo.
+              ...SYSTEM_TEMPLATES.map((t) => ({ value: `modelo:${t.id}`, label: `+ Novo: ${t.name}` })),
+            ]}
+          />
+          <p className="muted small">
+            {system
+              ? `${system.attributes.length} atributos, ${system.resources.length} recursos, ${system.skills.length} perícias. Iniciativa: ${formulaText(system, system.initiativeFormula)}.`
+              : 'Sem sistema, o grupo usa d20 simples e fichas só com anotações.'}
+          </p>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => onGo('sistemas')}>
+            Editar sistemas
           </button>
-        </form>
-        <p className="muted tiny">Cada grupo tem o próprio sistema, personagens e Codex: dois grupos no mesmo mundo podem saber coisas diferentes.</p>
-      </section>
+        </div>
+        <div className="gm-setup-part" data-tour="gm-mesas">
+          <h3 className="section-label">Grupos de jogo</h3>
+          <ul className="plain-list">
+            {universe.groups.map((g) => (
+              <li key={g.id} className="group-row">
+                <input className="input input-sm" aria-label="Nome do grupo" value={g.name} onChange={(e) => update((u) => patch(u, 'groups', g.id, { name: e.target.value }))} />
+                <ConfirmButton className="btn-icon btn-sm" title="Apagar grupo" question="Apagar o grupo e as revelações dele?" confirmLabel="Apagar" onConfirm={() => undoable('Grupo apagado', (u) => removeGroup(u, g.id))}>
+                  <Trash2 size={14} aria-label="Apagar grupo" />
+                </ConfirmButton>
+              </li>
+            ))}
+          </ul>
+          <form
+            className="inline-fields"
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (!newGroup.trim()) return
+              update((u) => insert(u, 'groups', draftGroup(newGroup.trim(), group.systemId))[0])
+              setNewGroup('')
+            }}
+          >
+            <label htmlFor="grupo-extra" className="sr-only">
+              Novo grupo
+            </label>
+            <input id="grupo-extra" className="input input-sm" placeholder="Outro grupo…" value={newGroup} onChange={(e) => setNewGroup(e.target.value)} />
+            <button type="submit" className="btn btn-ghost btn-sm">
+              <Plus size={14} /> Grupo
+            </button>
+          </form>
+          <p className="muted tiny">Cada grupo tem o próprio sistema, personagens e Codex: dois grupos no mesmo mundo podem saber coisas diferentes.</p>
+        </div>
+      </details>
     </div>
+    </>
   )
 }

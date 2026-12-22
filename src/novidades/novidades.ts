@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-02-07a',
+    when: '22 de dezembro',
+    title: 'O Painel da Mesa de cara nova',
+    items: [
+      'O Painel abre com o mapa da campanha, parado onde o grupo parou, o que aconteceu da última vez e a sua preparação num papel amarelo.',
+      '“Hoje é dia de…”: preparar em 15 minutos, começar agora ou abrir a sessão, em botões grandes.',
+      'Segredos e mistérios ficam numa linha só (toque para ver). “Sistema e grupos” fica recolhido, embaixo.',
+    ],
+  },
+  {
     id: '2027-02-06a',
     when: '22 de dezembro',
     title: 'A estrada do grupo',

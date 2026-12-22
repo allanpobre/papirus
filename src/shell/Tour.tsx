@@ -115,7 +115,7 @@ const CAMPAIGN: Step[] = [
     body: 'Quatro partes: Preparar (o painel e as sessões), Grupo (o personagem de cada jogador), Codex (o que o grupo já sabe) e Regras (sistemas, dados e tabelas).',
   },
   { target: '.mesa-invite', view: 'rpg', title: 'Convidar', body: 'Os jogadores entram por um link no celular, sem conta, e escolhem o personagem.' },
-  { target: '.gm-next', view: 'rpg', title: 'A sessão', body: '“Começar agora” abre a sessão na tela inteira: roteiro, palco e grupo. No fim, “Encerrar” pergunta o que aconteceu.' },
+  { target: '.gm-hero .entry-today', view: 'rpg', title: 'A sessão', body: '“Começar agora” abre a sessão na tela inteira: roteiro, palco e grupo. No fim, “Encerrar” pergunta o que aconteceu.' },
   QUICK[6],
   {
     target: '[data-tour="nav-fichas"], [data-tour="modo-mundo"], .phone-top .universe-chip',

@@ -621,6 +621,7 @@ O dono olhou o app e disse: “não se parece ainda com o da apresentação”. 
 | Estrutura | Lista, Mural, Por lugar, Por pessoa | #449 |
 | Organizar | “Dez minutos por…” com a constelação, Nomes um por vez, Trazer em caixas, “Para onde agora?” | #450 |
 | Mesa | Estrelas e desejos, a estrada do grupo, “O mestre mostrou” | #451 |
+| Painel da Mesa | “Bom te ver, mestre”, o mapa parado onde o grupo parou, a preparação no papel amarelo, “Hoje é dia de…”; segredos e mistérios numa linha que abre; sistema e grupos recolhidos (`views/rpg/GmHero.tsx`) | #452 |
 
 **A Mesa, por dentro.** `rpg/road.ts` (a estrada e as vozes), `views/rpg/Road.tsx`, `player/PlayerVoice.tsx`. A sessão ganhou `endedAt`, `placeId` (onde o grupo parou) e `voices` (estrelas e desejos), todos opcionais. O celular manda a estrela pelo canal da mesa (evento `voz`, **sem script novo no servidor**) e repete até o mestre confirmar; as estrelas não entram no Codex, então um jogador não vê a do outro. “O mestre mostrou” usa o mesmo filtro do Codex (revelou só o nome, mostra só o nome).
 
