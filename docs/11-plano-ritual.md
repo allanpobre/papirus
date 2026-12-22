@@ -619,8 +619,8 @@ O dono olhou o app e disse: “não se parece ainda com o da apresentação”. 
 | Início | as Boas-vindas e o Início são **uma tela só**, que aparece também no exemplo | #447 |
 | Menu | quatro blocos coloridos no celular | #448 |
 | Estrutura | Lista, Mural, Por lugar, Por pessoa | #449 |
-| Organizar | “Dez minutos por…” com a constelação, Nomes um por vez, Trazer em caixas, “Para onde agora?” | PR do Organizar |
-| Mesa | Estrelas e desejos, a estrada do grupo, “O mestre mostrou” | PR da Mesa |
+| Organizar | “Dez minutos por…” com a constelação, Nomes um por vez, Trazer em caixas, “Para onde agora?” | #450 |
+| Mesa | Estrelas e desejos, a estrada do grupo, “O mestre mostrou” | #451 |
 
 **A Mesa, por dentro.** `rpg/road.ts` (a estrada e as vozes), `views/rpg/Road.tsx`, `player/PlayerVoice.tsx`. A sessão ganhou `endedAt`, `placeId` (onde o grupo parou) e `voices` (estrelas e desejos), todos opcionais. O celular manda a estrela pelo canal da mesa (evento `voz`, **sem script novo no servidor**) e repete até o mestre confirmar; as estrelas não entram no Codex, então um jogador não vê a do outro. “O mestre mostrou” usa o mesmo filtro do Codex (revelou só o nome, mostra só o nome).
 
