@@ -50,6 +50,7 @@ export const NAV: { group: string; items: NavItem[] }[] = [
     // Mundo e Trama: cada um com as suas partes no alto da tela (como Estrutura · Página · Revisão na escrita).
     group: '',
     items: [
+      { view: 'mundo', label: 'Mundo: início', icon: House, inside: 'fichas', words: 'o que falta no mundo atlas semente lenda rolar' },
       { view: 'fichas', label: 'Mundo', icon: Earth, words: 'fichas personagens lugares wiki enciclopédia' },
       { view: 'relacoes', label: 'Ligações', icon: Network, inside: 'fichas', words: 'relações grafo árvore da família parentes' },
       { view: 'timeline', label: 'Linha do tempo', icon: CalendarRange, inside: 'fichas', words: 'timeline eventos calendário eras idades' },

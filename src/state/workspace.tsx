@@ -13,6 +13,8 @@ export type View =
   | 'inicio'
   | 'escrever'
   | 'livro'
+  /** O Início da seção Mundo (celular). */
+  | 'mundo'
   | 'fichas'
   | 'relacoes'
   | 'timeline'

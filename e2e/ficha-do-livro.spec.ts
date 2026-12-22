@@ -22,12 +22,12 @@ test('ficha criada num livro não aparece no outro; e se põe num livro pela fic
 
   // No outro livro, não aparece.
   await escolherLivro(page, /^O Mágico de Oz/)
-  await irPara(page, 'Mundo', { exact: true })
+  await irPara(page, 'Fichas', { exact: true })
   await expect(lista(page).getByRole('button', { name: /^Pipt/ })).toHaveCount(0)
 
   // Em "Todos os livros", aparece; pela ficha, passa a ser também do Mágico.
   await escolherLivro(page, /^Todos os livros/)
-  await irPara(page, 'Mundo', { exact: true })
+  await irPara(page, 'Fichas', { exact: true })
   await lista(page).getByRole('button', { name: /^Pipt/ }).click()
   await fichaModo(page, 'Editar')
   const livros = page.getByRole('group', { name: 'Livros desta ficha' })
@@ -35,6 +35,6 @@ test('ficha criada num livro não aparece no outro; e se põe num livro pela fic
   await livros.getByRole('button', { name: /^O Mágico de Oz/ }).click()
   await page.getByRole('button', { name: 'Voltar para a lista' }).click()
   await escolherLivro(page, /^O Mágico de Oz/)
-  await irPara(page, 'Mundo', { exact: true })
+  await irPara(page, 'Fichas', { exact: true })
   await expect(lista(page).getByRole('button', { name: /^Pipt/ })).toBeVisible()
 })

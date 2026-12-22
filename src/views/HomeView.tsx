@@ -155,7 +155,7 @@ export default function HomeView() {
   const growth = (
     <>
       {/* O que cresce para quem cria mundos: o atlas. Quem escreve tem a estante. */}
-      {shown('fichas') && prefs.perfil === 'mundo' && <AtlasCard />}
+      {!narrow && shown('fichas') && prefs.perfil === 'mundo' && <AtlasCard />}
 
       {shelf.length > 0 && (
         <section className="home-card home-shelf" aria-label="A sua estante">
@@ -221,7 +221,11 @@ export default function HomeView() {
               {started && firstSteps}
               {laterCard}
               {worldLine}
-              {shown('fichas') && <WorldCard />}
+              {shown('fichas') && (
+                <section className="day-line home-seed" aria-label="Início do Mundo">
+                  <DayLine title="Início do Mundo" hint={universe.entities.length ? 'O que falta, o atlas, a wiki e uma ficha nova.' : 'A semente, ou trazer um mundo de outro app.'} onClick={() => go('mundo')} />
+                </section>
+              )}
               {books}
               <DayStats />
               {growth}

@@ -18,9 +18,12 @@ export interface Command {
   run: (ws: Workspace) => void
 }
 
+/** O Início do Mundo só existe no celular (no computador, as partes do Mundo já estão no menu do lado). */
+const onPhone = () => typeof matchMedia === 'function' && matchMedia('(max-width: 760px)').matches
+
 export function commands(ws: Workspace): Command[] {
   const out: Command[] = [
-    ...ALL_ITEMS.filter((item) => item.view !== ws.nav.view).map((item) => ({
+    ...ALL_ITEMS.filter((item) => item.view !== ws.nav.view && (item.view !== 'mundo' || onPhone())).map((item) => ({
       id: `ir-${item.view}`,
       title: `Ir para ${item.label}`,
       words: `abrir área menu ${item.words ?? ''}`,

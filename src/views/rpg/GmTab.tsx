@@ -15,6 +15,8 @@ import { formulaText } from '../../rpg/formulaText'
 import { useRpg } from './rpgContext'
 import { PrepQuick } from './PrepQuick'
 import { GmHero } from './GmHero'
+import { MovedHint } from '../../ui/MovedHint'
+import { useMediaQuery } from '../../ui/useMediaQuery'
 import { Rosto } from '../../ui/Rosto'
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
@@ -24,6 +26,7 @@ export function GmTab({ onGo, onSession }: { onGo: (t: RpgTab) => void; /** Abre
   const { universe, update, go, peek, undoable, readOnly } = useWorkspace()
   const { group, system, invite } = useRpg()
   const [newGroup, setNewGroup] = useState('')
+  const phone = useMediaQuery('(max-width: 760px)')
   // O "Preparar" do Início chega com a janela já aberta.
   const [prepping, setPrepping] = useState(() => isPending('preparar'))
   useEffect(() => clearOpen('preparar'), [])
@@ -118,6 +121,7 @@ export function GmTab({ onGo, onSession }: { onGo: (t: RpgTab) => void; /** Abre
 
   return (
     <>
+      {phone && <MovedHint id="inicio-secoes">“Preparar” agora se chama “Início” na barra: é o começo da Mesa. As Sessões continuam aqui no alto.</MovedHint>}
       <GmHero
         next={next}
         onPrep={() => setPrepping(true)}

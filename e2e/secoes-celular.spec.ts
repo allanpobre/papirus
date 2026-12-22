@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { botaoSecao, escolherLivro, sairDaPaginaLimpa } from './areas.ts'
 
@@ -18,7 +19,8 @@ test('o primeiro botão diz a seção, troca de seção e cada uma lembra onde s
   // Mundo: a barra mostra as partes dele, e uma ficha aberta fica guardada.
   await secao('Mundo')
   await expect(botaoSecao(page)).toHaveText('Mundo')
-  await expect(barra.getByRole('button', { name: 'Fichas' })).toHaveAttribute('aria-current', 'page')
+  await expect(barra.getByRole('button', { name: 'Mundo: início' })).toHaveAttribute('aria-current', 'page')
+  await barra.getByRole('button', { name: 'Fichas' }).tap()
   await page.locator('.entity-row', { hasText: 'Dorothy' }).first().tap()
   const ficha = page.getByRole('article', { name: /^Ler a ficha/ })
   await expect(ficha).toBeVisible()
@@ -42,7 +44,7 @@ test('o primeiro botão diz a seção, troca de seção e cada uma lembra onde s
   await expect(janela.getByRole('button', { name: 'Publicar' })).toBeHidden()
   await janela.getByRole('button', { name: 'Início' }).tap()
   await expect(botaoSecao(page)).toHaveText('Escrita')
-  await expect(barra.getByRole('button', { name: 'Início' })).toHaveAttribute('aria-current', 'page')
+  await expect(barra.getByRole('button', { name: 'Início', exact: true })).toHaveAttribute('aria-current', 'page')
 
   // "Mais" abre o Menu inteiro, e o "voltar" do aparelho fecha.
   await botaoSecao(page).tap()
@@ -83,4 +85,45 @@ test('trocar de livro no Mundo não é desfeito ao voltar para a Escrita', async
   await expect(pagina).toBeVisible()
   await secao('Início')
   await expect(page.getByRole('region', { name: 'Livro atual' })).toContainText('Zixi')
+})
+
+test('toda seção começa por um Início, e o do Mundo cabe numa tela', async ({ page }) => {
+  await page.goto('/app/?exemplo')
+  const barra = page.getByRole('navigation', { name: 'Áreas' })
+  for (const nome of ['Mesa', 'Organizar', 'Mundo']) {
+    await botaoSecao(page).tap()
+    await page.locator('#menu-mais').getByRole('button', { name: nome, exact: true }).tap()
+    await expect(botaoSecao(page)).toHaveText(nome)
+    await expect(barra.locator('.rail-item').nth(1)).toHaveText('Início')
+  }
+  const mundo = page.locator('.world-home')
+  await expect(mundo.getByRole('heading', { name: 'O seu mundo.' })).toBeVisible()
+  await expect(mundo.getByRole('button', { name: /^O seu atlas/ })).toBeVisible()
+  await expect.poll(() => page.locator('.stage').evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1)
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity))
+  const { violations } = await new AxeBuilder({ page }).include('.world-home').analyze()
+  expect(violations.map((v) => v.id)).toEqual([])
+
+  // O que falta abre numa folha, e o "voltar" do aparelho fecha.
+  await mundo.getByRole('button', { name: /^O que falta no mundo/ }).tap()
+  const folha = page.getByRole('dialog', { name: 'O seu mundo' })
+  await expect(folha.getByRole('button', { name: 'Trazer de outro app' })).toBeVisible()
+  await page.goBack()
+  await expect(folha).toHaveCount(0)
+  // "Nova ficha" abre a janela já nas Fichas, e o voltar traz de volta.
+  await mundo.getByRole('button', { name: 'Nova ficha' }).tap()
+  await expect(page.getByRole('dialog', { name: 'Nova ficha' })).toBeVisible()
+})
+
+test('na Mesa, o Início leva sempre ao Painel, mesmo saindo pelas Sessões', async ({ page }) => {
+  await page.goto('/app/?exemplo')
+  await botaoSecao(page).tap()
+  await page.locator('#menu-mais').getByRole('button', { name: 'Mesa', exact: true }).tap()
+  const inicio = page.getByRole('tab', { name: 'Preparar: início' })
+  const painel = page.locator('.gm-hero')
+  await expect(painel).toBeVisible()
+  await page.getByRole('button', { name: 'Sessões', exact: true }).or(page.getByRole('tab', { name: 'Sessões', exact: true })).first().tap()
+  await expect(painel).toHaveCount(0)
+  await inicio.tap()
+  await expect(painel).toBeVisible()
 })

@@ -5,6 +5,8 @@ import { worldLevel } from '../model/kind'
 import { recall, remember } from '../state/prefs'
 import { useWorkspace } from '../state/workspace'
 import { shortName } from '../logic/dayClose'
+import { MovedHint } from '../ui/MovedHint'
+import { useMediaQuery } from '../ui/useMediaQuery'
 import { ViewTop } from '../ui/ViewTop'
 import { openCare } from './careEvents'
 
@@ -32,6 +34,7 @@ const COMPLETE_GROUPS = new Set(['nome', 'rascunho'])
 export default function TidyView() {
   const { universe, go, undoable, update, readOnly } = useWorkspace()
   const full = worldLevel(universe) === 'completo'
+  const phone = useMediaQuery('(max-width: 760px)')
   const { groups, hidden } = useMemo(() => tidyGroups(universe, { full }), [universe, full])
   const [saved, setSaved] = useState(() => readArrival(universe.id))
   // Se a pessoa desfez o trazer, as fichas criadas não existem mais: o cartão não conta o que não chegou.
@@ -65,6 +68,7 @@ export default function TidyView() {
   return (
     <div className="view tidy-view">
       <ViewTop area="Para arrumar" tour="arrumar" />
+      {phone && <MovedHint id="inicio-secoes">“Arrumar” agora se chama “Início” na barra: é o começo do Organizar.</MovedHint>}
       <p className="muted small tidy-intro">Nada aqui é obrigatório: o que não importa para você, esconda.</p>
 
       {arrival && (

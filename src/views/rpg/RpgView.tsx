@@ -51,7 +51,7 @@ import { SessionsTab } from './SessionsTab'
 import { SheetsTab } from './SheetsTab'
 import { SystemsTab } from './SystemsTab'
 import { MoreMenu } from '../../ui/MoreMenu'
-import { MESA_PART, MESA_PARTS, MESA_TABS, mesaTabOf, type RpgPart, type RpgTab } from './mesaParts'
+import { MESA_PART, MESA_PARTS, MESA_PARTS_PHONE, MESA_TABS, mesaTabOf, type RpgPart, type RpgTab } from './mesaParts'
 import { ViewTop } from '../../ui/ViewTop'
 
 export type { RpgTab } from './mesaParts'
@@ -152,6 +152,8 @@ function MesaView() {
   const [, partLabel, , subs] = PARTS.find(([, , , tabs]) => tabs.includes(tab)) ?? PARTS[0]
   /** Abrir uma parte: a última aba usada nela (ou a primeira). */
   const pickPart = (p: RpgPart) => {
+    // No celular, este botão é o Início da Mesa: leva sempre ao Painel, mesmo estando nas Sessões.
+    if (phone && p === 'preparar') return choose('mestre')
     const tabs = PARTS.find(([id]) => id === p)?.[3] ?? ['mestre']
     if (tabs.includes(tab)) return
     choose(mesaTabOf(p))
@@ -428,8 +430,8 @@ function MesaView() {
       {modeSlot &&
         createPortal(
           <div className="rail-mesa-parts" role="tablist" aria-label="Partes da Mesa" data-tour="partes" onKeyDown={tabListKeys}>
-            {PARTS.map(([p, label, Icon, tabs]) => (
-              <button key={p} type="button" role="tab" className="rail-item" data-parte={p} aria-selected={tabs.includes(tab)} tabIndex={tabs.includes(tab) ? 0 : -1} title={label} onClick={() => pickPart(p)}>
+            {(phone ? MESA_PARTS_PHONE : PARTS).map(([p, label, Icon, tabs]) => (
+              <button key={p} type="button" role="tab" aria-label={phone && p === 'preparar' ? 'Preparar: início' : undefined} className="rail-item" data-parte={p} aria-selected={tabs.includes(tab)} tabIndex={tabs.includes(tab) ? 0 : -1} title={label} onClick={() => pickPart(p)}>
                 <Icon size={18} aria-hidden="true" />
                 <span className="rail-label">{label}</span>
               </button>

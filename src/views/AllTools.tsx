@@ -2,11 +2,14 @@ import { ChevronRight } from 'lucide-react'
 import { worldLevel } from '../model/kind'
 import { allTools } from '../shell/toolsList'
 import { useWorkspace } from '../state/workspace'
+import { useMediaQuery } from '../ui/useMediaQuery'
 
 /** "Todas as ferramentas": cada área com uma frase e um toque para abrir. Ajuda a achar o que o menu "Mais" esconde. */
 export function AllTools() {
   const { go, hiddenViews, universe } = useWorkspace()
-  const rows = allTools(hiddenViews, worldLevel(universe) === 'simples')
+  // O Início do Mundo só existe no celular.
+  const phone = useMediaQuery('(max-width: 760px)')
+  const rows = allTools(hiddenViews, worldLevel(universe) === 'simples').filter((r) => phone || r.item.view !== 'mundo')
   return (
     <section className="card settings-card all-tools" aria-labelledby="todas-ferramentas">
       <h2 className="sr-only" id="todas-ferramentas">

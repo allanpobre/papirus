@@ -76,7 +76,7 @@ test('editar na janela da referência e ver tudo no Mural do universo', async ({
 
   // Guardado: depois de recarregar, o texto novo continua lá.
   await page.reload()
-  await irPara(page, /^Mundo/)
+  await irPara(page, /^Fichas/)
   const voltar = page.getByRole('button', { name: 'Voltar para a lista' })
   const botao = page.getByRole('button', { name: 'Mural', exact: true })
   await expect(botao.or(voltar).first()).toBeVisible()

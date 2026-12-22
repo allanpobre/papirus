@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-02-10a',
+    when: '22 de dezembro',
+    title: 'Cada seção do celular tem o seu Início',
+    items: [
+      'O Mundo ganhou um Início: a última ficha que você mexeu, uma ficha nova, Rolar, a Wiki, o que falta no mundo e o atlas.',
+      'Na barra, “Preparar” (Mesa) e “Arrumar” (Organizar) agora se chamam “Início”. As telas são as mesmas.',
+    ],
+  },
+  {
     id: '2027-02-09a',
     when: '22 de dezembro',
     title: 'O Início do celular cabe numa tela',

@@ -1,4 +1,4 @@
-import { Crown, Eye, Settings2, Users, type LucideIcon } from 'lucide-react'
+import { Crown, Eye, House, Settings2, Users, type LucideIcon } from 'lucide-react'
 import { recall, remember } from '../../state/prefs'
 
 export type RpgTab = 'mestre' | 'sessoes' | 'personagens' | 'sistemas' | 'codex' | 'dados'
@@ -12,6 +12,9 @@ export const MESA_PARTS: [RpgPart, string, LucideIcon, RpgTab[]][] = [
   ['codex', 'Codex', Eye, ['codex']],
   ['regras', 'Regras', Settings2, ['sistemas', 'dados']],
 ]
+
+/** Na barra do celular, Preparar é o Início da seção Mesa: o "Bom te ver, mestre" mora nele. */
+export const MESA_PARTS_PHONE: typeof MESA_PARTS = MESA_PARTS.map(([id, label, icon, tabs]) => (id === 'preparar' ? [id, 'Início', House, tabs] : [id, label, icon, tabs]))
 
 /** O nome de cada aba (Preparar e Regras mostram as duas no alto) e as palavras que a acham na busca. */
 export const MESA_TABS: Record<RpgTab, { label: string; words: string }> = {

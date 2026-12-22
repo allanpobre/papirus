@@ -203,6 +203,15 @@ export const PAGE_TOURS = {
       { target: '.guide-area', title: 'Área por área', body: 'Cada área do Papirus com as suas partes. Toque numa parte para ver tudo o que ela faz; “Abrir” leva até ela.' },
     ],
   },
+  mundo: {
+    title: 'Início do Mundo',
+    steps: [
+      { target: '.world-home .entry-next', title: 'O seu mundo', body: 'O começo da seção Mundo, no celular: quanto já existe, a última ficha que você mexeu e o que dá para criar daqui.' },
+      { target: '.world-home .entry-tiles', title: 'Criar e brincar', body: 'Uma ficha nova, uma lenda (um texto de dentro do mundo), Rolar (boatos, encontros e segredos tirados do seu mundo) e a Wiki. Com o mundo vazio, a semente: cinco perguntas e nascem as primeiras fichas.' },
+      { target: '.world-lines .day-line', title: 'O que falta no mundo', body: 'Fichas sem resumo, soltas, lugares fora do mapa. Toque para ver a lista, trazer um mundo de outro app e o nível do mundo.' },
+      { target: '.world-lines [aria-label="O seu atlas"]', title: 'O atlas', body: 'Um lugar acende quando tem resumo e aparece numa cena ou ligação. O que acendeu nunca apaga.', optional: true },
+    ],
+  },
   arrumar: {
     title: 'Para arrumar',
     steps: [

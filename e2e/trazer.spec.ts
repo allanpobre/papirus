@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from './fixtures.ts'
-import { abrirMenu, fecharModos, openPart, verModos, verTudo } from './areas.ts'
+import { abrirMenu, fecharModos, openPart, verModos, verMundo } from './areas.ts'
 
 /*
  * Trazer (página do modo Organizar): antes de trazer, a lista das fichas do arquivo por tipo, com uma caixa em cada uma
@@ -27,7 +27,7 @@ async function abrir(page: Page) {
   await page.goto('/app/')
   await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Maré')
   await page.getByRole('button', { name: 'Criar universo' }).click()
-  await (await verTudo(page)).getByRole('button', { name: 'Trazer de outro app' }).click()
+  await (await verMundo(page)).getByRole('button', { name: 'Trazer de outro app' }).click()
   const pagina = page.getByRole('region', { name: 'Trazer de outro app' })
   await pagina.locator('input[type=file]').setInputFiles(arquivo)
   return pagina

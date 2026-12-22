@@ -64,6 +64,7 @@ const AREAS: Area[] = [
     icon: Earth,
     intro: 'Tudo o que existe na história: fichas, como se ligam, quando aconteceu e onde fica.',
     parts: [
+      { title: 'Início do Mundo', what: 'No celular, a seção Mundo começa aqui: a última ficha, uma ficha nova, a lenda, Rolar, a Wiki, o que falta no mundo e o atlas.', tour: 'mundo', view: 'mundo' },
       { title: 'Fichas', what: 'Personagens, lugares, facções e o que mais você inventar. Cada ficha tem o “Quem é” (o que a define neste mundo), a descrição, os campos e as ligações, e muda ao longo da história: fases, o que o leitor só descobre depois e a régua “até onde na história”.', tour: 'fichas', view: 'fichas' },
       { title: 'Nascimento da ficha', what: 'Ao criar uma ficha e abri-la, cartas na cor do tipo: rosto (retrato, uma linha e referências), faíscas (perguntas com um dado que sorteia do seu mundo) e as primeiras ligações. No fim, a carta vira a ficha pronta.', tour: 'nascimento', view: 'fichas' },
       { title: 'Ligações', what: 'Quem é o quê de quem, num mapa que você navega cena a cena, e a árvore da família.', tour: 'relacoes', view: 'relacoes' },

@@ -414,12 +414,12 @@ test.describe('no celular', () => {
     // O Menu tem os grupos dos modos: a Mesa com as quatro partes dela.
     await mais.getByRole('group', { name: 'Mesa' }).getByRole('button', { name: /^Preparar/ }).click()
     // Na Mesa: as quatro partes dela na barra, e o clima da Mesa.
-    await expect(bar.getByRole('tab')).toHaveText(['Preparar', 'Personagens', 'Codex', 'Regras'])
+    await expect(bar.getByRole('tab')).toHaveText(['Início', 'Personagens', 'Codex', 'Regras'])
     await expect(page.locator('body')).toHaveAttribute('data-sector', 'mesa')
     // Saindo da Mesa, o clima volta ao do livro, e a barra mostra as partes do Mundo.
     await irPara(page, 'Mundo', { exact: true })
     await expect(page.locator('body')).not.toHaveAttribute('data-sector', 'mesa')
-    await expect(bar.getByRole('button')).toHaveText(['Mundo', 'Fichas', 'Ligações', 'Mapas', 'Tempo'])
+    await expect(bar.getByRole('button')).toHaveText(['Mundo', 'Início', 'Fichas', 'Ligações', 'Mapas', 'Tempo'])
   })
 })
 

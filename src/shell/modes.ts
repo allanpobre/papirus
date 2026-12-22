@@ -20,7 +20,8 @@ export const MODOS: { id: Modo; label: string; icon: LucideIcon; hint: string }[
 /** As áreas de cada modo, na ordem da barra (a Mesa mostra as partes dela no lugar). */
 export const MODE_VIEWS: Record<Modo, View[]> = {
   escrita: ['inicio', 'escrever', 'tramas', 'livro'],
-  mundo: ['fichas', 'relacoes', 'atlas', 'timeline'],
+  // "mundo" é o Início da seção (só no celular; o computador tem as partes no menu do lado).
+  mundo: ['mundo', 'fichas', 'relacoes', 'atlas', 'timeline'],
   mesa: ['rpg'],
   // "arrumar", "completar", "nomes" e "trazer" (e não "organizar", que já é a Estrutura da história).
   organizar: ['arrumar', 'completar', 'nomes', 'trazer'],
@@ -35,6 +36,7 @@ const OF: Partial<Record<View, Modo>> = {
   livro: 'escrita',
   tramas: 'escrita',
   conhecimento: 'escrita',
+  mundo: 'mundo',
   fichas: 'mundo',
   relacoes: 'mundo',
   atlas: 'mundo',
@@ -93,14 +95,16 @@ export function modeViews(m: Modo, hidden: View[], open?: View): View[] {
 
 /** Os modos que aparecem: os que têm alguma área visível além do Início (o aberto, sempre). */
 export function modesShown(hidden: View[], current: Modo): Modo[] {
-  return MODOS.map((m) => m.id).filter((m) => m === current || (m === 'escrita' ? hasWriting(hidden) : MODE_VIEWS[m].some((v) => v !== 'inicio' && !hidden.includes(v))))
+  return MODOS.map((m) => m.id).filter((m) => m === current || (m === 'escrita' ? hasWriting(hidden) : MODE_VIEWS[m].some((v) => v !== 'inicio' && v !== 'mundo' && !hidden.includes(v))))
 }
 
 /** A tela em que um modo abre: a dele, ou a primeira visível (numa campanha sem Escrever, a História). */
-export function modeHome(m: Modo, hidden: View[]): View {
+export function modeHome(m: Modo, hidden: View[], phone = false): View {
+  // No celular, toda seção começa pelo Início dela.
+  if (phone && m === 'mundo' && !hidden.includes('mundo')) return 'mundo'
   const home = MODE_HOME[m]
   if (!hidden.includes(home)) return home
-  return MODE_VIEWS[m].find((v) => v !== 'inicio' && !hidden.includes(v)) ?? home
+  return MODE_VIEWS[m].find((v) => v !== 'inicio' && v !== 'mundo' && !hidden.includes(v)) ?? home
 }
 
 /** A área marcada no menu em cada modo: a Linha do tempo é a História na Escrita e ela mesma no Mundo. */
@@ -109,4 +113,10 @@ export function markedView(view: View, mode: Modo, inside: View | undefined, wri
   // As partes do Mundo são entradas do menu no modo Mundo (nos outros modos, moram dentro das Fichas).
   if (MODE_VIEWS[mode].includes(view)) return view
   return inside ?? view
+}
+
+/** O Início do Mundo é feito das Fichas: escondidas elas, ele também fica escondido. */
+export const withWorldHome = (hidden: View[]): View[] => {
+  const own = hidden.filter((v) => v !== 'mundo')
+  return [...new Set<View>(own.includes('fichas') ? [...own, 'mundo'] : own)]
 }
