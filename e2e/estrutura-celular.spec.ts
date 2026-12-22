@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
+import AxeBuilder from '@axe-core/playwright'
 import { irPara, momento } from './areas.ts'
 
 /*
@@ -11,13 +12,66 @@ async function abrirEstrutura(page: Page) {
   await page.goto('/app/?exemplo')
   await irPara(page, /^Escrever/)
   await momento(page, 'Estrutura')
+  await expect(page.locator('.scene-row').first()).toBeVisible()
+}
+
+async function abrirMural(page: Page) {
+  await abrirEstrutura(page)
+  await page.getByRole('tab', { name: 'Mural' }).click()
   await expect(page.locator('.cork-card').first()).toBeVisible()
 }
 
 const semRolagemDeLado = async (page: Page, onde: string) => expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), onde).toBeLessThanOrEqual(1)
 
-test('arrastar um cartão pela alça com o dedo: a tela rola sozinha perto da borda e a cena muda de lugar', async ({ page }) => {
+test('a Lista: uma linha por cena, com "você está aqui"; arrastar pelo número muda a ordem, e "+ Cena entre…" põe uma nova no lugar', async ({ page }) => {
   await abrirEstrutura(page)
+  const linhas = page.locator('.scene-list').first().locator('.scene-row')
+  await expect(page.locator('.scene-row.is-here')).toHaveCount(1)
+  await expect(linhas.first()).toContainText('palavras')
+  await semRolagemDeLado(page, 'Lista')
+  const { violations } = await new AxeBuilder({ page }).include('.organize-view').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+  expect(violations.map((v) => `${v.id}: ${v.nodes[0].target.join(' ')}`)).toEqual([])
+
+  const titulos = async () => linhas.locator('.scene-row-title').allInnerTexts()
+  const antes = await titulos()
+  // Leva a segunda para depois da terceira, com o dedo no número.
+  const de = (await linhas.nth(1).locator('.scene-row-num').boundingBox())!
+  const ate = (await linhas.nth(2).boundingBox())!
+  const cdp = await page.context().newCDPSession(page)
+  const toque = (type: 'touchStart' | 'touchMove' | 'touchEnd', pts: [number, number][]) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) })
+  const x = de.x + de.width / 2
+  await toque('touchStart', [[x, de.y + de.height / 2]])
+  await expect(page.locator('.scene-list-board.is-dragging')).toBeAttached()
+  // As linhas não saem do lugar com o arraste, e soltar no vão entre duas cenas põe a cena ali.
+  expect((await linhas.nth(2).boundingBox())!.y).toBeCloseTo(ate.y, 0)
+  const quarta = (await linhas.nth(3).boundingBox())!
+  await toque('touchMove', [[x, ate.y + 5]])
+  await toque('touchMove', [[x, (ate.y + ate.height + quarta.y) / 2]])
+  await toque('touchEnd', [])
+  await expect.poll(titulos).toEqual([antes[0], antes[2], antes[1], ...antes.slice(3)])
+
+  await page.getByRole('button', { name: 'Cena entre a 1 e a 2' }).click()
+  await expect(page.locator('.view.write')).toBeVisible()
+  await irPara(page, /^Escrever/)
+  await momento(page, 'Estrutura')
+  await expect(linhas).toHaveCount(antes.length + 1)
+  // A cena nova é onde a pessoa está agora, e ficou em segundo.
+  await expect(linhas.nth(1)).toHaveClass(/is-here/)
+})
+
+test('Por lugar e Por pessoa: as cenas juntas de cada um, e a escolha fica guardada', async ({ page }) => {
+  await abrirEstrutura(page)
+  await page.getByRole('tab', { name: 'Por lugar' }).click()
+  await expect(page.locator('.scene-group', { hasText: 'Kansas' }).first()).toContainText('2 cenas')
+  await page.getByRole('tab', { name: 'Por pessoa' }).click()
+  await expect(page.locator('.scene-group').first().locator('.scene-group-name')).toHaveText('Dorothy')
+  await semRolagemDeLado(page, 'Por pessoa')
+  await page.reload()
+  await expect(page.getByRole('tab', { name: 'Por pessoa' })).toHaveAttribute('aria-selected', 'true')
+})
+
+test('arrastar um cartão pela alça com o dedo: a tela rola sozinha perto da borda e a cena muda de lugar', async ({ page }) => {
+  await abrirMural(page)
   const primeiro = page.locator('.cork-card').first()
   // Os cartões ficam abaixo do mapa da história: rola até o primeiro (como a pessoa faria).
   await primeiro.scrollIntoViewIfNeeded()
@@ -81,7 +135,7 @@ test('Ritmo: as cenas com o tamanho de cada uma cabem na tela', async ({ page })
 })
 
 test('cartão da cena: rostos de quem está, a cor do lugar, as palavras e "você está aqui" numa cena só', async ({ page }) => {
-  await abrirEstrutura(page)
+  await abrirMural(page)
   const cartao = page.locator('.cork-card').filter({ has: page.locator('.cork-place-dot') }).first()
   await expect(cartao.locator('.cork-faces .rosto').first()).toBeAttached()
   await expect(cartao.locator('.cork-words')).toContainText('palavras')

@@ -8,6 +8,7 @@ test('a Estrutura diz "sem planejar" e o mapa pede "Toque no mapa"', async ({ pa
   await page.goto('/app/?exemplo=ostria')
   await irPara(page, 'Escrever')
   await page.getByRole('button', { name: 'Estrutura', exact: true }).click()
+  await page.getByRole('tab', { name: 'Mural' }).click()
   await expect(page.getByText(/sem planejar/).first()).toBeVisible()
   await expect(page.getByText(/sem cartão/)).toHaveCount(0)
   await irPara(page, /^Mundo/)

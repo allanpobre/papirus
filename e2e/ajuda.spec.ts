@@ -219,9 +219,10 @@ test('Atlas com mapa e o Mapa da história em cada aba: o (?) explica o que est�
   await irPara(page, /^Escrever/)
   await momento(page, 'Estrutura')
   const abas: [string, string[]][] = [
-    ['Cenas', ['Modelo da história', 'A faixa', 'Promessas', 'Vale olhar', 'Os cartões', 'Três jeitos de ver']],
-    ['Presença', ['Três jeitos de ver', 'Presença']],
-    ['Ritmo', ['Três jeitos de ver', 'Ritmo']],
+    ['Lista', ['As cenas', 'Jeitos de ver']],
+    ['Mural', ['Modelo da história', 'A faixa', 'Promessas', 'Vale olhar', 'Os cartões', 'Jeitos de ver']],
+    ['Presença', ['Jeitos de ver', 'Presença']],
+    ['Ritmo', ['Jeitos de ver', 'Ritmo']],
   ]
   for (const [aba, passos] of abas) {
     await page.getByRole('tab', { name: aba }).click()

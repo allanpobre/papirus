@@ -50,7 +50,7 @@ const AREAS: Area[] = [
     icon: Feather,
     intro: 'Escrever em três momentos (Estrutura, Página e Revisão) e, no fim, fazer o livro. Com vários livros no universo, escolha em qual você está no Início ou no alto da lista de cenas: Escrever, Trama, Mundo e Publicar mostram só ele.',
     parts: [
-      { title: 'Estrutura', what: 'A história vista de cima: o modelo (três atos, Save the Cat…), as cenas na cor de como terminam e as promessas.', tour: 'organizar', view: 'organizar' },
+      { title: 'Estrutura', what: 'A história vista de cima: as cenas em lista, por lugar ou por pessoa, e o Mural com o modelo (três atos, Save the Cat…) e as promessas.', tour: 'organizar', view: 'organizar' },
       { title: 'Página e Revisão', what: 'A Página é só o texto, com a porta fechada. A Revisão traz a margem: quem aparece, o que a cena planta e as perguntas.', tour: 'escrever', view: 'escrever' },
       { title: 'Revisar nomes', what: 'Os nomes novos do texto, um por um: virar ficha, juntar como apelido ou ignorar.', tour: 'revisao', view: 'escrever' },
       { title: 'Publicar', what: 'Do manuscrito ao livro: revisar, o que os leitores disseram, diagramar, o livro em 3D, folhear e baixar.', tour: 'livro', view: 'livro' },

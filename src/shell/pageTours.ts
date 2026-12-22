@@ -152,7 +152,13 @@ export const PAGE_TOURS = {
     title: 'Estrutura',
     steps: [
       LIVRO_ATUAL,
-      { target: '[data-tour="modos"]', title: 'Estrutura, Página e Revisão', body: 'A Estrutura é o primeiro dos três momentos da escrita: planejar e olhar a história de cima. Página e Revisão voltam para o texto.' },
+      { target: '[data-tour="modos"]', title: 'Estrutura, Página e Revisão', body: 'A Estrutura é o primeiro dos três momentos da escrita: planejar e olhar a história de cima. Página e Revisão voltam para o texto.', optional: true },
+      {
+        target: '.scene-list',
+        title: 'As cenas',
+        body: 'Uma linha por cena: a cor do lugar na beirada, as palavras e quem está nela. Toque para abrir. Na Lista, arraste pelo número para mudar a ordem; no teclado, use as setas no número.',
+        optional: true,
+      },
       {
         target: '.story-map-structure',
         title: 'Modelo da história',
@@ -183,7 +189,7 @@ export const PAGE_TOURS = {
         body: 'Cada cena com o cartão (quem quer o quê, o que atrapalha, como termina), a marca de como ela termina e o estado, separados por ato (numa tela larga, os atos ficam lado a lado). Arraste pela alça ⠿ para mudar a ordem ou levar para outra história; no teclado, use as setas na alça.',
         optional: true,
       },
-      { target: '.organize-view .tabs', title: 'Três jeitos de ver', body: 'Cenas (a faixa e os cartões), Presença (quem aparece em cada cena) e Ritmo (o tamanho das cenas, os pontos de vista e as tramas abertas).' },
+      { target: '.organize-view .tabs', title: 'Jeitos de ver', body: 'Lista (uma linha por cena), Mural (o modelo, a faixa e os cartões), Por lugar, Por pessoa, Presença (quem aparece em cada cena) e Ritmo (o tamanho das cenas, os pontos de vista e as tramas abertas).' },
       { target: '.organize-view .table-wrap', title: 'Presença', body: 'Cada linha é uma cena e cada coluna um personagem: ponto de vista, presente ou só mencionado. Bom para ver quem sumiu da história.', optional: true },
       { target: '.rhythm', title: 'Ritmo', body: 'O tamanho de cada cena, quantas cenas cada ponto de vista tem e as tramas ainda abertas.', optional: true },
       { title: 'Tudo vem das cenas', body: 'Estado, história, ponto de vista e elenco são os Detalhes da cena, no Escrever. Mudou lá, muda aqui.' },

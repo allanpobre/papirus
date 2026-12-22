@@ -1,69 +1,114 @@
 import { useMediaQuery } from '../ui/useMediaQuery'
-import { GripVertical, PanelsTopLeft } from 'lucide-react'
-import { autoScrollSpeed } from '../logic/autoScroll'
+import { GripVertical, PanelsTopLeft, Plus } from 'lucide-react'
 import { tabListKeys } from '../ui/keys'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { mapNotices, promiseLines, STRUCTURE_LABEL, STRUCTURES, storyMap, withoutCard, type MapNotice, type MapScene, type PromiseLine, type Structure } from '../logic/map'
 import { longestAbsence, presenceMatrix } from '../logic/stats'
 import { SCENE_STATUS_LABEL, SEED_STATUS_LABEL } from '../model/labels'
 import { SCENE_STATUSES, STORY_STRUCTURES, type SceneStatus } from '../model/schema'
-import { byId, entityName, manuscriptOrder, moveScene, patch, placeScene, sceneTitle, scenesOf, updateScene } from '../model/universe'
+import { byId, entityName, manuscriptOrder, patch, sceneTitle, scenesOf, updateScene } from '../model/universe'
 import { countWords, wordCount } from '../persistence/repository'
 import type { Entity } from '../model/schema'
 import { lastSceneOf } from '../logic/lastScene'
 import { faceTone } from '../ui/rosto'
 import { Rosto } from '../ui/Rosto'
-import { recall } from '../state/prefs'
+import { recall, remember } from '../state/prefs'
 import { useBookUniverse, useWorkspace } from '../state/workspace'
 import { Empty, Select } from '../ui/bits'
+import { MovedHint } from '../ui/MovedHint'
 import { PageHelp } from '../ui/PageTour'
 import { SceneFrame, ShiftPicker, WritingModes } from './write/WritingModes'
 import { saveMode, SHIFT_LABEL } from './write/writingModeStore'
+import { useSceneDrag } from './sceneDrag'
+import { SceneList, ScenesGrouped, useNewScene } from './SceneList'
 
-type Tab = 'mapa' | 'presenca' | 'ritmo'
+/** Os jeitos de ver a Estrutura. A escolha fica no aparelho; no celular começa na Lista, no computador no Mural. */
+const TABS = [
+  ['lista', 'Lista'],
+  ['mapa', 'Mural'],
+  ['lugar', 'Por lugar'],
+  ['pessoa', 'Por pessoa'],
+  ['presenca', 'Presença'],
+  ['ritmo', 'Ritmo'],
+] as const
+type Tab = (typeof TABS)[number][0]
+const TAB_KEY = 'estrutura-vista'
 
 /**
- * O Mapa da escrita: a história vista de cima (atos, viradas, promessas e os cartões das cenas).
+ * A Estrutura: a história vista de cima (as cenas em lista, no mural, por lugar e por pessoa; a presença e o ritmo).
  * Só mostra e reorganiza; os avisos são perguntas, nunca cobrança.
  */
 export default function OrganizeView() {
-  const [tab, setTab] = useState<Tab>('mapa')
-  const { go } = useWorkspace()
+  const phone = useMediaQuery('(max-width: 760px)')
+  const [tab, setTabState] = useState<Tab>(() => TABS.find(([t]) => t === recall(TAB_KEY))?.[0] ?? (matchMedia('(max-width: 760px)').matches ? 'lista' : 'mapa'))
+  const setTab = (t: Tab) => {
+    setTabState(t)
+    remember(TAB_KEY, t)
+  }
+  const { go, bookId, readOnly } = useWorkspace()
   // Só o livro escolhido no alto (ou todos).
   const universe = useBookUniverse()
+  const newScene = useNewScene()
+  // "Você está aqui": a cena em que se parou de escrever (a mesma do Início e do mapa).
+  const hereId = useMemo(() => lastSceneOf(manuscriptOrder(universe), recall(bookId ? `cena:${universe.id}:${bookId}` : `cena:${universe.id}`))?.id ?? null, [universe, bookId])
+  const tabs = (
+    <div className="tabs tabs-inline organize-tabs" role="tablist" aria-label="Jeitos de ver" onKeyDown={tabListKeys}>
+      {TABS.map(([t, label]) => (
+        <button key={t} type="button" role="tab" className="tab" aria-selected={tab === t} tabIndex={tab === t ? 0 : -1} onClick={() => setTab(t)}>
+          {label}
+        </button>
+      ))}
+    </div>
+  )
   return (
     <div className="view organize-view">
-      <header className="view-head view-head-wide map-view-head">
-        <h1 className="sr-only">Estrutura</h1>
-        <WritingModes
-          current="mapa"
-          onPick={(m) => {
-            if (m === 'mapa') return
-            saveMode(m)
-            go('escrever')
-          }}
-        />
-        <PageHelp tour="organizar" />
-        <div className="tabs tabs-inline" role="tablist" onKeyDown={tabListKeys}>
-          {(
-            [
-              ['mapa', 'Cenas'],
-              ['presenca', 'Presença'],
-              ['ritmo', 'Ritmo'],
-            ] as const
-          ).map(([t, label]) => (
-            <button key={t} type="button" role="tab" className="tab" aria-selected={tab === t} tabIndex={tab === t ? 0 : -1} onClick={() => setTab(t)}>
-              {label}
+      {phone ? (
+        // Como no desenho: o nome do livro ao lado da capa e "+"; Página e Revisão ficam no Escrever, na barra de baixo.
+        <header className="organize-top">
+          <h1 className="sr-only">Estrutura</h1>
+          <p className="organize-title">{universe.stories.length === 1 ? universe.stories[0].title || 'Sem título' : 'Estrutura'}</p>
+          <PageHelp tour="organizar" />
+          {!readOnly && (
+            <button type="button" className="btn-icon organize-new" aria-label="Nova cena no fim" title="Nova cena no fim" onClick={newScene}>
+              <Plus size={18} aria-hidden="true" />
             </button>
-          ))}
-        </div>
-      </header>
+          )}
+        </header>
+      ) : (
+        <header className="view-head view-head-wide map-view-head">
+          <h1 className="sr-only">Estrutura</h1>
+          <WritingModes
+            current="mapa"
+            onPick={(m) => {
+              if (m === 'mapa') return
+              saveMode(m)
+              go('escrever')
+            }}
+          />
+          <PageHelp tour="organizar" />
+          {tabs}
+        </header>
+      )}
+      {phone && universe.scenes.length > 0 && (
+        <>
+          {tabs}
+          {tab === 'lista' && (
+            <MovedHint id="estrutura-lista" action={{ label: 'Abrir o Mural', run: () => setTab('mapa') }}>
+              Os cartões, a faixa e as promessas agora ficam no Mural. Página e Revisão, no Escrever.
+            </MovedHint>
+          )}
+        </>
+      )}
       {universe.scenes.length === 0 ? (
         <Empty icon={<PanelsTopLeft size={32} />} title="Nada para organizar ainda.">
-          <p>Escreva algumas cenas; elas aparecem aqui como cartões.</p>
+          <p>Escreva algumas cenas; elas aparecem aqui, uma por linha.</p>
         </Empty>
+      ) : tab === 'lista' ? (
+        <SceneList hereId={hereId} />
       ) : tab === 'mapa' ? (
-        <Corkboard />
+        <Corkboard hereId={hereId} />
+      ) : tab === 'lugar' || tab === 'pessoa' ? (
+        <ScenesGrouped by={tab} hereId={hereId} />
       ) : tab === 'presenca' ? (
         <PresenceTab />
       ) : (
@@ -73,70 +118,13 @@ export default function OrganizeView() {
   )
 }
 
-function Corkboard() {
-  const { update, go, bookId } = useWorkspace()
+function Corkboard({ hereId }: { hereId: string | null }) {
+  const { update, go } = useWorkspace()
   const universe = useBookUniverse()
-  // "Você está aqui": a cena em que se parou de escrever (a mesma do Início e do mapa).
-  const hereId = useMemo(() => lastSceneOf(manuscriptOrder(universe), recall(bookId ? `cena:${universe.id}:${bookId}` : `cena:${universe.id}`))?.id ?? null, [universe, bookId])
   const groups = [...universe.stories.map((s) => ({ id: s.id, title: s.title || 'Sem título' })), { id: null as string | null, title: 'Sem capítulo' }]
-  // Arrastar pela alça (mouse ou dedo): mostra onde a cena vai cair e solta lá.
-  const [drag, setDrag] = useState<{ id: string; story: string | null; before: string | null } | null>(null)
-  const target = (x: number, y: number): { story: string | null; before: string | null } | null => {
-    const el = document.elementFromPoint(x, y)
-    const card = el?.closest<HTMLElement>('[data-scene]')
-    const group = el?.closest<HTMLElement>('[data-group]')
-    if (!group) return null
-    const story = group.dataset.group === '' ? null : group.dataset.group!
-    if (!card) return { story, before: null }
-    const box = card.getBoundingClientRect()
-    const after = x > box.left + box.width / 2
-    // A próxima cena na ordem da história (os atos podem estar em colunas separadas).
-    const cards = [...group.querySelectorAll<HTMLElement>('[data-scene]')]
-    const sib = cards[cards.indexOf(card) + 1]
-    const next = after ? (sib?.dataset.scene ?? null) : card.dataset.scene!
-    return { story, before: next }
-  }
-  const drop = () => {
-    if (drag) update((u) => placeScene(u, drag.id, drag.story, drag.before))
-    setDrag(null)
-    point.current = null
-  }
-  // Perto da borda de cima ou de baixo, a tela rola sozinha enquanto o dedo segura o cartão (senão, no celular, não dá para
-  // levar uma cena para longe: arrastando, a página não rola). O alvo é refeito a cada quadro, com o dedo parado.
-  const point = useRef<{ x: number; y: number } | null>(null)
-  const targetRef = useRef(target)
-  useEffect(() => {
-    targetRef.current = target
-  })
-  const dragging = drag !== null
-  useEffect(() => {
-    if (!dragging) return
-    let frame = 0
-    const tick = () => {
-      const p = point.current
-      if (p) {
-        const board = document.querySelector<HTMLElement>('.corkboard')
-        const scroller = board ? scrollParent(board) : null
-        if (scroller) {
-          const box = scroller === document.scrollingElement ? { top: 0, bottom: innerHeight } : scroller.getBoundingClientRect()
-          // Em cima, o começo da área; embaixo, o que sobra acima da barra do celular.
-          const top = Math.max(box.top, 0)
-          const bottom = Math.min(box.bottom, document.querySelector('.rail-phone')?.getBoundingClientRect().top ?? innerHeight)
-          const speed = autoScrollSpeed(p.y, top, bottom)
-          if (speed) {
-            scroller.scrollBy(0, speed)
-            const t = targetRef.current(p.x, p.y)
-            if (t) setDrag((d) => (d && (t.story !== d.story || t.before !== d.before) ? { ...d, ...t } : d))
-          }
-        }
-      }
-      frame = requestAnimationFrame(tick)
-    }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [dragging])
+  const { drag, handle } = useSceneDrag('x')
   return (
-    <div className={`corkboard${drag ? ' is-dragging' : ''}`}>
+    <div className={`corkboard scene-board${drag ? ' is-dragging' : ''}`}>
       {groups.map((g) => {
         const story = g.id ? byId(universe, 'stories', g.id) : undefined
         const structure: Structure = story?.structure ?? 'livre'
@@ -194,32 +182,7 @@ function Corkboard() {
           className="cork-handle"
           aria-label={`Mover “${sceneTitle(s)}” (setas mudam a posição)`}
           title="Arraste para mudar a ordem"
-          onPointerDown={(e) => {
-            e.preventDefault()
-            ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
-            point.current = { x: e.clientX, y: e.clientY }
-            setDrag({ id: s.id, story: g.id, before: scenes[i + 1]?.id ?? null })
-          }}
-          onPointerMove={(e) => {
-            if (!drag) return
-            point.current = { x: e.clientX, y: e.clientY }
-            const t = target(e.clientX, e.clientY)
-            if (t && (t.story !== drag.story || t.before !== drag.before)) setDrag({ ...drag, ...t })
-          }}
-          onPointerUp={drop}
-          onPointerCancel={() => {
-            setDrag(null)
-            point.current = null
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-              e.preventDefault()
-              update((u) => moveScene(u, s.id, -1))
-            } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-              e.preventDefault()
-              update((u) => moveScene(u, s.id, 1))
-            }
-          }}
+          {...handle(s.id, g.id, scenes[i + 1]?.id ?? null)}
         >
           <GripVertical size={16} aria-hidden="true" />
         </button>
@@ -266,15 +229,6 @@ function Corkboard() {
       </li>
     )
   }
-}
-
-/** O elemento que rola com a página (o primeiro pai com rolagem; senão, a própria página). */
-function scrollParent(el: HTMLElement): HTMLElement {
-  for (let p = el.parentElement; p; p = p.parentElement) {
-    const o = getComputedStyle(p).overflowY
-    if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight) return p
-  }
-  return (document.scrollingElement as HTMLElement) ?? document.documentElement
 }
 
 const pct = (x: number) => `${(x * 100).toFixed(2)}%`

@@ -64,4 +64,6 @@ test('Revisão no celular: a margem numa gaveta, sem cobrir o texto nem as abas'
   // As abas de cima continuam funcionando com a gaveta aberta.
   await modes.getByRole('button', { name: 'Estrutura' }).tap()
   await expect(page.getByRole('heading', { name: 'Estrutura' })).toBeAttached()
+  // Na Lista, a barra de baixo volta para o texto.
+  await expect(page.getByRole('tab', { name: 'Lista' })).toHaveAttribute('aria-selected', 'true')
 })

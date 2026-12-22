@@ -114,7 +114,7 @@ test('novela visual: o autor diz quem fala, completa o apelido e pode desligar a
 
 test('novela visual: o automático avança sozinho, um toque para e segue na cena seguinte', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.clock.install()
+  await page.clock.install({ time: new Date('2026-12-10T12:00:00') }) // ao meio-dia: perto da meia-noite, o relógio adiantado viraria o dia
   await page.goto('/app/?exemplo')
   await page.getByRole('button', { name: 'Ler como leitor' }).click()
   const leitor = page.getByRole('dialog', { name: 'Modo leitor' })
