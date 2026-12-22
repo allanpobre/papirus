@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from './fixtures.ts'
-import { irPara, sairDoUniverso } from './areas.ts'
+import { abrirMenu, sairDoUniverso } from './areas.ts'
 
 /*
  * A pergunta da primeira vez (plano 08, fase 1): Escrever, Criar um mundo, Mestrar ou Só conhecer.
@@ -27,7 +27,7 @@ const pergunta = (page: Page) => page.getByRole('region', { name: 'O que você q
 async function ajustes(page: Page) {
   const teclado = page.getByRole('button', { name: 'Fechar o teclado' })
   if (await teclado.isVisible()) await teclado.click()
-  await irPara(page, 'Menu', { exact: true })
+  await abrirMenu(page)
   await page.locator('#menu-mais').getByRole('button', { name: /^Ajustes e dados/ }).click()
 }
 

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { openGraph, fichaModo, openPart, irPara, abrirCampanhas, momento } from './areas.ts'
+import { abrirCampanhas, abrirMenu, fichaModo, irPara, momento, openGraph, openPart } from './areas.ts'
 import { readFile } from 'node:fs/promises'
 
 const editor = (page: Page) => page.getByRole('textbox', { name: 'Texto da cena' })
@@ -249,12 +249,12 @@ test('relação com várias fichas: "criado por" duas pessoas numa linha só', a
 test('no celular, o menu "Mais" leva a todas as áreas e a página não rola de lado', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await openSample(page)
-  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await abrirMenu(page)
   await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /^História/ }).click()
   await page.locator('[data-tour="partes"]').getByRole('button', { name: 'Quem sabe o quê' }).click()
   await expect(page.getByRole('heading', { name: 'Quem sabe o quê' })).toBeAttached()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
-  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await abrirMenu(page)
   await page.keyboard.press('Escape')
   await expect(page.getByRole('group', { name: 'Todas as áreas' })).toHaveCount(0)
 })
@@ -406,8 +406,8 @@ test.describe('no celular', () => {
   test('a barra de baixo mostra as partes do modo; o Menu tem a Oficina, a busca, e a Mesa leva o clima dela só para ela', async ({ page }) => {
     await page.goto('/app/?exemplo=ostria')
     const bar = page.getByRole('navigation', { name: 'Áreas' })
-    await expect(bar.getByRole('button')).toHaveText(['Início', 'Escrever', 'História', 'Publicar', 'Menu'])
-    await irPara(page, 'Menu', { exact: true })
+    await expect(bar.getByRole('button')).toHaveText(['Escrita', 'Início', 'Escrever', 'História', 'Publicar'])
+    await abrirMenu(page)
     const mais = page.getByRole('group', { name: 'Todas as áreas' })
     await expect(mais.getByRole('button', { name: /^Oficina/ })).toBeVisible()
     await expect(mais.getByRole('button', { name: 'Buscar em tudo' })).toBeVisible()
@@ -419,7 +419,7 @@ test.describe('no celular', () => {
     // Saindo da Mesa, o clima volta ao do livro, e a barra mostra as partes do Mundo.
     await irPara(page, 'Mundo', { exact: true })
     await expect(page.locator('body')).not.toHaveAttribute('data-sector', 'mesa')
-    await expect(bar.getByRole('button')).toHaveText(['Fichas', 'Ligações', 'Mapas', 'Tempo', 'Menu'])
+    await expect(bar.getByRole('button')).toHaveText(['Mundo', 'Fichas', 'Ligações', 'Mapas', 'Tempo'])
   })
 })
 

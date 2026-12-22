@@ -25,6 +25,15 @@ async function escreverPronto(page: Page) {
   if (await page.locator(".shell[data-view='escrever']").count()) await page.locator('.view.write, .write-empty, .organize').first().waitFor()
 }
 
+/** O primeiro botão da barra do celular: a seção aberta (Escrita, Mundo, Mesa ou Organizar). Abre as seções e o menu. */
+export const botaoSecao = (page: Page) => page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /: seções e menu$/ })
+
+/** No celular: abre o Menu inteiro (todas as áreas e as ferramentas), pelo botão da seção e "Mais". */
+export async function abrirMenu(page: Page) {
+  await botaoSecao(page).click()
+  await page.locator('#menu-mais').getByRole('button', { name: 'Mais', exact: true }).click()
+}
+
 /**
  * No celular, a Página é só o texto (plano 11): o alto do app e a barra de áreas saem, e o Menu mora na barra de baixo.
  * Para usar o resto do app, volta ao Início pelo Menu. Não faz nada fora dela.
@@ -32,7 +41,7 @@ async function escreverPronto(page: Page) {
 export async function sairDaPaginaLimpa(page: Page) {
   await escreverPronto(page)
   if (!(await page.locator('.view.write.is-clean').isVisible())) return
-  await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Menu', exact: true }).click()
+  await botaoSecao(page).click()
   await page.locator('#menu-mais').getByRole('button', { name: 'Início', exact: true }).click()
   await page.locator('.view.write').waitFor({ state: 'detached' })
 }
@@ -79,14 +88,14 @@ export async function irPara(page: Page, nome: string | RegExp, { exact = false 
   if (!mesma) await sairDaPaginaLimpa(page)
   else if (await page.locator('.view.write.is-clean').isVisible()) return
   const opcao = typeof nome === 'string' ? { name: nome, exact } : { name: nome }
-  // No celular, os modos moram na folha do universo (o botão com a capa, no alto); no computador, à vista.
-  const chip = page.locator('.phone-top .universe-chip')
+  // No celular, os modos moram no primeiro botão da barra; no computador, à vista.
+  const chip = botaoSecao(page)
   const naFolha = async () => !(await page.getByRole('navigation', { name: 'Modos' }).count()) && (await chip.isVisible())
   const modos = page.getByRole('navigation', { name: 'Modos' })
   const ehModo = ['Escrita', 'Mundo', 'Mesa', 'Organizar'].some((m) => (typeof nome === 'string' ? m === nome : nome.test(m)))
   if (ehModo && (await naFolha())) {
     await chip.click()
-    const naLista = page.getByRole('dialog').getByRole('navigation', { name: 'Modos' }).getByRole('button', opcao)
+    const naLista = page.locator('#menu-mais').getByRole('navigation', { name: 'Modos' }).getByRole('button', opcao)
     if (await naLista.count()) return naLista.first().click()
     await page.keyboard.press('Escape')
   }
@@ -98,7 +107,7 @@ export async function irPara(page: Page, nome: string | RegExp, { exact = false 
     const rotulo = typeof nome === 'string' ? nome : Object.keys(MODO_DA_AREA).find((k) => nome.test(k))
     let outro = rotulo ? MODO_DA_AREA[rotulo] : undefined
     if (folha) await chip.click()
-    const lista = folha ? page.getByRole('dialog').getByRole('navigation', { name: 'Modos' }) : modos
+    const lista = folha ? page.locator('#menu-mais').getByRole('navigation', { name: 'Modos' }) : modos
     // Numa campanha não há Escrita: a História mora no Mundo.
     if (outro === 'Escrita' && !(await lista.getByRole('button', { name: 'Escrita', exact: true }).count())) outro = 'Mundo'
     if (outro) await lista.getByRole('button', { name: outro, exact: true }).click()
@@ -213,29 +222,29 @@ export async function lerComoLivro(page: Page) {
 }
 
 /**
- * Os modos (Escrita, Mundo, Mesa, Organizar): no computador, à vista; no celular, na folha do universo (o botão
- * com a capa, no alto). Abre a folha se precisar e devolve a lista. Escolher um modo fecha a folha; para só olhar,
+ * Os modos (Escrita, Mundo, Mesa, Organizar): no computador, à vista; no celular, no primeiro botão
+ * da barra. Abre a janela se precisar e devolve a lista. Escolher um modo fecha a janela; para só olhar,
  * feche com `fecharModos`.
  */
 export async function verModos(page: Page) {
   await sairDaPaginaLimpa(page)
   const aVista = page.getByRole('navigation', { name: 'Modos' })
-  const chip = page.locator('.phone-top .universe-chip')
-  // Espera a tela do universo: ou os modos à vista (computador) ou a capa no alto (celular).
+  const chip = botaoSecao(page)
+  // Espera a tela do universo: ou os modos à vista (computador) ou o botão da seção (celular).
   await aVista.first().or(chip).first().waitFor()
   if (await aVista.first().isVisible().catch(() => false)) return aVista.first()
   if (await chip.isVisible()) {
     await chip.click()
-    await page.locator('.universe-sheet').waitFor()
+    await page.locator('#menu-mais').waitFor()
   }
   return page.getByRole('navigation', { name: 'Modos' }).first()
 }
 
-/** Fecha a folha do universo, se ela estiver aberta (depois de olhar os modos). */
+/** Fecha a janela das seções, se ela estiver aberta (depois de olhar os modos). */
 export async function fecharModos(page: Page) {
-  if (await page.locator('.universe-sheet').isVisible()) {
+  if (await page.locator('#menu-mais').isVisible()) {
     await page.keyboard.press('Escape')
-    await page.locator('.universe-sheet').waitFor({ state: 'hidden' })
+    await page.locator('#menu-mais').waitFor({ state: 'hidden' })
   }
 }
 

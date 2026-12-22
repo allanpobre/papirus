@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type BrowserContext } from './fixtures.ts'
-import { irPara } from './areas.ts'
+import { abrirMenu, irPara } from './areas.ts'
 
 const SERVER = 'https://papirus-teste.supabase.co'
 const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url')
@@ -368,7 +368,7 @@ test.describe('dupla com dois lados diferentes, no celular', () => {
     const paraALista = async () => {
       // Com o cursor no texto, o celular troca a barra de baixo pela de formatação: tira o cursor.
       await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
-      await page.getByRole('button', { name: 'Menu', exact: true }).click()
+      await abrirMenu(page)
       await page.getByRole('button', { name: /^Seus universos \(sair de/ }).click()
     }
     await page.goto('/app/')

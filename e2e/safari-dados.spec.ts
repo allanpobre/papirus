@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts'
-import { irPara } from './areas.ts'
+import { abrirMenu } from './areas.ts'
 
 // O Safari do iPhone apaga o que um site guardou depois de 7 dias sem uso (se não estiver instalado). No iPhone
 // sem instalar e sem conta, o app agora avisa uma vez, no Início, com as saídas.
@@ -25,7 +25,7 @@ test('no iPhone sem instalar: avisa uma vez no Início, só quando já há o que
   // No Início, o aviso (uma vez).
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Fechar o teclado' }).click().catch(() => {})
-  await irPara(page, 'Menu', { exact: true })
+  await abrirMenu(page)
   await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /^Início/ }).click()
   await expect(aviso).toBeVisible()
   await expect(aviso).toContainText('Adicionar à Tela de Início')

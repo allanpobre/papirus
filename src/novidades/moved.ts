@@ -26,7 +26,8 @@ export const MOVED = {
   'tipos-a-vista': { since: '2026-12-24z', until: '2027-02-11' },
   /** Plano 11, fase 2: no celular, o livro, o aviso do exemplo e a saída foram para o botão do universo, no alto. */
   'topo-unico': { since: '2026-12-25a', until: '2027-02-11' },
-  'modos-no-chip': { since: '2027-01-21a', until: '2027-02-15' },
+  /** No celular, Escrita, Mundo, Mesa e Organizar saíram do botão com a capa e viraram o primeiro botão da barra. */
+  'secoes-na-barra': { since: '2027-02-08a', until: '2027-02-19' },
   /** Início e Boas-vindas numa tela só: no celular, 15 minutos, Nova cena e Compartilhar foram para o “⋯”. */
   'inicio-unico': { since: '2027-02-02a', until: '2027-02-22' },
   /** A Estrutura do celular abre em lista: os cartões e a faixa foram para o Mural. */

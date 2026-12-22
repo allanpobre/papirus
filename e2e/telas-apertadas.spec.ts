@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts'
-import { irPara } from './areas.ts'
+import { abrirMenu, irPara } from './areas.ts'
 
 // Auditoria 24, pacote 1: as telas apertadas do celular (Mapas, Trama, barra de baixo, “Salvo”, Biblioteca).
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
@@ -42,10 +42,10 @@ test('barra de baixo com “Ajustes” curto; Biblioteca mostra “abrir o exemp
   await abrir.click()
   await expect(page.getByRole('navigation', { name: 'Áreas' })).toBeVisible()
   const nav = page.getByRole('navigation', { name: 'Áreas' })
-  await irPara(page, /^(Mais|Menu)/)
+  await abrirMenu(page)
   await page.getByRole('group', { name: 'Ferramentas' }).getByRole('button', { name: /^Ajustes/ }).click()
-  // Na Nova cara a barra de baixo é fixa (Escrever, Mundo, História, Mesa/Publicar, Menu): Ajustes mora no Menu.
-  await expect(nav.getByRole('button', { name: 'Menu', exact: true })).toBeVisible()
+  // Na Nova cara a barra de baixo é fixa (Escrever, Mundo, História, Mesa/Publicar, Menu): Ajustes mora em “Mais”, no botão da seção.
+  await expect(nav.getByRole('button', { name: /: seções e menu$/ })).toBeVisible()
 })
 
 test('a lista de Lugares não cresce sem fim: com 40 marcadores a mais, ela rola por dentro', async ({ page }) => {

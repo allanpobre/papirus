@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts'
-import { irPara } from './areas.ts'
+import { abrirMenu, irPara } from './areas.ts'
 
 // Pacote D (personas): abas perto do polegar no celular, e a sessão como centro da Mesa. Na Nova cara.
 test('celular: com a opção ligada, as partes da História ficam embaixo, logo acima da barra', async ({ page }) => {
@@ -8,7 +8,7 @@ test('celular: com a opção ligada, as partes da História ficam embaixo, logo 
   await page.goto('/app/?exemplo=ostria')
   const areas = page.getByRole('navigation', { name: 'Áreas' })
   // A opção mora em Ajustes › Aparência.
-  await irPara(page, 'Menu')
+  await abrirMenu(page)
   await page.getByRole('button', { name: /^Ajustes/ }).first().click()
   await page.getByRole('button', { name: /^Aparência/ }).click()
   const opcao = page.getByRole('switch', { name: /partes de cada área .* ficam embaixo/ })

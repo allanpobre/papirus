@@ -1,4 +1,4 @@
-import { irPara, openPart } from './areas.ts'
+import { abrirMenu, openPart } from './areas.ts'
 import { expect, test } from './fixtures.ts'
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
@@ -90,7 +90,7 @@ test('no celular, criar trama e criar evento ficam atrás do "+"', async ({ page
   await expect(page.getByRole('textbox', { name: 'Novo evento', exact: true })).toHaveCount(0)
 
   // Menu: cada parte num bloco do seu modo, e as Ferramentas embaixo.
-  await irPara(page, 'Menu')
+  await abrirMenu(page)
   const menu = page.getByRole('group', { name: 'Todas as áreas' })
   await expect(menu.getByRole('group', { name: 'Escrita' }).getByRole('button', { name: 'Publicar' })).toBeVisible()
   await expect(menu.getByRole('group', { name: 'Ferramentas' }).getByRole('button', { name: /^Ajustes/ })).toBeVisible()

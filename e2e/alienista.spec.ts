@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { openPart } from './areas.ts'
+import { abrirMenu, openPart } from './areas.ts'
 
 /*
  * O segundo exemplo (O Alienista) no celular: os papéis na lista de fichas e as telas que ele precisa mostrar
@@ -10,10 +10,9 @@ test.use({ viewport: { width: 360, height: 780 }, hasTouch: true, isMobile: true
 const cabe = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
 
 async function area(page: Page, nome: string) {
-  const more = page.getByRole('button', { name: 'Menu', exact: true })
   const direto = page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: nome, exact: true })
   if (await direto.isVisible()) return direto.click()
-  await more.click()
+  await abrirMenu(page)
   await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: new RegExp(`^${nome}`) }).first().click()
 }
 

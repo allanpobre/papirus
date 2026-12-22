@@ -81,6 +81,9 @@ export const cleanModo = (v: unknown): Modo | null => (v === 'escrita' || v === 
 /** O modo de quem nunca escolheu: a campanha começa na Mesa; o resto, na Escrita. */
 export const firstModo = (campaign: boolean): Modo => (campaign ? 'mesa' : 'escrita')
 
+/** O modo dono de uma tela; nada para as que servem a todos (Início, Ideias, Guia, Ajustes…). */
+export const modeOwner = (view: View): Modo | undefined => (view === 'timeline' ? 'mundo' : OF[view])
+
 /** As áreas visíveis de um modo (a aberta sempre aparece, mesmo escondida). */
 export function modeViews(m: Modo, hidden: View[], open?: View): View[] {
   // Numa campanha (sem a Escrita), a História passa para o Mundo e leva a Linha do tempo com ela.

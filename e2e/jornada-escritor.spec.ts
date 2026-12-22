@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
-import { irPara } from './areas.ts'
+import { botaoSecao, irPara } from './areas.ts'
 
 /*
  * Jornada de quem escreve, no celular, do zero ao livro e à wiki: cria o universo, escreve 3 cenas, cria
@@ -115,8 +115,8 @@ test('a escritora vai do zero ao livro e à wiki', async ({ page }) => {
 
   // 7. Diagrama o livro (com o teclado aberto a barra de baixo some: um toque para fechá-lo).
   await tap(page.getByRole('button', { name: 'Fechar o teclado' }))
-  await tap(page.getByRole('button', { name: 'Menu', exact: true }))
-  await tap(page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: 'Publicar' }))
+  await tap(botaoSecao(page))
+  await tap(page.getByRole('group', { name: 'Seções e menu' }).getByRole('button', { name: 'Publicar' }))
   await tap(page.getByRole('button', { name: 'Criar o livro' }))
   const designer = page.getByRole('dialog', { name: 'Diagramar o livro' })
   await tap(designer.getByRole('button', { name: /^Fantasia/ }))

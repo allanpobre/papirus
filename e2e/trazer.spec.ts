@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from './fixtures.ts'
-import { fecharModos, openPart, verModos } from './areas.ts'
+import { abrirMenu, fecharModos, openPart, verModos } from './areas.ts'
 
 /*
  * Trazer (página do modo Organizar): antes de trazer, a lista das fichas do arquivo por tipo, com uma caixa em cada uma
@@ -98,7 +98,7 @@ test('em 360 px a página não passa da largura e o Trazer está no modo Organiz
 test('Ajustes › Importar e wiki tem o atalho que leva para a página Trazer', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
   await page.getByRole('navigation', { name: 'Áreas' }).first().waitFor()
-  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await abrirMenu(page)
   await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /Ajustes e dados/ }).click()
   await page.getByRole('button', { name: /^Importar e wiki/ }).click()
   await page.getByRole('button', { name: /Abrir o Trazer/ }).click()

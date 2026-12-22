@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { openPart, irPara, lerComoLivro } from './areas.ts'
+import { abrirMenu, irPara, lerComoLivro, openPart } from './areas.ts'
 
 /** A faixa fixa no alto: em que livro se está. */
 const band = (page: Page) => page.getByRole('region', { name: 'Livro atual' })
@@ -14,7 +14,7 @@ async function pick(page: Page, name: RegExp) {
 
 /** Abre uma área pelo "Menu" do celular. */
 async function viaMore(page: Page, area: string) {
-  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await abrirMenu(page)
   await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: new RegExp(`^${area}`) }).click()
 }
 

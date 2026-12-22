@@ -1,10 +1,10 @@
 import AxeBuilder from '@axe-core/playwright'
-import { irPara, sairDoUniverso, abrirCampanhas, verModos } from './areas.ts'
+import { abrirCampanhas, abrirMenu, irPara, sairDoUniverso, verModos } from './areas.ts'
 import { expect, test, type Page } from './fixtures.ts'
 
 /** Abre Ajustes pelo Menu (no celular, a barra de baixo). */
 async function ajustes(page: Page) {
-  await irPara(page, 'Menu', { exact: true })
+  await abrirMenu(page)
   await page.locator('#menu-mais').getByRole('button', { name: /^Ajustes e dados/ }).click()
 }
 

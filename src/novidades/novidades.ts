@@ -13,6 +13,17 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-02-08a',
+    when: '22 de dezembro',
+    title: 'No celular, a barra diz onde você está',
+    items: [
+      'O primeiro botão da barra é a seção aberta, com o nome e a cor dela: Escrita, Mundo, Mesa ou Organizar. Toque nele para trocar.',
+      'Cada seção lembra onde você parou: da cena você vai à ficha e volta para a mesma cena.',
+      'Ideias, Guia, Oficina, Ajustes e o resto do Menu ficam em “Mais”, na mesma janelinha.',
+      'O Início abre sempre com a mesma barra.',
+    ],
+  },
+  {
     id: '2027-02-07a',
     when: '22 de dezembro',
     title: 'O Painel da Mesa de cara nova',
