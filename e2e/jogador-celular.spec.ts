@@ -23,8 +23,8 @@ async function fakeCodex(context: BrowserContext) {
 }
 
 /** Ostria com o servidor configurado e uma sessão ao vivo; devolve o link do grupo. */
-async function mesaAoVivo(page: Page, baseURL: string) {
-  await page.goto('/app/?exemplo=ostria')
+async function mesaAoVivo(page: Page, baseURL: string, exemplo = 'exemplo=ostria') {
+  await page.goto(`/app/?${exemplo}`)
   await irPara(page, 'Ajustes e dados')
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByText('Avançado').click()
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: 'Servidor próprio' }).click()
@@ -224,4 +224,27 @@ test('o mestre mostra, a sessão termina, e a estrela do jogador chega na estrad
   // "Abrir sessão", no Painel, abre a sessão, e não a estrada; uma data pela metade não derruba a tela.
   await page.getByRole('button', { name: 'Abrir sessão' }).click()
   await expect(page.getByRole('textbox', { name: 'Título da sessão' })).toHaveValue(/Sessão 3/)
+})
+
+test('o mestre mostrou, com retrato: a imagem viaja dentro do Codex e aparece no Palco', async ({ page, context, baseURL }) => {
+  test.setTimeout(90_000)
+  await fakeCodex(context)
+  await fakeRealtime(context, SERVER)
+  const link = await mesaAoVivo(page, baseURL!, 'exemplo')
+  const tila = await context.newPage()
+  await tila.setViewportSize({ width: 360, height: 740 })
+  await tila.goto(link)
+  await tila.getByRole('region', { name: 'Qual é o seu personagem?' }).getByRole('button', { name: /Tila/ }).click()
+  await tila.getByRole('navigation', { name: 'Partes do Codex' }).getByRole('button', { name: 'Palco' }).click()
+  await page.locator('.sm-bar').getByRole('button', { name: /^Mais/ }).click()
+  await page.getByRole('button', { name: 'Sair do modo sessão' }).click()
+  await page.getByRole('tab', { name: 'Sessões' }).click()
+  await page.locator('.road-step.is-em-andamento').click()
+  await page.getByRole('combobox', { name: 'Revelar ficha' }).fill('Dorothy')
+  await page.getByRole('option', { name: /Dorothy/ }).first().click()
+  await page.locator('.session-reveal').getByRole('combobox', { name: 'Quanto revelar' }).selectOption('resumo')
+  await page.locator('.session-reveal').getByRole('button', { name: 'Revelar', exact: true }).first().click()
+  const imagem = tila.getByRole('region', { name: /O mestre mostrou: Dorothy/ }).locator('img')
+  await expect(imagem).toHaveAttribute('src', /^data:image/, { timeout: 30_000 })
+  expect(await imagem.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(100)
 })
