@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { abrirMenu, irPara, lerComoLivro, openPart } from './areas.ts'
+import { abrirMenu, irPara, lerComoLivro, openPart, verTudo } from './areas.ts'
 
 /** A faixa fixa no alto: em que livro se está. */
 const band = (page: Page) => page.getByRole('region', { name: 'Livro atual' })
@@ -150,24 +150,33 @@ test.describe('palavras e meta do livro escolhido, no Início', () => {
 
   test('com um livro escolhido, o Início mostra as palavras dele e quanto falta para a meta com prazo', async ({ page }) => {
     await page.goto('/app/?exemplo')
-    const stats = page.locator('.home-stats')
+    // No celular, o Início mostra o dia; o livro está na folha "Ver tudo".
+    const stats = page.getByRole('dialog', { name: 'Tudo do universo' }).locator('.home-stats')
+    const fechar = () => page.getByRole('dialog', { name: 'Tudo do universo' }).getByRole('button', { name: 'Fechar', exact: true }).click()
+    await verTudo(page)
     // Sem livro escolhido, nada muda: só o dia (e a semana).
     await expect(page.locator('.home-book-goal')).toHaveCount(0)
+    await fechar()
 
     // Escolhendo o livro 3, aparecem as palavras dele (só dele, não as do universo todo).
     await pick(page, OZMA)
+    await verTudo(page)
     await expect(stats.locator('.home-book-goal')).toContainText(/Neste livro: [\d.]+ palavras/)
     const doLivro = Number((await stats.locator('.home-book-goal strong').innerText()).replace(/\./g, ''))
     expect(doLivro).toBeGreaterThan(100)
+    await fechar()
     await pick(page, /^Todos/)
+    await verTudo(page)
     await expect(page.locator('.home-book-goal')).toHaveCount(0)
 
+    await fechar()
     // Com a meta do livro (e o prazo), diz quanto falta.
     await viaMore(page, 'Ajustes e dados')
     await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: /^Universo/ }).click()
     await page.getByRole('textbox', { name: 'Meta do livro: palavras' }).fill('50000')
     await viaMore(page, 'Início')
     await pick(page, OZMA)
+    await verTudo(page)
     const meta = stats.locator('.home-book-goal')
     await expect(meta).toContainText(`faltam ${(50000 - doLivro).toLocaleString('pt-BR')} para 50.000 (até `)
   })

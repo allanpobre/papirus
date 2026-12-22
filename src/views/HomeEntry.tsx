@@ -53,6 +53,68 @@ export function Faces({ people, label }: { people: RostoFicha[]; label: string }
   )
 }
 
+/** O dia em números: as palavras de hoje e, por inteiro, a meta do livro, a semana e os dias seguidos. */
+export function DayStats({ brief = false }: { brief?: boolean }) {
+  const { universe, prefs, bookId } = useWorkspace()
+  const hasText = universe.scenes.some((s) => s.text.trim())
+  const today = wordsToday(universe)
+  const { target, until } = todayTarget(universe)
+  const week = weekDots(universe)
+  const goal = useMemo(() => bookGoal(universe, bookId), [universe, bookId])
+  const [now] = useState(() => new Date())
+  const streak = streakLine(universe, now, prefs.folga !== false)
+  const wroteDays = week.filter((d) => d.words > 0).length
+  return (
+    <div className="home-stats" data-tour="dia">
+      {(today > 0 || target > 0 || hasText) && (
+        <span className="home-stat" title={until ? `A meta de hoje sai do prazo do livro (${untilFmt.format(new Date(`${until}T12:00:00Z`))})` : undefined}>
+          <strong className="tabular">
+            <CountUp value={today} />
+          </strong>
+          {target > 0 ? ` de ${target.toLocaleString('pt-BR')}` : ` ${today === 1 ? 'palavra' : 'palavras'}`} hoje
+          {!brief && until && ` para chegar a ${untilFmt.format(new Date(`${until}T12:00:00Z`))}`}
+        </span>
+      )}
+      {!brief && goal && (
+        <span className="home-stat home-book-goal">
+          Neste livro: <strong className="tabular">{goal.words.toLocaleString('pt-BR')}</strong> {goal.words === 1 ? 'palavra' : 'palavras'}
+          {goal.target !== null &&
+            goal.date &&
+            (goal.left === 0
+              ? ` · meta de ${goal.target.toLocaleString('pt-BR')} palavras batida`
+              : ` · faltam ${goal.left!.toLocaleString('pt-BR')} para ${goal.target.toLocaleString('pt-BR')} (até ${untilFmt.format(new Date(`${goal.date}T12:00:00Z`))})`)}
+        </span>
+      )}
+      {!brief && streak && (
+        <span className="home-stat">
+          <span className="home-week" role="img" aria-label={`Esta semana: escreveu em ${wroteDays} de 7 dias`}>
+            {week.map((d) => (
+              <i key={d.day} className={`${d.words > 0 ? 'is-on' : ''}${d.today ? ' is-today' : ''}`} title={`${d.label}: ${plural(d.words, 'palavra', 'palavras')}`} />
+            ))}
+          </span>
+          <span>{streak.text}</span>
+        </span>
+      )}
+    </div>
+  )
+}
+
+/** A sugestão do dia: a primeira que tiver o que dizer. */
+function DayCards() {
+  const { universe, prefs } = useWorkspace()
+  const careToday = isCareDay(prefs.cuidar)
+  return (
+    <div className="entry-one">
+      {careToday && <CareCard />}
+      <FreshStartCard lastSeen={visitOf(universe.id).lastSeen} />
+      <YearReviewCard />
+      <WeekLetterCard />
+      <DailyQuestionCard />
+      {!careToday && <CareCard />}
+    </div>
+  )
+}
+
 /**
  * O alto do Início, que é também a chegada (plano 11, desenhos "chegar", "m-chegar" e "r-chegar"): o lugar da história
  * ao fundo, "Bom te ver", onde a pessoa parou, o bilhete e o "Hoje é dia de…". Quem escreve vê a cena; quem cria mundos,
@@ -156,16 +218,7 @@ export function HomeEntry({ onNewScene, onSprint }: { onNewScene: () => void; on
   const excerpt = last?.text.trim() ? tailOf(last.text, narrow ? 150 : 260) : ''
   const sceneNo = last ? scenes.findIndex((s) => s.id === last.id) + 1 : 0
   const clues = universe.seeds.filter((s) => s.status !== 'resolvida' && s.status !== 'abandonada').length
-  const careToday = isCareDay(prefs.cuidar)
   const backLabel = visit.backTo && visit.backTo !== 'escrever' && shown(visit.backTo) ? ALL_ITEMS.find((i) => i.view === visit.backTo)?.label : undefined
-
-  // O dia em números: uma linha leve, no pé.
-  const today = wordsToday(universe)
-  const { target, until } = todayTarget(universe)
-  const week = weekDots(universe)
-  const goal = useMemo(() => bookGoal(universe, bookId), [universe, bookId])
-  const streak = streakLine(universe, now, prefs.folga !== false)
-  const wroteDays = week.filter((d) => d.words > 0).length
 
   // Os atalhos que no computador ficam à vista e no celular moram no ⋯.
   const extras = [
@@ -248,7 +301,10 @@ export function HomeEntry({ onNewScene, onSprint }: { onNewScene: () => void; on
         {(kind !== 'primeira' || nextNoteOf(universe)) && <NextNote sceneId={last?.id ?? null} place="inicio" />}
 
         <div className="entry-today">
-          <h2 className="entry-label">Hoje é dia de…</h2>
+          <div className="entry-today-head">
+            <h2 className="entry-label">Hoje é dia de…</h2>
+            {narrow && <DayStats brief />}
+          </div>
           <div className="entry-tiles" data-count={tiles.length}>
             {tiles.map((t) => (
               <button key={t.label} type="button" className="entry-tile" aria-label={t.name} onClick={t.go}>
@@ -261,7 +317,7 @@ export function HomeEntry({ onNewScene, onSprint }: { onNewScene: () => void; on
       </section>
 
       <div className="entry-foot">
-        {narrow && !readOnly && <MovedHint id="inicio-unico">15 minutos, Nova cena e Compartilhar agora estão no “⋯”, nesta linha.</MovedHint>}
+        {narrow && !readOnly && <MovedHint id="inicio-uma-tela">O mundo, a estante, os livros e o seu ritmo agora abrem em “Ver tudo”. 15 minutos, Nova cena e Compartilhar estão no “⋯”.</MovedHint>}
         <div className="home-quick">
           {!readOnly && (
             <button type="button" className="entry-quiet" onClick={openDayClose}>
@@ -300,6 +356,7 @@ export function HomeEntry({ onNewScene, onSprint }: { onNewScene: () => void; on
               )
               return (
                 <>
+                  {narrow && backLabel && item(ArrowLeft, `Voltar para ${backLabel}`, () => go(visit.backTo!))}
                   {narrow && extras.map((x) => item(x.icon, x.label, x.go))}
                   {!readOnly && item(coverPicker.busy ? Loader2 : ImagePlus, cover ? 'Trocar a capa do universo' : 'Pôr uma capa no universo', coverPicker.open, coverPicker.busy)}
                   {!readOnly && cover && item(X, 'Tirar a capa do universo', () => setCover(null))}
@@ -309,38 +366,8 @@ export function HomeEntry({ onNewScene, onSprint }: { onNewScene: () => void; on
             }}
           </MoreMenu>
         </div>
-        <div className="home-stats" data-tour="dia">
-          {(today > 0 || target > 0 || hasText) && (
-            <span className="home-stat" title={until ? `A meta de hoje sai do prazo do livro (${untilFmt.format(new Date(`${until}T12:00:00Z`))})` : undefined}>
-              <strong className="tabular">
-                <CountUp value={today} />
-              </strong>
-              {target > 0 ? ` de ${target.toLocaleString('pt-BR')}` : ` ${today === 1 ? 'palavra' : 'palavras'}`} hoje
-              {until && ` para chegar a ${untilFmt.format(new Date(`${until}T12:00:00Z`))}`}
-            </span>
-          )}
-          {goal && (
-            <span className="home-stat home-book-goal">
-              Neste livro: <strong className="tabular">{goal.words.toLocaleString('pt-BR')}</strong> {goal.words === 1 ? 'palavra' : 'palavras'}
-              {goal.target !== null &&
-                goal.date &&
-                (goal.left === 0
-                  ? ` · meta de ${goal.target.toLocaleString('pt-BR')} palavras batida`
-                  : ` · faltam ${goal.left!.toLocaleString('pt-BR')} para ${goal.target.toLocaleString('pt-BR')} (até ${untilFmt.format(new Date(`${goal.date}T12:00:00Z`))})`)}
-            </span>
-          )}
-          {streak && (
-            <span className="home-stat">
-              <span className="home-week" role="img" aria-label={`Esta semana: escreveu em ${wroteDays} de 7 dias`}>
-                {week.map((d) => (
-                  <i key={d.day} className={`${d.words > 0 ? 'is-on' : ''}${d.today ? ' is-today' : ''}`} title={`${d.label}: ${plural(d.words, 'palavra', 'palavras')}`} />
-                ))}
-              </span>
-              <span>{streak.text}</span>
-            </span>
-          )}
-        </div>
-        {backLabel && (
+        {!narrow && <DayStats />}
+        {backLabel && !narrow && (
           <button type="button" className="entry-quiet entry-back" onClick={() => go(visit.backTo!)}>
             <ArrowLeft size={15} aria-hidden="true" /> Voltar para {backLabel}
           </button>
@@ -348,14 +375,7 @@ export function HomeEntry({ onNewScene, onSprint }: { onNewScene: () => void; on
       </div>
 
       {/* Uma coisa por vez: só o primeiro cartão que tiver o que dizer aparece (o CSS esconde os outros até ele sair). */}
-      <div className="entry-one">
-        {careToday && <CareCard />}
-        <FreshStartCard lastSeen={visit.lastSeen} />
-        <YearReviewCard />
-        <WeekLetterCard />
-        <DailyQuestionCard />
-        {!careToday && <CareCard />}
-      </div>
+      <DayCards />
     </div>
   )
 }

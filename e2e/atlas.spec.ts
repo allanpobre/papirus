@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
+import { verTudo } from './areas.ts'
 import { expect, test } from './fixtures.ts'
 
 // Plano 11, fase 8: o atlas que se acende, no Início de quem tem lugares.
@@ -9,6 +10,7 @@ test('o atlas do Início acende os lugares com resumo que aparecem no texto, e a
   await page.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ perfil: 'mundo', chegada: false })))
   await page.goto('/app/?exemplo=ostria')
   await expect(page.getByRole('heading', { name: /As Cinzas de Ostria/ }).first()).toBeVisible()
+  await verTudo(page)
   const atlas = page.locator('details.home-atlas')
   await expect(atlas).toContainText(/\d+ de \d+ lugares acesos/)
   await atlas.locator('summary').click() // vem recolhido, para o Início não crescer
@@ -21,5 +23,6 @@ test('quem escreve não vê o atlas no Início (tem a estante)', async ({ page }
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/app/?exemplo=ostria')
   await expect(page.getByRole('heading', { name: /As Cinzas de Ostria/ }).first()).toBeVisible()
+  await verTudo(page)
   await expect(page.locator('details.home-atlas')).toHaveCount(0)
 })

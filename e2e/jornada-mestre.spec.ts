@@ -39,12 +39,14 @@ test('o mestre vai da campanha ao fim da primeira sessão', async ({ page }) => 
   // 2. Faz o mundo com a Semente (pelo Início).
   await tap(botaoSecao(page))
   await tap(page.getByRole('group', { name: 'Seções e menu' }).getByRole('button', { name: /^Início/ }))
-  await tap(page.getByRole('button', { name: 'Plantar a semente' }).first())
+  await tap(page.getByRole('button', { name: /^Plantar a semente/ }))
   const seed = page.getByRole('dialog', { name: 'Semente do mundo' })
   await tap(seed.getByRole('radio', { name: 'Um império' }))
   await seed.getByRole('textbox', { name: 'Nome da ameaça (opcional)' }).fill('A Névoa')
   await tap(seed.getByRole('button', { name: 'Plantar a semente' }))
-  await expect(page.getByRole('heading', { name: 'O que falta no mundo' })).toBeVisible()
+  // Plantada a semente, o convite sai do Início.
+  await expect(seed).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /^Plantar a semente/ })).toHaveCount(0)
   mark('2 semente')
 
   // 3. Escolhe um sistema e cria 3 fichas de jogo.

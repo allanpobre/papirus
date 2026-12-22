@@ -28,8 +28,8 @@ export const MOVED = {
   'topo-unico': { since: '2026-12-25a', until: '2027-02-11' },
   /** No celular, Escrita, Mundo, Mesa e Organizar saíram do botão com a capa e viraram o primeiro botão da barra. */
   'secoes-na-barra': { since: '2027-02-08a', until: '2027-02-19' },
-  /** Início e Boas-vindas numa tela só: no celular, 15 minutos, Nova cena e Compartilhar foram para o “⋯”. */
-  'inicio-unico': { since: '2027-02-02a', until: '2027-02-22' },
+  /** O Início do celular cabe numa tela: o mundo, a estante, os livros e o ritmo foram para “Ver tudo”. */
+  'inicio-uma-tela': { since: '2027-02-09a', until: '2027-02-22' },
   /** A Estrutura do celular abre em lista: os cartões e a faixa foram para o Mural. */
   'estrutura-lista': { since: '2027-02-04a', until: '2027-02-24' },
   /** Nomes mostra um por vez: a lista, com as caixas para resolver vários, ficou em “Ver em lista”. */

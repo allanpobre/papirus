@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { irPara } from './areas.ts'
+import { irPara, verTudo } from './areas.ts'
 import { expect, test, type Page } from './fixtures.ts'
 
 async function semViolacoes(page: Page) {
@@ -59,11 +59,14 @@ test('fechar o dia: resumo, frase, bilhete e estante, no celular', async ({ page
 
   // O bilhete ficou no Início, e a estante também (sem recarregar). "Ver a estante" abre direto nela.
   await expect(page.getByText('A porta da casa se abre sozinha.')).toBeVisible()
+  await verTudo(page)
   const naTela = page.getByRole('region', { name: 'A sua estante' })
   await expect(naTela).toContainText('1 livro na estante')
   await naTela.getByRole('button', { name: 'Ver a estante' }).click()
   await expect(estante.getByRole('heading', { name: '1 dia de criação' })).toBeVisible()
   await estante.getByRole('button', { name: 'Fechar a estante' }).click()
+
+  await page.getByRole('dialog', { name: 'Tudo do universo' }).getByRole('button', { name: 'Fechar', exact: true }).click()
 
   // Fechar o mesmo dia de novo não repete o livro, e o bilhete já vem escrito.
   await page.getByRole('button', { name: 'Fechar o dia' }).first().click()

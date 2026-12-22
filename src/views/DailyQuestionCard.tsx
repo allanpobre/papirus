@@ -3,6 +3,7 @@ import { answerQuestion, dailyQuestions, markAsked, readAsked } from '../logic/d
 import { todayKey } from '../logic/stats'
 import { recall, remember } from '../state/prefs'
 import { useWorkspace } from '../state/workspace'
+import { DayCard } from './DayCard'
 
 /** O dia em que a pergunta já foi respondida ou pulada: é uma por dia, mesmo voltando ao Início várias vezes. */
 const doneKey = (universeId: string) => `pergunta-dia:${universeId}`
@@ -25,12 +26,12 @@ export function DailyQuestionCard() {
   if (readOnly || prefs.pergunta === false) return null
   if (done) {
     return (
-      <section className="arrival-question" aria-label="Pergunta do dia">
+      <DayCard title="Pergunta do dia" hint={done} className="arrival-question" done>
         <h3 className="arrival-h">Pergunta do dia</h3>
         <p className="arrival-question-done" role="status">
           {done}
         </p>
-      </section>
+      </DayCard>
     )
   }
   if (answeredToday || !questions.length) return null
@@ -47,7 +48,7 @@ export function DailyQuestionCard() {
   }
 
   return (
-    <section className="arrival-question" aria-label="Pergunta do dia">
+    <DayCard title="Pergunta do dia" hint={q.text} className="arrival-question">
       <h3 className="arrival-h">Pergunta do dia</h3>
       <label className="arrival-question-text" htmlFor="pergunta-do-dia">
         {q.text}
@@ -82,6 +83,6 @@ export function DailyQuestionCard() {
           Pular
         </button>
       </div>
-    </section>
+    </DayCard>
   )
 }

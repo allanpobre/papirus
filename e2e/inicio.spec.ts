@@ -68,6 +68,11 @@ test('universo novo: só a primeira cena; depois de escrever, o dia e o bilhete'
   await expect(page.getByText('Seu ritmo', { exact: true })).toHaveCount(0)
   await expect(page.locator('.home-stats')).toHaveText('')
   await expect(next(page).getByText('Deixar um bilhete para amanhã')).toHaveCount(0)
+  // No celular, tudo isso e os Primeiros passos cabem sem rolar.
+  await page.setViewportSize({ width: 360, height: 740 })
+  await expect(page.getByRole('region', { name: 'Primeiros passos' })).toBeVisible()
+  await expect.poll(() => page.locator('.stage').evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1)
+  await page.setViewportSize({ width: 1280, height: 800 })
 
   await next(page).getByRole('button', { name: 'Começar a escrever' }).click()
   await page.getByRole('textbox', { name: 'Texto da cena' }).click()
@@ -92,14 +97,43 @@ test('universo novo: só a primeira cena; depois de escrever, o dia e o bilhete'
 test.describe('no celular', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 
-  test('o essencial cabe em duas telas: o próximo passo primeiro, o mundo antes do treino', async ({ page }) => {
+  // O Início cabe numa tela: onde parou, o bilhete, o dia, a sugestão e "Ver tudo", sem rolar.
+  for (const [exemplo, largura, altura] of [
+    ['exemplo', 390, 844],
+    ['exemplo', 360, 740],
+    ['exemplo=alienista', 360, 740],
+    ['exemplo=ostria', 390, 760],
+    ['exemplo=ostria', 360, 640],
+  ] as const) {
+    test(`cabe numa tela, sem rolar (${exemplo}, ${largura}×${altura})`, async ({ page }) => {
+      await page.setViewportSize({ width: largura, height: altura })
+      await page.goto(`/app/?${exemplo}`)
+      for (const nome of ['Continuar escrevendo', 'Fechar o dia', /^Cuidar do mundo/, /^Ver tudo/]) await expect(page.locator('.home').getByRole('button', { name: nome })).toBeInViewport({ ratio: 1 })
+      const sobra = () => page.locator('.stage').evaluate((el) => el.scrollHeight - el.clientHeight)
+      await expect.poll(sobra).toBeLessThanOrEqual(1)
+    })
+  }
+
+  test('"Ver tudo" guarda o resto: o que pede um olhar, o mundo, a estante e o ritmo; o voltar fecha a folha', async ({ page }) => {
     await page.goto('/app/?exemplo=ostria')
-    await expect(next(page).getByRole('button', { name: 'Continuar escrevendo' })).toBeInViewport()
-    const height = await page.locator('.stage').evaluate((el) => el.scrollHeight)
-    expect(height).toBeLessThan(844 * 2)
-    // O treino do dia saiu do Início: mora na Oficina.
-    await expect(page.getByRole('navigation', { name: 'O seu mundo' })).toBeVisible()
-    await expect(page.getByRole('region', { name: 'Treino de hoje' })).toHaveCount(0)
+    await expect(page.getByRole('navigation', { name: 'O seu mundo' })).toHaveCount(0)
+    await page.getByRole('button', { name: /^Ver tudo/ }).click()
+    const folha = page.getByRole('dialog', { name: 'Tudo do universo' })
+    for (const parte of ['Para quando der', 'O que falta no mundo']) await expect(folha.getByRole('region', { name: parte })).toBeVisible()
+    await expect(folha.getByRole('navigation', { name: 'O seu mundo' })).toBeVisible()
+    await expect(folha.getByText('Seu ritmo', { exact: true })).toBeVisible()
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity))
+    const { violations } = await new AxeBuilder({ page }).include('.home-all-sheet').analyze()
+    expect(violations.map((v) => v.id)).toEqual([])
+    await page.goBack()
+    await expect(folha).toHaveCount(0)
+    // Dela se vai a qualquer parte, e o voltar traz ao Início.
+    await page.getByRole('button', { name: /^Ver tudo/ }).click()
+    await folha.getByRole('button', { name: /\d+ fichas$/ }).click()
+    await expect(folha).toHaveCount(0)
+    await expect(page.locator('.home')).toHaveCount(0)
+    await page.goBack()
+    await expect(next(page)).toBeVisible()
     // Os atalhos têm nome à vista; capa e "Seus universos" ficam no ⋯.
     await expect(page.getByRole('button', { name: 'Anotar uma ideia' })).toContainText('Ideia')
     await page.getByRole('button', { name: 'Mais do universo' }).click()
@@ -119,15 +153,12 @@ test('um setor guardado que não existe mais (o "Mundos") não derruba o app', a
   await expect(page.getByRole('navigation', { name: 'Setores' }).getByRole('button', { name: 'Casa' })).toHaveAttribute('aria-current', 'page')
 })
 
-/*
- * O Início no celular, olhado como usuário: o próximo passo logo na primeira tela, as seções na ordem
- * (o próximo passo, o que pede um olhar, o mundo, o ritmo) e nada passando da borda.
- */
+/* O Início no celular, olhado como usuário: o próximo passo logo na primeira tela e nada passando da borda. */
 for (const [largura, altura] of [
   [390, 844],
   [360, 640],
 ] as const) {
-  test(`Início no celular (${largura}×${altura}): o próximo passo está à vista e as seções seguem a ordem`, async ({ page }) => {
+  test(`Início no celular (${largura}×${altura}): o próximo passo está à vista e nada passa da borda`, async ({ page }) => {
     await page.setViewportSize({ width: largura, height: altura })
     await page.goto('/app/?exemplo')
     const continuar = next(page).getByRole('button', { name: 'Continuar escrevendo' })
@@ -143,14 +174,6 @@ for (const [largura, altura] of [
       const b = (await page.getByRole('button', { name: nome }).first().boundingBox())!
       expect(b.x + b.width, `${nome} dentro da tela`).toBeLessThanOrEqual(largura)
     }
-
-    // A ordem de cima para baixo: o próximo passo, o que pede um olhar, o mundo (o que falta) e o ritmo.
-    const topo = async (seletor: string) => (await page.locator(seletor).first().boundingBox())!.y
-    const proximo = await topo('[aria-label="O próximo passo"]')
-    const olhar = await topo('[aria-label="Para quando der"]')
-    const mundo = await topo('.world-card')
-    const ritmo = await topo('.home-day')
-    expect([proximo, olhar, mundo, ritmo], 'ordem das seções').toEqual([proximo, olhar, mundo, ritmo].sort((a, b) => a - b))
   })
 }
 

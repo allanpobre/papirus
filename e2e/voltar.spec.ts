@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { abrirMenu } from './areas.ts'
+import { abrirMenu, verTudo } from './areas.ts'
 
 /** Celular: o "voltar" do Android é o voltar do navegador. */
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
@@ -11,13 +11,13 @@ async function buscar(page: Page) {
   if (!(await top.isVisible())) await abrirMenu(page)
   await page.getByRole('button', { name: 'Buscar em tudo' }).first().click()
 }
-const fichas = (page: Page) => page.getByRole('navigation', { name: 'O seu mundo' }).getByRole('button', { name: /\d+ fichas$/ })
+const abrirFichas = async (page: Page) => (await verTudo(page)).getByRole('button', { name: /\d+ fichas$/ }).click()
 
 test('voltar do aparelho: telas, ficha aberta e lista, sem sair do app', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
   await expect(page.getByRole('button', { name: 'Continuar escrevendo' })).toBeVisible()
 
-  await fichas(page).click()
+  await page.locator('.entry-today').getByRole('button', { name: 'Mundo', exact: true }).click()
   await expect(h1(page)).toHaveText('Fichas')
   await page.locator('.entity-row-name', { hasText: /^Kael$/ }).click()
   await expect(page.getByRole('textbox', { name: 'Nome', exact: true })).toHaveValue('Kael')
@@ -44,7 +44,7 @@ test('voltar do aparelho: telas, ficha aberta e lista, sem sair do app', async (
 test('voltar do aparelho fecha a janela de cima antes de sair da tela', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
   await expect(page.getByRole('button', { name: 'Continuar escrevendo' })).toBeVisible()
-  await fichas(page).click()
+  await abrirFichas(page)
   await expect(h1(page)).toHaveText('Fichas')
 
   // A folha "Mais" do celular.
@@ -87,7 +87,7 @@ test('voltar entre a lista de universos e o universo, e reabrir no mesmo lugar',
   await expect(page.getByRole('button', { name: 'Continuar escrevendo' })).toBeVisible()
 
   // O Android fecha o app em segundo plano: ao reabrir, a mesma ficha está aberta.
-  await fichas(page).click()
+  await abrirFichas(page)
   await page.locator('.entity-row-name', { hasText: /^Ilsa$/ }).click()
   await expect(page.getByRole('textbox', { name: 'Nome', exact: true })).toHaveValue('Ilsa')
   await page.reload()
@@ -100,7 +100,7 @@ test('voltar entre a lista de universos e o universo, e reabrir no mesmo lugar',
 test('uma sequência longa de "voltar" refaz o caminho, e a cena aberta volta depois de recarregar', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
   await expect(page.getByRole('button', { name: 'Continuar escrevendo' })).toBeVisible()
-  await fichas(page).click()
+  await abrirFichas(page)
   await page.locator('.entity-row-name', { hasText: /^Kael$/ }).click()
   // Com os modos, a Linha do tempo é uma parte do Mundo: da ficha, um passo só.
   await page.getByRole('navigation', { name: 'Partes do mundo' }).getByRole('button', { name: 'Linha do tempo' }).click()
