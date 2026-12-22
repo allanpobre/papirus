@@ -2,6 +2,8 @@
 
 Escrito em 22/12/2026. **É só o plano: nada mudou no app.** Espera o sim do dono nas decisões da seção 7.
 
+> **Em estudo:** o dono sugeriu que a barra dependa do perfil. O `docs/13` compara os métodos e propõe rever a D1 (quais lugares ficam na barra). O resto deste plano continua valendo.
+
 ## Resumo
 
 - **A queixa do dono, usando no celular:** "achei a navegabilidade estranha, o jeito que está organizado as coisas"; "ter que rolar no início pra baixo não é muito intuitivo"; "tá bonitinho, só confuso".
