@@ -18,7 +18,7 @@ export const NOVIDADES: Novidade[] = [
     title: 'A estrada do grupo',
     items: [
       'As sessões da Mesa agora são uma estrada: cada sessão jogada vira uma parada no mapa da campanha, com a data, o tempo de jogo e o que foi descoberto. No celular, dá para voltar à lista e abrir qualquer sessão.',
-      'Estrelas e desejos: ao encerrar a sessão, cada jogador diz no próprio celular do que gostou e o que quer ver na próxima. Só o mestre recebe. Sem celular, o mestre anota na mesma tela.',
+      'Estrelas e desejos: ao encerrar a sessão, cada jogador diz ao mestre, no próprio celular, do que gostou e o que quer ver na próxima. Sem celular, o mestre anota na mesma tela.',
       'Os desejos aparecem no “Preparar em 15 minutos” da sessão seguinte.',
       'No celular do jogador, o que o mestre acabou de mostrar aparece grande no Palco, com a imagem.',
     ],

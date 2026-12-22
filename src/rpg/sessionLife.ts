@@ -39,7 +39,9 @@ export function beginSession(u: Universe, groupId: string, id: string | null, no
   const first = s.startedAt === null
   next = patch(next, 'sessions', s.id, {
     status: 'em-andamento',
-    startedAt: s.startedAt ?? now.toISOString(),
+    // Reaberta depois de encerrada: o relógio continua de onde parou, sem contar os dias no meio.
+    startedAt: s.startedAt && s.endedAt ? new Date(now.getTime() - Math.max(0, Date.parse(s.endedAt) - Date.parse(s.startedAt))).toISOString() : (s.startedAt ?? now.toISOString()),
+    endedAt: undefined,
     log: first ? [...s.log, { id: newId(), at: clock(now), text: START_NOTE, kind: 'nota' }] : s.log,
   })
   return [next, s.id]

@@ -13,14 +13,16 @@ export type Voice = NonNullable<Session['voices']>[number]
 export const VOICE_MAX = 160
 
 /** Guarda a estrela e o desejo de alguém. A mesma pessoa de novo troca o que tinha dito; vazio não guarda nada. */
-export function addVoice(u: Universe, sessionId: string, who: string, star: string, wish: string): Universe {
+export function addVoice(u: Universe, sessionId: string, who: string, star: string, wish: string, messageId?: string): Universe {
   const s = byId(u, 'sessions', sessionId)
   const name = who.trim()
   const said = (['estrela', 'desejo'] as const).flatMap((kind) => {
     const text = (kind === 'estrela' ? star : wish).trim().slice(0, VOICE_MAX)
-    return text ? [{ id: newId(), kind, who: name, text }] : []
+    return text ? [{ id: messageId ? `${messageId}:${kind}` : newId(), kind, who: name, text }] : []
   })
   if (!s || !said.length) return u
+  // O celular repete até saber que chegou: a mesma mensagem não entra duas vezes.
+  if (messageId && (s.voices ?? []).some((v) => said.some((x) => x.id === v.id))) return u
   const kinds = new Set(said.map((v) => v.kind))
   // Sem nome ("o grupo"), cada um soma: não dá para saber se é a mesma pessoa.
   const keep = (s.voices ?? []).filter((v) => !name || v.who !== name || !kinds.has(v.kind))

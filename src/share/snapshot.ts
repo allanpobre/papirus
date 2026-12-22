@@ -63,7 +63,7 @@ export interface CodexSnapshot {
   /** A sessão em andamento: os jogadores veem quando ela começa e quando termina. */
   session?: { number: number; title: string; startedAt: string | null } | null
   /** A última sessão que terminou: o celular pede a estrela e o desejo dela. */
-  ended?: { number: number; title: string; at: string } | null
+  ended?: { id: string; number: number; title: string; at: string } | null
   /** O que o mestre mostrou por último na sessão em andamento (só o que está no Codex). */
   shown?: { name: string; summary: string; image?: string } | null
   /** Os testes que o mestre pediu e ainda estão abertos (sem a dificuldade): para quem, e quem já rolou. */
@@ -151,7 +151,7 @@ function endedSession(universe: Universe, groupId: string): CodexSnapshot['ended
   const ours = universe.sessions.filter((x) => x.groupId === groupId)
   if (ours.some((x) => x.status === 'em-andamento')) return null
   const s = ours.filter((x) => x.status === 'encerrada' && x.endedAt).sort((a, b) => b.endedAt!.localeCompare(a.endedAt!))[0]
-  return s ? { number: s.number, title: s.title, at: s.endedAt! } : null
+  return s ? { id: s.id, number: s.number, title: s.title, at: s.endedAt! } : null
 }
 
 /** A ficha revelada por último nesta sessão, com o que o grupo pode ver dela (o mesmo filtro do Codex). */

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Universe } from '../model/schema'
 import { codexSnapshot } from '../share/snapshot'
+import { readerCopy } from '../share/readerCopy'
 import { readTableVoice } from '../share/server'
 import { sampleUniverse } from '../model/sample'
 import { draftRevelation, insert } from '../model/universe'
@@ -28,12 +29,19 @@ describe('estrelas e desejos', () => {
     expect(wishesOf(first(u)).map((v) => v.text)).toEqual(['o castelo'])
     u = dropVoice(u, id, starsOf(first(u))[0].id)
     expect(starsOf(first(u))).toHaveLength(2)
+    // O celular sem personagem repete a mesma mensagem: entra uma vez só.
+    u = addVoice(u, id, '', 'de novo', '', 'm1')
+    expect(addVoice(u, id, '', 'de novo', '', 'm1')).toBe(u)
+  })
+  it('não vai na cópia de quem só pode ver', () => {
+    const u = addVoice(oz, first(oz).id, 'Bolt', 'segredo do Bolt', '')
+    expect(JSON.stringify(readerCopy(u, true).sessions)).not.toContain('segredo do Bolt')
   })
   it('o que chega pelo canal é conferido', () => {
-    expect(readTableVoice({ id: 'a', session: 2, who: 'Tila', star: 'x', wish: '' })).toEqual({ id: 'a', session: 2, who: 'Tila', star: 'x', wish: '' })
-    expect(readTableVoice({ id: 'a', session: 2, star: '', wish: '' })).toBeNull()
-    expect(readTableVoice({ id: 'a', session: 'dois', star: 'x' })).toBeNull()
-    expect(readTableVoice({ id: 'a', session: 2, star: 'x'.repeat(500) })).toBeNull()
+    expect(readTableVoice({ id: 'a', session: 's2', who: 'Tila', star: 'x', wish: '' })).toEqual({ id: 'a', session: 's2', who: 'Tila', star: 'x', wish: '' })
+    expect(readTableVoice({ id: 'a', session: 's2', star: '', wish: '' })).toBeNull()
+    expect(readTableVoice({ id: 'a', session: 2, star: 'x' })).toBeNull()
+    expect(readTableVoice({ id: 'a', session: 's2', star: 'x'.repeat(500) })).toBeNull()
   })
 })
 
@@ -50,6 +58,12 @@ describe('a estrada do grupo', () => {
     ])
     expect(road.wishes.map((w) => w.text)).toEqual(['conversar com os Winkies'])
     expect(sessionSummary(u, u.sessions.find((s) => s.id === id)!, Date.parse('2027-01-01')).minutes).toBe(221)
+  })
+  it('reabrir outro dia não conta os dias no meio', () => {
+    const { u, id } = played(oz)
+    const [again] = beginSession(u, u.groups[0].id, id, new Date('2026-12-13T15:00:00Z'))
+    const done = finishSession(again, id, 'Grupo', new Date('2026-12-13T15:05:00Z')).universe
+    expect(roadOf(done, u.groups[0].id).steps.at(-1)?.minutes).toBe(226)
   })
   it('acha no mapa onde cada sessão parou; o que o mestre disse vale mais', () => {
     const { u, id } = played(oz)

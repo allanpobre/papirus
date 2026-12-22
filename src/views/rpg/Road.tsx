@@ -14,7 +14,11 @@ import { EntityPicker } from '../../ui/EntityPicker'
  */
 
 const dayFmt = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short' })
-const day = (iso: string) => (iso ? dayFmt.format(new Date(`${iso}T12:00`)).replace('.', '') : '')
+const day = (iso: string) => {
+  // Data pela metade (o campo grava a cada tecla): fica sem data, em vez de derrubar a tela.
+  const d = new Date(`${iso}T12:00`)
+  return Number.isNaN(d.getTime()) ? '' : dayFmt.format(d).replace('.', '')
+}
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
 function RoadMap({ map, points, last }: { map: AtlasMap; points: RoadPoint[]; /** O número da última sessão jogada (pode não ter ponto no mapa). */ last: number }) {

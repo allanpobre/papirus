@@ -353,8 +353,8 @@ export function readTableSheet(p: unknown): TableSheet | null {
 /** Estrelas e desejos: do que o jogador gostou na sessão e o que quer ver na próxima. */
 export interface TableVoice {
   id: string
-  /** O número da sessão que terminou. */
-  session: number
+  /** A sessão que terminou (o id: o número pode mudar depois). */
+  session: string
   who: string
   star: string
   wish: string
@@ -364,10 +364,10 @@ export function readTableVoice(p: unknown): TableVoice | null {
   if (!p || typeof p !== 'object') return null
   const r = p as Record<string, unknown>
   const id = text(r.id, 64)
-  const session = int(r.session)
+  const session = text(r.session, 64)
   const star = text(r.star, 160) ?? ''
   const wish = text(r.wish, 160) ?? ''
-  if (!id || session === undefined || (!star && !wish)) return null
+  if (!id || !session || (!star && !wish)) return null
   return { id, session, who: text(r.who, 60) ?? '', star, wish }
 }
 

@@ -911,7 +911,7 @@ export const PAGE_TOURS = {
       { target: '.player-tabs', title: 'Eu, Palco e Codex', body: 'Eu: a sua ficha para jogar. Palco: a cena, o combate e as rolagens de todos. Codex: o que o grupo já sabe.', optional: true },
       { target: '.player-who', title: 'Quem é você?', body: 'Escolha o seu personagem para rolar pela ficha dele. Fica lembrado neste aparelho. Se ele não está na lista, “Criar o meu personagem” manda a sua ficha para o mestre.', optional: true },
       { target: '.me-card', title: 'A sua ficha', body: 'A vida, a defesa, os ataques e os testes a um toque. A ficha completa fica embaixo, recolhida.', optional: true },
-      { target: '.player-voice', title: 'Estrelas e desejos', body: 'Terminou a sessão: diga do que gostou e o que quer ver na próxima. Só o mestre recebe.', optional: true },
+      { target: '.player-voice', title: 'Estrelas e desejos', body: 'Terminou a sessão: diga ao mestre do que gostou e o que quer ver na próxima.', optional: true },
       { target: '.player-shown', title: 'O mestre mostrou', body: 'A última coisa que o mestre revelou nesta sessão. Fica também no Codex.', optional: true },
       { target: '.player-people', title: 'Conectados agora', body: 'O mestre e os outros jogadores que estão com o Codex aberto, pelo personagem.', optional: true },
       { target: '.stage-card', title: 'A cena', body: 'O que está acontecendo, com o clima que o mestre escreveu. Os relógios mostram o que está para acontecer.', optional: true },

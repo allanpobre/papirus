@@ -177,7 +177,7 @@ test('o mestre mostra, a sessão termina, e a estrela do jogador chega na estrad
   await expect(mostrou).toContainText('Entrou no seu Codex', { timeout: 30_000 })
   await taren.locator('.player-moment').first().click({ timeout: 3000 }).catch(() => undefined)
 
-  // Encerrou: o celular pergunta. A resposta vai só para o mestre, e o celular sabe que chegou.
+  // Encerrou: o celular pergunta. A resposta vai para o mestre, e o celular sabe que chegou.
   await page.locator('.session-head').getByRole('button', { name: 'Encerrar sessão' }).click()
   const fim = page.getByRole('dialog', { name: 'Fim da sessão' })
   const pergunta = taren.getByRole('form', { name: 'Estrelas e desejos' })
@@ -220,4 +220,8 @@ test('o mestre mostra, a sessão termina, e a estrela do jogador chega na estrad
   await page.getByRole('tab', { name: 'Painel', exact: true }).click()
   await page.getByRole('button', { name: /Preparar em 15 minutos/ }).click()
   await expect(page.getByRole('dialog', { name: 'Preparar em 15 minutos' })).toContainText('falar com Ilsa')
+  await page.getByRole('button', { name: 'Pronto para jogar' }).click()
+  // "Abrir sessão", no Painel, abre a sessão, e não a estrada; uma data pela metade não derruba a tela.
+  await page.getByRole('button', { name: 'Abrir sessão' }).click()
+  await expect(page.getByRole('textbox', { name: 'Título da sessão' })).toHaveValue(/Sessão 3/)
 })

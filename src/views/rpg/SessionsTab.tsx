@@ -18,14 +18,14 @@ import { useRpg } from './rpgContext'
 
 const QUICK_ROLLS = ['Acertou', 'Errou', 'Crítico!', 'Falha crítica', 'Passou', 'Não passou']
 
-export function SessionsTab() {
+export function SessionsTab({ openFirst = null }: { openFirst?: string | null }) {
   const { universe, update, nav } = useWorkspace()
   const { group, system } = useRpg()
   const sessions = universe.sessions.filter((s) => s.groupId === group.id).sort((a, b) => b.number - a.number)
   // No celular, a estrada vem primeiro (a lista some quando uma sessão abre); no computador, as duas ficam lado a lado.
   const phone = useMediaQuery('(max-width: 860px)')
   const [openId, setOpenId] = useState<string | null>(
-    () => (nav.view === 'rpg' && nav.id && sessions.some((s) => s.id === nav.id) ? nav.id : null) ?? (phone ? null : (sessions.find((s) => s.status !== 'encerrada')?.id ?? sessions[0]?.id ?? null)),
+    () => openFirst ?? (nav.view === 'rpg' && nav.id && sessions.some((s) => s.id === nav.id) ? nav.id : null) ?? (phone ? null : (sessions.find((s) => s.status !== 'encerrada')?.id ?? sessions[0]?.id ?? null)),
   )
   const session = openId ? byId(universe, 'sessions', openId) : undefined
 

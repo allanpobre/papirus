@@ -142,7 +142,10 @@ function MesaView() {
   const activeSession = group ? universe.sessions.find((s) => s.groupId === group.id && s.status === 'em-andamento') : undefined
   const theme = mesaTheme(group?.theme, system)
 
+  // A sessão escolhida no Painel (“Abrir sessão”); por outro caminho, Sessões abre na estrada.
+  const [sessionToOpen, setSessionToOpen] = useState<string | null>(null)
   const choose = (t: RpgTab) => {
+    if (t !== 'sessoes') setSessionToOpen(null)
     setTab(t)
     remember('rpg-aba', t)
   }
@@ -530,8 +533,14 @@ function MesaView() {
         )
       ) : (
         <RpgContext.Provider value={ctx}>
-          {tab === 'mestre' && <GmTab onGo={choose} />}
-          {tab === 'sessoes' && <SessionsTab />}
+          {tab === 'mestre' && <GmTab
+              onGo={choose}
+              onSession={(id) => {
+                setSessionToOpen(id)
+                choose('sessoes')
+              }}
+            />}
+          {tab === 'sessoes' && <SessionsTab openFirst={sessionToOpen} />}
           {tab === 'personagens' && <SheetsTab />}
           {tab === 'codex' && <CodexTab group={group} />}
           {tab === 'dados' && <DiceTab />}

@@ -9,7 +9,7 @@ const ASK_FOR_MS = 36 * 3_600_000
 /** A sessão que terminou há pouco (o celular pede a estrela e o desejo dela); mais antiga que isso, não pergunta. */
 export const justEnded = (codex: CodexSnapshot, now: number) => (codex.ended && now - Date.parse(codex.ended.at) < ASK_FOR_MS ? codex.ended : null)
 
-/** Estrelas e desejos no celular do jogador: do que gostou hoje e o que quer ver na próxima. Só o mestre recebe. */
+/** Estrelas e desejos no celular do jogador: do que gostou hoje e o que quer ver na próxima. Vai para o mestre (o canal é o da mesa: não é segredo de verdade). */
 export function VoiceCard({ state, gmHere, onSend, onSkip }: { state: 'pergunta' | 'enviando' | 'chegou'; gmHere: boolean; onSend: (star: string, wish: string) => void; onSkip: () => void }) {
   const [star, setStar] = useState('')
   const [wish, setWish] = useState('')

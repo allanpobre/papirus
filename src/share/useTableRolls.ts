@@ -153,11 +153,11 @@ export function useTableRolls(universe: Universe, prefs: Prefs, update: (change:
         },
         // Estrelas e desejos, no fim da sessão. Confirma sempre (o celular manda de novo até saber que chegou).
         voice: (v) => {
-          const s = latest.current.universe.sessions.find((x) => x.groupId === groupId && x.number === v.session)
+          const s = latest.current.universe.sessions.find((x) => x.groupId === groupId && x.id === v.session)
           if (!s) return
           if (!seen.has(v.id)) {
             seen.add(v.id)
-            latest.current.update((w) => addVoice(w, s.id, v.who, v.star, v.wish))
+            latest.current.update((w) => addVoice(w, s.id, v.who, v.star, v.wish, v.id))
           }
           void t.sendCheck({ id: v.id, verdict: 'Recebido', tone: 'neutro' }).catch(() => undefined)
         },

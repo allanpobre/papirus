@@ -51,7 +51,10 @@ export async function publishNow(server: ServerConfig, groupId: string, share: {
         return thumb ? { ...p, image: thumb } : p
       }),
     )
-    const at = await publishCodex(server, share.id, share.key, { ...snapshot, maps, sections, party })
+    // O que o mestre mostrou aparece grande no Palco: a imagem vai maior que as miniaturas.
+    const shownImage = snapshot.shown?.image ? await imageThumbDataUrl(snapshot.shown.image, 720) : null
+    const shown = snapshot.shown ? { name: snapshot.shown.name, summary: snapshot.shown.summary, ...(shownImage ? { image: shownImage } : {}) } : null
+    const at = await publishCodex(server, share.id, share.key, { ...snapshot, maps, sections, party, shown })
     setState(groupId, { state: 'ok', at })
     return true
   } catch (err) {
