@@ -1,5 +1,6 @@
 import { expect, test, type Page } from './fixtures.ts'
 import { verModos } from './areas.ts'
+import AxeBuilder from '@axe-core/playwright'
 
 /*
  * Organizar › Nomes: o que as cenas citam e não tem ficha (criar a ficha, "É outro nome de…", Ignorar, tudo com
@@ -27,6 +28,11 @@ const mundo = {
   historias: [{ titulo: 'Maré', cenas: [{ titulo: 'Farol', texto }] }],
 }
 
+async function semViolacoes(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
+  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
+}
+
 /** A linha de um nome da lista (pelo nome, não pelo trecho de texto ao lado). */
 const linha = (page: Page, nome: string) => page.locator('li.candidate').filter({ has: page.locator('.candidate-name', { hasText: new RegExp(`^${nome}$`) }) })
 
@@ -52,7 +58,8 @@ test('Para arrumar avisa dos nomes do texto e dos parecidos; em Nomes: criar fic
   await expect(page.locator('[data-group="parecidos"]')).toContainText('1 par de fichas com nome parecido')
   await page.locator('[data-group="nomes"]').getByRole('button', { name: /Revisar/ }).click()
 
-  await expect(page.getByRole('heading', { name: 'No texto, sem ficha' })).toContainText('(2)')
+  await page.getByRole('button', { name: 'Ver em lista' }).click()
+  await expect(page.getByRole('heading', { name: 'Nomes sem ficha' })).toContainText('(2)')
   const kael = linha(page, 'Kael')
   const ana = linha(page, 'Velha Ana')
   await expect(kael).toContainText('pelo texto: personagem')
@@ -77,13 +84,52 @@ test('Para arrumar avisa dos nomes do texto e dos parecidos; em Nomes: criar fic
   await kael.getByRole('button', { name: 'Ignorar' }).click()
   await expect(kael).toHaveCount(0)
   await expect(page.getByText(/“Kael” ignorado/)).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'No texto, sem ficha' })).toContainText('(0)')
+  await expect(page.getByRole('heading', { name: 'Nomes sem ficha' })).toContainText('(0)')
   await expect(page.getByTestId('nomes-comuns')).toContainText('Deixei de fora 2 palavras')
+})
+
+test('um nome por vez: onde aparece, quem é, criar, outro nome, não é nome, depois e desfazer', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await abrirNomes(page)
+  await page.locator('[data-group="nomes"]').getByRole('button', { name: /Revisar/ }).click()
+  const titulo = page.getByRole('heading', { name: 'Nomes sem ficha' })
+  await expect(titulo).toContainText('1 de 2')
+  const kael = page.getByRole('article', { name: 'Kael' })
+  await expect(kael).toContainText(/aparece \d+ vezes/)
+  await expect(kael.locator('mark')).toHaveText('Kael')
+  await expect(kael.getByRole('button', { name: 'Farol · abrir a cena' })).toBeVisible()
+  await semViolacoes(page)
+
+  // Quem é: o tipo escolhido vale para a ficha criada; o Desfazer traz o nome de volta.
+  await kael.getByRole('button', { name: 'Lugar' }).click()
+  await expect(kael.getByRole('button', { name: 'Lugar' })).toHaveAttribute('aria-pressed', 'true')
+  await kael.getByRole('button', { name: 'Criar a ficha de Kael' }).click()
+  await expect(titulo).toContainText('2 de 2')
+  await page.locator('.toast', { hasText: 'Ficha “Kael” criada' }).getByRole('button', { name: 'Desfazer' }).click()
+  await expect(titulo).toContainText('1 de 2')
+
+  // Depois: sai da frente sem ser resolvido.
+  await kael.getByRole('button', { name: 'Depois' }).click()
+  const ana = page.getByRole('article', { name: 'Velha Ana' })
+  await ana.getByRole('button', { name: 'É outro nome…' }).click()
+  // No celular a busca ocupa a largura toda, e a lista abre para cima, à vista.
+  const busca = page.getByRole('combobox', { name: /Velha Ana.*outro nome de/ })
+  expect((await busca.boundingBox())!.width).toBeGreaterThan(300)
+  await busca.fill('Mira')
+  await expect(page.getByRole('option', { name: /Mira/ })).toBeInViewport()
+  await page.getByRole('combobox', { name: /Velha Ana.*outro nome de/ }).fill('Mira')
+  await page.getByRole('option', { name: /Mira/ }).click()
+  await expect(page.getByText('“Velha Ana” agora é um nome de Mira')).toBeVisible()
+  await expect(page.getByText('Por hoje, acabou. 1 nome ficou para depois.')).toBeVisible()
+  await page.getByRole('button', { name: 'Ver agora' }).click()
+  await kael.getByRole('button', { name: 'Não é nome' }).click()
+  await expect(titulo).toContainText('(0)')
 })
 
 test('as palavras comuns ficam de fora e dá para mostrá-las', async ({ page }) => {
   await abrirNomes(page)
   await page.locator('[data-group="nomes"]').getByRole('button', { name: /Revisar/ }).click()
+  await page.getByRole('button', { name: 'Ver em lista' }).click()
   const aviso = page.getByTestId('nomes-comuns')
   await expect(aviso).toContainText('Deixei de fora 2 palavras')
   await aviso.getByRole('button', { name: 'Mostrar mesmo assim' }).click()
@@ -120,7 +166,7 @@ test('em 360 px a página Nomes cabe sem rolar de lado', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 })
   await abrirNomes(page)
   await page.locator('[data-group="nomes"]').getByRole('button', { name: /Revisar/ }).click()
-  await expect(page.getByRole('heading', { name: 'No texto, sem ficha' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Nomes sem ficha' })).toBeVisible()
   const sobra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(sobra).toBeLessThanOrEqual(0)
   // Com cinco itens na barra de baixo (Arrumar, Completar, Nomes, Trazer, Menu), nenhum rótulo fica cortado.

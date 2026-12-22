@@ -13,6 +13,17 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-02-05a',
+    when: '21 de dezembro',
+    title: 'Cuidar do mundo ficou leve',
+    items: [
+      'Dez minutos, três coisas pequenas: um nome sem ficha, uma ficha solta e um lugar fora do mapa, resolvidos ali mesmo. Fica no Início e no Para arrumar.',
+      'Nomes: um por vez, com o trecho onde aparece. Se “Leão” já é parte de “Leão Covarde”, um toque diz que são o mesmo. A lista continua em “Ver em lista”.',
+      'Trazer: o que vem de outro app chega em caixas, uma por tipo de ficha. Escolha as caixas ou abra uma e escolha ficha por ficha. Trazer do Kanka, do Obsidian e do World Anvil agora também tem Desfazer.',
+      'No celular, o botão com a capa, no alto, também leva direto a outro universo, e lembra do bilhete para amanhã.',
+    ],
+  },
+  {
     id: '2027-02-04a',
     when: '21 de dezembro',
     title: 'A Estrutura em lista',

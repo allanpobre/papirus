@@ -1,10 +1,12 @@
-import { ArrowRight, EyeOff, PackageCheck } from 'lucide-react'
+import { ArrowRight, EyeOff, PackageCheck, Sparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { ARRIVAL_KEY, completeQueue, grupoKey, setDismissed, tidyGroups, type TidyGroup } from '../logic/tidy'
 import { worldLevel } from '../model/kind'
 import { recall, remember } from '../state/prefs'
 import { useWorkspace } from '../state/workspace'
+import { shortName } from '../logic/dayClose'
 import { ViewTop } from '../ui/ViewTop'
+import { openCare } from './careEvents'
 
 /** O que chegou ao trazer o mundo (guardado no aparelho por `ForeignImport`): o resumo e os nomes das fichas criadas. */
 function readArrival(universeId: string): { text: string; names: string[] } | null {
@@ -63,7 +65,7 @@ export default function TidyView() {
   return (
     <div className="view tidy-view">
       <ViewTop area="Para arrumar" tour="arrumar" />
-      <p className="muted small tidy-intro">As partes chatas de cuidar do mundo, num lugar só. Nada aqui é obrigatório: o que não importa para você, esconda.</p>
+      <p className="muted small tidy-intro">Nada aqui é obrigatório: o que não importa para você, esconda.</p>
 
       {arrival && (
         <section className="tidy-arrival" role="status" aria-label="Chegou do arquivo" data-tour="tidy-arrival">
@@ -100,6 +102,17 @@ export default function TidyView() {
               {hideButton(next)}
             </div>
           </section>
+
+          {!readOnly && (
+            <button type="button" className="tidy-care" data-tour="tidy-care" onClick={openCare}>
+              <Sparkles size={18} aria-hidden="true" />
+              <span>
+                <strong>Dez minutos por {shortName(universe)}</strong>
+                <small className="muted">Três coisas pequenas, uma por vez.</small>
+              </span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </button>
+          )}
 
           {rest.length > 0 && (
             <ul className="tidy-groups" data-tour="tidy-groups" aria-label="Também dá para arrumar">

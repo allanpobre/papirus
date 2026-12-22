@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './fixtures.ts'
+import { expect, test, type Locator, type Page } from './fixtures.ts'
 import { fecharModos, openPart, verModos } from './areas.ts'
 
 /*
@@ -34,14 +34,22 @@ async function abrir(page: Page) {
   return pagina
 }
 
+/** Abre uma caixa da mudança (uma por vez). */
+const abrirCaixa = (lista: Locator, tipo: string) => lista.locator(`[data-kind="${tipo}"] .moving-box-label`).click()
+
 test('a lista mostra cada ficha por tipo, avisa do nome parecido e deixa desmarcar antes de trazer', async ({ page }) => {
   const pagina = await abrir(page)
   await expect(pagina.getByText('Mundo em JSON: 5 fichas novas (1 só com o nome), 2 ligações.')).toBeVisible()
   const lista = pagina.getByRole('group', { name: 'Fichas do arquivo' })
   await expect(lista.getByText(/5 de 5 fichas marcadas para trazer/)).toBeVisible()
-  // Poucas fichas: os tipos já vêm abertos. "Waterbloom" parece com "Waterloom".
-  await expect(lista.getByRole('checkbox', { name: 'Mira' })).toBeChecked()
+  // As caixas vêm fechadas, com o que há dentro na etiqueta; "Waterbloom" parece com "Waterloom" já aparece nela.
+  const lugares = lista.locator('[data-kind="lugar"]')
+  await expect(lugares).toContainText('Lugares · 2')
+  await expect(lugares).toContainText(/parece com/)
+  await abrirCaixa(lista, 'lugar')
   await expect(lista.getByText('parece com Waterloom: é a mesma?')).toBeVisible()
+  await abrirCaixa(lista, 'personagem')
+  await expect(lista.getByRole('checkbox', { name: 'Mira' })).toBeChecked()
   await expect(lista.locator('[data-status="so-nome"]').getByRole('checkbox', { name: 'Kael' })).toBeChecked()
 
   // Desmarcou a Lia: ela não entra, e a ligação dela cai com ela.
@@ -50,8 +58,9 @@ test('a lista mostra cada ficha por tipo, avisa do nome parecido e deixa desmarc
   await expect(pagina.getByText('Sem a ficha desmarcada, fica de fora: 1 ligação e o que mais cita esses nomes.')).toBeVisible()
   await expect(lista.getByText(/4 de 5 fichas marcadas/)).toBeVisible()
 
-  // "Desmarcar todas" nos lugares (as duas Water…): nenhum lugar entra.
-  await lista.locator('[data-kind="lugar"]').getByRole('button', { name: 'Desmarcar todas' }).click()
+  // A marca da caixa dos lugares (as duas Water…) deixa a caixa inteira de fora.
+  await lista.getByRole('checkbox', { name: 'Trazer a caixa Lugares' }).uncheck()
+  await expect(lugares).toContainText('deixada de fora por você')
   await expect(pagina.getByText('Mundo em JSON: 2 fichas novas (1 só com o nome), 1 ligação.')).toBeVisible()
   await expect(lista.getByText(/2 de 5 fichas marcadas/)).toBeVisible()
   // Marcar a Lia de novo traz a ligação dela de volta.
@@ -64,7 +73,9 @@ test('a lista mostra cada ficha por tipo, avisa do nome parecido e deixa desmarc
 test('desmarcado de verdade: a ficha não entra no universo', async ({ page }) => {
   const pagina = await abrir(page)
   const lista = pagina.getByRole('group', { name: 'Fichas do arquivo' })
+  await abrirCaixa(lista, 'lugar')
   await lista.getByRole('checkbox', { name: 'Waterbloom' }).uncheck()
+  await abrirCaixa(lista, 'personagem')
   await lista.getByRole('checkbox', { name: 'Kael' }).uncheck()
   await pagina.getByRole('button', { name: 'Trazer o mundo' }).click()
   await expect(page.getByRole('status', { name: 'Chegou do arquivo' })).toContainText('3 fichas novas, 1 ligação.')

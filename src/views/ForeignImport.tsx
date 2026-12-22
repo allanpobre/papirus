@@ -1,7 +1,7 @@
 import { Braces, ClipboardPaste, Copy, Download, FileJson, FileUp, Import } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ForeignFile, ForeignWorld } from '../import/foreignWorld'
-import type { applyWorldJson as ApplyWorldJson, WorldPlan, WorldReport, WorldText } from '../import/worldJson'
+import type { applyWorldJson as ApplyWorldJson, WorldItem, WorldPlan, WorldReport, WorldText } from '../import/worldJson'
 import { ARRIVAL_KEY, organizeShown } from '../logic/tidy'
 import { kindLabel, kindPlural } from '../model/labels'
 import { remember } from '../state/prefs'
@@ -19,7 +19,7 @@ const WORLDISH = /"(formato|fichas|entities|ligacoes|schemaVersion)"\s*:/
  * ligações, linha do tempo, "Quem é", histórias e cenas, pistas, fatos e o bestiário. Mostra o que achou antes de trazer; nada é apagado.
  */
 export function ForeignImport({ onDone, focoJson = false, page = false }: { onDone?: () => void; focoJson?: boolean; page?: boolean }) {
-  const { universe, update, undoable, toast, readOnly, showAllParts, go } = useWorkspace()
+  const { universe, undoable, toast, readOnly, showAllParts, go } = useWorkspace()
   const input = useRef<HTMLInputElement>(null)
   const jsonGroup = useRef<HTMLDivElement>(null)
   const [found, setFound] = useState<ForeignWorld | null>(null)
@@ -30,7 +30,7 @@ export function ForeignImport({ onDone, focoJson = false, page = false }: { onDo
   // Colar a resposta da IA (no celular, salvar um .json é difícil).
   const [pasting, setPasting] = useState(false)
   const [pasted, setPasted] = useState('')
-  const preview = useRef<HTMLDivElement>(null)
+  const preview = useRef<HTMLHeadingElement>(null)
   // Tudo o que o arquivo faria (`base`, a lista completa) e o que faria sem as fichas desmarcadas (`shown`, os números).
   const reports = useMemo(() => {
     if (!world) return null
@@ -39,6 +39,19 @@ export function ForeignImport({ onDone, focoJson = false, page = false }: { onDo
     return { base, shown }
   }, [world, universe, skip])
   const shown = reports?.shown ?? null
+  // De outro app (Kanka, Obsidian…): as mesmas caixas, por nome. O que já existe fica como está.
+  const foreignItems = useMemo<WorldItem[]>(() => {
+    if (!found) return []
+    const have = new Set(universe.entities.map((e) => e.name.toLocaleLowerCase('pt-BR')))
+    const seen = new Set<string>()
+    return found.entities.flatMap((e) => {
+      const key = e.name.toLocaleLowerCase('pt-BR')
+      if (seen.has(key)) return []
+      seen.add(key)
+      return [{ name: e.name, kind: e.kind, status: have.has(key) ? ('igual' as const) : ('nova' as const) }]
+    })
+  }, [found, universe.entities])
+  const foreignTaking = foreignItems.filter((i) => i.status === 'nova' && !skip.includes(i.name)).length
   // As fichas que nascem só com o nome (citadas no arquivo sem ter a sua) e as que a pessoa desmarcou entre elas.
   const born = reports ? reports.base.items.filter((i) => i.status === 'so-nome').map((i) => i.name) : []
   const bornOff = born.filter((n) => skip.includes(n))
@@ -50,8 +63,8 @@ export function ForeignImport({ onDone, focoJson = false, page = false }: { onDo
 
   // A prévia aparece no alto da janela: depois de colar (lá embaixo), ela vem para a vista.
   useEffect(() => {
-    if (world) preview.current?.scrollIntoView({ block: 'nearest' })
-  }, [world])
+    if (world || found) preview.current?.scrollIntoView({ block: 'nearest' })
+  }, [world, found])
 
   /** O texto de um mundo em JSON (de um arquivo ou colado): a prévia, um aviso do que está errado, ou "não é um mundo". */
   const openWorld = async (text: string, fromPaste: boolean): Promise<'ok' | 'not-world' | 'failed'> => {
@@ -105,6 +118,7 @@ export function ForeignImport({ onDone, focoJson = false, page = false }: { onDo
       const w = readForeign(all)
       if (!w.entities.length) toast('Não achei fichas nesses arquivos. Use notas .md, exportações .json ou um .zip.', { tone: 'erro' })
       setWorld(null)
+      setSkip([])
       setFound(w.entities.length ? w : null)
     } catch {
       toast('Não consegui ler esses arquivos.', { tone: 'erro' })
@@ -115,11 +129,12 @@ export function ForeignImport({ onDone, focoJson = false, page = false }: { onDo
 
   const bring = async () => {
     if (!found) return
+    const off = new Set(skip.map((x) => x.toLocaleLowerCase('pt-BR')))
     const { applyForeign } = await import('../import/foreignWorld')
     // As imagens das notas (retratos) vão para o aparelho antes; se alguma falhar, a ficha vem sem ela.
     let withImage = 0
     const entities = await Promise.all(
-      found.entities.map(async (e) => {
+      found.entities.filter((e) => !off.has(e.name.toLocaleLowerCase('pt-BR'))).map(async (e) => {
         if (!e.imageFile) return e
         try {
           const { addImage } = await import('../images/add')
@@ -132,24 +147,20 @@ export function ForeignImport({ onDone, focoJson = false, page = false }: { onDo
         }
       }),
     )
-    let created = 0
-    let existing = 0
-    let links = 0
     const { suggestLinks } = await import('../logic/suggestLinks')
-    update((u) => {
-      const out = applyForeign(u, { ...found, entities })
-      created = out.created
-      existing = out.existing
-      links = suggestLinks(out.universe).length
-      return out.universe
-    })
-    toast(
+    const chosen = { ...found, entities }
+    // O aviso conta o que vai entrar (o universo é o mesmo); "Desfazer" tira tudo de uma vez.
+    const { universe: applied, created, existing } = applyForeign(universe, chosen)
+    const links = suggestLinks(applied).length
+    undoable(
       `${created} ${created === 1 ? 'ficha trazida' : 'fichas trazidas'}${withImage ? `, ${withImage} com imagem` : ''}${existing ? `; ${existing} já existiam e ficaram como estavam` : ''}.${links ? ` Achei ${links} ${links === 1 ? 'ligação escrita' : 'ligações escritas'} nas notas: confira em Ligações.` : ''}`,
+      (u) => applyForeign(u, chosen).universe,
     )
     // Quem chega com um mundo pronto vê todas as partes do Mundo desde já (auditoria 26, Duda): a Linha do tempo e os
     // Mapas não ficam escondidos esperando o primeiro uso, como na primeira vez de quem começa do zero.
     showAllParts()
     setFound(null)
+    setSkip([])
     onDone?.()
     // Com ligações escritas nas notas ("irmão de [[Mira]]"), o próximo passo é aceitá-las: vai direto para lá.
     if (links) go('relacoes')
@@ -213,12 +224,13 @@ export function ForeignImport({ onDone, focoJson = false, page = false }: { onDo
           <Import size={16} aria-hidden="true" /> Trazer de outro app
         </h2>
       )}
-      <p className="small">
-        Do <strong>Obsidian</strong> (notas .md ou o cofre em .zip), do <strong>Kanka</strong> ou do <strong>World Anvil</strong> (exportação em .json ou .zip). Cada nota vira uma ficha, com o tipo tirado da pasta ou da categoria; as menções viram links sozinhas.
-      </p>
-      <p className="small">
-        Ou um <strong>mundo em JSON</strong> (baixado daqui, de outro universo ou feito por uma IA): traz fichas, ligações, linha do tempo, “Quem é”, histórias e cenas, pistas e mistérios, fatos e o bestiário. O que já existe não se repete.
-      </p>
+      {found || world ? (
+        <h3 ref={preview} className="moving-title">A mudança chegou.</h3>
+      ) : (
+        <p className="foreign-intro">
+          Traga o seu mundo do <strong>Obsidian</strong> (notas .md ou o cofre em .zip), do <strong>Kanka</strong> ou do <strong>World Anvil</strong> (.json ou .zip), ou um <strong>mundo em JSON</strong>. Antes de trazer, você vê o que há em cada caixa e escolhe o que entra. O que já existe não se repete.
+        </p>
+      )}
       <input
         ref={input}
         type="file"
@@ -233,7 +245,7 @@ export function ForeignImport({ onDone, focoJson = false, page = false }: { onDo
         }}
       />
       {world && shown && reports ? (
-        <div ref={preview} className="foreign-found">
+        <div className="foreign-found">
           <p role="status">{worldPreview(shown, world.plan.fromBackup)}</p>
           {born.length > 0 && (
             // Nomes citados sem ficha (o protagonista que a IA esqueceu, a parte 2 que ainda não veio): criar é o padrão,
@@ -259,7 +271,7 @@ export function ForeignImport({ onDone, focoJson = false, page = false }: { onDo
               </p>
             </div>
           )}
-          <WorldList items={reports.base.items} skip={skip} onSkip={setSkip} readOnly={readOnly} />
+          <WorldList items={reports.base.items} skip={skip} onSkip={setSkip} readOnly={readOnly} extra={worldParts({ ...shown, created: 0, enriched: 0 }, true).join(' · ')} />
           {bornOff.length === 0 && skip.length > 0 && lostAny(shown.lost) && (
             <p className="small muted">Sem {skip.length === 1 ? 'a ficha desmarcada' : 'as fichas desmarcadas'}, fica de fora: {lostText(shown.lost)}.</p>
           )}
@@ -273,8 +285,8 @@ export function ForeignImport({ onDone, focoJson = false, page = false }: { onDo
           </div>
         </div>
       ) : found ? (
-        <div className="foreign-found" role="status">
-          <p>
+        <div className="foreign-found">
+          <p role="status">
             Achei <strong>{found.entities.length}</strong> {found.entities.length === 1 ? 'ficha' : 'fichas'} ({found.sources.join(', ')}):{' '}
             {byKind.map(([k, n]) => `${n} ${(n === 1 ? kindLabel(k) : kindPlural(k)).toLocaleLowerCase('pt-BR')}`).join(', ')}.
             {found.entities.some((e) => e.secret) && (
@@ -283,9 +295,10 @@ export function ForeignImport({ onDone, focoJson = false, page = false }: { onDo
             {found.entities.some((e) => e.imageFile) && <span> {found.entities.filter((e) => e.imageFile).length} com imagem.</span>}
             {found.skipped > 0 && <span className="muted"> {found.skipped} arquivos ficaram de fora (moldes, configurações, imagens que nenhuma nota usa ou repetidos).</span>}
           </p>
+          <WorldList items={foreignItems} skip={skip} onSkip={setSkip} readOnly={readOnly} />
           <div className="button-stack">
-            <button type="button" className="btn btn-primary" disabled={readOnly} onClick={() => void bring()}>
-              Trazer {found.entities.length} {found.entities.length === 1 ? 'ficha' : 'fichas'}
+            <button type="button" className="btn btn-primary" disabled={readOnly || foreignTaking === 0} onClick={() => void bring()}>
+              {foreignTaking === 0 ? 'Nada novo para trazer' : `Trazer ${foreignTaking} ${foreignTaking === 1 ? 'ficha' : 'fichas'}`}
             </button>
             <button type="button" className="btn btn-ghost" onClick={() => setFound(null)}>
               Cancelar
@@ -293,15 +306,16 @@ export function ForeignImport({ onDone, focoJson = false, page = false }: { onDo
           </div>
         </div>
       ) : (
-        <button type="button" className="btn" disabled={busy || readOnly} onClick={() => input.current?.click()}>
-          <FileUp size={16} aria-hidden="true" /> {busy ? 'Lendo…' : 'Escolher arquivos'}
+        <button type="button" className={page ? 'btn moving-pick' : 'btn'} disabled={busy || readOnly} onClick={() => input.current?.click()}>
+          <FileUp size={page ? 22 : 16} aria-hidden="true" /> {busy ? 'Lendo…' : 'Escolher arquivos'}
         </button>
       )}
-      <div ref={jsonGroup} className="foreign-json" role="group" aria-label="Mundo em JSON">
+      {/* Com as caixas à vista, o resto da página sai da frente. */}
+      {!found && !world && <div ref={jsonGroup} className="foreign-json" role="group" aria-label="Mundo em JSON">
         <h3 className="foreign-json-title">
           <Braces size={16} aria-hidden="true" /> Mundo em JSON
         </h3>
-        <p className="small muted">Fichas, ligações, cenas e o resto num arquivo só: para editar fora, pedir a uma IA ou levar para outro universo. Para trazer, use “Escolher arquivos”, acima, ou cole a resposta da IA.</p>
+        <p className="small muted">O mundo num arquivo só: para editar fora, pedir a uma IA ou levar para outro universo. Para trazer de volta, “Escolher arquivos” ou “Colar o JSON”.</p>
         <div className="button-stack">
           {universe.entities.length > 0 && (
             <button type="button" className="btn btn-sm" onClick={() => void downloadWorld()}>
@@ -345,7 +359,7 @@ export function ForeignImport({ onDone, focoJson = false, page = false }: { onDo
             </div>
           </div>
         )}
-      </div>
+      </div>}
     </section>
   )
 }

@@ -31,6 +31,8 @@ export const MOVED = {
   'inicio-unico': { since: '2027-02-02a', until: '2027-02-22' },
   /** A Estrutura do celular abre em lista: os cartões e a faixa foram para o Mural. */
   'estrutura-lista': { since: '2027-02-04a', until: '2027-02-24' },
+  /** Nomes mostra um por vez: a lista, com as caixas para resolver vários, ficou em “Ver em lista”. */
+  'nomes-em-lista': { since: '2027-02-05a', until: '2027-02-25' },
   /** O Escrever do celular ficou só com o texto: os momentos, o Sprint e as ações da cena foram para o ⋯ do alto. */
   'escrever-limpo': { since: '2027-01-31a', until: '2027-02-20' },
 } as const
