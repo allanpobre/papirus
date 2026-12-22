@@ -7,6 +7,7 @@ export const TOOL_HINTS: Partial<Record<View, string>> = {
   escrever: 'Onde se escreve: a Página, a Revisão (nomes novos e perguntas) e a Estrutura.',
   organizar: 'O mapa da história: quadro de cenas, ritmo e quem aparece em cada cena.',
   livro: 'Montar o livro: capa, PDF, EPUB, Word, livro 3D e leitores beta.',
+  mundo: 'O começo do Mundo: a última ficha, o que falta nele, o atlas e a semente.',
   fichas: 'Personagens, lugares e tudo do seu mundo, com resumo, ligações e o que é verdade ou segredo.',
   relacoes: 'O desenho de quem se liga a quem: família, amizades, rivalidades.',
   timeline: 'Os acontecimentos em ordem, com anos e eras.',

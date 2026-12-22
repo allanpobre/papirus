@@ -2731,7 +2731,7 @@ body:has(.rail-phone) .live-return {
 .shell:is([data-view='livro']) {
   --area-now: var(--area-livro);
 }
-.shell:is([data-view='fichas'], [data-view='relacoes'], [data-view='timeline'], [data-view='atlas'], [data-view='wiki']) {
+.shell:is([data-view='mundo'], [data-view='fichas'], [data-view='relacoes'], [data-view='timeline'], [data-view='atlas'], [data-view='wiki']) {
   --area-now: var(--area-fichas);
 }
 .shell:is([data-view='tramas'], [data-view='conhecimento']) {
@@ -2999,6 +2999,15 @@ body:has(.rail-phone) .live-return {
 .rail.rail-phone .rail-organizar-parts .rail-item .rail-label {
   font-size: 0.62rem;
   letter-spacing: -0.02em;
+}
+
+/* O Mundo tem seis itens (a seção, Início, Fichas, Ligações, Mapas e Tempo): "Ligações" cabe em 360 px. */
+.rail.rail-phone[aria-label] nav.rail-mode-items .rail-item {
+  padding-inline: 0;
+}
+.rail.rail-phone nav.rail-mode-items .rail-item .rail-label {
+  font-size: 0.62rem;
+  letter-spacing: -0.03em;
 }
 
 /* ------------------------------------------------------------------ entrar e criar conta

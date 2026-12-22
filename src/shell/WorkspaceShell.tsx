@@ -73,9 +73,9 @@ import { firstView, hiddenViewsFor, universeKind } from '../model/kind'
 import { ALL_ITEMS, CONFIG_ITEM, TOOLS, type NavItem } from './nav'
 import { OtherUniverses } from './OtherUniverses'
 import { menuFacts } from './menuFacts'
-import { cleanModo, firstModo, fitModo, hasWriting, markedView, modeHome, modeOf, modeOwner, modesShown, modeViews, MODOS, type Modo } from './modes'
+import { cleanModo, firstModo, fitModo, hasWriting, markedView, modeHome, modeOf, modeOwner, modesShown, modeViews, MODOS, withWorldHome, type Modo } from './modes'
 import { OPEN_SECTIONS, OPEN_UNIVERSE_SHEET, openSections } from './universeSheetEvent'
-import { MESA_PARTS, openMesaPart, type RpgPart } from '../views/rpg/mesaParts'
+import { MESA_PARTS, MESA_PARTS_PHONE, openMesaPart, openMesaTab, type RpgPart } from '../views/rpg/mesaParts'
 import { CaptureDialog } from './CaptureDialog'
 import { ChangesModal } from '../views/WhatChanged'
 import { deviceKind } from '../logic/device'
@@ -98,6 +98,7 @@ const AccountDialog = lazy(() => import('../account/AccountDialog').then((m) => 
 const ReaderView = lazy(() => import('../reader/ReaderView').then((m) => ({ default: m.ReaderView })))
 const HomeView = lazy(() => import('../views/HomeView'))
 const WriteView = lazy(() => import('../views/write/WriteView'))
+const WorldHome = lazy(() => import('../views/WorldHome'))
 const EntitiesView = lazy(() => import('../views/EntitiesView'))
 const GraphView = lazy(() => import('../views/GraphView'))
 const TimelineView = lazy(() => import('../views/TimelineView'))
@@ -537,7 +538,8 @@ export function WorkspaceShell({ library, initial, askedView, recovered, prefsAp
     }
   }, [manyBare, organizeSeen, organizeKey])
   const organize = manyBare || organizeSeen
-  const hidden = useMemo(() => [...new Set([...hiddenViewsFor(universe, prefs.menus, prefs.hiddenViews, { organize }), ...waiting])], [universe, prefs.menus, prefs.hiddenViews, waiting, organize])
+  // O Início do Mundo segue as Fichas: escondidas elas, ele sai junto (nunca se guarda sozinho).
+  const hidden = useMemo(() => withWorldHome([...hiddenViewsFor(universe, prefs.menus, prefs.hiddenViews, { organize }), ...waiting]), [universe, prefs.menus, prefs.hiddenViews, waiting, organize])
   // O que ficou pronto aparece e não some mais (mesmo que a ficha seja apagada depois).
   useEffect(() => {
     const fresh = newlyReady(universe, prefs.firstSteps)
@@ -684,11 +686,12 @@ export function WorkspaceShell({ library, initial, askedView, recovered, prefsAp
   // As áreas que aparecem (a aberta sempre aparece; os Ajustes também).
   const visibleItems = ALL_ITEMS.filter((item) => !item.inside && (item.view === 'config' || !hidden.includes(item.view) || nav.view === item.view))
   // A área marcada no menu: o Mapa, por exemplo, fica dentro de Escrever.
-  const area = markedView(nav.view, mode, ALL_ITEMS.find((item) => item.view === nav.view)?.inside, hasWriting(hidden))
+  // (No computador, o Início do Mundo mostra as Fichas.)
+  const area = markedView(!phone && nav.view === 'mundo' ? 'fichas' : nav.view, mode, ALL_ITEMS.find((item) => item.view === nav.view)?.inside, hasWriting(hidden))
   // Com os modos: as áreas do modo aberto (a aberta sempre aparece) e os modos que aparecem.
   const shownModes = modesShown(hidden, mode)
   const partsOfMode = modeViews(mode, hidden, area)
-  const pickMode = (m: Modo) => go(modeHome(m, hidden))
+  const pickMode = (m: Modo) => go(modeHome(m, hidden, phone))
   // No celular, cada seção volta para onde se estava nela (a ficha, a cena). Tocar na seção já aberta leva ao começo dela.
   const placeIn = useRef<Partial<Record<Modo, Nav>>>({})
   useEffect(() => {
@@ -707,9 +710,9 @@ export function WorkspaceShell({ library, initial, askedView, recovered, prefsAp
   // O Menu do celular com os mesmos grupos dos modos, cada um com as partes na ordem da barra (plano 08, fase 2).
   const menuGroups = modeMenuGroups(shownModes, hidden, nav.view)
   // Alt+1…9: a área nessa posição do menu (com os modos, o Início e as partes do modo aberto).
-  areaOrder.current = ['inicio', ...partsOfMode.filter((v) => v !== 'inicio')]
+  areaOrder.current = ['inicio', ...partsOfMode.filter((v) => v !== 'inicio' && v !== 'mundo')]
   const modeParts = (phone: boolean) => (
-    <ModeParts mode={mode} views={phone ? partsOfMode : partsOfMode.filter((v) => v !== 'inicio')} area={area} phone={phone} onRpg={nav.view === 'rpg'} slotRef={setModeSlot} inboxCount={openInbox} onGo={go} />
+    <ModeParts mode={mode} views={phone ? partsOfMode : partsOfMode.filter((v) => v !== 'inicio' && v !== 'mundo')} area={area} phone={phone} onRpg={nav.view === 'rpg'} slotRef={setModeSlot} inboxCount={openInbox} onGo={go} />
   )
 
   return (
@@ -1032,7 +1035,7 @@ export function WorkspaceShell({ library, initial, askedView, recovered, prefsAp
             {!phone && <BookBand view={nav.view} />}
             {/* Cada área tem o seu próprio aviso de erro: se uma tela quebrar, o menu e o resto do app continuam. */}
             <ErrorBoundary resetKey={nav.view} label="Esta parte deu erro" onHome={nav.view === 'inicio' ? undefined : () => go('inicio')} copyDetails>
-              <ViewSwitch view={nav.view} navId={nav.id ?? null} onOpenOther={onOpenOther} />
+              <ViewSwitch phone={phone} view={nav.view} navId={nav.id ?? null} onOpenOther={onOpenOther} />
             </ErrorBoundary>
           </Suspense>
         </main>
@@ -1179,7 +1182,7 @@ export function WorkspaceShell({ library, initial, askedView, recovered, prefsAp
 }
 
 /** No celular a faixa de partes é apertada: estes rótulos encurtam (o nome acessível e a dica continuam inteiros). */
-const PHONE_SHORT: Partial<Record<View, string>> = { timeline: 'Tempo', arrumar: 'Arrumar' }
+const PHONE_SHORT: Partial<Record<View, string>> = { timeline: 'Tempo', mundo: 'Início', arrumar: 'Início' }
 
 function RailButton({ item, active, onClick, badge, short }: { item: NavItem; active: boolean; onClick: () => void; badge?: number; short?: string }) {
   const Icon = item.icon
@@ -1304,6 +1307,9 @@ const MODE_ITEM: Partial<Record<View, Partial<NavItem>>> = {
   arrumar: { label: 'Para arrumar' },
 }
 
+/** No celular, a primeira parte do Organizar é o Início da seção (como na Escrita, no Mundo e na Mesa). */
+const PHONE_HOME: Partial<Record<View, Partial<NavItem>>> = { mundo: { label: 'Mundo: início' }, arrumar: { label: 'Para arrumar: início', icon: House } }
+
 /** As partes do modo aberto, no menu (no celular, a barra de baixo). A Mesa põe ali as quatro abas dela. */
 function ModeParts({
   mode,
@@ -1330,15 +1336,17 @@ function ModeParts({
     // Fora da Mesa (num Ajuste, por exemplo): as partes levam de volta a ela, já na parte escolhida.
     return (
       <div className="rail-mode-items" role="group" aria-label="Partes da Mesa">
-        {MESA_PARTS.map(([p, label, Icon]) => (
+        {(phone ? MESA_PARTS_PHONE : MESA_PARTS).map(([p, label, Icon]) => (
           <button
             key={p}
             type="button"
             className="rail-item"
             data-parte={p}
             title={label}
+            aria-label={phone && p === 'preparar' ? 'Preparar: início' : undefined}
             onClick={() => {
-              openMesaPart(p)
+              if (phone && p === 'preparar') openMesaTab('mestre')
+              else openMesaPart(p)
               onGo('rpg')
             }}
           >
@@ -1351,7 +1359,7 @@ function ModeParts({
   }
   const items = views.flatMap((v) => {
     const item = ALL_ITEMS.find((i) => i.view === v)
-    return item ? [{ ...item, ...MODE_ITEM[v] }] : []
+    return item ? [{ ...item, ...MODE_ITEM[v], ...(phone && PHONE_HOME[v]) }] : []
   })
   const buttons = items.map((item) => (
     <RailButton
@@ -1374,7 +1382,7 @@ function ModeParts({
 
 /** As áreas que seguem o livro escolhido e mostram o selo dele (o Início e o Escrever têm o seletor próprio). */
 
-function ViewSwitch({ view, navId, onOpenOther }: { view: View; navId: string | null; onOpenOther: (u: Universe) => void }) {
+function ViewSwitch({ view, phone, navId, onOpenOther }: { view: View; phone: boolean; navId: string | null; onOpenOther: (u: Universe) => void }) {
   switch (view) {
     case 'inicio':
       return <HomeView />
@@ -1382,6 +1390,9 @@ function ViewSwitch({ view, navId, onOpenOther }: { view: View; navId: string | 
       return <WriteView />
     case 'livro':
       return <BookView />
+    case 'mundo':
+      // No computador as partes do Mundo já estão no menu do lado: vale a lista das Fichas.
+      return phone ? <WorldHome /> : <EntitiesView />
     case 'fichas':
       return <EntitiesView />
     case 'relacoes':
@@ -1424,6 +1435,8 @@ function ViewSwitch({ view, navId, onOpenOther }: { view: View; navId: string | 
 interface MenuEntry {
   key: string
   label: string
+  /** O nome lido em voz alta, quando o escrito se repete (o Início de cada seção). */
+  name?: string
   icon: LucideIcon
   view: View
   mesa?: RpgPart
@@ -1439,17 +1452,19 @@ interface MenuGroup {
 
 /**
  * Com os modos: os grupos do Menu são os modos que aparecem, com as partes de cada um na ordem da barra (a Wiki
- * no fim do Mundo, as quatro partes da Mesa), e as Ferramentas no fim. Os nomes são os da barra (Fichas, História,
- * Para arrumar). A Oficina tem o cartão dela, no alto.
+ * no fim do Mundo, as quatro partes da Mesa), e as Ferramentas no fim. Os nomes são os da barra (Início, Fichas,
+ * História). A Oficina tem o cartão dela, no alto.
  */
 function modeMenuGroups(modes: Modo[], hidden: View[], open: View): MenuGroup[] {
   const entry = (v: View): MenuEntry[] => {
     const item = ALL_ITEMS.find((i) => i.view === v)
-    return item ? [{ key: v, label: MODE_ITEM[v]?.label ?? item.label, icon: MODE_ITEM[v]?.icon ?? item.icon, view: v }] : []
+    if (!item) return []
+    const { label, icon } = { ...item, ...MODE_ITEM[v], ...PHONE_HOME[v] }
+    return [{ key: v, label: PHONE_HOME[v] ? 'Início' : label, name: PHONE_HOME[v] && label, icon, view: v }]
   }
   const groups = modes.map((m) => {
     const views = m === 'mundo' && (!hidden.includes('wiki') || open === 'wiki') ? [...modeViews(m, hidden, open), 'wiki' as View] : modeViews(m, hidden, open)
-    const entries: MenuEntry[] = m === 'mesa' ? MESA_PARTS.map(([p, label, icon]) => ({ key: `mesa-${p}`, label, icon, view: 'rpg' as View, mesa: p })) : views.flatMap(entry)
+    const entries: MenuEntry[] = m === 'mesa' ? MESA_PARTS_PHONE.map(([p, label, icon]) => ({ key: `mesa-${p}`, label, name: p === 'preparar' ? 'Preparar: início' : undefined, icon, view: 'rpg' as View, mesa: p })) : views.flatMap(entry)
     return { label: MODOS.find((x) => x.id === m)!.label, modo: m, entries }
   })
   const tools = [...TOOLS, CONFIG_ITEM].filter((i) => i.view !== 'oficina' && (i.view === 'config' || !hidden.includes(i.view) || open === i.view)).flatMap((i) => entry(i.view))
@@ -1534,7 +1549,9 @@ function PhoneNav({
   }
   const pick = (e: MenuEntry) => {
     setOpen(false)
-    if (e.mesa) openMesaPart(e.mesa)
+    // O Início da Mesa é o Painel, mesmo que se tenha saído pelas Sessões.
+    if (e.mesa === 'preparar') openMesaTab('mestre')
+    else if (e.mesa) openMesaPart(e.mesa)
     onOpen(e.view)
   }
   const oficina = items.find((i) => i.view === 'oficina')
@@ -1725,7 +1742,7 @@ function MenuBlocks({ groups, facts, mapImage, current, onPick }: { groups: Menu
           <ul>
             {g.entries.map((e) => (
               <li key={e.key}>
-                <button type="button" aria-current={!e.mesa && current === e.view ? 'page' : undefined} onClick={() => onPick(e)}>
+                <button type="button" aria-label={e.name} aria-current={!e.mesa && current === e.view ? 'page' : undefined} onClick={() => onPick(e)}>
                   <e.icon size={16} aria-hidden="true" /> {e.label}
                 </button>
               </li>

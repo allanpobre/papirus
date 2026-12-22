@@ -11,6 +11,7 @@ import { wordsToday } from '../logic/stats'
 import { worldFaceImage } from '../logic/worldFace'
 import { universeKind } from '../model/kind'
 import { kindLabel } from '../model/labels'
+import type { Entity } from '../model/schema'
 import { bookScenes, byId, sceneTitle } from '../model/universe'
 import { mesaArrival } from '../rpg/mesaArrival'
 import { ALL_ITEMS } from '../shell/nav'
@@ -50,6 +51,21 @@ export function Faces({ people, label }: { people: RostoFicha[]; label: string }
         <Rosto key={e.id} ficha={e} size="p" />
       ))}
     </span>
+  )
+}
+
+/** A última ficha mexida, para voltar a ela com um toque. */
+export function StoppedFicha({ ficha }: { ficha: Entity }) {
+  const { go } = useWorkspace()
+  return (
+    <button type="button" className="entry-where entry-ficha" onClick={() => go('fichas', ficha.id)}>
+      <Rosto ficha={ficha} size="g" />
+      <span className="entry-ficha-text">
+        <span className="entry-eyebrow">Onde você parou</span>
+        <strong>{ficha.name}</strong>
+        <span className="entry-ficha-kind">{kindLabel(ficha.kind)}</span>
+      </span>
+    </button>
   )
 }
 
@@ -181,7 +197,7 @@ export function HomeEntry({ onNewScene, onSprint }: { onNewScene: () => void; on
     go('rpg')
   }
   const readName = source.kind === 'proprio' || source.kind === 'editar' ? 'Ler como leitor' : 'Ler como livro'
-  const world: Tile = { label: 'Mundo', icon: Globe2, go: () => go('fichas') }
+  const world: Tile = { label: 'Mundo', icon: Globe2, go: () => go(narrow ? 'mundo' : 'fichas') }
   const tiles: Tile[] = (
     kind === 'mesa'
       ? [
@@ -265,16 +281,7 @@ export function HomeEntry({ onNewScene, onSprint }: { onNewScene: () => void; on
             <h2>Comece por uma cena.</h2>
           </div>
         )}
-        {kind === 'mundo' && stoppedFicha && (
-          <button type="button" className="entry-where entry-ficha" onClick={() => go('fichas', stoppedFicha.id)}>
-            <Rosto ficha={stoppedFicha} size="g" />
-            <span className="entry-ficha-text">
-              <span className="entry-eyebrow">Onde você parou</span>
-              <strong>{stoppedFicha.name}</strong>
-              <span className="entry-ficha-kind">{kindLabel(stoppedFicha.kind)}</span>
-            </span>
-          </button>
-        )}
+        {kind === 'mundo' && stoppedFicha && <StoppedFicha ficha={stoppedFicha} />}
         {kind === 'mesa' && mesa && (
           <>
             <div className="entry-where">

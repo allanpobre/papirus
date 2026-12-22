@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { abrirMenu, fecharModos, irPara, verModos, verTudo } from './areas.ts'
+import { abrirMenu, fecharModos, irPara, verModos, verMundo } from './areas.ts'
 
 /*
  * O modo Organizar: "Para arrumar" (os avisos em grupos) e "Completar" (as fichas em rascunho, uma por vez).
@@ -22,7 +22,7 @@ const soNome = {
 }
 
 async function trazerSoNome(page: Page) {
-  await (await verTudo(page)).getByRole('button', { name: 'Trazer de outro app' }).click()
+  await (await verMundo(page)).getByRole('button', { name: 'Trazer de outro app' }).click()
   const janela = page.getByRole('region', { name: 'Trazer de outro app' })
   await janela.locator('input[type=file]').setInputFiles({ name: 'mundo.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(soNome)) })
   await janela.getByRole('button', { name: 'Trazer o mundo' }).click()
@@ -163,7 +163,7 @@ test('quem chega no Simples com muitas fichas só com o nome ganha o Organizar, 
   await expect((await verModos(page)).getByRole('button', { name: 'Organizar' })).toHaveCount(0)
   await fecharModos(page)
 
-  await (await verTudo(page)).getByRole('button', { name: 'Trazer de outro app' }).click()
+  await (await verMundo(page)).getByRole('button', { name: 'Trazer de outro app' }).click()
   const pagina = page.getByRole('region', { name: 'Trazer de outro app' })
   await pagina.locator('input[type=file]').setInputFiles({ name: 'mundo.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(muitas)) })
   await pagina.getByRole('button', { name: 'Trazer o mundo' }).click()
@@ -194,7 +194,7 @@ test('no Simples, com poucas fichas só com o nome, o Organizar continua escondi
   await page.goto('/app/')
   await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Chegada')
   await page.getByRole('button', { name: 'Criar universo' }).click()
-  await (await verTudo(page)).getByRole('button', { name: 'Trazer de outro app' }).click()
+  await (await verMundo(page)).getByRole('button', { name: 'Trazer de outro app' }).click()
   const pagina = page.getByRole('region', { name: 'Trazer de outro app' })
   await pagina.locator('input[type=file]').setInputFiles({ name: 'mundo.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(poucas)) })
   await pagina.getByRole('button', { name: 'Trazer o mundo' }).click()
@@ -223,7 +223,7 @@ test('no Simples, depois que o Organizar aparece ele fica, mesmo com menos de 5 
   await page.goto('/app/')
   await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Chegada')
   await page.getByRole('button', { name: 'Criar universo' }).click()
-  await (await verTudo(page)).getByRole('button', { name: 'Trazer de outro app' }).click()
+  await (await verMundo(page)).getByRole('button', { name: 'Trazer de outro app' }).click()
   const pagina = page.getByRole('region', { name: 'Trazer de outro app' })
   await pagina.locator('input[type=file]').setInputFiles({ name: 'mundo.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(muitas)) })
   await pagina.getByRole('button', { name: 'Trazer o mundo' }).click()
@@ -251,7 +251,7 @@ test('o Completar em modo foco: frase no alto, "Ver tudo", "Mais detalhes" fecha
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/app/?exemplo=ostria')
   await page.getByRole('navigation', { name: 'Áreas' }).first().waitFor()
-  await (await verTudo(page)).getByRole('button', { name: 'Trazer de outro app' }).click()
+  await (await verMundo(page)).getByRole('button', { name: 'Trazer de outro app' }).click()
   const pagina = page.getByRole('region', { name: 'Trazer de outro app' })
   await pagina.locator('input[type=file]').setInputFiles({ name: 'mundo.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(mundo)) })
   await pagina.getByRole('button', { name: 'Trazer o mundo' }).click()

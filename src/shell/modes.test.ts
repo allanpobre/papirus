@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SIMPLE_HIDDEN } from '../model/kind'
-import { cleanModo, firstModo, fitModo, hasWriting, markedView, modeHome, modeOf, modesShown, modeViews } from './modes'
+import { cleanModo, firstModo, fitModo, hasWriting, markedView, modeHome, modeOf, modesShown, modeViews, withWorldHome } from './modes'
 
 describe('modos (Escrita, Mundo, Mesa)', () => {
   it('o modo segue a tela; as telas de todos ficam no modo de antes', () => {
@@ -30,8 +30,13 @@ describe('modos (Escrita, Mundo, Mesa)', () => {
     const campanha = ['escrever', 'organizar', 'livro', 'conhecimento'] as const
     expect(modeHome('escrita', [...campanha])).toBe('tramas')
     expect(modeHome('mundo', [])).toBe('fichas')
+    // No celular, a seção começa pelo Início dela; sem as Fichas, ele não existe.
+    expect(modeHome('mundo', [], true)).toBe('mundo')
+    expect(modeHome('mundo', withWorldHome(['fichas']), true)).toBe('relacoes')
+    expect(withWorldHome(['mundo'])).toEqual([])
+    expect(modeViews('mundo', withWorldHome(['fichas']), 'atlas')).toEqual(['relacoes', 'atlas', 'timeline'])
     expect(modeViews('escrita', [...campanha])).toEqual(['inicio', 'tramas'])
-    expect(modeViews('mundo', ['timeline'], 'timeline')).toEqual(['fichas', 'relacoes', 'atlas', 'timeline'])
+    expect(modeViews('mundo', ['timeline'], 'timeline')).toEqual(['mundo', 'fichas', 'relacoes', 'atlas', 'timeline'])
   })
   it('numa campanha (sem Escrever nem Publicar), os modos são só Mundo e Mesa', () => {
     const campanha = ['escrever', 'organizar', 'livro', 'conhecimento'] as const
@@ -49,7 +54,7 @@ describe('modos (Escrita, Mundo, Mesa)', () => {
     expect(modeOf('tramas', 'mesa', true)).toBe('escrita')
     expect(modeOf('inicio', 'mesa', false)).toBe('mesa')
     expect(modeOf('fichas', 'mesa', false)).toBe('mundo')
-    expect(modeViews('mundo', [...campanha])).toEqual(['fichas', 'relacoes', 'atlas', 'tramas'])
+    expect(modeViews('mundo', [...campanha])).toEqual(['mundo', 'fichas', 'relacoes', 'atlas', 'tramas'])
     expect(markedView('timeline', 'mundo', undefined, false)).toBe('tramas')
     expect(markedView('timeline', 'mundo', undefined, true)).toBe('timeline')
   })

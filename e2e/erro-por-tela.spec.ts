@@ -13,9 +13,8 @@ test('uma tela que quebra não derruba o app: o menu continua e o universo fica 
   await expect(menu.getByRole('button', { name: /^Início/ })).toBeVisible()
 
   // O código da tela das Fichas deixa de chegar.
-  // (O modo Mundo abre nas Fichas; o Atlas também deixa de chegar, para valer de qualquer jeito.)
   await page.route(/(EntitiesView|AtlasView)\.tsx/, (route) => route.abort())
-  await irPara(page, /^Mundo/)
+  await irPara(page, /^Fichas/)
   const aviso = page.getByRole('alert').filter({ hasText: 'Esta parte deu erro' })
   await expect(aviso).toBeVisible()
   await expect(aviso.getByRole('button', { name: 'Voltar ao Início' })).toBeVisible()
@@ -26,7 +25,7 @@ test('uma tela que quebra não derruba o app: o menu continua e o universo fica 
   await expect(page.getByRole('tab', { name: /Página|Estrutura|Revisão/ }).first().or(page.locator('.view.write'))).toBeVisible()
 
   // De volta à tela que quebrou: o aviso aparece de novo, com um jeito de copiar os detalhes.
-  await irPara(page, /^Mundo/)
+  await irPara(page, /^Fichas/)
   await expect(aviso).toBeVisible()
   await aviso.getByRole('button', { name: 'Copiar detalhes' }).click()
   await expect(aviso.getByRole('button', { name: 'Copiado' })).toBeVisible()
@@ -42,7 +41,7 @@ test('uma tela que quebra não derruba o app: o menu continua e o universo fica 
   // E, depois de recarregar, tudo está salvo como estava (o erro não escreveu nada).
   await page.unroute(/(EntitiesView|AtlasView)\.tsx/)
   await page.reload()
-  await irPara(page, /^Mundo/)
+  await irPara(page, /^Fichas/)
   await page.locator('[data-tour="partes"]').getByRole('button', { name: 'Fichas' }).click()
   await expect(page.locator('.entity-row-name', { hasText: 'Dorothy' }).first()).toBeVisible()
 })

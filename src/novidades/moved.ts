@@ -30,6 +30,8 @@ export const MOVED = {
   'secoes-na-barra': { since: '2027-02-08a', until: '2027-02-19' },
   /** O Início do celular cabe numa tela: o mundo, a estante, os livros e o ritmo foram para “Ver tudo”. */
   'inicio-uma-tela': { since: '2027-02-09a', until: '2027-02-22' },
+  /** No celular, toda seção começa por um Início: na barra, “Preparar” (Mesa) e “Arrumar” (Organizar) passaram a se chamar assim. */
+  'inicio-secoes': { since: '2027-02-10a', until: '2027-02-26' },
   /** A Estrutura do celular abre em lista: os cartões e a faixa foram para o Mural. */
   'estrutura-lista': { since: '2027-02-04a', until: '2027-02-24' },
   /** Nomes mostra um por vez: a lista, com as caixas para resolver vários, ficou em “Ver em lista”. */

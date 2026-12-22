@@ -25,7 +25,7 @@ test('o modo no primeiro botão, as partes do modo na barra, a Linha do tempo no
   await expect(partes.getByRole('button', { name: 'Quem sabe o quê' })).toBeVisible()
   await expect(partes.getByRole('button', { name: /Tempo|Linha do tempo/ })).toHaveCount(0)
   await page.getByRole('button', { name: 'Linha do tempo', exact: true }).click()
-  await expect(barra.getByRole('button')).toHaveText(['Mundo', 'Fichas', 'Ligações', 'Mapas', 'Tempo'])
+  await expect(barra.getByRole('button')).toHaveText(['Mundo', 'Início', 'Fichas', 'Ligações', 'Mapas', 'Tempo'])
   await expect(barra.getByRole('button', { name: 'Linha do tempo' })).toHaveAttribute('aria-current', 'page')
 
   // O Menu tem os grupos dos modos, cada um com as suas partes, sem "Escolher atalhos".
@@ -33,8 +33,8 @@ test('o modo no primeiro botão, as partes do modo na barra, a Linha do tempo no
   const menu = page.getByRole('group', { name: 'Todas as áreas' })
   for (const [grupo, itens] of [
     ['Escrita', ['Início', 'Escrever', 'História', 'Publicar']],
-    ['Mundo', ['Fichas', 'Ligações', 'Mapas', 'Linha do tempo', 'Wiki']],
-    ['Mesa', ['Preparar', 'Personagens', 'Codex', 'Regras']],
+    ['Mundo', ['Início', 'Fichas', 'Ligações', 'Mapas', 'Linha do tempo', 'Wiki']],
+    ['Mesa', ['Início', 'Personagens', 'Codex', 'Regras']],
   ] as const)
     await expect(menu.getByRole('group', { name: grupo, exact: true }).getByRole('button')).toHaveText([...itens])
   await expect(menu.getByRole('button', { name: /^Início/ })).toBeVisible()
@@ -66,7 +66,7 @@ test('passeio, Guia e Menu falam com os nomes da Nova cara', async ({ page }) =>
   await expect(mundo.getByRole('button', { name: /^Linha do tempo/ })).toBeVisible()
 
   // O passeio do Mundo diz as quatro partes (com os modos, a Linha do tempo também é do Mundo).
-  await irPara(page, 'Mundo')
+  await irPara(page, 'Fichas')
   await page.getByRole('button', { name: /^Como usar:/ }).first().click()
   const passeio = page.getByRole('dialog').filter({ hasText: 'As partes do Mundo' })
   await expect(passeio).toContainText('Fichas, Ligações, Mapas e a Linha do tempo')

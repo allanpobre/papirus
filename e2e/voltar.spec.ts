@@ -18,18 +18,24 @@ test('voltar do aparelho: telas, ficha aberta e lista, sem sair do app', async (
   await expect(page.getByRole('button', { name: 'Continuar escrevendo' })).toBeVisible()
 
   await page.locator('.entry-today').getByRole('button', { name: 'Mundo', exact: true }).click()
+  await expect(h1(page)).toHaveText('O seu mundo.')
+  await page.getByRole('navigation', { name: 'Partes do mundo' }).getByRole('button', { name: 'Fichas' }).click()
   await expect(h1(page)).toHaveText('Fichas')
   await page.locator('.entity-row-name', { hasText: /^Kael$/ }).click()
   await expect(page.getByRole('textbox', { name: 'Nome', exact: true })).toHaveValue('Kael')
 
-  // Voltar: da ficha para a lista; da lista para o Início. O app continua aberto.
+  // Voltar: da ficha para a lista; da lista para o Início do Mundo e o do universo. O app continua aberto.
   await page.goBack()
   await expect(page.getByRole('textbox', { name: 'Nome', exact: true })).toHaveCount(0)
   await expect(page.getByRole('region', { name: 'Lista de fichas' })).toBeVisible()
   await page.goBack()
+  await expect(h1(page)).toHaveText('O seu mundo.')
+  await page.goBack()
   await expect(page.getByRole('button', { name: 'Continuar escrevendo' })).toBeVisible()
 
   // Avançar também funciona (navegador).
+  await page.goForward()
+  await expect(h1(page)).toHaveText('O seu mundo.')
   await page.goForward()
   await expect(h1(page)).toHaveText('Fichas')
 
@@ -37,6 +43,8 @@ test('voltar do aparelho: telas, ficha aberta e lista, sem sair do app', async (
   await page.locator('.entity-row-name', { hasText: /^Mira$/ }).click()
   await page.getByRole('button', { name: 'Voltar para a lista' }).click()
   await expect(page.getByRole('region', { name: 'Lista de fichas' })).toBeVisible()
+  await page.goBack()
+  await expect(h1(page)).toHaveText('O seu mundo.')
   await page.goBack()
   await expect(page.getByRole('button', { name: 'Continuar escrevendo' })).toBeVisible()
 })

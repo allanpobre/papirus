@@ -17621,7 +17621,7 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
  * de ponta a ponta, e a moldura (barra de cima e de baixo) toma a mesma cor, em vez do vinho.
  */
 @media (max-width: 760px) {
-  .shell[data-view='inicio'] {
+  .shell:is([data-view='inicio'], [data-view='mundo']) {
     background-color: #1d1220;
     --frame: #1d1220;
     --frame-2: #2a1a2e;
@@ -19972,6 +19972,9 @@ body:has(.overlay-is-care) .toasts {
   body[data-sector='mesa'][data-mesa-tema] .shell[data-view='inicio'] {
     background: #1d1220;
   }
+  body[data-sector='mesa'][data-mesa-tema] .shell[data-view='mundo'] {
+    background: #10201b;
+  }
   .view.home .home-all-sheet .home-card,
   .view.home .home-all-sheet .world-card,
   .view.home .home-all-sheet .home-world {
@@ -19991,5 +19994,72 @@ body:has(.overlay-is-care) .toasts {
     order: -1;
     color: var(--muted);
     font-size: 0.86rem;
+  }
+}
+
+/* O Início do Mundo (celular): as peças do Início, na cor do Mundo, para não se confundir com o da Escrita. */
+.view.home.world-home .entry {
+  --paper: #1b3029;
+  --surface: #1c322b;
+  --surface-2: #26413a;
+  --surface-3: #305047;
+  background-color: #10201b;
+  background-image: radial-gradient(130% 340px at 85% 0, #2f6452 0%, transparent 70%), radial-gradient(110% 380px at 0% 60px, #28505a 0%, transparent 72%);
+}
+.world-home .entry-bg::after {
+  background: linear-gradient(180deg, rgb(16 32 27 / 45%) 0%, rgb(16 32 27 / 25%) 25%, rgb(16 32 27 / 78%) 62%, #10201b 100%);
+}
+.world-home .entry-tile {
+  background: #26413a;
+}
+.world-home .entry-tile:hover {
+  background: #305047;
+}
+.world-home .entry-tile:first-child {
+  background: var(--accent);
+}
+.world-home .entry-tile:first-child:hover {
+  background: var(--accent-hover);
+}
+.world-home-name {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.world-lines {
+  display: grid;
+  gap: 0.45rem;
+}
+.world-lines > .day-line {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+@media (max-width: 760px) {
+  .shell[data-view='mundo'] {
+    background-color: #10201b;
+    --frame: #10201b;
+    --frame-2: #1b3029;
+    --frame-3: #26413a;
+  }
+  .view.home.world-home {
+    --bg: #10201b;
+    --paper: #1b3029;
+    --surface: #1c322b;
+    --surface-2: #26413a;
+    --surface-3: #305047;
+    background-color: #10201b;
+  }
+  /* Aqui a contagem diz o tamanho do mundo: fica, mesmo em tela baixa. */
+  .view.home.world-home .entry .entry-hello,
+  .view.home.world-home .entry .entry-sub {
+    display: block;
+  }
+  .view.home .home-all-sheet .home-atlas > summary {
+    pointer-events: none;
+    list-style: none;
   }
 }

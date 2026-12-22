@@ -13,8 +13,8 @@ test('Mundo pelas fichas, que viram cartas, com os filtros num botão', async ({
     localStorage.setItem('papirus:prefs', JSON.stringify({ ...prefs, novaCara: true }))
   })
   await page.goto('/app/?exemplo')
-  await irPara(page, 'Mundo', { exact: true })
-  // O modo Mundo abre nas Fichas; o mapa fica a um toque.
+  await irPara(page, 'Fichas', { exact: true })
+  // O mapa fica a um toque das Fichas.
   const partes = page.locator('[data-tour="partes"]')
   await expect(partes.getByRole('button', { name: 'Fichas' })).toHaveAttribute('aria-current', /true|page/)
   await expect(partes.getByRole('button', { name: 'Mapas' })).toBeVisible()

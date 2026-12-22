@@ -87,7 +87,8 @@ export async function irPara(page: Page, nome: string | RegExp, { exact = false 
   const mesma = typeof nome === 'string' ? nome === 'Escrever' : nome.test('Escrever')
   if (!mesma) await sairDaPaginaLimpa(page)
   else if (await page.locator('.view.write.is-clean').isVisible()) return
-  const opcao = typeof nome === 'string' ? { name: nome, exact } : { name: nome }
+  // "Início" sozinho é o da Escrita: o do Mundo se chama "Mundo: início".
+  const opcao = typeof nome === 'string' ? { name: nome, exact: exact || nome === 'Início' } : { name: nome }
   // No celular, os modos moram no primeiro botão da barra; no computador, à vista.
   const chip = botaoSecao(page)
   const naFolha = async () => !(await page.getByRole('navigation', { name: 'Modos' }).count()) && (await chip.isVisible())
@@ -259,5 +260,17 @@ export async function verTudo(page: Page) {
   await page.getByRole('button', { name: /^Ver tudo/ }).click()
   const folha = page.getByRole('dialog', { name: 'Tudo do universo' })
   await expect(folha).toBeVisible()
+  return folha
+}
+
+/** No Início do celular: vai ao Início do Mundo (pelo "Ver tudo") e abre o cartão do mundo (o que falta, trazer, JSON). */
+export async function verMundo(page: Page) {
+  if (!(await page.locator('.world-home').count())) {
+    if (!(await page.getByRole('dialog', { name: 'Tudo do universo' }).count())) await verTudo(page)
+    await page.getByRole('dialog', { name: 'Tudo do universo' }).getByRole('button', { name: /^Início do Mundo/ }).click()
+  }
+  await page.locator('.world-home').getByRole('button', { name: /^(O que falta no mundo|Já tem um mundo)/ }).click()
+  const folha = page.getByRole('dialog', { name: 'O seu mundo' })
+  await folha.waitFor()
   return folha
 }

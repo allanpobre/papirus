@@ -134,7 +134,7 @@ test.describe('no celular', () => {
     await expect(page.getByRole('navigation', { name: 'O seu mundo' })).toHaveCount(0)
     await page.getByRole('button', { name: /^Ver tudo/ }).click()
     const folha = page.getByRole('dialog', { name: 'Tudo do universo' })
-    for (const parte of ['Para quando der', 'O que falta no mundo']) await expect(folha.getByRole('region', { name: parte })).toBeVisible()
+    for (const parte of ['Para quando der', 'Início do Mundo']) await expect(folha.getByRole('region', { name: parte })).toBeVisible()
     await expect(folha.getByRole('navigation', { name: 'O seu mundo' })).toBeVisible()
     await expect(folha.getByText('Seu ritmo', { exact: true })).toBeVisible()
     await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity))

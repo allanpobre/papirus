@@ -6,13 +6,13 @@ import { useAtlas } from './useAtlas'
  * O atlas que se acende (plano 11, fase 8), no Início de quem tem lugares: cada lugar com resumo que aparece numa cena
  * ou ligação acende, e o que já acendeu nunca apaga. Os outros ficam em névoa, como convite (tocar abre a ficha).
  */
-export function AtlasCard() {
+export function AtlasCard({ opened = false }: { opened?: boolean }) {
   const { universe, go } = useWorkspace()
   const atlas = useAtlas()
   if (!atlas?.total) return null
   const shown = atlas.places.slice(0, 24)
   return (
-    <details className="home-card home-atlas" aria-label="O seu atlas">
+    <details className="home-card home-atlas" aria-label="O seu atlas" open={opened || undefined}>
       <summary className="section-title">
         O seu atlas{' '}
         <span className="small muted">
