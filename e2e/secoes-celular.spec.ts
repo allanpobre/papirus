@@ -127,3 +127,35 @@ test('na Mesa, o Início leva sempre ao Painel, mesmo saindo pelas Sessões', as
   await inicio.tap()
   await expect(painel).toBeVisible()
 })
+
+test('nenhuma parte das seções rola de lado, em 360 px', async ({ page }) => {
+  test.setTimeout(60_000)
+  await page.goto('/app/?exemplo')
+  // Quem rola é o palco (e, na Página, a folha do texto): a medida do documento não acusa a sobra.
+  const semSobra = async (onde: string) => {
+    await expect(page.locator('.stage .view').first()).toBeVisible()
+    const sobra = () => page.locator('.stage, .page-scroll').evaluateAll((els) => Math.max(...els.map((e) => e.scrollWidth - e.clientWidth)))
+    await expect.poll(sobra, { message: onde }).toBeLessThanOrEqual(1)
+  }
+  const partes = page.locator('.rail-phone .rail-item:not(.rail-more-btn)')
+  const esperadas = { Mundo: 5, Mesa: 4, Organizar: 4, Escrita: 4 }
+  for (const [secao, quantas] of Object.entries(esperadas)) {
+    await botaoSecao(page).tap()
+    await page.locator('#menu-mais').getByRole('button', { name: secao, exact: true }).tap()
+    if (secao === 'Escrita') {
+      await expect(page.locator('.view.write.is-clean')).toBeVisible()
+      await semSobra('Escrita › Página')
+    }
+    await sairDaPaginaLimpa(page)
+    await expect(botaoSecao(page)).toHaveText(secao)
+    // As partes da Mesa só chegam com a tela dela: sem esperar todas, a lista viria vazia e nada seria conferido.
+    await expect(partes).toHaveCount(quantas)
+    for (const parte of await partes.allTextContents()) {
+      if (parte === 'Escrever') continue // a Página já foi vista ao entrar na Escrita
+      const botao = partes.filter({ hasText: parte })
+      await botao.tap()
+      await expect(botao.and(page.locator('[aria-current="page"], [aria-selected="true"]'))).toBeVisible()
+      await semSobra(`${secao} › ${parte}`)
+    }
+  }
+})

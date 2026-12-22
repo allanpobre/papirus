@@ -3721,6 +3721,10 @@ details[open] > summary > .gm-chevron {
    * em “Sem tema” o alto é um quadro escuro embaixo das abas. Sem `isolation` na tela: as janelas abrem aqui dentro e
    * têm de passar por cima da barra do alto.
    */
+  /* O mapa vai até a borda: o que passa dela é cortado, para a tela não rolar de lado. */
+  .rpg-view:has(.gm-hero) {
+    overflow-x: clip;
+  }
   body[data-mesa-tema] .rpg-view:has(.gm-hero) {
     position: relative;
   }
