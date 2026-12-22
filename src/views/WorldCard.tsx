@@ -1,6 +1,5 @@
-import { recall, remember } from '../state/prefs'
 import { ArrowRight, Braces, Earth, Globe, Import, Layers, ScrollText, Sprout, Users } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { worldGaps } from '../logic/worldGaps'
 import { worldLevel } from '../model/kind'
 import { draftEntity, insert } from '../model/universe'
@@ -23,13 +22,6 @@ export function WorldCard() {
   const full = worldLevel(universe) === 'completo'
   const gaps = useMemo(() => worldGaps(universe, { full }).slice(0, 3), [universe, full])
   const [seeding, setSeeding] = useState(false)
-  // Vindo da Biblioteca por “Já tenho um mundo em outro app”: vai direto para a página Trazer.
-  useEffect(() => {
-    if (!recall('abrir-trazer')) return
-    remember('abrir-trazer', null)
-    go('trazer')
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
   const empty = universe.entities.length === 0
   const points = useMemo(() => worldPoints(universe), [universe])
   const level = worldLevelFor(points.total)

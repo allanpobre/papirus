@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { botaoSecao, fichaModo } from './areas.ts'
+import { botaoSecao, fichaModo, verTudo } from './areas.ts'
 
 /*
  * A primeira hora, no celular: o primeiro universo de escrita de quem chega começa no Simples. A seleção no texto
@@ -72,9 +72,11 @@ test('quem chega começa no Simples: o essencial à vista, e "Mostrar tudo" traz
   // "Mostrar tudo" nos Primeiros passos: a História volta à barra, e a escolha fica.
   await botaoSecao(page).click()
   await page.getByRole('group', { name: 'Seções e menu' }).getByRole('button', { name: /^Início/ }).click()
+  await verTudo(page)
   await passos.getByRole('button', { name: 'Mostrar tudo' }).click()
   await expect(page.getByText('Tudo à vista. Para voltar ao Simples: Ajustes › Universo.')).toBeVisible()
   await expect(passos).not.toContainText('No Simples')
+  await page.goBack() // fecha a folha
   // (O Início abre sempre com a barra da Escrita, mesmo vindo do Mundo.)
   await expect(barra(page).getByRole('button', { name: 'História' })).toBeVisible()
   await page.reload()

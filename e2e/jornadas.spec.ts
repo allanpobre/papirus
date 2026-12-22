@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { botaoSecao, irPara } from './areas.ts'
+import { botaoSecao, irPara, verTudo } from './areas.ts'
 
 /*
  * As jornadas de quem chega, do primeiro clique em diante, contando os toques. Sem pular o tour
@@ -57,6 +57,8 @@ test.describe('escritora no celular', () => {
     await expect(page.getByRole('button', { name: 'Fechar o teclado' })).toHaveCount(0)
     await tap(botaoSecao(page))
     await tap(page.getByRole('group', { name: 'Seções e menu' }).getByRole('button', { name: /^Início/ }))
+    // Dado o primeiro passo, os outros moram em "Ver tudo".
+    await verTudo(page)
     await expect(firstSteps(page).locator('li.is-done')).toHaveCount(2)
     await expect(firstSteps(page).getByRole('button', { name: 'Deixe um bilhete para amanhã' })).toBeVisible()
   })

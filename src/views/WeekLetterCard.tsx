@@ -4,6 +4,7 @@ import { isLetterDay, letterKey, letterSeen, weekLetter } from '../logic/weekLet
 import { todayKey } from '../logic/stats'
 import { recall, remember } from '../state/prefs'
 import { useWorkspace } from '../state/workspace'
+import { DayCard } from './DayCard'
 
 /**
  * A sua semana, no Início: no primeiro acesso de cada domingo, o que nasceu no universo nos últimos 7 dias.
@@ -19,7 +20,7 @@ export function WeekLetterCard() {
 
   if (seen || !letter) return null
   return (
-    <section className="arrival-week" aria-label="A sua semana">
+    <DayCard title="A sua semana" hint={letter.lines[0]} className="arrival-week">
       <h3 className="arrival-h">A sua semana</h3>
       <ul className="arrival-week-list">
         {letter.lines.map((l) => (
@@ -37,6 +38,6 @@ export function WeekLetterCard() {
       >
         Entendi
       </button>
-    </section>
+    </DayCard>
   )
 }

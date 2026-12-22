@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-02-09a',
+    when: '22 de dezembro',
+    title: 'O Início do celular cabe numa tela',
+    items: [
+      'Onde você parou, o bilhete, as escolhas do dia e “Fechar o dia” aparecem juntos, sem rolar.',
+      'O que ficava lá embaixo (para quando der, o mundo, os livros, a estante e o seu ritmo) abre em “Ver tudo”.',
+    ],
+  },
+  {
     id: '2027-02-08a',
     when: '22 de dezembro',
     title: 'No celular, a barra diz onde você está',

@@ -253,3 +253,11 @@ export async function abrirCampanhas(page: Page) {
   await page.getByRole('navigation', { name: 'Setores' }).getByRole('button', { name: 'Casa' }).click()
   await page.getByRole('button', { name: 'Ver as campanhas' }).click()
 }
+
+/** No celular, o que não cabe na primeira tela do Início (o mundo, a estante, os livros, o ritmo) abre em "Ver tudo". */
+export async function verTudo(page: Page) {
+  await page.getByRole('button', { name: /^Ver tudo/ }).click()
+  const folha = page.getByRole('dialog', { name: 'Tudo do universo' })
+  await expect(folha).toBeVisible()
+  return folha
+}

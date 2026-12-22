@@ -4,6 +4,7 @@ import { todayKey } from '../logic/stats'
 import { recall, remember } from '../state/prefs'
 import { useWorkspace } from '../state/workspace'
 import { Rosto } from '../ui/Rosto'
+import { DayCard } from './DayCard'
 
 const freshKey = (universeId: string) => `recomeco:${universeId}`
 
@@ -21,14 +22,14 @@ export function FreshStartCard({ lastSeen }: { lastSeen: string | null }) {
   if (readOnly || !kind || hidden) return null
   if (done) {
     return (
-      <section className="arrival-season" aria-label="Recomeço">
+      <DayCard title="Recomeço" hint={done} className="arrival-season" done>
         <p role="status">{done}</p>
-      </section>
+      </DayCard>
     )
   }
   const goal = universe.settings.dailyWordGoal
   return (
-    <section className="arrival-season" aria-label="Recomeço">
+    <DayCard title="Recomeço" hint={kind === 'mes' ? 'Começo de mês: quer uma meta pequena?' : 'Que bom que você voltou. Quer uma meta pequena?'} className="arrival-season">
       <h3 className="arrival-h">{kind === 'mes' ? 'Começo de mês' : 'Que bom que você voltou'}</h3>
       <p>{kind === 'mes' ? 'Quer escolher uma meta pequena para os próximos dias?' : 'Sem pressa. Quer uma meta pequena para recomeçar?'}</p>
       <div className="arrival-season-goals" role="group" aria-label="Meta por dia">
@@ -56,7 +57,7 @@ export function FreshStartCard({ lastSeen }: { lastSeen: string | null }) {
       >
         Agora não
       </button>
-    </section>
+    </DayCard>
   )
 }
 
@@ -70,7 +71,7 @@ export function YearReviewCard() {
   if (readOnly || seen || !review) return null
   const faces = review.faceIds.map((id) => universe.entities.find((e) => e.id === id)).filter((e) => !!e)
   return (
-    <section className="arrival-season arrival-year" aria-label={`O ano de ${universe.name}`}>
+    <DayCard title={`O ano de ${universe.name}`} hint={review.lines[0]} className="arrival-season arrival-year">
       <h3 className="arrival-h">O ano de {universe.name}</h3>
       <ul className="arrival-week-list">
         {review.lines.map((l) => (
@@ -95,6 +96,6 @@ export function YearReviewCard() {
       >
         Entendi
       </button>
-    </section>
+    </DayCard>
   )
 }

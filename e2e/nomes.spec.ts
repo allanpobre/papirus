@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { verModos } from './areas.ts'
+import { verModos, verTudo } from './areas.ts'
 import AxeBuilder from '@axe-core/playwright'
 
 /*
@@ -40,8 +40,7 @@ async function abrirNomes(page: Page) {
   await page.goto('/app/')
   await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Maré')
   await page.getByRole('button', { name: 'Criar universo' }).click()
-  await expect(page.getByRole('heading', { name: 'Comece o mundo' })).toBeVisible()
-  await page.getByRole('region', { name: /mundo/ }).getByRole('button', { name: 'Trazer de outro app' }).click()
+  await (await verTudo(page)).getByRole('button', { name: 'Trazer de outro app' }).click()
   const pagina = page.getByRole('region', { name: 'Trazer de outro app' })
   await pagina.locator('input[type=file]').setInputFiles({ name: 'mundo.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(mundo)) })
   await pagina.getByRole('button', { name: 'Trazer o mundo' }).click()

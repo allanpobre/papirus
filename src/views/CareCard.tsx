@@ -4,7 +4,9 @@ import { shortName } from '../logic/dayClose'
 import { todayKey } from '../logic/stats'
 import { recall } from '../state/prefs'
 import { useWorkspace } from '../state/workspace'
+import { useMediaQuery } from '../ui/useMediaQuery'
 import { onClosedCare, openCare } from './careEvents'
+import { DayLine } from './DayCard'
 
 /**
  * O convite de cuidar do mundo, no Início (plano 11, fase 7b): abre "Dez minutos por …" (`CareDialog`). No dia escolhido
@@ -16,7 +18,15 @@ export function CareCard() {
   useEffect(() => onClosedCare(() => setCared(recall(caredKey(universe.id)) === todayKey())), [universe.id])
   const some = useMemo(() => careTasks(universe).length > 0, [universe])
   const today = isCareDay(prefs.cuidar)
+  const narrow = useMediaQuery('(max-width: 760px)')
   if (readOnly || cared || !some) return null
+  if (narrow) {
+    return (
+      <section className={`day-line${today ? ' is-today' : ''}`} aria-label="Cuidar do mundo">
+        <DayLine title={today ? `Hoje é dia de cuidar de ${shortName(universe)}` : 'Cuidar do mundo'} hint="Dez minutos, três coisas pequenas." opens onClick={openCare} />
+      </section>
+    )
+  }
   return (
     <section className={`arrival-care${today ? ' is-today' : ' is-line'}`} aria-label="Cuidar do mundo">
       <h3 className="arrival-h">{today ? `Hoje é dia de cuidar de ${shortName(universe)}` : 'Cuidar do mundo'}</h3>

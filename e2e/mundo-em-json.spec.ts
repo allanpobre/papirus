@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from './fixtures.ts'
-import { irPara, openPart } from './areas.ts'
+import { irPara, openPart, verTudo } from './areas.ts'
 
 /*
  * O mundo em JSON (no "Trazer de outro app" do cartão do mundo): um arquivo com fichas, ligações, linha do tempo, roteiro e mistério,
@@ -25,6 +25,8 @@ const mundoJson = {
 const arquivo = { name: 'mundo.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(mundoJson)) }
 
 async function abrirTrazer(page: Page) {
+  // No celular, o cartão do mundo mora em "Ver tudo".
+  if (!(await page.getByRole('dialog', { name: 'Tudo do universo' }).count())) await verTudo(page)
   await page.getByRole('region', { name: /mundo/ }).getByRole('button', { name: 'Trazer de outro app' }).click()
   return page.getByRole('region', { name: 'Trazer de outro app' })
 }
@@ -33,7 +35,7 @@ test('trazer um mundo em JSON cria fichas, ligações, datas, a cena e o mistér
   await page.goto('/app/')
   await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Maré')
   await page.getByRole('button', { name: 'Criar universo' }).click()
-  await expect(page.getByRole('heading', { name: 'Comece o mundo' })).toBeVisible()
+  await expect((await verTudo(page)).getByRole('heading', { name: 'Comece o mundo' })).toBeVisible()
 
   let janela = await abrirTrazer(page)
   await janela.locator('input[type=file]').setInputFiles(arquivo)
@@ -90,7 +92,7 @@ test('o botão "Mundo em JSON" do cartão do mundo abre a janela já na parte do
   await page.goto('/app/')
   await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Maré')
   await page.getByRole('button', { name: 'Criar universo' }).click()
-  await expect(page.getByRole('heading', { name: 'Comece o mundo' })).toBeVisible()
+  await expect((await verTudo(page)).getByRole('heading', { name: 'Comece o mundo' })).toBeVisible()
 
   await page.getByRole('region', { name: /mundo/ }).getByRole('button', { name: 'Mundo em JSON' }).click()
   const janela = page.getByRole('region', { name: 'Trazer de outro app' })
@@ -103,7 +105,7 @@ test('colar a resposta da IA (com a cerca e o texto em volta) mostra a prévia; 
   await page.goto('/app/')
   await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Maré')
   await page.getByRole('button', { name: 'Criar universo' }).click()
-  await expect(page.getByRole('heading', { name: 'Comece o mundo' })).toBeVisible()
+  await expect((await verTudo(page)).getByRole('heading', { name: 'Comece o mundo' })).toBeVisible()
 
   await page.getByRole('region', { name: /mundo/ }).getByRole('button', { name: 'Mundo em JSON' }).click()
   const janela = page.getByRole('region', { name: 'Trazer de outro app' })

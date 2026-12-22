@@ -47,10 +47,10 @@ export const PAGE_TOURS = {
       {
         target: '[data-tour="continuar"]',
         title: 'Bom te ver',
-        body: 'Onde você parou: a cena, com a última frase e quem estava nela. Se você cria mundos, a última ficha; numa campanha, a mesa e a próxima sessão. Na primeira vez do dia, o universo abre aqui.',
+        body: 'Onde você parou: a cena, com a última frase e quem estava nela. Se você cria mundos, a última ficha; numa campanha, a mesa e a próxima sessão. No celular, cabe tudo numa tela. Na primeira vez do dia, o universo abre aqui.',
       },
       { target: '.entry-today', title: 'Hoje é dia de…', body: 'Os caminhos do dia, a um toque. O amarelo é o que continua de onde você parou.' },
-      { target: '.home-quick', title: 'Atalhos', body: `Fechar o dia, Ideia (anotar rápido) e Buscar (${modKey} K). No ⋯ ficam a capa do universo, Seus universos e, no celular, 15 minutos, Nova cena e Compartilhar.` },
+      { target: '.home-quick', title: 'Atalhos', body: `Fechar o dia, Ideia (anotar rápido) e Buscar (${modKey} K). No ⋯ ficam a capa do universo, Seus universos e, no celular, voltar para onde você estava, 15 minutos, Nova cena e Compartilhar.` },
       {
         target: '.home-stats',
         title: 'O seu dia',
@@ -64,6 +64,7 @@ export const PAGE_TOURS = {
         body: 'Antes de parar, deixe uma linha sobre o que vem depois. Ela aparece aqui e no fim da cena, para amanhã começar sem travar.',
         optional: true,
       },
+      { target: '.home-all', title: 'Ver tudo', body: 'O resto do universo numa folha: o que pede um olhar, o mundo em números, os livros, a estante e o seu ritmo (prazo, calendário e medalhas).', optional: true },
       { target: '.home-later', title: 'Para quando der', body: 'Até três coisas que pedem um olhar: perguntas da Revisão, ideias esperando e a próxima sessão. Nada aqui é urgente.', optional: true },
       { target: '.home-first', title: 'Primeiros passos', body: 'Num universo novo, três passos que levam ao lugar certo e ficam riscados quando estão feitos. Dá para esconder; o treino de escrita fica na Oficina.', optional: true },
       { target: '.home-world', title: 'O seu mundo', body: 'Quanto já tem em cada parte do universo, numa linha. Toque num número para ir até lá.', optional: true },

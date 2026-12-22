@@ -19741,3 +19741,255 @@ body:has(.overlay-is-care) .toasts {
   z-index: 96;
   bottom: max(16px, env(safe-area-inset-bottom, 0px)) !important;
 }
+
+/*
+ * O Início do celular numa tela: o alto (.entry) ocupa o que sobrar, com a imagem respirando por cima, as escolhas do dia
+ * numa fileira só, e o resto do universo na folha "Ver tudo".
+ */
+.entry-today-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+@media (max-width: 760px) {
+  .view.home {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 10px;
+  }
+  .view.home .entry {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+  }
+  .view.home .entry-next {
+    flex: 1 0 auto;
+    align-content: end;
+    padding-top: 0.6rem;
+  }
+  .view.home .entry-tiles[data-count='4'] {
+    grid-template-columns: 1.25fr 1fr 1fr 1fr;
+    gap: 0.45rem;
+  }
+  .view.home .entry-tiles[data-count='4'] .entry-tile {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: space-between;
+    align-items: start;
+    gap: 0.35rem;
+    min-height: 70px;
+    padding: 0.65rem 0.6rem 0.6rem;
+    font-size: 0.88rem;
+  }
+  .view.home .entry-tile {
+    min-height: 70px;
+  }
+  /* Com o bilhete escrito, a cena cede uma linha. */
+  .view.home .entry-next:has(.next-note:not(.next-note-add)) .entry-excerpt {
+    -webkit-line-clamp: 2;
+  }
+  /* Nos primeiros dias, os Primeiros passos são a sugestão. */
+  .view.home:has(.home-first) .entry-one {
+    display: none;
+  }
+  .home-all {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 48px;
+    padding: 0 1rem;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .home-all-title {
+    flex: none;
+    font-weight: 700;
+  }
+  .home-all-hint {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 0.82rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .home-all svg {
+    flex: none;
+  }
+}
+/* A sugestão do dia no celular: uma linha que abre o cartão numa folha. */
+@media (max-width: 760px) {
+  .entry:has(.overlay) {
+    z-index: 60;
+  }
+  .view.home .entry-one > .day-line {
+    display: block;
+    padding: 0;
+  }
+  .view.home .entry-one > .day-line + .day-line {
+    display: none;
+  }
+  .day-line-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    min-height: 52px;
+    padding: 0.35rem 1rem;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .day-line-btn svg {
+    flex: none;
+    color: var(--accent);
+  }
+  .view.home .day-line-done {
+    padding: 0.7rem 1rem;
+    font-size: 0.9rem;
+  }
+  .day-line-text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+  }
+  .day-line-text > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .day-line-text strong {
+    font-size: 0.88rem;
+  }
+  .day-line-text span {
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  .day-line.is-today strong {
+    color: var(--accent);
+  }
+  /* O nome do cartão já está no alto da folha. */
+  .day-sheet .arrival-h {
+    display: none;
+  }
+  .day-sheet .modal-body > div {
+    display: grid;
+    gap: 0.8rem;
+  }
+}
+/* Telas de 760 px ou menos de altura (quase todo celular pequeno, ou com a barra do navegador): tudo um pouco mais junto. */
+@media (max-width: 760px) and (max-height: 780px) {
+  .view.home .entry {
+    gap: 0.45rem;
+    padding-bottom: 0.45rem;
+  }
+  .view.home .entry-next {
+    gap: 0.6rem;
+  }
+  .view.home .entry-title {
+    font-size: 1.9rem;
+  }
+  /* Na campanha essa linha diz quando é a próxima sessão: fica. */
+  .view.home .entry:not([data-kind='mesa']) .entry-sub {
+    display: none;
+  }
+  .view.home .entry[data-kind='mesa'] .entry-sub {
+    display: block;
+  }
+}
+@media (max-width: 760px) and (max-height: 700px) {
+  .view.home .entry:not([data-kind='mesa']) .entry-hello,
+  .view.home .entry[data-kind='mesa'] .entry-title {
+    display: none;
+  }
+  .view.home .entry-next {
+    gap: 0.5rem;
+  }
+  .view.home .entry-tile,
+  .view.home .entry-tiles[data-count='4'] .entry-tile {
+    min-height: 62px;
+  }
+  /* Com o bilhete escrito, ele já diz de onde seguir: o trecho da cena fica para a página. */
+  .view.home .entry-next:has(.next-note:not(.next-note-add)) .entry-excerpt {
+    display: none;
+  }
+  .day-line-btn {
+    min-height: 46px;
+  }
+  .home-all {
+    min-height: 44px;
+  }
+}
+@media (max-width: 760px) {
+  /* Primeiros passos: a explicação só do passo da vez. */
+  .view.home .first-steps li.is-done .muted,
+  .view.home .first-steps li:not(.is-done) ~ li .muted {
+    display: none;
+  }
+  /* Na folha "Ver tudo" os cartões são só partes da mesma página. */
+  .home-all-sheet .modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+  .home-all-sheet .modal-body > * {
+    flex: none;
+  }
+  .view.home .home-first {
+    gap: 0.25rem;
+    padding-block: 0.3rem 0.1rem;
+  }
+  .view.home .first-steps {
+    gap: 0;
+  }
+  .view.home .first-steps li {
+    align-items: center;
+  }
+  .view.home .first-steps li:has(button ~ .muted) .first-step-icon {
+    align-self: start;
+    margin-top: 0.35rem;
+  }
+  .view.home .first-step-label {
+    min-height: 30px;
+    text-align: left;
+  }
+  .home-seed {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+  }
+  /* Numa campanha, o fundo da Mesa aparecia claro em volta da barra. */
+  body[data-sector='mesa'][data-mesa-tema] .shell[data-view='inicio'] {
+    background: #1d1220;
+  }
+  .view.home .home-all-sheet .home-card,
+  .view.home .home-all-sheet .world-card,
+  .view.home .home-all-sheet .home-world {
+    margin: 0;
+    padding: 1rem 0 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    background: none;
+  }
+  .view.home .home-all-sheet .modal-body > :first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+  .home-all-sheet .home-stats {
+    gap: 0.2rem 1rem;
+    order: -1;
+    color: var(--muted);
+    font-size: 0.86rem;
+  }
+}
