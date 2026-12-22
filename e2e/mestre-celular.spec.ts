@@ -25,7 +25,8 @@ function counter() {
 
 /** A tela não pode ficar mais larga que o aparelho (rolagem de lado = algo não coube). */
 const semRolagemDeLado = async (page: Page, onde: string) => {
-  const sobra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+  // A página não rola: quem rola é o palco (`.stage`), e é nele que a sobra aparece.
+  const sobra = await page.evaluate(() => Math.max(document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('.stage')].map((s) => s.scrollWidth - s.clientWidth)))
   expect(sobra, `rolagem de lado em: ${onde}`).toBeLessThanOrEqual(1)
 }
 

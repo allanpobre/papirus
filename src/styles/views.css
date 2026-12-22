@@ -16561,8 +16561,21 @@ body[data-nova] .entity-list.is-cards .entity-row > :not(.entity-card-face) {
 .name-pair-off {
   opacity: 0.8;
 }
+/* Os quatro botões quebram a linha, e um nome comprido quebra dentro do botão: numa linha só, a página rolava de lado. */
+.name-pair .tidy-aviso-acoes {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+}
+.name-pair .btn {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 @media (max-width: 480px) {
   .name-pair .tidy-aviso-acoes {
+    flex: 1 1 100%;
     justify-content: flex-start;
   }
 }
