@@ -52,7 +52,7 @@ export function GmHero({
   const name = mesa.next.name
   // “A sessão 2, “A estrada para o Oeste”, é sábado, daqui a 2 dias.”
   const named = (line: string) => (name ? line.replace(/(sessão \d+)(\.?)/, (_, s: string, dot: string) => `${s}, “${name}”${dot || ','}`) : line)
-  const when = live ? `A sessão ${next.number} está em andamento.` : nextSessionLine(mesa.next.number, mesa.next.playedOn, now)
+  const when = live ? `A sessão ${mesa.next.number} está em andamento.` : nextSessionLine(mesa.next.number, mesa.next.playedOn, now)
   const prep: Tile | false = !!next && !live && !readOnly && { label: 'Preparar em 15 minutos', note: `${done} de ${steps.length} passos`, icon: ListChecks, go: onPrep }
   const start: Tile | false = !!next && !live && !readOnly && { label: 'Começar agora', icon: Play, go: () => startSession(next.id) }
   // O amarelo é o próximo passo: preparar; com tudo pronto, ou no dia do jogo, começar.

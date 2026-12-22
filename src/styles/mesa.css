@@ -3708,31 +3708,46 @@ details[open] > summary > .gm-chevron {
   grid-column: 2 / -1;
 }
 @media (max-width: 760px) {
-  /* O mapa sobe até o alto da tela, por trás do grupo e das abas. */
-  .rpg-view:has(.gm-hero) {
-    position: relative;
-    isolation: isolate;
-  }
   .gm-hero {
-    position: static;
-    isolation: auto;
     margin: 0 -16px 1rem;
     padding: 0.4rem 16px 1.1rem;
-    border-radius: 0;
-    background: none;
-  }
-  .gm-hero-bg {
-    top: -16px;
-    right: -16px;
-    left: -16px;
-    height: 430px;
     border-radius: 0;
   }
   .gm-hero-map {
     --stop: 44cqh;
   }
+  /*
+   * O mapa sobe até o alto da tela, por trás do grupo e das abas. Só com um tema, que deixa a Mesa inteira no escuro;
+   * em “Sem tema” o alto é um quadro escuro embaixo das abas. Sem `isolation` na tela: as janelas abrem aqui dentro e
+   * têm de passar por cima da barra do alto.
+   */
+  body[data-mesa-tema] .rpg-view:has(.gm-hero) {
+    position: relative;
+  }
+  body[data-mesa-tema] .rpg-view:has(.gm-hero) > :is(.view-top, .mesa-bar, .mesa-sub) {
+    position: relative;
+    z-index: 2;
+  }
+  body[data-mesa-tema] .gm-hero {
+    position: static;
+    isolation: auto;
+    background: none;
+  }
+  body[data-mesa-tema] .gm-hero > .entry-next {
+    position: relative;
+    z-index: 1;
+  }
+  body[data-mesa-tema] .gm-hero-bg {
+    z-index: 0;
+    top: -16px;
+    right: -16px;
+    left: -16px;
+    height: 430px;
+    border-radius: 0;
+    pointer-events: none;
+  }
   /* O alto mais escuro: a busca, a ajuda e o “⋯” ficam por cima do mapa. */
-  .gm-hero-bg::after {
+  body[data-mesa-tema] .gm-hero-bg::after {
     background: linear-gradient(180deg, rgb(29 18 32 / 78%) 0%, rgb(29 18 32 / 28%) 36%, rgb(29 18 32 / 62%) 62%, var(--bg) 100%);
   }
   /* O grupo já está escolhido logo acima. */
@@ -3757,6 +3772,10 @@ details[open] > summary > .gm-chevron {
 @media (max-width: 760px) and (max-height: 800px) {
   .gm-hero-note {
     order: 1;
+  }
+  /* Qual é a sessão continua à vista (no Início, em tela baixa, esta linha some). */
+  .gm-hero .entry-sub {
+    display: block;
   }
 }
 @media (min-width: 900px) {

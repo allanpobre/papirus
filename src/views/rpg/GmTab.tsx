@@ -24,7 +24,6 @@ export function GmTab({ onGo, onSession }: { onGo: (t: RpgTab) => void; /** Abre
   const { universe, update, go, peek, undoable, readOnly } = useWorkspace()
   const { group, system, invite } = useRpg()
   const [newGroup, setNewGroup] = useState('')
-  const [setupOpen, setSetupOpen] = useState(!group.systemId)
   // O "Preparar" do Início chega com a janela já aberta.
   const [prepping, setPrepping] = useState(() => isPending('preparar'))
   useEffect(() => clearOpen('preparar'), [])
@@ -39,6 +38,8 @@ export function GmTab({ onGo, onSession }: { onGo: (t: RpgTab) => void; /** Abre
   const mysteries = universe.seeds.filter((s) => s.kind === 'misterio' && s.status !== 'resolvida' && s.status !== 'abandonada')
   const party = universe.sheets.filter((s) => s.groupId === group.id && s.role === 'pj')
   const main = system?.resources.find(isPool)
+  // A campanha nova já nasce com um sistema: a escolha fica à vista até existir o primeiro personagem.
+  const [setupOpen, setSetupOpen] = useState(!group.systemId || party.length === 0)
 
   const newSession = () => {
     const number = (sessions.at(-1)?.number ?? 0) + 1
@@ -184,7 +185,7 @@ export function GmTab({ onGo, onSession }: { onGo: (t: RpgTab) => void; /** Abre
         </div>
       </section>
 
-      {/* O que se arruma uma vez e se esquece: recolhido, menos enquanto o grupo ainda não tem sistema. */}
+      {/* O que se arruma uma vez e se esquece: recolhido depois que o grupo tem sistema e personagens. */}
       <details className="gm-card gm-setup" open={setupOpen} onToggle={(e) => setSetupOpen(e.currentTarget.open)}>
         <summary>
           <h2 className="section-title">Sistema e grupos</h2>

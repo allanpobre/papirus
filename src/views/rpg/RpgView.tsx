@@ -533,13 +533,16 @@ function MesaView() {
         )
       ) : (
         <RpgContext.Provider value={ctx}>
-          {tab === 'mestre' && <GmTab
+          {tab === 'mestre' && (
+            <GmTab
+              key={group.id}
               onGo={choose}
               onSession={(id) => {
                 setSessionToOpen(id)
                 choose('sessoes')
               }}
-            />}
+            />
+          )}
           {tab === 'sessoes' && <SessionsTab openFirst={sessionToOpen} />}
           {tab === 'personagens' && <SheetsTab />}
           {tab === 'codex' && <CodexTab group={group} />}

@@ -27,7 +27,8 @@ export function mesaArrival(u: Universe, groupId?: string): MesaArrival | null {
   // A mesa que jogou (ou foi mexida) por último; sem sessão nenhuma, a primeira.
   const lastTouched = [...u.sessions].filter((s) => s.groupId).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]
   const group = u.groups.find((g) => g.id === (groupId ?? lastTouched?.groupId)) ?? u.groups[0]
-  const upcoming = sessionToStart(u, group.id)
+  // Com uma sessão acontecendo, é dela que se fala; senão, da próxima planejada.
+  const upcoming = u.sessions.find((s) => s.groupId === group.id && s.status === 'em-andamento') ?? sessionToStart(u, group.id)
   const planned = upcoming.id ? u.sessions.find((s) => s.id === upcoming.id) : undefined
   const done = u.sessions.filter((s) => s.groupId === group.id && s.status === 'encerrada').sort((a, b) => b.number - a.number)[0]
   const count = (n: number, one: string, many: string) => n > 0 && `${n} ${n === 1 ? one : many}`
