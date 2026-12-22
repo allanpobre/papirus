@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { fakeRealtime } from './fakeRealtime.ts'
 import { expect, test, type BrowserContext, type Page } from './fixtures.ts'
 import { irPara } from './areas.ts'
@@ -150,4 +151,73 @@ test('sem internet, o celular do jogador diz "sem internet" e volta sozinho quan
   realtime.refuse(false)
   await rede(true)
   await expect(estado).toHaveText(/ao vivo/, { timeout: 30_000 })
+})
+
+test('o mestre mostra, a sessão termina, e a estrela do jogador chega na estrada do grupo', async ({ page, context, baseURL }) => {
+  test.setTimeout(120_000)
+  await fakeCodex(context)
+  await fakeRealtime(context, SERVER)
+  const link = await mesaAoVivo(page, baseURL!)
+  const taren = await context.newPage()
+  await taren.emulateMedia({ reducedMotion: 'reduce' })
+  await taren.setViewportSize({ width: 360, height: 740 })
+  await taren.goto(link)
+  await taren.getByRole('region', { name: 'Qual é o seu personagem?' }).getByRole('button', { name: 'Taren' }).click()
+  await taren.getByRole('navigation', { name: 'Partes do Codex' }).getByRole('button', { name: 'Palco' }).click()
+
+  // O mestre revela uma ficha (só o nome): o Palco mostra só isso, sem o resumo.
+  await page.locator('.sm-bar').getByRole('button', { name: /^Mais/ }).click()
+  await page.getByRole('button', { name: 'Sair do modo sessão' }).click()
+  await page.getByRole('tab', { name: 'Sessões' }).click()
+  await page.locator('.road-step.is-em-andamento').click()
+  await page.getByRole('combobox', { name: 'Revelar ficha' }).fill('Ilsa')
+  await page.getByRole('option', { name: /Ilsa/ }).first().click()
+  await page.locator('.session-reveal').getByRole('button', { name: 'Revelar', exact: true }).first().click()
+  const mostrou = taren.getByRole('region', { name: /O mestre mostrou: .*Ilsa/ })
+  await expect(mostrou).toContainText('Entrou no seu Codex', { timeout: 30_000 })
+  await taren.locator('.player-moment').first().click({ timeout: 3000 }).catch(() => undefined)
+
+  // Encerrou: o celular pergunta. A resposta vai só para o mestre, e o celular sabe que chegou.
+  await page.locator('.session-head').getByRole('button', { name: 'Encerrar sessão' }).click()
+  const fim = page.getByRole('dialog', { name: 'Fim da sessão' })
+  const pergunta = taren.getByRole('form', { name: 'Estrelas e desejos' })
+  await expect(pergunta).toBeVisible({ timeout: 30_000 })
+  await taren.locator('.player-moment').first().click({ timeout: 3000 }).catch(() => undefined)
+  expect(await semRolagemDeLado(taren)).toBe(true)
+  await pergunta.getByRole('textbox', { name: 'Do que você gostou hoje?' }).fill('a janela da Torre')
+  await pergunta.getByRole('textbox', { name: 'O que quer ver na próxima?' }).fill('falar com Ilsa')
+  await pergunta.getByRole('button', { name: 'Mandar para o mestre' }).click()
+  await expect(taren.getByText('O mestre recebeu a sua estrela e o seu desejo.')).toBeVisible({ timeout: 20_000 })
+  await expect(fim.locator('.stars-list')).toContainText('a janela da Torre · Taren')
+  // Recarregar não pergunta de novo.
+  await taren.reload()
+  await expect(taren.getByText('O mestre recebeu a sua estrela e o seu desejo.')).toBeVisible()
+
+  // Quem não tem celular: o mestre anota.
+  await fim.getByRole('textbox', { name: 'Uma estrela' }).fill('os lobos')
+  await fim.getByRole('button', { name: 'Anotar' }).click()
+  await expect(fim.locator('.stars-list li')).toHaveCount(3)
+  await fim.getByRole('button', { name: 'Fechar', exact: true }).click()
+
+  // A estrada: a parada da sessão, a estrela da noite e os desejos.
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.getByRole('button', { name: 'A estrada', exact: true }).click()
+  const estrada = page.getByRole('list', { name: 'Sessões' })
+  await expect(estrada.locator('.road-step.is-last')).toContainText('“a janela da Torre”')
+  await expect(page.getByRole('region', { name: 'Desejos para a próxima' })).toContainText('falar com Ilsa')
+  expect(await semRolagemDeLado(page)).toBe(true)
+  for (const scheme of ['light', 'dark'] as const) {
+    for (const quem of [page, taren]) {
+      await quem.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
+      await quem.waitForTimeout(200)
+      const { violations } = await new AxeBuilder({ page: quem }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+      expect(violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([])
+    }
+  }
+
+  // Os desejos voltam na hora de preparar a próxima.
+  await page.getByRole('button', { name: 'Nova sessão' }).click()
+  await page.getByRole('tab', { name: 'Painel', exact: true }).click()
+  await page.getByRole('button', { name: /Preparar em 15 minutos/ }).click()
+  await expect(page.getByRole('dialog', { name: 'Preparar em 15 minutos' })).toContainText('falar com Ilsa')
 })

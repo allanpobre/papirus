@@ -715,8 +715,9 @@ export const PAGE_TOURS = {
   'rpg-sessoes': {
     title: 'Sessões',
     steps: [
-      { target: '.split-list[aria-label="Sessões"]', title: 'As sessões', body: 'Crie a próxima e toque numa para abrir. Cada uma tem número, data, preparação, registro e o que foi revelado nela.' },
-      { target: '.session-head', title: 'Começar e encerrar', body: '“Começar” abre a sessão na tela inteira; as rolagens vão para o registro dela. Ao encerrar, o app pergunta “O que aconteceu?” e o registro vai para Ideias, para você revisar com calma. Com o “Ano no mundo”, a sessão entra na Linha do tempo.', optional: true },
+      { target: '.split-list[aria-label="Sessões"]', title: 'A estrada do grupo', body: 'Cada sessão jogada é uma parada, no mapa quando dá para saber onde o grupo parou. Crie a próxima e toque numa para abrir: número, data, preparação, registro e o que foi revelado nela.' },
+      { target: '.road-wishes', title: 'Desejos para a próxima', body: 'O que o grupo pediu no fim da última sessão. Aparece também no “Preparar em 15 minutos”.', optional: true },
+      { target: '.session-head', title: 'Começar e encerrar', body: '“Começar” abre a sessão na tela inteira; as rolagens vão para o registro dela. Ao encerrar, vêm as Estrelas e desejos (do que cada um gostou e o que quer ver), o app pergunta “O que aconteceu?” e o registro vai para Ideias, para você revisar com calma. Com o “Ano no mundo”, a sessão entra na Linha do tempo.', optional: true },
       { target: '.session-attendance', title: 'Quem joga', body: 'Cada personagem com o seu jogador. Quem não veio: o mestre conduz o personagem nesta sessão, ou ele fica de fora. Dá para marcar antes, ao planejar.', optional: true },
       { target: '.session-journal', title: 'Diário', body: 'O resumo da sessão para os jogadores. Comece pelas notas do registro, revise e publique: aparece no Codex, no diário da campanha. Segredos só vão se você escrever.', optional: true },
       { target: '.session-log', title: 'Registro da mesa', body: 'O que aconteceu, com a hora. Nada vira canon sem a sua revisão.', optional: true },
@@ -910,6 +911,8 @@ export const PAGE_TOURS = {
       { target: '.player-tabs', title: 'Eu, Palco e Codex', body: 'Eu: a sua ficha para jogar. Palco: a cena, o combate e as rolagens de todos. Codex: o que o grupo já sabe.', optional: true },
       { target: '.player-who', title: 'Quem é você?', body: 'Escolha o seu personagem para rolar pela ficha dele. Fica lembrado neste aparelho. Se ele não está na lista, “Criar o meu personagem” manda a sua ficha para o mestre.', optional: true },
       { target: '.me-card', title: 'A sua ficha', body: 'A vida, a defesa, os ataques e os testes a um toque. A ficha completa fica embaixo, recolhida.', optional: true },
+      { target: '.player-voice', title: 'Estrelas e desejos', body: 'Terminou a sessão: diga do que gostou e o que quer ver na próxima. Só o mestre recebe.', optional: true },
+      { target: '.player-shown', title: 'O mestre mostrou', body: 'A última coisa que o mestre revelou nesta sessão. Fica também no Codex.', optional: true },
       { target: '.player-people', title: 'Conectados agora', body: 'O mestre e os outros jogadores que estão com o Codex aberto, pelo personagem.', optional: true },
       { target: '.stage-card', title: 'A cena', body: 'O que está acontecendo, com o clima que o mestre escreveu. Os relógios mostram o que está para acontecer.', optional: true },
       {

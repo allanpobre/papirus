@@ -17,7 +17,7 @@ const dayFmt = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short'
 const day = (iso: string) => (iso ? dayFmt.format(new Date(`${iso}T12:00`)).replace('.', '') : '')
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
-function RoadMap({ map, points }: { map: AtlasMap; points: RoadPoint[] }) {
+function RoadMap({ map, points, last }: { map: AtlasMap; points: RoadPoint[]; /** O número da última sessão jogada (pode não ter ponto no mapa). */ last: number }) {
   const src = useImageSrc(map.image)
   // Duas sessões no mesmo lugar: as bolinhas ficam lado a lado, em vez de uma tampar a outra.
   const seen = new Map<string, number>()
@@ -37,8 +37,8 @@ function RoadMap({ map, points }: { map: AtlasMap; points: RoadPoint[] }) {
           ))}
         </svg>
       )}
-      {stops.map((p, i) => (
-        <span key={p.number} className={`road-stop${i === stops.length - 1 ? ' is-last' : ''}`} style={{ left: `calc(${p.x * 100}% + ${p.shift * 20}px)`, top: `${p.y * 100}%` }} aria-hidden="true">
+      {stops.map((p) => (
+        <span key={p.number} className={`road-stop${p.number === last ? ' is-last' : ''}`} style={{ left: `calc(${p.x * 100}% + ${p.shift * 20}px)`, top: `${p.y * 100}%` }} aria-hidden="true">
           {p.number}
         </span>
       ))}
@@ -58,8 +58,8 @@ function stepLine(st: RoadStep): string {
     .join(' · ')
 }
 
-export function GroupRoad({ group, sessions, openId, onOpen }: { group: Group; sessions: Session[]; openId: string | null; onOpen: (id: string) => void }) {
-  const { universe } = useWorkspace()
+export function GroupRoad({ group, sessions, openId, onOpen, onCreate }: { group: Group; sessions: Session[]; openId: string | null; onOpen: (id: string) => void; onCreate: () => void }) {
+  const { universe, readOnly } = useWorkspace()
   const road = roadOf(universe, group.id)
   const stepOf = new Map(road.steps.map((st) => [st.session.id, st]))
   const last = road.steps.at(-1)?.session.id
@@ -67,10 +67,15 @@ export function GroupRoad({ group, sessions, openId, onOpen }: { group: Group; s
     <div className="road">
       <header className="road-head">
         <p className="road-eyebrow">A estrada do grupo</p>
+        {!readOnly && (
+          <button type="button" className="btn btn-sm road-new" onClick={onCreate}>
+            <Plus size={15} aria-hidden="true" /> Nova sessão
+          </button>
+        )}
         <h2 className="road-title">{road.steps.length ? `${plural(road.steps.length, 'sessão', 'sessões')}, 1 caminho` : 'O caminho começa aqui'}</h2>
         <p className="muted small">{road.map ? 'Cada sessão desenha um trecho no mapa da campanha.' : 'Cada sessão jogada vira uma parada. Diga onde o grupo parou, e ela aparece no mapa.'}</p>
       </header>
-      {road.map && <RoadMap map={road.map.map} points={road.map.points} />}
+      {road.map && <RoadMap map={road.map.map} points={road.map.points} last={road.steps.at(-1)!.number} />}
       <ol className="road-steps" aria-label="Sessões">
         {sessions.map((s) => {
           const st = stepOf.get(s.id)

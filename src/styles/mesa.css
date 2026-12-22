@@ -3255,6 +3255,14 @@ html:has(.dice-tray) .rpg-view {
   grid-template-columns: minmax(0, 1fr);
   gap: 0.8rem;
 }
+.road-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.road-head > :not(.road-eyebrow, .road-new) {
+  grid-column: 1 / -1;
+}
 .road-head p,
 .road-title {
   margin: 0;
@@ -3413,7 +3421,16 @@ html:has(.dice-tray) .rpg-view {
 @media (max-width: 860px) {
   .session-back {
     display: inline-flex;
+    align-self: flex-start;
     margin-bottom: 0.6rem;
+  }
+  /* O título inteiro numa linha só dele; os botões, embaixo. */
+  .session-head {
+    flex-wrap: wrap;
+  }
+  .session-head > .entity-name {
+    flex: 1 1 100%;
+    font-size: 1.25rem;
   }
 }
 

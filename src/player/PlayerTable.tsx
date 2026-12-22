@@ -246,7 +246,7 @@ export function PlayerTable({
           </p>
         )}
         <Feed feed={feed} />
-        {!codex.scene && !combat && !feed.length && <p className="muted small player-quiet">Nada acontecendo na mesa agora. As rolagens, a cena e o combate aparecem aqui.</p>}
+        {!codex.scene && !codex.shown && !combat && !feed.length && <p className="muted small player-quiet">Nada acontecendo na mesa agora. As rolagens, a cena e o combate aparecem aqui.</p>}
       </section>
     ),
     codex: (

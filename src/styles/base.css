@@ -502,7 +502,8 @@ kbd,
   color: var(--ink-2);
 }
 
-.segmented button[aria-checked='true'] {
+.segmented button[aria-checked='true'],
+.segmented button[aria-selected='true'] {
   background: var(--paper);
   color: var(--ink);
   box-shadow: var(--shadow-1);

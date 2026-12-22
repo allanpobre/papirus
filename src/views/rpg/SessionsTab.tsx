@@ -43,13 +43,15 @@ export function SessionsTab() {
   return (
     <div className={`split${session ? ' has-detail' : ''}`}>
       <section className="split-list" aria-label="Sessões">
-        <button type="button" className="btn btn-primary" onClick={create}>
-          <Plus size={16} /> Nova sessão
-        </button>
         {sessions.length === 0 ? (
-          <p className="muted small">Nenhuma sessão de {group.name} ainda.</p>
+          <>
+            <button type="button" className="btn btn-primary" onClick={create}>
+              <Plus size={16} /> Nova sessão
+            </button>
+            <p className="muted small">Nenhuma sessão de {group.name} ainda.</p>
+          </>
         ) : (
-          <GroupRoad group={group} sessions={sessions} openId={openId} onOpen={setOpenId} />
+          <GroupRoad group={group} sessions={sessions} openId={openId} onOpen={setOpenId} onCreate={create} />
         )}
       </section>
       <section className="split-detail" aria-label="Sessão">
