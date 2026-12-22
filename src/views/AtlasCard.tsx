@@ -1,24 +1,15 @@
-import { useEffect, useMemo } from 'react'
-import { atlasKey, atlasOf, readAtlas } from '../logic/atlas'
-import { recall, remember } from '../state/prefs'
 import { useWorkspace } from '../state/workspace'
 import { Rosto } from '../ui/Rosto'
+import { useAtlas } from './useAtlas'
 
 /**
  * O atlas que se acende (plano 11, fase 8), no Início de quem tem lugares: cada lugar com resumo que aparece numa cena
  * ou ligação acende, e o que já acendeu nunca apaga. Os outros ficam em névoa, como convite (tocar abre a ficha).
  */
 export function AtlasCard() {
-  const { universe, go, readOnly } = useWorkspace()
-  const key = atlasKey(universe.id)
-  // O que já acendeu fica no aparelho: a conta só cresce (lida de novo a cada mudança do universo).
-  const atlas = useMemo(() => atlasOf(universe, readAtlas(recall(key))), [universe, key])
-  useEffect(() => {
-    if (readOnly) return
-    const next = JSON.stringify(atlas.keep)
-    if (recall(key) !== next) remember(key, next)
-  }, [atlas, key, readOnly])
-  if (!atlas.total) return null
+  const { universe, go } = useWorkspace()
+  const atlas = useAtlas()
+  if (!atlas?.total) return null
   const shown = atlas.places.slice(0, 24)
   return (
     <details className="home-card home-atlas" aria-label="O seu atlas">

@@ -1,5 +1,6 @@
 import { CheckCircle2, Circle, Compass, X } from 'lucide-react'
 import { useState } from 'react'
+import { firstStepsDone } from '../logic/stepsDone'
 import { worldLevel } from '../model/kind'
 import { isSample } from '../model/sample'
 import { recall, remember } from '../state/prefs'
@@ -17,7 +18,7 @@ interface FirstStep {
  * Os primeiros passos de um universo novo, no Início: três coisas que levam ao lugar certo e ficam
  * riscadas quando estão feitas. No lugar da janela do tour na primeira abertura.
  */
-export function FirstSteps({ onScene }: { onScene: () => void }) {
+export function FirstSteps({ onScene, onTour }: { onScene: () => void; onTour?: () => void }) {
   const { universe, go, readOnly, kind, startTour, update, toast } = useWorkspace()
   const key = `primeiros-passos:${universe.id}`
   const [closed, setClosed] = useState(() => recall(key) === 'fechado')
@@ -27,6 +28,7 @@ export function FirstSteps({ onScene }: { onScene: () => void }) {
     remember('rpg-aba', tab)
     go('rpg')
   }
+  const done = firstStepsDone(universe, kind === 'campanha')
   const steps: FirstStep[] =
     kind === 'campanha'
       ? [
@@ -34,21 +36,21 @@ export function FirstSteps({ onScene }: { onScene: () => void }) {
             id: 'grupo',
             label: 'Crie o personagem de cada jogador',
             hint: 'Em Mesa › Grupo, ou cada jogador cria o seu pelo convite.',
-            done: universe.sheets.some((s) => s.role === 'pj'),
+            done: done.grupo,
             go: () => openMesa('personagens'),
           },
           {
             id: 'convite',
             label: 'Convide o grupo',
             hint: 'Um link para o celular de cada um, sem conta.',
-            done: universe.groups.some((g) => g.share),
+            done: done.convite,
             go: () => openMesa('mestre'),
           },
           {
             id: 'sessao',
             label: 'Comece a sessão 1',
             hint: 'No Painel, “Começar agora”.',
-            done: universe.sessions.some((s) => s.status !== 'planejada'),
+            done: done.sessao,
             go: () => openMesa('mestre'),
           },
         ]
@@ -57,21 +59,21 @@ export function FirstSteps({ onScene }: { onScene: () => void }) {
             id: 'cena',
             label: 'Escreva a primeira cena',
             hint: 'Só o texto; capítulos e fichas podem vir depois.',
-            done: universe.scenes.some((s) => s.text.trim()),
+            done: done.cena,
             go: onScene,
           },
           {
             id: 'ficha',
             label: 'Transforme um nome em ficha',
             hint: 'Na Página, o rodapé conta os nomes novos do texto.',
-            done: universe.entities.length > 0,
+            done: done.ficha,
             go: () => go('escrever'),
           },
           {
             id: 'bilhete',
             label: 'Deixe um bilhete para amanhã',
             hint: 'No fim da cena, uma linha sobre o que vem depois.',
-            done: Boolean(universe.settings.nextNote?.text.trim()),
+            done: done.bilhete,
             go: () => go('escrever'),
           },
         ]
@@ -131,7 +133,10 @@ export function FirstSteps({ onScene }: { onScene: () => void }) {
           </button>
         </p>
       )}
-      <button type="button" className="btn btn-ghost btn-sm" onClick={startTour}>
+      <button type="button" className="btn btn-ghost btn-sm" onClick={() => {
+          onTour?.()
+          startTour()
+        }}>
         <Compass size={15} /> Fazer o tour
       </button>
     </section>

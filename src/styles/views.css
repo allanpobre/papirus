@@ -19785,7 +19785,7 @@ body:has(.overlay-is-care) .toasts {
     min-height: 70px;
   }
   /* Com o bilhete escrito, a cena cede uma linha. */
-  .entry-next:has(.next-note:not(.next-note-add)) .entry-excerpt {
+  .view.home .entry-next:has(.next-note:not(.next-note-add)) .entry-excerpt {
     -webkit-line-clamp: 2;
   }
   /* Nos primeiros dias, os Primeiros passos são a sugestão. */
@@ -19826,7 +19826,7 @@ body:has(.overlay-is-care) .toasts {
 /* A sugestão do dia no celular: uma linha que abre o cartão numa folha. */
 @media (max-width: 760px) {
   .entry:has(.overlay) {
-    z-index: 5;
+    z-index: 60;
   }
   .view.home .entry-one > .day-line {
     display: block;
@@ -19899,12 +19899,17 @@ body:has(.overlay-is-care) .toasts {
   .view.home .entry-title {
     font-size: 1.9rem;
   }
-  .view.home .entry-sub {
+  /* Na campanha essa linha diz quando é a próxima sessão: fica. */
+  .view.home .entry:not([data-kind='mesa']) .entry-sub {
     display: none;
+  }
+  .view.home .entry[data-kind='mesa'] .entry-sub {
+    display: block;
   }
 }
 @media (max-width: 760px) and (max-height: 700px) {
-  .view.home .entry-hello {
+  .view.home .entry:not([data-kind='mesa']) .entry-hello,
+  .view.home .entry[data-kind='mesa'] .entry-title {
     display: none;
   }
   .view.home .entry-next {
@@ -19915,7 +19920,7 @@ body:has(.overlay-is-care) .toasts {
     min-height: 62px;
   }
   /* Com o bilhete escrito, ele já diz de onde seguir: o trecho da cena fica para a página. */
-  .entry-next:has(.next-note:not(.next-note-add)) .entry-excerpt {
+  .view.home .entry-next:has(.next-note:not(.next-note-add)) .entry-excerpt {
     display: none;
   }
   .day-line-btn {
@@ -19982,6 +19987,9 @@ body:has(.overlay-is-care) .toasts {
     border-top: 0;
   }
   .home-all-sheet .home-stats {
+    gap: 0.2rem 1rem;
     order: -1;
+    color: var(--muted);
+    font-size: 0.86rem;
   }
 }

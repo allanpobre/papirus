@@ -2,12 +2,13 @@ import { ChevronUp, Dices, Feather, Inbox, Lightbulb } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { continuityQuestions, isOpen } from '../logic/continuity'
 import { readShelf, SHELF_EVENT, shelfKey } from '../logic/dayClose'
+import { firstStepsDone } from '../logic/stepsDone'
 import { streakLine, worldCounts } from '../logic/homeToday'
 import { lastSceneOf } from '../logic/lastScene'
 import { todayKey } from '../logic/stats'
 import { universeKind } from '../model/kind'
 import { SESSION_STATUS_LABEL } from '../model/labels'
-import { isLocalOnly } from '../model/sample'
+import { isLocalOnly, isSample } from '../model/sample'
 import { addScene, bookScenes, sceneTitle } from '../model/universe'
 import { recall, remember } from '../state/prefs'
 import { useWorkspace, type View } from '../state/workspace'
@@ -25,6 +26,7 @@ import { DayLine } from './DayCard'
 import { DayStats, HomeEntry } from './HomeEntry'
 import { ProgressSection } from './PlayCards'
 import { SeedDialog } from './SeedDialog'
+import { useAtlas } from './useAtlas'
 import { WorldCard } from './WorldCard'
 import { startSprint } from './write/sprintClock'
 import { saveMode } from './write/writingModeStore'
@@ -67,6 +69,7 @@ export default function HomeView() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const [allOpen, setAllOpen] = useState(false)
+  useAtlas(prefs.perfil === 'mundo' && !hiddenViews.includes('fichas'))
   const [seeding, setSeeding] = useState(false)
   // Numa campanha, ou para quem cria mundos, sem nenhuma ficha: a semente do mundo é um dos primeiros passos e fica à vista.
   const seedNow = !readOnly && (universeKind(universe) === 'campanha' || prefs.perfil === 'mundo') && universe.entities.length === 0 && !hiddenViews.includes('fichas')
@@ -131,8 +134,10 @@ export default function HomeView() {
     </section>
   )
   // No celular, os Primeiros passos ficam à vista até o primeiro ser dado; depois, moram em "Ver tudo" e dão lugar à sugestão do dia.
-  const started = hasText || universe.entities.length > 0 || universe.sheets.some((s) => s.role === 'pj') || universe.sessions.some((s) => s.status !== 'planejada')
-  const firstSteps = <FirstSteps onScene={() => (last ? go('escrever', last.id) : newScene())} />
+  const steps = Object.values(firstStepsDone(universe, universeKind(universe) === 'campanha'))
+  const started = steps.some(Boolean)
+  const stepsLeft = started && !readOnly && !isSample(universe) && !steps.every(Boolean) && recall(`primeiros-passos:${universe.id}`) !== 'fechado'
+  const firstSteps = <FirstSteps onScene={() => (last ? go('escrever', last.id) : newScene())} onTour={() => setAllOpen(false)} />
   const worldLine = world.length > 0 && (
     <nav className="home-world" aria-label="O seu mundo">
       <span className="home-world-title">O seu mundo:</span>
@@ -208,7 +213,7 @@ export default function HomeView() {
           {seeding && <SeedDialog onClose={() => setSeeding(false)} />}
           <button type="button" className="home-all" aria-haspopup="dialog" onClick={() => setAllOpen(true)}>
             <span className="home-all-title">Ver tudo</span>
-            <span className="home-all-hint">{[later.length > 0 && `${Math.min(later.length, 3)} para quando der`, 'mundo', shelf.length > 0 && 'estante', books && 'livros', showRhythm && 'ritmo'].filter(Boolean).join(' · ')}</span>
+            <span className="home-all-hint">{[stepsLeft && 'primeiros passos', later.length > 0 && `${Math.min(later.length, 3)} para quando der`, 'mundo', shelf.length > 0 && 'estante', books && 'livros', showRhythm && 'ritmo'].filter(Boolean).join(' · ')}</span>
             <ChevronUp size={18} aria-hidden="true" />
           </button>
           {allOpen && (

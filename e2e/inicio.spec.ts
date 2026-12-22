@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
+import { irPara, verTudo } from './areas.ts'
 import { expect, test, type Page } from './fixtures.ts'
 
 const next = (page: Page) => page.getByRole('region', { name: 'O próximo passo' })
@@ -92,6 +93,13 @@ test('universo novo: só a primeira cena; depois de escrever, o dia e o bilhete'
   await expect(page.locator('.home-stats')).toContainText('1 dia seguido')
   await expect(page.getByRole('navigation', { name: 'O seu mundo' })).toContainText('1 cena, 10 palavras')
   await expect(page.getByText('Seu ritmo', { exact: true })).toBeVisible()
+
+  // No celular, os passos que faltam moram em "Ver tudo"; o tour fecha a folha antes de começar.
+  await page.setViewportSize({ width: 390, height: 844 })
+  const folha = await verTudo(page)
+  await folha.getByRole('button', { name: 'Fazer o tour' }).click()
+  await expect(folha).toHaveCount(0)
+  await expect(page.locator('.tour')).toBeVisible()
 })
 
 test.describe('no celular', () => {
@@ -113,6 +121,13 @@ test.describe('no celular', () => {
       await expect.poll(sobra).toBeLessThanOrEqual(1)
     })
   }
+
+  test('no Painel da Mesa, em tela baixa, o "Da última vez" continua com o texto', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 660 })
+    await page.goto('/app/?exemplo=ostria')
+    await irPara(page, 'Mesa')
+    await expect(page.locator('.gm-hero .entry-excerpt')).toBeVisible()
+  })
 
   test('"Ver tudo" guarda o resto: o que pede um olhar, o mundo, a estante e o ritmo; o voltar fecha a folha', async ({ page }) => {
     await page.goto('/app/?exemplo=ostria')
