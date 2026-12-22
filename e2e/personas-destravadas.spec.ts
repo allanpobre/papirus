@@ -1,6 +1,6 @@
 import { zipSync, strToU8 } from 'fflate'
 import { expect, test } from './fixtures.ts'
-import { irPara, abrirCampanhas, ferramentasDaCena } from './areas.ts'
+import { abrirCampanhas, abrirMenu, ferramentasDaCena, irPara } from './areas.ts'
 
 // Auditoria 26: onde cada persona travou, refeito do jeito que ela faria.
 
@@ -82,7 +82,7 @@ test.describe('no celular', () => {
 
     // O primeiro livro nasce com o nome do universo, e não “Livro I”.
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
-    await irPara(page, /^(Mais|Menu)/)
+    await abrirMenu(page)
     await page.getByRole('group', { name: 'Escrita', exact: true }).getByRole('button', { name: /^Publicar/ }).click()
     await page.getByRole('button', { name: 'Criar o livro' }).click()
     await expect(page.getByText('Diagramar: A Coroa de Sal')).toBeVisible()

@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures.ts'
+import { abrirMenu } from './areas.ts'
 
 test.use({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true })
 
@@ -15,7 +16,7 @@ const ESTILOS = [
 test('wiki no celular (360 e 390 px), nos quatro estilos: sem rolagem de lado, alvos de toque, busca, Índice e links internos dentro do iframe', async ({ page }) => {
   test.setTimeout(120_000)
   await page.goto('/app/?exemplo=ostria')
-  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await abrirMenu(page)
   // O Menu tem os grupos dos modos: a Wiki fica no do Mundo.
   await page.getByRole('group', { name: 'Mundo', exact: true }).getByRole('button', { name: /^Wiki/ }).click()
   await page.locator('iframe.wiki-view-preview').waitFor()

@@ -15,9 +15,10 @@ const META = 12
 
 const modos = (p) => p.getByRole('navigation', { name: 'Modos' })
 const barra = (p) => p.getByRole('navigation', { name: 'Áreas' })
-// No celular, os modos moram na folha do universo (o botão com a capa): um toque a mais para trocar.
+// No celular, os modos moram no primeiro botão da barra: um toque a mais para trocar.
+const secao = (p) => barra(p).getByRole('button', { name: /: seções e menu$/ })
 const modo = (nome) => async (p) => {
-  if (!(await modos(p).count())) await p.locator('.phone-top .universe-chip').click()
+  if (!(await modos(p).count())) await secao(p).click()
   await modos(p).first().getByRole('button', { name: nome, exact: true }).click()
 }
 const area = (nome) => (p) => barra(p).getByRole('button', { name: new RegExp(`^${nome}`) }).first().click()
@@ -30,7 +31,10 @@ const parteHistoria = (nome) => async (p) => {
   await area('História')(p)
   await p.locator('[data-tour="partes"]').getByRole('button', { name: nome }).click()
 }
-const menu = async (p) => barra(p).getByRole('button', { name: /^Menu/ }).click()
+const menu = async (p) => {
+  await secao(p).click()
+  await p.locator('#menu-mais').getByRole('button', { name: 'Mais', exact: true }).click()
+}
 
 const TODAS = [
   ['Início', async (p) => (await modo('Escrita')(p), area('Início')(p))],

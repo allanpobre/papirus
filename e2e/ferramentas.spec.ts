@@ -1,11 +1,12 @@
 import { expect, test } from './fixtures.ts'
+import { abrirMenu } from './areas.ts'
 
 test.describe('achar as funções, no celular', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 
   test('o "Mais" leva a Todas as ferramentas, e um toque abre a área', async ({ page }) => {
     await page.goto('/app/?exemplo')
-    await page.getByRole('button', { name: 'Menu', exact: true }).click()
+    await abrirMenu(page)
     // Os grupos do "Mais" dizem o que cada área é.
     const mais = page.getByRole('group', { name: 'Todas as áreas' })
     await expect(mais.getByRole('group').first()).toBeVisible()
@@ -22,7 +23,7 @@ test.describe('achar as funções, no celular', () => {
 
   test('Simples ou Completo vem com um exemplo do que muda na ficha', async ({ page }) => {
     await page.goto('/app/?exemplo')
-    await page.getByRole('button', { name: 'Menu', exact: true }).click()
+    await abrirMenu(page)
     await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /Ajustes e dados/ }).click()
     await page.getByRole('button', { name: /^Universo/ }).click()
     const exemplo = page.getByLabel('O que muda na ficha de um personagem')
@@ -31,7 +32,7 @@ test.describe('achar as funções, no celular', () => {
     await expect(exemplo).toContainText('Quão pronta')
     // No modo Simples, a Trama sai do menu e a lista avisa por quê.
     await page.getByRole('radio', { name: 'Simples' }).click()
-    await page.getByRole('button', { name: 'Menu', exact: true }).click()
+    await abrirMenu(page)
     await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /Todas as ferramentas/ }).click()
     const trama = page.getByRole('region', { name: 'Todas as ferramentas' }).getByRole('button', { name: /^(Trama|História)/ })
     await expect(trama).toContainText('modo Simples')

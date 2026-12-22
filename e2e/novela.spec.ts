@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from './fixtures.ts'
-import { irPara } from './areas.ts'
+import { abrirMenu, irPara } from './areas.ts'
 
 test.use({ viewport: { width: 390, height: 780 } })
 
@@ -102,7 +102,7 @@ test('novela visual: o autor diz quem fala, completa o apelido e pode desligar a
 
   // Desligada no universo: o leitor só mostra o texto.
   await leitor.getByRole('button', { name: 'Voltar ao universo' }).click()
-  await irPara(page, 'Menu', { exact: true })
+  await abrirMenu(page)
   await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /Ajustes/ }).click()
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: /^Universo/ }).click()
   await page.getByLabel('Deixar ler como novela visual').uncheck()

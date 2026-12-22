@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
+import { abrirMenu } from './areas.ts'
 
 /** Celular: o "voltar" do Android é o voltar do navegador. */
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
@@ -7,7 +8,7 @@ const h1 = (page: Page) => page.locator('main h1').first()
 /** A busca: no Início, o botão do alto; nas outras telas, pelo "Mais". */
 async function buscar(page: Page) {
   const top = page.getByRole('button', { name: 'Buscar em tudo' }).first()
-  if (!(await top.isVisible())) await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  if (!(await top.isVisible())) await abrirMenu(page)
   await page.getByRole('button', { name: 'Buscar em tudo' }).first().click()
 }
 const fichas = (page: Page) => page.getByRole('navigation', { name: 'O seu mundo' }).getByRole('button', { name: /\d+ fichas$/ })
@@ -47,7 +48,7 @@ test('voltar do aparelho fecha a janela de cima antes de sair da tela', async ({
   await expect(h1(page)).toHaveText('Fichas')
 
   // A folha "Mais" do celular.
-  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await abrirMenu(page)
   await expect(page.getByRole('group', { name: 'Todas as áreas' })).toBeVisible()
   await page.goBack()
   await expect(page.getByRole('group', { name: 'Todas as áreas' })).toHaveCount(0)

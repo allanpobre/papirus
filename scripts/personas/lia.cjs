@@ -39,16 +39,16 @@ const log = (...a) => console.log(...a)
   await p.waitForTimeout(800); await shot('lia-4-revisao')
   // Linha do tempo: mora no Mundo (plano 08, D3). A História fica escondida no Simples, o nível do primeiro universo.
   // Nos Primeiros passos, ela só aparece quando houver uma data: o aviso do alto tem de dizer isso.
-  // No celular, os modos moram na folha do universo (o botão com a capa, no alto).
+  // No celular, os modos moram no primeiro botão da barra.
   await step('Mundo', async () => {
-    await tap(p.locator('.phone-top .universe-chip'))
-    await tap(p.getByRole('dialog').getByRole('navigation', { name: 'Modos' }).getByRole('button', { name: 'Mundo' }))
+    await tap(p.getByRole('button', { name: /: seções e menu$/ }))
+    await tap(p.locator('#menu-mais').getByRole('navigation', { name: 'Modos' }).getByRole('button', { name: 'Mundo' }))
   })
   await p.waitForTimeout(800); await shot('lia-5-mundo')
   log('barra no Mundo:', await p.getByRole('navigation', { name: 'Áreas' }).getByRole('button').allInnerTexts())
   log('aviso das partes:', await p.locator('.first-steps-hint').innerText().catch(() => '(nenhum)'))
   // Início pelo Menu
-  await step('Início pelo Menu', async () => { await tap(p.getByRole('button', { name: 'Menu', exact: true })); await shot('lia-6-menu'); await tap(p.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /^Início/ })) })
+  await step('Início pelo Menu', async () => { await tap(p.getByRole('button', { name: /: seções e menu$/ })); await shot('lia-6-menu'); await tap(p.locator('#menu-mais').getByRole('button', { name: 'Início' })) })
   await p.waitForTimeout(800); await shot('lia-7-inicio-depois')
   log('scroll lateral:', await p.evaluate(() => document.documentElement.scrollWidth - innerWidth))
   // Oz com vários livros: o Início

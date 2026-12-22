@@ -2911,10 +2911,6 @@ body:has(.rail-phone) .live-return {
   background: var(--surface-2);
   border-bottom: 1px solid var(--line);
 }
-.phone-top .app-modes {
-  flex: 1 1 0;
-  min-width: 0;
-}
 /* Seus universos: o botão à esquerda dos modos (a saída para a tela inicial fica à vista). */
 .phone-library {
   flex: 0 0 auto;
@@ -2928,12 +2924,6 @@ body:has(.rail-phone) .live-return {
   background: var(--surface-3, var(--surface));
   color: var(--ink);
   cursor: pointer;
-}
-.phone-top .app-mode {
-  flex-direction: row;
-  gap: 0.3rem;
-  min-height: 40px;
-  font-size: 0.8rem;
 }
 /* Num universo com vários livros, o livro numa segunda linha, fina (os modos precisam da largura toda). */
 .phone-top .book-band {
@@ -2980,10 +2970,10 @@ body:has(.rail-phone) .live-return {
   border-color: var(--frame-line);
 }
 /* Na moldura vinho: o modo aberto com contorno e letra amarelos; o lugar aberto (embaixo) é o amarelo cheio. */
-:root:not([data-accent]) body:is(:not([data-clima]), [data-clima='caderno']) :is(.rail, .phone-top) .app-modes {
+:root:not([data-accent]) body:is(:not([data-clima]), [data-clima='caderno']) .rail:not(.rail-phone) .app-modes {
   background: var(--frame-2);
 }
-:root:not([data-accent]) body:is(:not([data-clima]), [data-clima='caderno']) :is(.rail, .phone-top) .app-mode[aria-current='true'] {
+:root:not([data-accent]) body:is(:not([data-clima]), [data-clima='caderno']) .rail:not(.rail-phone) .app-mode[aria-current='true'] {
   background: var(--frame);
   color: var(--frame-hi);
   box-shadow: inset 0 0 0 1.5px var(--frame-hi);
@@ -3484,12 +3474,6 @@ body:has(.rail-phone) .live-return {
   flex: none;
   opacity: 0.8;
 }
-.phone-top .app-mode {
-  flex-direction: column;
-  gap: 1px;
-  padding-inline: 0.1rem;
-  font-size: 0.68rem;
-}
 .universe-sheet-note {
   margin: 0 0 0.9rem;
   padding: 0.6rem 0.75rem;
@@ -3668,10 +3652,6 @@ body:has(.rail-phone) .live-return {
     --modo-organizar: var(--tela-organizar);
     border-bottom-color: transparent;
   }
-  /* O modo aberto, no alto claro: contorno e letra na cor de destaque do tema. */
-  :root:not([data-accent]) body:is(:not([data-clima]), [data-clima='caderno']) .shell:not([data-view='inicio']) .phone-top .app-mode[aria-current='true'] {
-    background: var(--tela-fundo);
-  }
   /* A barra de baixo: pílula escura, flutuando acima da borda. */
   .shell .rail.rail-phone {
     --frame: #2b1b2e;
@@ -3788,26 +3768,6 @@ body:has(.rail-phone) .live-return {
   .stage > .view > .view-top:first-child,
   .stage > .view > :first-child > .view-top:first-child {
     padding-left: 58px;
-  }
-  .universe-sheet-modes {
-    margin: -0.2rem 0 1rem;
-  }
-  .universe-sheet-modes .app-modes {
-    display: grid;
-    grid-template-columns: repeat(var(--n, 4), 1fr);
-    gap: 0.4rem;
-  }
-  .universe-sheet-modes .app-mode {
-    flex-direction: column;
-    min-width: 0;
-    min-height: 58px;
-    padding-inline: 0.15rem;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    font-size: 0.74rem;
-  }
-  .universe-sheet-modes .app-mode-label {
-    max-width: 100%;
   }
 }
 @media (max-width: 760px) {
@@ -4206,8 +4166,9 @@ body:has(.rail-more) .mobile-save {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.65rem;
 }
+/* A cor de cada bloco é a da seção, no primeiro botão da barra. */
 .menu-block {
-  --block: #6e1c3b;
+  --block: #8a2a4c;
   --block-ink: #fff4e8;
   --block-soft: #f0d4dc;
   --block-line: rgb(255 255 255 / 16%);
@@ -4221,22 +4182,16 @@ body:has(.rail-more) .mobile-save {
   color: var(--block-ink);
 }
 .menu-block[data-modo='mundo'] {
-  --block: #e6dcc0;
-  --block-ink: #24161a;
-  --block-soft: #54443a;
-  --block-line: rgb(36 22 26 / 14%);
-  --block-mark: #1f5c46;
+  --block: #1f5c46;
+  --block-soft: #d3e6dc;
 }
 .menu-block[data-modo='mesa'] {
-  --block: #2a1b14;
-  --block-soft: #e2cdb8;
+  --block: #74452a;
+  --block-soft: #f0dccd;
 }
 .menu-block[data-modo='organizar'] {
-  --block: #f2c14e;
-  --block-ink: #24161a;
-  --block-soft: #4c3614;
-  --block-line: rgb(36 22 26 / 18%);
-  --block-mark: #24161a;
+  --block: #74550f;
+  --block-soft: #f2e3bf;
 }
 .menu-block.is-home {
   grid-column: 1 / -1;
@@ -4385,4 +4340,149 @@ body:has(.rail-more) .mobile-save {
   height: 52px;
   border-radius: 3px 7px 7px 3px;
   object-fit: cover;
+}
+
+/*
+ * A barra do celular por seções: o primeiro botão diz em que seção se está (nome e cor) e abre a janela curta com as
+ * outras, o Início, a busca e "Mais" (o Menu inteiro).
+ */
+.rail-more-btn,
+.rail-more .app-mode {
+  --secao: #8a2a4c;
+}
+.rail-more-btn[data-modo='mundo'],
+.rail-more .app-mode[data-tour='modo-mundo'] {
+  --secao: #1f5c46;
+}
+.rail-more-btn[data-modo='mesa'],
+.rail-more .app-mode[data-tour='modo-mesa'] {
+  --secao: #74452a;
+}
+.rail-more-btn[data-modo='organizar'],
+.rail-more .app-mode[data-tour='modo-organizar'] {
+  --secao: #74550f;
+}
+.shell .rail.rail-phone > .rail-more-btn {
+  margin-right: 0.3rem;
+  padding-inline: 0.1rem;
+  background: var(--secao);
+  color: #fff;
+}
+.shell .rail.rail-phone > .rail-more-btn svg {
+  color: inherit;
+}
+.shell .rail.rail-phone > .rail-more-btn .rail-section-chevron {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  transform: rotate(180deg);
+}
+.shell .rail.rail-phone > .rail-more-btn[aria-expanded='true'] .rail-section-chevron {
+  transform: none;
+}
+.shell .rail.rail-phone > .rail-more-btn.is-elsewhere {
+  box-shadow: inset 0 0 0 2px var(--frame-hi);
+}
+/* A bolinha das Ideias à esquerda do ícone: à direita fica a seta. */
+.shell .rail.rail-phone > .rail-more-btn .rail-badge {
+  right: auto;
+  left: 9px;
+  background: var(--frame-hi);
+}
+.rail-more-btn .rail-menu-icon {
+  display: none;
+}
+@media (max-width: 760px) {
+  .shell:has(.view.write.is-clean) .rail.rail-phone > .rail-more-btn {
+    margin: 0;
+    background: none;
+  }
+  .shell:has(.view.write.is-clean) .rail.rail-phone > .rail-more-btn .rail-menu-icon {
+    display: block;
+  }
+  .shell:has(.view.write.is-clean) .rail.rail-phone > .rail-more-btn .rail-badge {
+    right: 6px;
+    left: auto;
+  }
+  .shell:has(.view.write.is-clean) .rail.rail-phone > .rail-more-btn :is(.rail-section-icon, .rail-section-chevron) {
+    display: none;
+  }
+}
+.rail-more:focus {
+  outline: none;
+}
+.rail-more.is-short {
+  inset: auto 10px calc(84px + env(safe-area-inset-bottom, 0px));
+  max-height: calc(100dvh - 110px);
+  padding: 0.75rem;
+  border-bottom: 0;
+  border-radius: 22px;
+  box-shadow: 0 14px 40px rgb(20 10 22 / 35%);
+}
+.rail-more .app-modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.shell .rail-more .app-mode {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.6rem;
+  min-height: 64px;
+  padding: 0 0.9rem;
+  border: 0;
+  border-radius: 16px;
+  background: var(--secao);
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+.shell .rail-more .app-mode[aria-current='true'] {
+  background: var(--secao);
+  color: #fff;
+  box-shadow:
+    inset 0 0 0 2px var(--menu-paper),
+    0 0 0 3px var(--secao);
+}
+.rail-more .app-mode svg {
+  width: 22px;
+  height: 22px;
+  color: inherit;
+}
+.rail-more .app-mode-label {
+  display: block;
+  color: inherit;
+}
+.rail-more-parts {
+  display: none;
+}
+.shell:has(.view.write.is-clean) .rail-more-parts {
+  display: grid;
+}
+.rail-more-quick {
+  display: grid;
+}
+.rail-more-parts,
+.rail-more-quick {
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0.45rem;
+}
+:is(.rail-more-parts, .rail-more-quick) .menu-pill {
+  position: relative;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 0.4rem;
+}
+.rail-more-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
 }

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { fichaModo, irPara } from './areas.ts'
+import { abrirMenu, fichaModo, irPara } from './areas.ts'
 
 const row = (page: Page, name: string) => page.locator('.entity-row').filter({ has: page.locator('.entity-row-name', { hasText: new RegExp(`^${name}$`) }) })
 
@@ -54,7 +54,7 @@ test.describe('Quem é no celular (390 px), com o exemplo de Oz', () => {
 
   async function abrirLenhador(page: Page) {
     await page.goto('/app/?exemplo')
-    await page.getByRole('button', { name: 'Menu', exact: true }).click()
+    await abrirMenu(page)
     await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /^Fichas/ }).click()
     await page.locator('[data-tour="partes"]').getByRole('button', { name: 'Fichas' }).click()
     await row(page, 'Lenhador de Lata').first().click()
@@ -126,7 +126,7 @@ test.describe('Quem é no celular (390 px), com o exemplo de Oz', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 
     // Voltar ao personagem: tirar "Povo" de todo personagem é de todos, então pergunta antes (e dá para desistir).
-    await page.getByRole('button', { name: 'Menu', exact: true }).click()
+    await abrirMenu(page)
     await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /^Fichas/ }).click()
     await row(page, 'Lenhador de Lata').first().click()
     await fichaModo(page, 'Editar')

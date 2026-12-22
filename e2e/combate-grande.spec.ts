@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
+import { abrirMenu } from './areas.ts'
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 
@@ -9,7 +10,7 @@ const ORCAMENTO_MS = 3000
 async function combateDeQuinze(page: Page) {
   await page.goto('/app/')
   await page.getByRole('button', { name: /O Alienista, de Machado de Assis/ }).click()
-  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await abrirMenu(page)
   await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /^Preparar/ }).click()
   await page.getByRole('tab', { name: 'Preparar' }).click()
   await page.getByRole('tab', { name: 'Sessões' }).click()

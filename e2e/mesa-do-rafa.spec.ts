@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from './fixtures.ts'
-import { irPara, abrirCampanhas } from './areas.ts'
+import { abrirCampanhas, abrirMenu, irPara } from './areas.ts'
 
 // Auditoria 26, pacote 4: a Mesa do Rafa. O sistema antes do botão, a preparação em branco, “Nesta sessão”,
 // a rolagem de um toque, o nome do sistema inteiro e o Codex no celular; e o ensaio com quatro jogadores.
@@ -58,7 +58,7 @@ test.describe('no celular', () => {
 
   test('o nome do sistema cabe na tela e o “×” do Codex fica na linha do nome', async ({ page }) => {
     await page.goto('/app/?exemplo')
-    await irPara(page, /^(Mais|Menu)/)
+    await abrirMenu(page)
     await page.getByRole('group', { name: 'Mesa', exact: true }).getByRole('button', { name: /^Regras/ }).click()
     await page.getByRole('tab', { name: 'Regras' }).click()
     const nome = page.locator('#system-name')

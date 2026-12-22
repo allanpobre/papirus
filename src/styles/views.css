@@ -16461,14 +16461,6 @@ body[data-nova] .entity-list.is-cards .entity-row > :not(.entity-card-face) {
   }
 }
 
-/* Quatro modos no alto do celular (Organizar é o quarto): o ícone em cima do nome, em letra menor, para caber em 360 px. */
-.phone-top .app-modes[data-count='4'] .app-mode {
-  flex-direction: column;
-  gap: 1px;
-  padding-inline: 0.1rem;
-  font-size: 0.68rem;
-}
-
 /* No menu do computador, quatro modos viram duas fileiras (o nome "Organizar" não cabe numa fileira de quatro). */
 .rail:not(.rail-collapsed):not(.rail-phone) .app-modes[data-count='4'] {
   display: grid;

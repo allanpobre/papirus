@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { fichaModo, irPara, verModos } from './areas.ts'
+import { botaoSecao, fichaModo } from './areas.ts'
 
 /*
  * A primeira hora, no celular: o primeiro universo de escrita de quem chega começa no Simples. A seleção no texto
@@ -70,14 +70,12 @@ test('quem chega começa no Simples: o essencial à vista, e "Mostrar tudo" traz
   await expect(page.getByRole('button', { name: /Nova versão/ })).toHaveCount(0)
 
   // "Mostrar tudo" nos Primeiros passos: a História volta à barra, e a escolha fica.
-  await barra(page).getByRole('button', { name: 'Menu', exact: true }).click()
-  await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /^Início/ }).click()
+  await botaoSecao(page).click()
+  await page.getByRole('group', { name: 'Seções e menu' }).getByRole('button', { name: /^Início/ }).click()
   await passos.getByRole('button', { name: 'Mostrar tudo' }).click()
   await expect(page.getByText('Tudo à vista. Para voltar ao Simples: Ajustes › Universo.')).toBeVisible()
   await expect(passos).not.toContainText('No Simples')
-  // (A barra de baixo segue o modo: volta à Escrita, que veio do Mundo.)
-  await (await verModos(page)).getByRole('button', { name: 'Escrita' }).click()
-  await irPara(page, 'Início')
+  // (O Início abre sempre com a barra da Escrita, mesmo vindo do Mundo.)
   await expect(barra(page).getByRole('button', { name: 'História' })).toBeVisible()
   await page.reload()
   await expect(barra(page).getByRole('button', { name: 'História' })).toBeVisible()

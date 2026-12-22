@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts'
-import { fecharModos, irPara, sairDoUniverso, verModos, abrirCampanhas } from './areas.ts'
+import { abrirCampanhas, abrirMenu, fecharModos, irPara, sairDoUniverso, verModos } from './areas.ts'
 
 /*
  * Os modos (dezembro de 2026): Escrita, Mundo e Mesa. Cada modo mostra no menu só as partes dele, o modo
@@ -42,7 +42,7 @@ test.describe('no celular', () => {
     await expect(page.locator('.rpg-view .view-top-parts')).toHaveCount(0)
 
     // Os Ajustes são de todos os modos: a Mesa continua aberta no menu.
-    await irPara(page, 'Menu')
+    await abrirMenu(page)
     await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /^Ajustes/ }).click()
     await expect((await verModos(page)).getByRole('button', { name: 'Mesa' })).toHaveAttribute('aria-current', 'true')
     await fecharModos(page)
@@ -68,7 +68,7 @@ test.describe('campanha, no celular', () => {
     await fecharModos(page)
 
     // A História (do Menu) abre no Mundo, sem trazer a Escrita de volta.
-    await irPara(page, 'Menu')
+    await abrirMenu(page)
     await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /^História/ }).click()
     await expect((await verModos(page)).getByRole('button', { name: 'Escrita' })).toHaveCount(0)
     await fecharModos(page)

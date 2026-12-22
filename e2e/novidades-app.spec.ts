@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures.ts'
+import { abrirMenu } from './areas.ts'
 
 /*
  * O que mudou: depois de uma atualização (há novidade que esta pessoa ainda não viu), um aviso leva às
@@ -21,7 +22,7 @@ test('depois de atualizar, o aviso leva ao "O que mudou"; e as novidades ficam n
   await page.reload()
   await expect(page.getByText('O Papirus mudou. Veja o que há de novo.')).toHaveCount(0)
   // No Menu ("Mais"), as novidades continuam à mão.
-  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await abrirMenu(page)
   await page.getByRole('button', { name: /^Novidades/ }).click()
   await expect(page.getByRole('dialog', { name: 'O que mudou' })).toBeVisible()
 })

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { irPara, momento } from './areas.ts'
+import { abrirMenu, irPara, momento } from './areas.ts'
 
 // Pacote B (personas, acessibilidade), na Nova cara: contraste medido, letra que se lê, letra do app que cresce,
 // zoom grande sem rolar para o lado, nada só por cor e os nomes dos botões do leitor.
@@ -88,7 +88,7 @@ test.describe('no celular', () => {
 
   test('“Tamanho da letra do app” em Maior: tudo cresce e nada rola para o lado', async ({ page }) => {
     await page.goto('/app/?exemplo=ostria')
-        await irPara(page, 'Menu', { exact: true })
+        await abrirMenu(page)
     await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /Ajustes/ }).click()
     await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: /^Aparência/ }).click()
     await page.getByRole('combobox', { name: 'Tamanho da letra do app' }).selectOption('maior')

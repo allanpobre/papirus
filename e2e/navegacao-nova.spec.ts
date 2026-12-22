@@ -1,23 +1,23 @@
 import { expect, test } from './fixtures.ts'
-import { fecharModos, irPara, verModos } from './areas.ts'
+import { abrirMenu, fecharModos, irPara, verModos } from './areas.ts'
 
 /*
- * Os modos no alto, as partes do modo na barra de baixo e o "Menu" com os mesmos grupos dos modos. A Linha do
+ * O modo no primeiro botão da barra, as partes dele ao lado e o "Menu" com os mesmos grupos dos modos. A Linha do
  * tempo mora no Mundo; a História (pistas e quem sabe o quê) tem um atalho para ela (plano 08, fase 2). No celular.
  */
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 
-test('modos no alto, as partes do modo na barra, a Linha do tempo no Mundo (com atalho na História), e o Menu', async ({ page }) => {
+test('o modo no primeiro botão, as partes do modo na barra, a Linha do tempo no Mundo (com atalho na História), e o Menu', async ({ page }) => {
   await page.addInitScript(() => {
     const prefs = JSON.parse(localStorage.getItem('papirus:prefs') ?? '{}')
     localStorage.setItem('papirus:prefs', JSON.stringify({ ...prefs, novaCara: true }))
   })
   await page.goto('/app/?exemplo')
   const barra = page.getByRole('navigation', { name: 'Áreas' })
-  // Os modos no alto (um toque troca); a barra de baixo, as partes do modo aberto.
+  // O primeiro botão da barra é o modo aberto (toque para trocar); os outros são as partes dele.
   await expect((await verModos(page)).getByRole('button')).toHaveText(['Escrita', 'Mundo', 'Mesa', 'Organizar'])
   await fecharModos(page)
-  await expect(barra.getByRole('button')).toHaveText(['Início', 'Escrever', 'História', 'Publicar', 'Menu'])
+  await expect(barra.getByRole('button')).toHaveText(['Escrita', 'Início', 'Escrever', 'História', 'Publicar'])
 
   // A História tem as pistas e quem sabe o quê; a Linha do tempo é um atalho que leva ao Mundo.
   await irPara(page, 'História')
@@ -25,11 +25,11 @@ test('modos no alto, as partes do modo na barra, a Linha do tempo no Mundo (com 
   await expect(partes.getByRole('button', { name: 'Quem sabe o quê' })).toBeVisible()
   await expect(partes.getByRole('button', { name: /Tempo|Linha do tempo/ })).toHaveCount(0)
   await page.getByRole('button', { name: 'Linha do tempo', exact: true }).click()
-  await expect(barra.getByRole('button')).toHaveText(['Fichas', 'Ligações', 'Mapas', 'Tempo', 'Menu'])
+  await expect(barra.getByRole('button')).toHaveText(['Mundo', 'Fichas', 'Ligações', 'Mapas', 'Tempo'])
   await expect(barra.getByRole('button', { name: 'Linha do tempo' })).toHaveAttribute('aria-current', 'page')
 
   // O Menu tem os grupos dos modos, cada um com as suas partes, sem "Escolher atalhos".
-  await irPara(page, 'Menu')
+  await abrirMenu(page)
   const menu = page.getByRole('group', { name: 'Todas as áreas' })
   for (const [grupo, itens] of [
     ['Escrita', ['Início', 'Escrever', 'História', 'Publicar']],
@@ -53,7 +53,7 @@ test('passeio, Guia e Menu falam com os nomes da Nova cara', async ({ page }) =>
   await page.goto('/app/?exemplo=ostria')
 
   // O Menu agrupa como os modos (com “Para arrumar”, não “Organizar” dentro de Organizar).
-  await irPara(page, 'Menu')
+  await abrirMenu(page)
   await expect(page.getByRole('group', { name: 'Organizar', exact: true }).getByRole('button', { name: /^Para arrumar/ })).toBeVisible()
   await page.getByRole('group', { name: 'Ferramentas' }).getByRole('button', { name: /^Guia/ }).click()
 

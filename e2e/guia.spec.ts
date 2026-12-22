@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts'
-import { irPara } from './areas.ts'
+import { abrirMenu, irPara } from './areas.ts'
 
 test('Guia: todas as ferramentas, cada parte a fundo, e Abrir leva até ela', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
@@ -23,7 +23,7 @@ test.describe('no celular', () => {
 
   test('o Mais em grupos, com o Guia em Ferramentas', async ({ page }) => {
     await page.goto('/app/?exemplo=ostria')
-    await irPara(page, 'Menu', { exact: true })
+    await abrirMenu(page)
     for (const g of ['Escrita', 'Ferramentas']) await expect(page.getByRole('group', { name: g })).toBeVisible()
     await page.getByRole('group', { name: 'Ferramentas' }).getByRole('button', { name: /^Guia/ }).click()
     await expect(page.getByRole('searchbox', { name: 'Procurar no guia' })).toBeVisible()

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { ferramentasDaCena } from './areas.ts'
+import { abrirMenu, ferramentasDaCena } from './areas.ts'
 
 // Auditoria 26, pacote 2: a confiança da Lia. Colar do Google Docs, o convite para guardar na nuvem na hora
 // certa e o histórico da cena à mão. No celular.
@@ -50,7 +50,7 @@ test('com mais de mil palavras só no aparelho, o Início convida a guardar na c
   const inicio = page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Início', exact: true })
   if (await inicio.isVisible()) await inicio.click()
   else {
-    await page.getByRole('button', { name: 'Menu', exact: true }).click()
+    await abrirMenu(page)
     await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /^Início/ }).click()
   }
   const convite = page.getByRole('note', { name: 'Seu livro só está neste aparelho' })

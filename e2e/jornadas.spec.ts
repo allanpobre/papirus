@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { irPara } from './areas.ts'
+import { botaoSecao, irPara } from './areas.ts'
 
 /*
  * As jornadas de quem chega, do primeiro clique em diante, contando os toques. Sem pular o tour
@@ -55,8 +55,8 @@ test.describe('escritora no celular', () => {
     const editorFocado = await page.evaluate(() => !!document.activeElement?.closest('.ProseMirror'))
     expect(editorFocado, 'o foco não volta ao texto ao fechar a Revisão').toBe(false)
     await expect(page.getByRole('button', { name: 'Fechar o teclado' })).toHaveCount(0)
-    await tap(page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Menu', exact: true }))
-    await tap(page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /^Início/ }))
+    await tap(botaoSecao(page))
+    await tap(page.getByRole('group', { name: 'Seções e menu' }).getByRole('button', { name: /^Início/ }))
     await expect(firstSteps(page).locator('li.is-done')).toHaveCount(2)
     await expect(firstSteps(page).getByRole('button', { name: 'Deixe um bilhete para amanhã' })).toBeVisible()
   })

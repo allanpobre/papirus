@@ -1,6 +1,6 @@
 import { devices } from '@playwright/test'
 import { expect, test } from './fixtures.ts'
-import { irPara } from './areas.ts'
+import { abrirMenu, irPara } from './areas.ts'
 
 test('Seus universos: criar primeiro, o exemplo no fim com selo e o menu ··· de cada um', async ({ page }) => {
   await page.goto('/app/')
@@ -75,7 +75,7 @@ test.describe('no celular', () => {
 
   test('Ajustes: uma lista com tudo à vista; um toque abre e o "voltar" volta', async ({ page }) => {
     await page.goto('/app/?exemplo=ostria')
-    await page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: 'Menu', exact: true }).tap()
+    await abrirMenu(page)
     await page
       .getByRole('button', { name: /^Ajustes/ })
       .first()

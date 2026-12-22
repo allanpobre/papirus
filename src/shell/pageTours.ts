@@ -482,12 +482,12 @@ export const PAGE_TOURS = {
     title: 'Modos',
     steps: [
       {
-        target: '[data-tour="modos-app"], .phone-top .universe-chip',
+        target: '[data-tour="modos-app"], [data-tour="secao"]',
         title: 'Escrita, Mundo, Mesa e Organizar',
-        body: 'Quatro modos, cada um com as suas partes (no celular, no botão com a capa, no alto). Escrita: Início, Escrever, História e Publicar. Mundo: Fichas, Ligações, Mapas e Linha do tempo. Mesa: Preparar, Personagens, Codex e Regras. Organizar: Para arrumar, Completar, Nomes e Trazer (no nível Completo). Um toque troca de modo.',
+        body: 'Quatro modos, cada um com as suas partes (no celular, no primeiro botão da barra). Escrita: Início, Escrever, História e Publicar. Mundo: Fichas, Ligações, Mapas e Linha do tempo. Mesa: Preparar, Personagens, Codex e Regras. Organizar: Para arrumar, Completar, Nomes e Trazer (no nível Completo). Um toque troca de modo.',
         optional: true,
       },
-      { target: '[data-tour="menu"]', title: 'As partes do modo', body: 'No celular, a barra de baixo mostra as partes do modo aberto; no computador, o menu do lado. Ideias, Guia e Ajustes ficam no Menu em todos os modos.' },
+      { target: '[data-tour="menu"]', title: 'As partes do modo', body: 'No celular, a barra de baixo mostra as partes do modo aberto; no computador, o menu do lado. Ideias, Guia e Ajustes ficam no menu em todos os modos (no celular, em “Mais”).' },
       { title: 'O modo segue a tela', body: 'Tocou num nome no texto e a ficha abriu? O app passa para o Mundo sozinho, e o “voltar” traz de volta para a Escrita. A Linha do tempo mora no Mundo, e a História tem um botão que leva até ela. O app lembra o último modo de cada universo.' },
       { title: 'Menu mais curto', body: 'Não usa alguma área? Esconda em Ajustes › Menu e ajuda: ela sai do menu, mas continua na busca, e nada é apagado.' },
     ],

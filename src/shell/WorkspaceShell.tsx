@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowLeftRight, BookMarked, BookOpen, ChevronDown, ChevronsLeft, Dices, LayoutGrid, ChevronsRight, Eye, GraduationCap, Moon, Sparkles, Sun, Library as LibraryIcon, LibraryBig, Menu, Search, Users, X, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, ArrowLeftRight, BookMarked, BookOpen, ChevronDown, ChevronsLeft, Dices, House, LayoutGrid, ChevronsRight, Eye, GraduationCap, Moon, Sparkles, Sun, Library as LibraryIcon, LibraryBig, Menu, Search, Users, X, type LucideIcon } from 'lucide-react'
 import { ConfirmButton } from '../ui/ConfirmButton'
 import { ErrorBoundary } from '../ui/ErrorBoundary'
 import { Picture } from '../images/Picture'
@@ -73,8 +73,8 @@ import { firstView, hiddenViewsFor, universeKind } from '../model/kind'
 import { ALL_ITEMS, CONFIG_ITEM, TOOLS, type NavItem } from './nav'
 import { OtherUniverses } from './OtherUniverses'
 import { menuFacts } from './menuFacts'
-import { cleanModo, firstModo, fitModo, hasWriting, markedView, modeHome, modeOf, MODOS, modesShown, modeViews, type Modo } from './modes'
-import { OPEN_UNIVERSE_SHEET } from './universeSheetEvent'
+import { cleanModo, firstModo, fitModo, hasWriting, markedView, modeHome, modeOf, modeOwner, modesShown, modeViews, MODOS, type Modo } from './modes'
+import { OPEN_SECTIONS, OPEN_UNIVERSE_SHEET, openSections } from './universeSheetEvent'
 import { MESA_PARTS, openMesaPart, type RpgPart } from '../views/rpg/mesaParts'
 import { CaptureDialog } from './CaptureDialog'
 import { ChangesModal } from '../views/WhatChanged'
@@ -545,7 +545,9 @@ export function WorkspaceShell({ library, initial, askedView, recovered, prefsAp
   }, [universe, prefs.firstSteps, setPref])
   // Os modos (Escrita, Mundo, Mesa, Organizar): o menu mostra só as partes do modo aberto, e o modo segue a tela.
   const [lastMode, setLastMode] = useState<Modo>(() => cleanModo(recall(`modo:${initial.id}`)) ?? firstModo(universeKind(initial) === 'campanha'))
-  const mode = modeOf(nav.view, fitModo(lastMode, hidden), hasWriting(hidden))
+  const phone = useMediaQuery('(max-width: 760px)')
+  // No celular, o Início tem sempre a mesma barra: a da Escrita (numa campanha, a da Mesa), venha de onde vier.
+  const mode = phone && nav.view === 'inicio' ? fitModo('escrita', hidden) : modeOf(nav.view, fitModo(lastMode, hidden), hasWriting(hidden))
   useEffect(() => {
     if (mode === lastMode) return
     setLastMode(mode)
@@ -667,7 +669,6 @@ export function WorkspaceShell({ library, initial, askedView, recovered, prefsAp
   const medium = useMediaQuery('(min-width: 761px) and (max-width: 1180px)')
   const [mediumOpen, setMediumOpen] = useState(false)
   const collapsed = medium ? !mediumOpen : prefs.railCollapsed
-  const phone = useMediaQuery('(max-width: 760px)')
   // A folha do universo (celular): o livro, o exemplo e a saída para Seus universos.
   const [chipOpen, setChipOpen] = useState(false)
   const closeSheet = useCallback(() => setChipOpen(false), [])
@@ -688,6 +689,21 @@ export function WorkspaceShell({ library, initial, askedView, recovered, prefsAp
   const shownModes = modesShown(hidden, mode)
   const partsOfMode = modeViews(mode, hidden, area)
   const pickMode = (m: Modo) => go(modeHome(m, hidden))
+  // No celular, cada seção volta para onde se estava nela (a ficha, a cena). Tocar na seção já aberta leva ao começo dela.
+  const placeIn = useRef<Partial<Record<Modo, Nav>>>({})
+  useEffect(() => {
+    if (modeOwner(nav.view)) placeIn.current[mode] = nav
+  }, [mode, nav])
+  const pickSection = (m: Modo) => {
+    const last = placeIn.current[m]
+    const here = m === mode && !!modeOwner(nav.view)
+    if (!last || here || hidden.includes(last.view)) return pickMode(m)
+    // O id só vai junto onde ele é um lugar (a ficha, a cena). No tempo e nas pistas ele abre uma janela, que voltaria sozinha.
+    // E, se o livro foi trocado no meio do caminho, a cena de antes é de outro: voltar a ela desfaria a troca.
+    const scene = last.view === 'escrever' ? universe.scenes.find((s) => s.id === last.id) : undefined
+    const keep = last.view === 'fichas' || (scene && inBook(bookId, scene.storyId))
+    go(last.view, keep ? (last.id ?? null) : null)
+  }
   // O Menu do celular com os mesmos grupos dos modos, cada um com as partes na ordem da barra (plano 08, fase 2).
   const menuGroups = modeMenuGroups(shownModes, hidden, nav.view)
   // Alt+1…9: a área nessa posição do menu (com os modos, o Início e as partes do modo aberto).
@@ -709,6 +725,9 @@ export function WorkspaceShell({ library, initial, askedView, recovered, prefsAp
             current={area}
             inboxCount={openInbox}
             universeName={universe.name}
+            mode={mode}
+            modes={shownModes}
+            onMode={pickSection}
             bar={{ node: modeParts(true), views: mode === 'mesa' ? ['rpg'] : partsOfMode }}
             groups={menuGroups}
             facts={() => menuFacts(universe)}
@@ -854,13 +873,12 @@ export function WorkspaceShell({ library, initial, askedView, recovered, prefsAp
             </div>
           )}
           {phone && (
-            <MovedHint id="modos-no-chip" action={{ label: 'Mostrar', run: () => setChipOpen(true) }}>
-              Escrita, Mundo, Mesa e Organizar agora ficam no botão com a capa, no alto à esquerda (e no Menu).
+            <MovedHint id="secoes-na-barra" action={{ label: 'Mostrar', run: openSections }}>
+              Escrita, Mundo, Mesa e Organizar agora ficam no primeiro botão da barra, embaixo. O resto do Menu está em “Mais”.
             </MovedHint>
           )}
           {phone && chipOpen && (
             <UniverseSheet
-              modes={<ModeSwitch modes={shownModes} current={mode} onPick={(m) => (setChipOpen(false), pickMode(m))} />}
               onClose={() => setChipOpen(false)}
               onRead={() => (setChipOpen(false), setReaderOpen(true))}
               onLeave={() => (setChipOpen(false), void ws.closeUniverse())}
@@ -1232,15 +1250,13 @@ function shortUniverseName(name: string): string {
 }
 
 /** A folha do universo (celular): em qual livro se está, o aviso do exemplo e a saída para Seus universos. */
-function UniverseSheet({ modes, others, onClose, onRead, onLeave }: { modes?: ReactNode; others?: ReactNode; onClose: () => void; onRead: () => void; onLeave: () => void }) {
+function UniverseSheet({ others, onClose, onRead, onLeave }: { others?: ReactNode; onClose: () => void; onRead: () => void; onLeave: () => void }) {
   const { universe } = useWorkspace()
   const sample = isSample(universe)
   const books = universe.stories.length > 1
   return (
     <Modal title={books ? 'Trocar de livro' : universe.name || 'Sem nome'} size="sm" onClose={onClose} className="universe-sheet">
       {books && <p className="universe-sheet-name">{universe.name || 'Sem nome'}</p>}
-      {/* Como no desenho: os modos moram aqui no celular; o alto fica com a capa e o título da tela. */}
-      {modes && <div className="universe-sheet-modes">{modes}</div>}
       {sample && (
         <p className="universe-sheet-note">
           <strong>Mundo de exemplo.</strong> Mexa à vontade: nada aqui é seu.
@@ -1443,14 +1459,18 @@ function modeMenuGroups(modes: Modo[], hidden: View[], open: View): MenuGroup[] 
 }
 
 /**
- * Menu do celular: a barra são as partes do modo aberto, e o "Menu" tem todos os modos, com as partes de
- * cada um, e as Ferramentas. Aberta uma área que não está na barra, o "Menu" acende com o nome dela.
+ * A barra do celular: o primeiro botão é a seção aberta (Escrita, Mundo, Mesa ou Organizar), com a cor dela, e os outros
+ * são as partes dela. Tocar na seção abre uma janela curta: as seções, o Início, a busca e "Mais" (todas as partes de
+ * todas as seções e as Ferramentas). Aberta uma área que não está na barra, o botão da seção ganha um contorno.
  */
 function PhoneNav({
   items,
   current,
   inboxCount,
   universeName,
+  mode,
+  modes,
+  onMode,
   bar,
   groups,
   facts,
@@ -1468,6 +1488,10 @@ function PhoneNav({
   current: View
   inboxCount: number
   universeName: string
+  /** A seção aberta, as que aparecem e o que acontece ao escolher uma. */
+  mode: Modo
+  modes: Modo[]
+  onMode: (m: Modo) => void
   /** A barra: as partes do modo aberto (e as áreas que elas cobrem). */
   bar: { node: ReactNode; views: View[] }
   /** Os grupos do Menu, iguais aos modos, e as Ferramentas. */
@@ -1489,11 +1513,20 @@ function PhoneNav({
   /** Conta e tema, no fim do "Mais". */
   extras: ReactNode
 }) {
-  const [open, setOpen] = useState(false)
-  // O "voltar" do aparelho fecha a folha "Mais".
-  useBackLayer(() => setOpen(false), open)
+  // Fechado, a janela curta das seções ou o Menu inteiro ("Mais").
+  const [panel, setPanel] = useState<'secoes' | 'tudo' | null>(null)
+  const open = panel !== null
+  const setOpen = (v: boolean) => setPanel(v ? 'secoes' : null)
+  // O "voltar" do aparelho fecha a janela.
+  useBackLayer(() => setPanel(null), open)
+  const section = MODOS.find((m) => m.id === mode)!
+  // Ao passar para "Mais", o botão tocado some: o foco vai para o Menu inteiro (teclado e leitor de tela).
+  const full = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (panel === 'tudo') full.current?.focus({ preventScroll: true })
+  }, [panel])
   const byView = (v: View) => items.find((i) => i.view === v)
-  // A área aberta fora da barra: o "Menu" mostra o nome dela.
+  // A área aberta fora da barra: o botão da seção ganha o contorno.
   const elsewhere = bar.views.includes(current) ? undefined : (byView(current) ?? ALL_ITEMS.find((i) => i.view === current))
   const choose = (v: View) => {
     setOpen(false)
@@ -1510,107 +1543,162 @@ function PhoneNav({
 
   useEffect(() => {
     if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setPanel(null)
     addEventListener('keydown', onKey)
     return () => removeEventListener('keydown', onKey)
   }, [open])
+  useEffect(() => {
+    const show = () => setPanel('secoes')
+    addEventListener(OPEN_SECTIONS, show)
+    return () => removeEventListener(OPEN_SECTIONS, show)
+  }, [])
 
   return (
     <nav ref={slide} className="rail rail-phone" aria-label="Áreas" data-tour="menu">
-      {bar.node}
       <button
         type="button"
         className={`rail-item rail-more-btn${elsewhere ? ' is-elsewhere' : ''}`}
+        data-modo={mode}
+        data-tour="secao"
         aria-expanded={open}
         aria-controls="menu-mais"
         aria-current={elsewhere ? 'page' : undefined}
-        aria-label="Menu"
-        title="Menu"
+        aria-label={`${section.label}: seções e menu`}
+        title="Trocar de seção e abrir o menu"
         onClick={() => setOpen(!open)}
       >
-        <Menu size={18} aria-hidden="true" />
-        <span className="rail-label">Menu</span>
+        <section.icon size={18} aria-hidden="true" className="rail-section-icon" />
+        {/* Na Página, a barra é só este botão, sem nome: ali ele mostra o desenho do menu. */}
+        <Menu size={18} aria-hidden="true" className="rail-menu-icon" />
+        <span className="rail-label">{section.label}</span>
+        <ChevronDown size={12} aria-hidden="true" className="rail-section-chevron" />
         {inboxCount > 0 && !bar.views.includes('inbox') && <span className="rail-badge" aria-hidden="true" />}
       </button>
+      {bar.node}
       {open && (
         <>
           <div className="rail-more-backdrop" aria-hidden="true" onClick={() => setOpen(false)} />
-          <div id="menu-mais" className="rail-more" role="group" aria-label="Todas as áreas">
-            <div className="menu-head">
-              <p className="menu-title">Menu</p>
-              <button type="button" className="menu-leave" aria-label={`Seus universos (sair de ${universeName || 'Sem nome'})`} onClick={onLibrary}>
-                <ArrowLeft size={15} aria-hidden="true" /> Seus universos
-              </button>
-            </div>
-            <button
-              type="button"
-              className="rail-more-search"
-              data-tour="busca"
-              onClick={() => {
-                setOpen(false)
-                onSearch()
-              }}
-            >
-              <Search size={17} aria-hidden="true" />
-              <span>Buscar em tudo: fichas, cenas, telas…</span>
-            </button>
-            <MenuBlocks groups={groups.filter((g) => !g.tools)} facts={facts} mapImage={mapImage} current={current} onPick={pick} />
-            <div className="menu-pills" role="group" aria-label="Ferramentas">
-              {oficina && (
-                <button type="button" className="menu-pill" data-tour="nav-oficina" title="Oficina: dicas, livros e exercícios de escrita" onClick={() => choose('oficina')}>
-                  <GraduationCap size={15} aria-hidden="true" /> Oficina
-                </button>
-              )}
-              {groups
-                .filter((g) => g.tools)
-                .flatMap((g) => g.entries)
-                .map((e) => (
-                  <button key={e.key} type="button" className="menu-pill" title={TOOL_HINTS[e.view]} aria-current={current === e.view ? 'page' : undefined} onClick={() => pick(e)}>
-                    <e.icon size={15} aria-hidden="true" /> {e.view === 'inbox' && inboxCount > 0 ? `${e.label} (${inboxCount})` : e.label}
+          {panel === 'secoes' ? (
+            <div id="menu-mais" className="rail-more is-short" role="group" aria-label="Seções e menu">
+              <ModeSwitch
+                modes={modes}
+                current={mode}
+                onPick={(m) => {
+                  setPanel(null)
+                  onMode(m)
+                }}
+              />
+              {/* Na Página a barra não aparece: as partes da Escrita ficam aqui (só ali, pelo CSS). */}
+              <div className="rail-more-parts" role="group" aria-label={`Partes de ${section.label}`}>
+                {(groups.find((g) => g.modo === mode)?.entries ?? [])
+                  .filter((e) => e.view !== 'inicio' && e.view !== current)
+                  .map((e) => (
+                    <button key={e.key} type="button" className="menu-pill" onClick={() => pick(e)}>
+                      <e.icon size={16} aria-hidden="true" /> {e.label}
+                    </button>
+                  ))}
+              </div>
+              <div className="rail-more-quick">
+                {(byView('inicio') || current === 'inicio') && (
+                  <button type="button" className="menu-pill" aria-current={current === 'inicio' ? 'page' : undefined} onClick={() => choose('inicio')}>
+                    <House size={16} aria-hidden="true" /> Início
                   </button>
-                ))}
-              {onPlay && (
+                )}
                 <button
                   type="button"
                   className="menu-pill"
-                  title="Uma Mesa de RPG com as fichas do livro"
+                  data-tour="busca"
                   onClick={() => {
-                    setOpen(false)
-                    onPlay()
+                    setPanel(null)
+                    onSearch()
                   }}
                 >
-                  <Dices size={15} aria-hidden="true" /> Jogar neste mundo
+                  <Search size={16} aria-hidden="true" /> Buscar
                 </button>
-              )}
+                <button type="button" className="menu-pill" title="Todas as partes, as ferramentas e os Ajustes" onClick={() => setPanel('tudo')}>
+                  <LayoutGrid size={16} aria-hidden="true" /> Mais
+                  {inboxCount > 0 && <span className="rail-more-dot" aria-hidden="true" />}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div id="menu-mais" ref={full} tabIndex={-1} className="rail-more" role="group" aria-label="Todas as áreas">
+              <div className="menu-head">
+                <p className="menu-title">Menu</p>
+                <button type="button" className="menu-leave" aria-label={`Seus universos (sair de ${universeName || 'Sem nome'})`} onClick={onLibrary}>
+                  <ArrowLeft size={15} aria-hidden="true" /> Seus universos
+                </button>
+              </div>
               <button
                 type="button"
-                className="menu-pill"
-                title="Cada área com uma frase do que ela faz"
+                className="rail-more-search"
+                data-tour="busca"
                 onClick={() => {
                   setOpen(false)
-                  onTools()
+                  onSearch()
                 }}
               >
-                <LayoutGrid size={15} aria-hidden="true" /> Todas as ferramentas
+                <Search size={17} aria-hidden="true" />
+                <span>Buscar em tudo: fichas, cenas, telas…</span>
               </button>
-            </div>
-            <div className="rail-more-foot">
-              {onShare && (
+              <MenuBlocks groups={groups.filter((g) => !g.tools)} facts={facts} mapImage={mapImage} current={current} onPick={pick} />
+              <div className="menu-pills" role="group" aria-label="Ferramentas">
+                {oficina && (
+                  <button type="button" className="menu-pill" data-tour="nav-oficina" title="Oficina: dicas, livros e exercícios de escrita" onClick={() => choose('oficina')}>
+                    <GraduationCap size={15} aria-hidden="true" /> Oficina
+                  </button>
+                )}
+                {groups
+                  .filter((g) => g.tools)
+                  .flatMap((g) => g.entries)
+                  .map((e) => (
+                    <button key={e.key} type="button" className="menu-pill" title={TOOL_HINTS[e.view]} aria-current={current === e.view ? 'page' : undefined} onClick={() => pick(e)}>
+                      <e.icon size={15} aria-hidden="true" /> {e.view === 'inbox' && inboxCount > 0 ? `${e.label} (${inboxCount})` : e.label}
+                    </button>
+                  ))}
+                {onPlay && (
+                  <button
+                    type="button"
+                    className="menu-pill"
+                    title="Uma Mesa de RPG com as fichas do livro"
+                    onClick={() => {
+                      setOpen(false)
+                      onPlay()
+                    }}
+                  >
+                    <Dices size={15} aria-hidden="true" /> Jogar neste mundo
+                  </button>
+                )}
                 <button
                   type="button"
-                  className="btn btn-ghost btn-sm"
-                  data-tour="compartilhar"
+                  className="menu-pill"
+                  title="Cada área com uma frase do que ela faz"
                   onClick={() => {
                     setOpen(false)
-                    onShare()
+                    onTools()
                   }}
                 >
-                  <Users size={16} aria-hidden="true" /> Compartilhar
+                  <LayoutGrid size={15} aria-hidden="true" /> Todas as ferramentas
                 </button>
-              )}
-              {extras}
+              </div>
+              <div className="rail-more-foot">
+                {onShare && (
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    data-tour="compartilhar"
+                    onClick={() => {
+                      setOpen(false)
+                      onShare()
+                    }}
+                  >
+                    <Users size={16} aria-hidden="true" /> Compartilhar
+                  </button>
+                )}
+                {extras}
+              </div>
             </div>
-          </div>
+          )}
         </>
       )}
     </nav>
