@@ -150,7 +150,7 @@ test('placar dos treinos: amigos e todo mundo, e cada um escolhe quem vê os pon
   fake.tables.papirus_treinos.push(row(PEOPLE.bia.id, 30), row(PEOPLE.caio.id, 15))
 
   const a = await device(browser, fake)
-  await a.clock.install({ time: new Date(new Date().setHours(12, 0, 0, 0)) }) // ao meio-dia de hoje, pela mesma razão
+  await a.clock.install() // na hora de verdade: a sessão da conta vence pelo relógio
   await a.goto('/app/')
   await signIn(a, PEOPLE.ana.email)
   const card = a.getByRole('region', { name: 'Treino de hoje' })
