@@ -6,7 +6,7 @@ import { irPara } from './areas.ts'
 const words = (n: number) => Array.from({ length: n }, (_, i) => `palavra${i}`).join(' ')
 
 test('treino de escrita: sprint com tempo e mínimo, resultado, histórico e refazer', async ({ page }) => {
-  await page.clock.install()
+  await page.clock.install({ time: new Date('2026-12-10T12:00:00') }) // ao meio-dia: perto da meia-noite, o relógio adiantado viraria o dia
   await page.goto('/app/')
   const card = page.getByRole('region', { name: 'Treino de hoje' })
   await card.getByRole('button', { name: 'Começar o treino' }).click()
@@ -150,7 +150,7 @@ test('placar dos treinos: amigos e todo mundo, e cada um escolhe quem vê os pon
   fake.tables.papirus_treinos.push(row(PEOPLE.bia.id, 30), row(PEOPLE.caio.id, 15))
 
   const a = await device(browser, fake)
-  await a.clock.install()
+  await a.clock.install({ time: new Date(new Date().setHours(12, 0, 0, 0)) }) // ao meio-dia de hoje, pela mesma razão
   await a.goto('/app/')
   await signIn(a, PEOPLE.ana.email)
   const card = a.getByRole('region', { name: 'Treino de hoje' })
@@ -272,7 +272,7 @@ test.describe('no celular', () => {
   })
 
   test('trocar de app no meio: o relógio para, o texto fica, e continuar é só voltar a escrever', async ({ page }) => {
-    await page.clock.install()
+    await page.clock.install({ time: new Date('2026-12-10T12:00:00') }) // ao meio-dia: perto da meia-noite, o relógio adiantado viraria o dia
     await page.goto('/app/')
     const treino = await abrirTreino(page)
     await treino.getByRole('button', { name: /^Aquecimento/ }).click()
