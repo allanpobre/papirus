@@ -3246,3 +3246,310 @@ html:has(.dice-tray) .sm-col,
 html:has(.dice-tray) .rpg-view {
   padding-bottom: calc(var(--tray-h, 0px) + 2rem);
 }
+
+/*
+ * A estrada do grupo, Estrelas e desejos e "O mestre mostrou" (plano 11, fase 10; desenhos "r-estrada" e "r-jogador").
+ */
+.road {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+}
+.road-head p,
+.road-title {
+  margin: 0;
+}
+.road-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.road-title {
+  margin: 0.2rem 0 0.25rem;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+.road-map {
+  position: relative;
+  overflow: hidden;
+  border: 3px solid var(--surface);
+  border-radius: var(--radius-l);
+  background: var(--surface-2) center / 100% 100% no-repeat;
+  box-shadow: var(--shadow-2);
+}
+.road-map svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.road-map polyline {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.road-line-under {
+  stroke: #fffaf0;
+  stroke-width: 7px;
+}
+.road-line {
+  stroke: #8a1f45;
+  stroke-width: 3.5px;
+}
+.road-stop {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border: 2.5px solid #fffaf0;
+  border-radius: 50%;
+  background: #3766b0;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 750;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+}
+.road-stop.is-last {
+  background: #8a1f45;
+}
+.road-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.road-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.75rem 0.85rem;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.road-step.is-last,
+.road-step[aria-current='true'] {
+  border-color: var(--accent);
+}
+.road-step.is-planejada {
+  border-style: dashed;
+}
+.road-num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #3766b0;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 750;
+}
+.road-step.is-last .road-num {
+  background: #8a1f45;
+}
+.road-step.is-planejada .road-num {
+  border: 1.5px dashed var(--ink-2);
+  background: transparent;
+  color: var(--ink-2);
+}
+.road-step.is-em-andamento .road-num {
+  background: #1f7a4d;
+}
+.road-step-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.road-step-line,
+.road-star {
+  color: var(--ink-2);
+  font-size: 0.88rem;
+}
+.road-star svg,
+.road-wishes h3 svg {
+  vertical-align: -2px;
+}
+.road-star svg {
+  color: var(--accent);
+}
+.road-wishes {
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-l);
+  background: var(--accent-faint);
+}
+.road-wishes h3 {
+  margin: 0 0 0.3rem;
+  font-size: 0.88rem;
+  color: var(--accent);
+}
+.road-wishes ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.road-foot {
+  margin: 0;
+  text-align: center;
+}
+.session-back {
+  display: none;
+}
+@media (max-width: 860px) {
+  .session-back {
+    display: inline-flex;
+    margin-bottom: 0.6rem;
+  }
+}
+
+.stars-list {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stars-list li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 40px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.stars-list svg:first-child {
+  color: var(--accent);
+}
+.stars-form,
+.player-voice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.7rem;
+  width: 100%;
+  text-align: left;
+}
+.stars-form label,
+.player-voice label {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.stars-form label svg,
+.player-voice label svg {
+  vertical-align: -2px;
+}
+.stars-form > .btn {
+  justify-self: start;
+}
+.place-stop {
+  display: grid;
+  gap: 0.25rem;
+  text-align: left;
+}
+.place-stop p {
+  margin: 0;
+}
+
+.player-voice {
+  margin-bottom: 1rem;
+  padding: 1.1rem 1rem;
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+.player-voice h2,
+.player-voice-kick {
+  margin: 0;
+}
+.player-voice h2 {
+  font-size: 1.5rem;
+}
+.player-voice-kick,
+.player-shown-kick {
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.player-voice-kick {
+  color: var(--accent);
+}
+.player-voice-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.player-voice-acts .btn {
+  flex: 1 1 auto;
+  justify-content: center;
+  min-height: 44px;
+}
+.player-voice-sent {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-l);
+  background: var(--accent-faint);
+  font-size: 0.92rem;
+}
+.player-voice-sent svg {
+  flex: none;
+  margin-top: 0.15rem;
+}
+
+/* Sempre escuro, nos dois temas: é a hora da revelação. */
+.player-shown {
+  overflow: hidden;
+  border-radius: 20px;
+  background: #1d0d14;
+  color: #fff3df;
+  box-shadow: var(--shadow-2);
+}
+.player-shown p,
+.player-shown h2 {
+  margin: 0;
+}
+.player-shown .player-shown-kick {
+  padding: 0.7rem 0.95rem;
+  color: #f2c14e;
+}
+.player-shown-kick svg {
+  vertical-align: -2px;
+}
+.player-shown-img {
+  display: block;
+  width: 100%;
+  max-height: 46vh;
+  object-fit: cover;
+  object-position: center top;
+}
+.player-shown-text {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.85rem 0.95rem 1rem;
+}
+.player-shown h2 {
+  color: inherit;
+  font-size: 1.5rem;
+}
+.player-shown .player-shown-foot {
+  color: #f2c14e;
+  font-size: 0.82rem;
+}

@@ -4,10 +4,12 @@ import type { Session } from '../../model/schema'
 import { patch } from '../../model/universe'
 import { addMonsters, sortedMonsters } from '../../rpg/bestiary'
 import { castSplit, clockText, prepSteps, type PrepKey } from '../../rpg/prep15'
+import { roadOf } from '../../rpg/road'
 import { addBeat, removeBeat } from '../../rpg/stage'
 import { useWorkspace } from '../../state/workspace'
 import { EntityPicker } from '../../ui/EntityPicker'
 import { Modal } from '../../ui/Modal'
+import { Wishes } from './Road'
 import { useRpg } from './rpgContext'
 
 /*
@@ -39,6 +41,8 @@ export function PrepQuick({ session, onClose }: { session: Session; onClose: () 
   const seedIds = session.seedIds ?? []
   const monsters = sortedMonsters(universe)
   const inFight = (id: string) => session.initiative.filter((i) => i.monsterId === id).length
+  // O que o grupo pediu no fim da última sessão: é por aqui que a próxima começa.
+  const wishes = session.groupId ? roadOf(universe, session.groupId).wishes : []
   const doneCount = steps.filter((s) => s.done).length
   const minutes = Math.min(15, Math.floor((now - startedAt) / 60000))
   const monsterSummary = monsters
@@ -183,6 +187,7 @@ export function PrepQuick({ session, onClose }: { session: Session; onClose: () 
           <span className="sr-only">{clockText(startedAt, now)}</span>
         </span>
       </div>
+      {wishes.length > 0 && <Wishes wishes={wishes} />}
       <ol className="prep15-steps">
         {steps.map((s, i) => (
           <li key={s.key} className={`prep15-step${s.done ? ' is-done' : ''}${open === s.key ? ' is-open' : ''}`}>

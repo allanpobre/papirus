@@ -1,10 +1,11 @@
 import { Megaphone, Moon, Radio, Sun } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { alive, PRESENCE_EVERY, useNow, withPresence, type Present } from '../share/presence'
-import { fetchCodex, joinTable, type ServerConfig, type TableNotice, type TablePresence, type TableRoll, type TableSheet } from '../share/server'
+import { fetchCodex, joinTable, type ServerConfig, type TableNotice, type TablePresence, type TableRoll, type TableSheet, type TableVoice } from '../share/server'
 import { revealedSince, sameReveals, type CodexSnapshot } from '../share/snapshot'
 import { fold } from '../logic/text'
 import { recall, remember } from '../state/prefs'
+import { justEnded, ShownCard, VoiceCard } from './PlayerVoice'
 import { PlayerTable, type FeedRoll } from './PlayerTable'
 import { CodexDoc } from '../views/rpg/CodexDoc'
 import { useMesaSector } from '../rpg/useMesaSector'
@@ -18,6 +19,9 @@ import '../styles/mesa.css'
 const POLL_MS = 20_000
 /** De quanto em quanto tempo o celular manda de novo a ficha que ainda não chegou ao mestre. */
 const RESEND_SHEET_MS = 6000
+
+/** O que este celular já respondeu das Estrelas e desejos: a sessão e, se mandou, se já chegou. */
+type Voiced = { session: number; sent: TableVoice | null; got: boolean }
 const timeFmt = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' })
 
 /** Um momento na tela inteira do celular: a sessão começou ou terminou, um aviso, uma revelação. */
@@ -70,6 +74,25 @@ export default function PlayerApp({ id, server }: { id: string; server: ServerCo
     },
     [id],
   )
+  // Estrelas e desejos da sessão que terminou: guardado aqui até o mestre confirmar que recebeu.
+  const [voiced, setVoiced] = useState<Voiced | null>(() => {
+    try {
+      return JSON.parse(recall(`codex-voz:${id}`) ?? 'null') as Voiced | null
+    } catch {
+      return null
+    }
+  })
+  const answerVoice = useCallback(
+    (v: Voiced) => {
+      setVoiced(v)
+      remember(`codex-voz:${id}`, JSON.stringify(v))
+    },
+    [id],
+  )
+  const voicedNow = useRef(voiced)
+  useEffect(() => {
+    voicedNow.current = voiced
+  }, [voiced])
   // Quem está na mesa: este celular avisa (com o personagem escolhido) e ouve os outros.
   const [presenceId] = useState(() => crypto.randomUUID())
   const [people, setPeople] = useState<Present[]>([])
@@ -158,6 +181,14 @@ export default function PlayerApp({ id, server }: { id: string; server: ServerCo
     return () => clearInterval(again)
   }, [pendingSheet])
 
+  // A estrela e o desejo vão de novo até o mestre confirmar (ele pode ter fechado o Papirus logo depois da sessão).
+  useEffect(() => {
+    const v = voiced?.sent
+    if (!v || voiced.got) return
+    const again = setInterval(() => document.visibilityState === 'visible' && void table.current?.sendVoice(v).catch(() => undefined), RESEND_SHEET_MS)
+    return () => clearInterval(again)
+  }, [voiced])
+
   useEffect(() => {
     if (!server) return
     const first = setTimeout(() => void load(), 0)
@@ -183,7 +214,11 @@ export default function PlayerApp({ id, server }: { id: string; server: ServerCo
         setDropped(d)
       },
       roll: (r) => setFeed((f) => (f.some((x) => x.id === r.id) ? f : [r, ...f].slice(0, 12))),
-      check: (c) => setFeed((f) => f.map((x) => (x.id === c.id ? { ...x, verdict: c.verdict, tone: c.tone, checked: true } : x))),
+      check: (c) => {
+        const v = voicedNow.current
+        if (v?.sent?.id === c.id) answerVoice({ ...v, got: true })
+        setFeed((f) => f.map((x) => (x.id === c.id ? { ...x, verdict: c.verdict, tone: c.tone, checked: true } : x)))
+      },
       presence: (p) => setPeople((l) => withPresence(l, p, Date.now())),
       left: (gone) => setPeople((l) => l.filter((p) => p.id !== gone)),
       ask: () => void t.sendPresence(mine.current).catch(() => undefined),
@@ -211,7 +246,7 @@ export default function PlayerApp({ id, server }: { id: string; server: ServerCo
       t.leave()
       table.current = null
     }
-  }, [server, id, load, showNotice])
+  }, [server, id, load, showNotice, answerVoice])
 
   // Trocou de personagem: a mesa fica sabendo.
   useEffect(() => {
@@ -238,6 +273,14 @@ export default function PlayerApp({ id, server }: { id: string; server: ServerCo
   const createSheet = (s: TableSheet) => {
     setWaiting(s)
     void table.current?.sendSheet(s).catch(() => undefined)
+  }
+  const ended = codex ? justEnded(codex, now) : null
+  const voice = ended && voiced?.session === ended.number ? voiced : null
+  const sendVoice = (star: string, wish: string) => {
+    if (!ended) return
+    const v: TableVoice = { id: crypto.randomUUID(), session: ended.number, who: me ?? '', star, wish }
+    answerVoice({ session: ended.number, sent: v, got: false })
+    void table.current?.sendVoice(v).catch(() => undefined)
   }
   const chooseMe = (name: string | null) => {
     setMe(name)
@@ -293,6 +336,15 @@ export default function PlayerApp({ id, server }: { id: string; server: ServerCo
                 Novidades do mestre
               </p>
             )}
+            {ended && (!voice || voice.sent) && (
+              <VoiceCard
+                key={ended.number}
+                state={!voice ? 'pergunta' : voice.got ? 'chegou' : 'enviando'}
+                gmHere={alive(people, now).some((p) => p.role === 'mestre')}
+                onSend={sendVoice}
+                onSkip={() => answerVoice({ session: ended.number, sent: null, got: false })}
+              />
+            )}
             <PlayerTable
               codex={codex}
               me={me && codex.party.some((p) => p.name === me) ? me : null}
@@ -308,6 +360,7 @@ export default function PlayerApp({ id, server }: { id: string; server: ServerCo
                 <>
                   <AtTable people={alive(people, now)} session={codex.session ?? null} me={me && codex.party.some((p) => p.name === me) ? me : null} />
                   {codex.session && codex.notices?.length ? <LastNotice notice={codex.notices.at(-1)!} /> : null}
+                  {codex.shown && <ShownCard shown={codex.shown} />}
                 </>
               }
               codexView={

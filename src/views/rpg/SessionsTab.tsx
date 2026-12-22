@@ -1,4 +1,4 @@
-import { Dices, Flag, Play, Plus, Send, Sprout, Trash2, X } from 'lucide-react'
+import { ArrowLeft, Dices, Flag, Play, Plus, Send, Sprout, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 import { factSentence, revelationLabel } from '../../logic/codex'
 import { SESSION_STATUS_LABEL } from '../../model/labels'
@@ -8,10 +8,12 @@ import { useWorkspace } from '../../state/workspace'
 import { storyNow } from '../../logic/derivedFields'
 import { Empty, Field, Select, YearInput } from '../../ui/bits'
 import { ConfirmButton } from '../../ui/ConfirmButton'
+import { useMediaQuery } from '../../ui/useMediaQuery'
 import { EntityPicker } from '../../ui/EntityPicker'
 import { AttendanceList } from './Attendance'
 import { InitiativeTracker } from './InitiativeTracker'
 import { RecapEditor } from './Journal'
+import { GroupRoad, PlaceStop, StarsAndWishes } from './Road'
 import { useRpg } from './rpgContext'
 
 const QUICK_ROLLS = ['Acertou', 'Errou', 'Crítico!', 'Falha crítica', 'Passou', 'Não passou']
@@ -20,8 +22,10 @@ export function SessionsTab() {
   const { universe, update, nav } = useWorkspace()
   const { group, system } = useRpg()
   const sessions = universe.sessions.filter((s) => s.groupId === group.id).sort((a, b) => b.number - a.number)
+  // No celular, a estrada vem primeiro (a lista some quando uma sessão abre); no computador, as duas ficam lado a lado.
+  const phone = useMediaQuery('(max-width: 860px)')
   const [openId, setOpenId] = useState<string | null>(
-    (nav.view === 'rpg' && nav.id && sessions.some((s) => s.id === nav.id) ? nav.id : null) ?? sessions.find((s) => s.status !== 'encerrada')?.id ?? sessions[0]?.id ?? null,
+    () => (nav.view === 'rpg' && nav.id && sessions.some((s) => s.id === nav.id) ? nav.id : null) ?? (phone ? null : (sessions.find((s) => s.status !== 'encerrada')?.id ?? sessions[0]?.id ?? null)),
   )
   const session = openId ? byId(universe, 'sessions', openId) : undefined
 
@@ -45,23 +49,12 @@ export function SessionsTab() {
         {sessions.length === 0 ? (
           <p className="muted small">Nenhuma sessão de {group.name} ainda.</p>
         ) : (
-          <ul className="entity-list">
-            {sessions.map((s) => (
-              <li key={s.id}>
-                <button type="button" className="entity-row" aria-current={s.id === openId ? 'true' : undefined} onClick={() => setOpenId(s.id)}>
-                  <span className={`session-dot session-${s.status}`} aria-hidden="true" />
-                  <span className="entity-row-name">{s.title}</span>
-                  <span className="entity-row-kind">{SESSION_STATUS_LABEL[s.status]}</span>
-                  <span className="entity-row-summary">{new Date(s.playedOn + 'T12:00').toLocaleDateString('pt-BR')}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <GroupRoad group={group} sessions={sessions} openId={openId} onOpen={setOpenId} />
         )}
       </section>
       <section className="split-detail" aria-label="Sessão">
         {session ? (
-          <SessionDetail key={session.id} session={session} group={group} showInitiative={system ? system.features.initiative : true} onDeleted={() => setOpenId(null)} />
+          <SessionDetail key={session.id} session={session} group={group} showInitiative={system ? system.features.initiative : true} onDeleted={() => setOpenId(null)} onBack={() => setOpenId(null)} />
         ) : (
           <Empty title="Escolha ou crie uma sessão." />
         )}
@@ -70,7 +63,7 @@ export function SessionsTab() {
   )
 }
 
-function SessionDetail({ session: s, group, showInitiative, onDeleted }: { session: Session; group: Group; showInitiative: boolean; onDeleted: () => void }) {
+function SessionDetail({ session: s, group, showInitiative, onDeleted, onBack }: { session: Session; group: Group; showInitiative: boolean; onDeleted: () => void; onBack: () => void }) {
   const { universe, update, undoable, go } = useWorkspace()
   const { startSession, endSession } = useRpg()
   const [note, setNote] = useState('')
@@ -98,6 +91,9 @@ function SessionDetail({ session: s, group, showInitiative, onDeleted }: { sessi
 
   return (
     <article className="session">
+      <button type="button" className="btn btn-ghost btn-sm session-back" onClick={onBack}>
+        <ArrowLeft size={15} aria-hidden="true" /> A estrada
+      </button>
       <header className="session-head">
         <label htmlFor="session-title" className="sr-only">
           Título da sessão
@@ -136,6 +132,7 @@ function SessionDetail({ session: s, group, showInitiative, onDeleted }: { sessi
         <Field label="Data do jogo">
           {(id) => <input id={id} type="date" className="input" value={s.playedOn} onChange={(e) => set({ playedOn: e.target.value })} />}
         </Field>
+        {s.status !== 'planejada' && <PlaceStop session={s} />}
         <Field label="Ano no mundo" hint="Opcional. Com o ano, a sessão entra na Linha do tempo, junto das cenas.">
           {(id) => <YearInput id={id} value={s.worldYear} onChange={(v) => set({ worldYear: v })} placeholder={nowYear !== null ? String(nowYear) : 'Ano'} />}
         </Field>
@@ -267,6 +264,8 @@ function SessionDetail({ session: s, group, showInitiative, onDeleted }: { sessi
           </h2>
           <RecapEditor session={s} />
         </section>
+
+        {s.status === 'encerrada' && <StarsAndWishes session={s} />}
 
         <section className="session-reveal">
           <h2 className="section-title">Revelado nesta sessão</h2>

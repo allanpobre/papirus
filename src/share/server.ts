@@ -96,7 +96,7 @@ interface Table {
 const tables = new Map<string, Table>()
 /** Canais saindo: um canal novo no mesmo tópico espera o antigo sair de vez (o cliente devolveria o velho). */
 const leaving = new Map<string, Promise<unknown>>()
-const TABLE_EVENTS = ['atualizado', 'rolagem', 'conferida', 'presenca', 'saiu', 'quem', 'aviso', 'vez', 'ficha'] as const
+const TABLE_EVENTS = ['atualizado', 'rolagem', 'conferida', 'presenca', 'saiu', 'quem', 'aviso', 'vez', 'ficha', 'voz'] as const
 
 /** Põe o canal da mesa no cliente: os eventos vão aos `handlers` e o estado vai aos `statuses`. */
 function attachChannel(t: Table, sb: SupabaseClient, id: string, settle: (ok: boolean) => void): RealtimeChannel {
@@ -350,6 +350,27 @@ export function readTableSheet(p: unknown): TableSheet | null {
   return { id, name, player: text(r.player, 60) ?? '', fields: cleanFields, attrs: cleanAttrs }
 }
 
+/** Estrelas e desejos: do que o jogador gostou na sessão e o que quer ver na próxima. */
+export interface TableVoice {
+  id: string
+  /** O número da sessão que terminou. */
+  session: number
+  who: string
+  star: string
+  wish: string
+}
+
+export function readTableVoice(p: unknown): TableVoice | null {
+  if (!p || typeof p !== 'object') return null
+  const r = p as Record<string, unknown>
+  const id = text(r.id, 64)
+  const session = int(r.session)
+  const star = text(r.star, 160) ?? ''
+  const wish = text(r.wish, 160) ?? ''
+  if (!id || session === undefined || (!star && !wish)) return null
+  return { id, session, who: text(r.who, 60) ?? '', star, wish }
+}
+
 /** Entra no canal da mesa. Devolve como enviar e como sair. */
 export function joinTable(
   cfg: ServerConfig,
@@ -372,6 +393,8 @@ export function joinTable(
     turn?: (t: TableTurn) => void
     /** Um jogador criou o próprio personagem pelo convite. */
     sheet?: (s: TableSheet) => void
+    /** Um jogador mandou a estrela e o desejo da sessão. */
+    voice?: (v: TableVoice) => void
   } = {},
 ) {
   const t = openTable(cfg, id)
@@ -394,6 +417,10 @@ export function joinTable(
     else if (event === 'ficha') {
       const f = readTableSheet(payload)
       if (f) on.sheet?.(f)
+    }
+    else if (event === 'voz') {
+      const v = readTableVoice(payload)
+      if (v) on.voice?.(v)
     }
     else if (event === 'atualizado') on.update?.()
     else if (event === 'rolagem') {
@@ -422,6 +449,7 @@ export function joinTable(
     sendNotice: (n: TableNotice) => sendOn(t, 'aviso', n),
     sendTurn: (v: TableTurn) => sendOn(t, 'vez', v),
     sendSheet: (s: TableSheet) => sendOn(t, 'ficha', s),
+    sendVoice: (v: TableVoice) => sendOn(t, 'voz', v),
     leave: () => {
       if (left) return
       left = true

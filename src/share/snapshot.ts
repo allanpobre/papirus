@@ -1,5 +1,5 @@
 import { unmarkReveals } from '../logic/reveals'
-import { codexFor, factSentence, playerTag } from '../logic/codex'
+import { type Codex, codexFor, factSentence, playerTag } from '../logic/codex'
 import { listPart } from '../logic/relations'
 import { stripSecrets } from '../logic/secrets'
 import { formatYear, kindPlural } from '../model/labels'
@@ -62,6 +62,10 @@ export interface CodexSnapshot {
   create?: { attrs: { id: string; abbr: string; name: string; def: number; min: number; max: number }[]; fields: string[]; full?: boolean }
   /** A sessão em andamento: os jogadores veem quando ela começa e quando termina. */
   session?: { number: number; title: string; startedAt: string | null } | null
+  /** A última sessão que terminou: o celular pede a estrela e o desejo dela. */
+  ended?: { number: number; title: string; at: string } | null
+  /** O que o mestre mostrou por último na sessão em andamento (só o que está no Codex). */
+  shown?: { name: string; summary: string; image?: string } | null
   /** Os testes que o mestre pediu e ainda estão abertos (sem a dificuldade): para quem, e quem já rolou. */
   requests?: { id: string; kind: 'pericia' | 'atributo' | 'livre' | 'iniciativa'; name: string; expression: string; who: string[]; done: string[] }[]
   /** A cena que está acontecendo (o título e o clima que o mestre escreveu). */
@@ -142,6 +146,26 @@ function liveSession(universe: Universe, groupId: string): CodexSnapshot['sessio
   return s ? { number: s.number, title: s.title, startedAt: s.startedAt } : null
 }
 
+/** A última sessão encerrada da mesa, sem nenhuma em andamento. */
+function endedSession(universe: Universe, groupId: string): CodexSnapshot['ended'] {
+  const ours = universe.sessions.filter((x) => x.groupId === groupId)
+  if (ours.some((x) => x.status === 'em-andamento')) return null
+  const s = ours.filter((x) => x.status === 'encerrada' && x.endedAt).sort((a, b) => b.endedAt!.localeCompare(a.endedAt!))[0]
+  return s ? { number: s.number, title: s.title, at: s.endedAt! } : null
+}
+
+/** A ficha revelada por último nesta sessão, com o que o grupo pode ver dela (o mesmo filtro do Codex). */
+function lastShown(universe: Universe, codex: Codex, sessionId: string | undefined): CodexSnapshot['shown'] {
+  if (!sessionId) return null
+  const last = universe.revelations
+    .filter((r) => r.sessionId === sessionId && r.target === 'entidade')
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]
+  const entry = last && codex.entries.find((e) => e.entity.id === last.targetId)
+  if (!entry) return null
+  const known = entry.depth !== 'nome'
+  return { name: entry.entity.name, summary: known ? unmarkReveals(stripSecrets(entry.entity.summary)) : '', ...(known && entry.entity.image ? { image: entry.entity.image } : {}) }
+}
+
 /** O combate da sessão em andamento da mesa, como os jogadores podem ver. */
 function combatOf(universe: Universe, groupId: string): CodexSnapshot['combat'] {
   const session = universe.sessions.find((x) => x.groupId === groupId && x.status === 'em-andamento')
@@ -188,6 +212,8 @@ export function codexSnapshot(universe: Universe, groupId: string, untilSession?
         }
       : {}),
     session: liveSession(universe, groupId),
+    ended: untilSession === undefined ? endedSession(universe, groupId) : null,
+    shown: lastShown(universe, codex, live?.id),
     notices: recentNotices(live),
     scene: (() => {
       const beat = currentBeat(live)
