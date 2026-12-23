@@ -191,7 +191,7 @@ body,
 
 .lp-scene {
   font-family: var(--font-ui);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 650;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -460,7 +460,7 @@ body,
   align-items: center;
   gap: 0.2rem;
   font-family: var(--font-ui);
-  font-size: 0.62rem;
+  font-size: 0.7rem;
   color: var(--c-ok);
 }
 
@@ -478,7 +478,7 @@ body,
   margin-top: 0.3rem !important;
   padding-bottom: 0.15rem;
   border-bottom: 1px solid var(--c-line);
-  font-size: 0.6rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -929,7 +929,7 @@ body,
 
 .lp-idea dt {
   color: var(--ochre);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1492,7 +1492,7 @@ body,
   gap: 0.3rem;
   margin: 0 0 0.5rem;
   color: #949bae;
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1657,7 +1657,7 @@ body,
   border-radius: 8px;
   background: var(--c-news);
   color: var(--c-ink);
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   font-weight: 700;
   animation: lp-toast 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
@@ -1683,7 +1683,7 @@ body,
   border: 1px solid var(--c-line);
   border-radius: 999px;
   background: var(--c-card);
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   transition:
     border-color 0.3s,
     background 0.3s;
@@ -1707,7 +1707,7 @@ body,
 }
 
 .lp-order b {
-  font-size: 0.54rem;
+  font-size: 0.7rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--c-accent);
@@ -1742,7 +1742,7 @@ body,
 }
 
 .lp-phone-pv {
-  font-size: 0.64rem;
+  font-size: 0.7rem;
   color: var(--c-muted);
 }
 
@@ -1775,7 +1775,7 @@ body,
   background: var(--c-accent);
   color: var(--c-accent-ink);
   font-family: var(--font-ui);
-  font-size: 0.56rem;
+  font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
   vertical-align: 0.1em;
@@ -1801,7 +1801,7 @@ body,
   border-radius: 7px;
   background: var(--c-accent);
   color: var(--c-accent-ink);
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   font-weight: 700;
   animation: lp-toast 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
@@ -1833,7 +1833,7 @@ body,
 .lp-dock-roll strong {
   display: block;
   overflow: hidden;
-  font-size: 0.62rem;
+  font-size: 0.7rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1842,7 +1842,7 @@ body,
   display: inline-flex;
   align-items: center;
   gap: 0.15rem;
-  font-size: 0.6rem;
+  font-size: 0.7rem;
   font-weight: 700;
   animation: lp-toast 0.35s ease-out both;
 }
@@ -1862,7 +1862,7 @@ body,
   border-radius: 9px;
   background: var(--c-accent);
   color: var(--c-accent-ink);
-  font-size: 0.64rem;
+  font-size: 0.7rem;
   font-weight: 700;
   white-space: nowrap;
   transition:
@@ -1907,7 +1907,7 @@ body,
 
 .lp-sheet-what {
   color: var(--c-muted);
-  font-size: 0.62rem;
+  font-size: 0.7rem;
 }
 
 .lp-sheet-total {
@@ -1972,7 +1972,7 @@ body,
 .lp-tray-roll small {
   color: #4a5063;
   font-family: var(--font-mono);
-  font-size: 0.64rem;
+  font-size: 0.7rem;
 }
 
 .lp-tray-roll small b {
@@ -1987,7 +1987,7 @@ body,
   border-radius: 999px;
   background: #161925;
   color: #eceef5;
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   font-weight: 700;
   animation: lp-press 1.5s ease-in-out both;
 }
@@ -2156,7 +2156,7 @@ body,
 
 .lp-pool-label {
   color: #949bae;
-  font-size: 0.65rem;
+  font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -2473,7 +2473,7 @@ body,
 
 .lp-of-idea dt {
   color: #c27712;
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -2534,14 +2534,14 @@ body,
   }
 
   .lp-trio .lp-phone-screen {
-    min-height: 400px;
-    padding: 0.7rem 0.55rem 8rem;
+    min-height: 432px;
+    padding: 0.7rem 0.55rem 8.6rem;
     border-radius: 19px;
-    font-size: 0.66rem;
+    font-size: 0.7rem;
   }
 
   .lp-device-tag {
-    font-size: 0.6rem;
+    font-size: 0.7rem;
   }
 }
 
@@ -2913,7 +2913,7 @@ body,
   margin: 0;
   color: var(--muted);
   font-family: var(--font-ui);
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -3034,7 +3034,7 @@ body,
   gap: 0.35rem;
   margin: 0;
   color: var(--muted);
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -3145,7 +3145,7 @@ body,
   flex-wrap: wrap;
   gap: 0.25rem;
   margin: 0;
-  font-size: 0.68rem;
+  font-size: 0.7rem;
 }
 
 .lp-placar-switch span {
@@ -3241,12 +3241,12 @@ body,
 .lp-painel-pc em {
   color: #949bae;
   font-style: normal;
-  font-size: 0.68rem;
+  font-size: 0.7rem;
 }
 
 .lp-painel-pv {
   color: #b9bfcf;
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -3342,7 +3342,7 @@ body,
 .lp-guia-expect span {
   color: #c27712;
   font-family: var(--font-ui);
-  font-size: 0.62rem;
+  font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -3381,7 +3381,7 @@ body,
   border-radius: 50%;
   background: #c27712;
   color: #fff;
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   font-weight: 700;
 }
 
@@ -3499,7 +3499,7 @@ body,
   border-radius: 7px;
   background: #c27712;
   color: #fff;
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   font-weight: 650;
 }
 
@@ -3509,7 +3509,7 @@ body,
   gap: 0.2rem;
   padding: 0.15rem 0.45rem;
   border-radius: 7px;
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   opacity: 0.75;
 }
 
@@ -3545,7 +3545,7 @@ body,
 
 .lp-ed-pop {
   gap: 0.1rem;
-  font-size: 0.66rem;
+  font-size: 0.7rem;
 }
 
 .lp-ed-pop span {
@@ -3578,7 +3578,7 @@ body,
   display: flex;
   align-items: center;
   gap: 0.3rem;
-  font-size: 0.68rem !important;
+  font-size: 0.7rem !important;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -3646,7 +3646,7 @@ body,
   padding: 0.2rem;
   border-radius: 10px;
   background: var(--ink);
-  font-size: 0.68rem;
+  font-size: 0.7rem;
 }
 
 .lp-mini-pop span {
@@ -3789,7 +3789,7 @@ body,
   padding-bottom: 0.2rem;
   border-bottom: 1px solid var(--line);
   color: var(--violet);
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -3826,7 +3826,7 @@ body,
 .lp-friends-news small {
   display: block;
   color: var(--muted);
-  font-size: 0.66rem;
+  font-size: 0.7rem;
 }
 
 .lp-friends-avatar {
@@ -3900,7 +3900,7 @@ body,
 .lp-shield-label {
   margin: 0.55rem 0 0.25rem;
   color: #949bae;
-  font-size: 0.62rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -3945,7 +3945,7 @@ body,
   border-radius: 999px;
   background: #f0536f;
   color: #19060b;
-  font-size: 0.58rem;
+  font-size: 0.7rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -3994,7 +3994,7 @@ body,
   gap: 0.15rem;
   width: 2.6rem;
   color: #949bae;
-  font-size: 0.58rem;
+  font-size: 0.7rem;
 }
 
 .lp-qface b {
@@ -4095,7 +4095,7 @@ body,
 
 .lp-stage small {
   color: var(--c-accent, #f0536f);
-  font-size: 0.55rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -4109,7 +4109,7 @@ body,
 
 .lp-stage em {
   color: var(--c-muted, #949bae);
-  font-size: 0.66rem;
+  font-size: 0.7rem;
 }
 
 .lp-stage.is-big {
@@ -4128,7 +4128,7 @@ body,
   padding-top: 0.35rem;
   border-top: 1px solid var(--c-line);
   color: var(--c-muted);
-  font-size: 0.62rem;
+  font-size: 0.7rem;
 }
 
 .lp-tabs .is-on {
@@ -4156,7 +4156,7 @@ body,
 
 .lp-turn-now small {
   color: var(--c-accent);
-  font-size: 0.58rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -4295,7 +4295,7 @@ body,
   display: flex;
   margin: 0;
   color: var(--muted);
-  font-size: 0.64rem;
+  font-size: 0.7rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -4482,7 +4482,7 @@ body,
 .lp-mini-frame span {
   display: block;
   color: var(--muted);
-  font-size: 0.62rem;
+  font-size: 0.7rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -4615,7 +4615,7 @@ body,
   height: 24px;
   border: 2px solid color-mix(in srgb, #c27712 45%, transparent);
   border-radius: 50%;
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   font-weight: 700;
   transition: background 0.4s, border-color 0.4s;
 }
@@ -4915,7 +4915,7 @@ body,
 }
 
 .lp-wiki-hero small {
-  font: 600 0.62rem system-ui, sans-serif;
+  font: 600 0.7rem system-ui, sans-serif;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   opacity: 0.75;
@@ -5061,7 +5061,7 @@ body,
 }
 
 .lp-book3d-front small {
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   opacity: 0.85;
@@ -5080,7 +5080,7 @@ body,
   place-items: center;
   background: linear-gradient(90deg, #4f1e08, #8a3a12 55%, #5d2309);
   color: #fbeee2;
-  font: 500 0.66rem 'Literata Variable', Georgia, serif;
+  font: 500 0.7rem 'Literata Variable', Georgia, serif;
   writing-mode: vertical-rl;
   transform: translateX(calc(var(--bd) / 2)) rotateY(-90deg);
   transform-origin: left center;
@@ -5133,10 +5133,11 @@ body,
 }
 
 .lp-book-page small {
-  font-size: 0.55rem;
-  letter-spacing: 0.12em;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
   text-align: center;
   text-transform: uppercase;
+  white-space: nowrap;
   opacity: 0.6;
 }
 
@@ -5215,7 +5216,7 @@ body,
   }
 
   .lp-book3d-front small {
-    font-size: 0.55rem;
+    font-size: 0.7rem;
   }
 }
 
@@ -5304,7 +5305,7 @@ body,
   border: 1px solid currentColor;
   border-radius: 999px;
   font-variant-numeric: tabular-nums;
-  font-size: 0.85em;
+  font-size: 0.75rem;
   letter-spacing: 0.02em;
 }
 
@@ -5467,18 +5468,16 @@ body,
   stroke-width: 2.2;
 }
 .lq-name {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
   fill: var(--ink);
 }
 .lq-sub {
-  font-size: 8px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-size: 12px;
   fill: var(--ink-2);
 }
 .lq-label {
-  font-size: 10px;
+  font-size: 12px;
   fill: var(--ink-2);
 }
 .lq-ally,
@@ -5536,4 +5535,22 @@ body,
 .lp-ja-pronta .lp-hero-copy > *,
 .lp-ja-pronta .lp-page {
   animation: none;
+}
+
+/* Na Mesa o fundo é sempre escuro: o vinho do tema claro sumia no "Mais 3 coisas". */
+.lp-mesa .lp-more > summary {
+  color: #ff8a9b;
+}
+/* Celular estreito: o botão do alto cabe inteiro. */
+@media (max-width: 400px) {
+  .lp-nav-actions {
+    gap: 0.1rem;
+  }
+  .lp-nav-actions .btn {
+    padding-inline: 0.6rem;
+  }
+  .lp-nav .lp-brand {
+    gap: 0.35rem;
+    font-size: 1.15rem;
+  }
 }
