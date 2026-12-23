@@ -273,6 +273,12 @@ export async function updatePassword(server: ServerConfig, password: string) {
 /** "Agora não" na senha nova: segue com a conta aberta. */
 export const skipRecovery = () => emit({ recovering: false })
 
+/** A conta foi apagada: esquece o login neste navegador (no servidor já não há sessão) e despede. */
+export async function forgetAccount(server: ServerConfig) {
+  await (await authClient(server)).auth.signOut({ scope: 'local' }).catch(() => undefined)
+  emit({ user: null, recovering: false, welcome: 'Conta apagada. O que está neste aparelho continua aqui.' })
+}
+
 export async function signOut(server: ServerConfig) {
   const sb = await authClient(server)
   await sb.auth.signOut()

@@ -4501,3 +4501,26 @@ body:has(.rail-more) .mobile-save {
   border-radius: 50%;
   background: var(--accent);
 }
+
+/* Apagar a conta, no fim da aba Conta. */
+.account-delete {
+  display: grid;
+  gap: 0.6rem;
+  width: 100%;
+  margin-top: 0.4rem;
+  padding: 0.9rem 1rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+}
+.account-delete h4,
+.account-delete p {
+  margin: 0;
+}
+.account-delete [role='status']:empty {
+  display: none;
+}
+.account-delete-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

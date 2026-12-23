@@ -85,6 +85,15 @@ export async function listImages(): Promise<StoredImage[]> {
   }
 }
 
+/** Só as que estão guardadas de verdade no aparelho (as que ficaram na memória somem ao fechar). */
+export async function savedImageIds(): Promise<Set<string>> {
+  try {
+    return new Set((await tx('readonly', (s) => s.getAllKeys())) as string[])
+  } catch {
+    return new Set()
+  }
+}
+
 export async function deleteImage(id: string): Promise<void> {
   memory.delete(id)
   try {

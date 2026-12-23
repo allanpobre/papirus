@@ -12,7 +12,7 @@ import { browserAdvice, SPENT_LINK_HELP } from './linkAdvice'
 export function AuthLinkNotice() {
   const { user, server, recovering, linkProblem, welcome } = useAccount()
   // No navegador do celular, quem usa o app instalado precisa saber onde continuar (e o aviso fica mais tempo).
-  const advice = welcome ? browserAdvice(welcome.startsWith('Senha nova')) : null
+  const advice = welcome && user ? browserAdvice(welcome.startsWith('Senha nova')) : null
   // O "você entrou" some sozinho.
   useEffect(() => {
     if (!welcome) return

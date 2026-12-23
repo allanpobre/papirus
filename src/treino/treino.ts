@@ -116,6 +116,16 @@ function save(next: Store) {
   for (const l of listeners) l()
 }
 
+/** Os que estão gravados de verdade no aparelho (sem espaço, os novos valem só até fechar). */
+export function savedTreinoIds(): Set<string> {
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<Store> | null
+    return new Set((raw?.items ?? []).map((t) => t.id))
+  } catch {
+    return new Set()
+  }
+}
+
 const byNewest = (a: Treino, b: Treino) => b.at.localeCompare(a.at)
 
 export const treinos = () => load().items

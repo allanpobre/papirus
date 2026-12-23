@@ -572,7 +572,7 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
             setProfileHandle(undefined)
           }}
         />
-        {accountOpen && <AccountDialog library={library} prefs={p} setPref={setPref} initialMode={accountOpen} onClose={() => setAccountOpen(false)} onSynced={onChanged} />}
+        {accountOpen && <AccountDialog library={library} prefs={p} setPref={setPref} initialMode={accountOpen} onClose={() => setAccountOpen(false)} onSynced={onChanged} atHome />}
         </Suspense>
       </>
     )
@@ -1320,12 +1320,13 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
         />
       )}
       <Suspense fallback={null}>
-        {accountOpen && <AccountDialog library={library} prefs={p} setPref={setPref} initialMode={accountOpen} onClose={() => setAccountOpen(false)} onSynced={onChanged} />}
+        {accountOpen && <AccountDialog library={library} prefs={p} setPref={setPref} initialMode={accountOpen} onClose={() => setAccountOpen(false)} onSynced={onChanged} atHome />}
       {socialTab && account.user && (
         <SocialDialog
           initialTab={socialTab}
           library={library}
           onSynced={onChanged}
+          atHome
           publicUrl={p.publicUrl}
           onClose={() => setSocialTab(null)}
           shareProgress={{ on: p.shareProgress, set: (on) => setPref('shareProgress', on) }}

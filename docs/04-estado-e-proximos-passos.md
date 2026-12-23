@@ -153,6 +153,7 @@ Vieram do quiz de opinião e das conversas, mais ou menos em ordem de valor:
 - **Entrar e criar conta** com o servidor de verdade: o e-mail com o código (depende dos modelos de `supabase/emails.md`), o "Continuar com o Google" (depende de `supabase/google.md`) e os dois no iPhone com o app na tela inicial (se o Google volta para o app ou cai no Safari). Tudo só rodou no servidor de mentira.
 - O aviso "Do seu celular" e a lista "O que mudou" com muita mudança (centenas de entradas): só testados com poucas.
 - As figuras das Referências vindas de sites de verdade (o e2e responde no lugar do site): links do Pinterest que não terminam em imagem não viram figura; Safari e Firefox não abertos.
+- **Apagar a conta** no Supabase de verdade: o script `supabase/apagar-conta.sql` foi testado num Postgres comum, com o login e os arquivos imitados. Falta rodar no projeto e apagar uma conta de teste.
 - A Comunidade **sem conta** no servidor de verdade: o servidor de mentira não aplica as regras de quem pode ler; a regra que deixa ler a estante pública e o perfil de quem tem livro nela está em `supabase/social.sql`, mas não foi conferida com um servidor real.
 - **Toda mudança sobe para a nuvem** (nome, ajustes, Mesa, Ideias…): só testado com o servidor de mentira e o nome e a descrição na tela (`nuvem-tudo-sobe.spec.ts`); não num computador e num celular de verdade, nem com a Mesa ao vivo.
 
