@@ -20239,3 +20239,26 @@ body:has(.overlay-is-care) .toasts {
     inset: -5px;
   }
 }
+
+/*
+ * No celular, a Casa e o Início são sempre escuros, também no tema claro: as cores de aviso, erro e "deu certo"
+ * são as do escuro. Com as do claro, um aviso ficava marrom sobre vinho, sem dar para ler.
+ */
+@media (max-width: 760px) {
+  .library.hub,
+  .view.home {
+    --ochre: #e0b65c;
+    --ochre-soft: #3a2f19;
+    --ochre-line: #a8833a;
+    --danger: #ec8a7c;
+    --danger-soft: #3d201c;
+    --ok: #79c991;
+    --ok-soft: #1d3324;
+    --violet: #b9a3ec;
+    --violet-soft: #2c2541;
+    --wine: #e590b0;
+    --wine-soft: #3c2030;
+    --sky: #8bbbe6;
+    --sky-soft: #1d2d3d;
+  }
+}

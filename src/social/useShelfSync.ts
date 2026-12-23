@@ -17,7 +17,8 @@ export function useShelfSync(): ShelfSyncState {
   const { universe, source, prefs } = useWorkspace()
   const { user, server } = useAccount()
   const [status, setStatus] = useState<ShelfSyncState>({ state: 'parado' })
-  const mine = source.kind === 'proprio' && !isLocalOnly(universe)
+  // Uma versão guardada não é um universo: aberta, ela não põe os livros dela na estante de novo.
+  const mine = source.kind === 'proprio' && !isLocalOnly(universe) && !universe.cloudCopyOf
   const userId = user?.id
   // Nada à mostra e nada para tirar: não precisa nem falar com o servidor.
   const anyVisible = shelf(universe).some((b) => b.shelfVisibility !== 'privado')

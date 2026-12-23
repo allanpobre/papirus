@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { ConfirmButton } from '../ui/ConfirmButton'
 import { ShelfReader } from './ShelfReader'
 import { readableBooks } from './shelfText'
-import { addComment, deleteComment, profilesByIds, setWantToRead, shelfActivity, shelfOf, type Profile, type Reaction, type ShelfComment, type ShelfRow } from './social'
+import { addComment, deleteComment, orphanBooks, profilesByIds, removeFromShelf, setWantToRead, shelfActivity, shelfOf, type Profile, type Reaction, type ShelfComment, type ShelfRow } from './social'
 
 const dateFmt = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short' })
 
@@ -23,6 +23,7 @@ export function ShelfBook({
   onAccount,
   open: startOpen = false,
   canRead = false,
+  onRemove,
 }: {
   book: ShelfRow
   /** Quem está vendo (null = sem conta). */
@@ -37,6 +38,8 @@ export function ShelfBook({
   open?: boolean
   /** O texto está na estante: dá para ler ali mesmo. */
   canRead?: boolean
+  /** Livro meu, de um universo que não está mais na conta: ninguém mais o atualiza, e dá para tirar daqui. */
+  onRemove?: (sb: SupabaseClient) => Promise<void>
 }) {
   const [reading, setReading] = useState(false)
   const [open, setOpen] = useState(startOpen)
@@ -115,6 +118,14 @@ export function ShelfBook({
           </button>
         </div>
 
+        {onRemove && (
+          <p className="notice small social-orphan">
+            <span>O universo deste livro não está mais na sua conta.</span>{' '}
+            <ConfirmButton className="btn btn-sm" question="Tirar este livro da estante? Os comentários e os “Quero ler” dele saem junto." confirmLabel="Tirar da estante" onConfirm={() => act(onRemove)}>
+              Tirar da estante
+            </ConfirmButton>
+          </p>
+        )}
         {open && (
           <section className="social-comments" aria-label={`Comentários sobre ${book.title}`}>
             {comments.length === 0 && <p className="muted small">Ninguém comentou ainda.</p>}
@@ -199,7 +210,7 @@ export function OwnerShelf({
   onAccount?: () => void
   empty: string
 }) {
-  const [data, setData] = useState<{ books: ShelfRow[]; reactions: Reaction[]; comments: ShelfComment[]; people: Map<string, Profile>; texts: Set<string> } | null>(null)
+  const [data, setData] = useState<{ books: ShelfRow[]; reactions: Reaction[]; comments: ShelfComment[]; people: Map<string, Profile>; texts: Set<string>; orphans: Set<string> } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [nonce, setNonce] = useState(0)
   useEffect(() => {
@@ -209,7 +220,8 @@ export function OwnerShelf({
         const sb = await client()
         const [books, act, texts] = await Promise.all([shelfOf(sb, ownerId), shelfActivity(sb, ownerId), readableBooks(sb, ownerId)])
         const people = await profilesByIds(sb, [...new Set(act.comments.map((c) => c.author))])
-        if (!off) setData({ books, ...act, people, texts })
+        const orphans = me === ownerId ? await orphanBooks(sb, ownerId, books).catch(() => new Set<string>()) : new Set<string>()
+        if (!off) setData({ books, ...act, people, texts, orphans })
       } catch (err) {
         if (!off) setError(err instanceof Error ? err.message : String(err))
       }
@@ -217,7 +229,7 @@ export function OwnerShelf({
     return () => {
       off = true
     }
-  }, [ownerId, client, refreshKey, nonce])
+  }, [ownerId, me, client, refreshKey, nonce])
 
   useEffect(() => {
     if (focusBook && data) document.getElementById(`livro-${focusBook}`)?.scrollIntoView({ block: 'center' })
@@ -246,6 +258,7 @@ export function OwnerShelf({
           onAccount={onAccount}
           open={focusBook === b.id}
           canRead={data.texts.has(b.id)}
+          onRemove={data.orphans.has(b.id) ? (sb) => removeFromShelf(sb, ownerId, b.id) : undefined}
         />
       ))}
     </ul>

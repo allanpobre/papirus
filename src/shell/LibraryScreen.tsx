@@ -2,7 +2,7 @@ import { InstallButton } from '../ui/InstallButton'
 import { InstalledEmptyNotice } from '../ui/SafariNotice'
 import type { GuideId } from '../oficina/guides'
 import type { SocialTab } from '../social/SocialDialog'
-import { getNoticeCount, subscribeNoticeCount } from '../social/social'
+import { getNoticeCount, subscribeNoticeCount, universesOnShelf } from '../social/social'
 import { useMesaSector } from '../rpg/useMesaSector'
 import { useOficinaSector } from '../oficina/useOficinaSector'
 import {
@@ -49,7 +49,7 @@ const AccountDialog = lazy(() => import('../account/AccountDialog').then((m) => 
 type AccountMode = import('../account/AccountDialog').AccountMode
 import { cleanName, families } from '../persistence/cloudCopy'
 import { authClient, useAccount } from '../account/auth'
-import { pendingConflicts, removeFromCloud, resolveConflict, syncedMap, type Diff } from '../account/cloud'
+import { pendingConflicts, resolveConflict, syncedMap, type Diff } from '../account/cloud'
 import { clashNotice } from '../share/merge'
 import { syncLibrary, useCloudStatus } from '../account/useCloud'
 import { addVersion, baseName, keepVersion, repeatHints, replaceWith, trimVersions, versionLabel } from '../persistence/versions'
@@ -60,8 +60,8 @@ import { ProfileQuestion } from './ProfileQuestion'
 import { newWritingLevel, sectorOf, type Perfil } from '../logic/perfil'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { serverFrom } from '../share/useCodexSync'
-import { deleteUniverse, deletionSeen, lastDeletion } from '../share/withdraw'
-import { leaveShared, mySharedIds, sharedWithMe, shortName, stopSharing, type SharedWithMe } from '../share/sharing'
+import { deleteUniverse, deletionSeen, lastDeletion, withdrawFromServer } from '../share/withdraw'
+import { leaveShared, mySharedIds, sharedWithMe, shortName, type SharedWithMe } from '../share/sharing'
 import { migrate } from '../model/migrations'
 import { restoreEmbeddedImages } from '../images/backup'
 import { setImageServer } from '../images/resolve'
@@ -289,14 +289,19 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
     onChanged()
     if (account.user && account.server) void syncLibrary(library, account.server, account.user.id).then(() => onChanged())
   }
-  /** Tira da nuvem os que deixaram de ser universo (viraram versão ou foram apagados). */
+  /** Tira da conta os que deixaram de ser universo (viraram versão ou foram apagados): a nuvem, o link e os livros na estante. */
   const leaveCloud = async (ids: string[]) => {
     if (!account.user || !account.server || !ids.length) return
     const sb = await authClient(account.server)
-    for (const id of ids) {
-      if (mine.has(id)) await stopSharing(sb, account.user.id, id)
-      await removeFromCloud(sb, account.user.id, id)
-    }
+    let failed: unknown
+    for (const id of ids)
+      try {
+        await withdrawFromServer(sb, account.user.id, id)
+      } catch (err) {
+        // Este só estava neste aparelho: quase sempre não havia nada para tirar.
+        if (synced[id]) failed ??= err
+      }
+    if (failed) throw failed
   }
   // "São universos diferentes": pares de nome igual que a pessoa já disse que não são o mesmo livro.
   const [different, setDifferent] = useState<Set<string>>(() => {
@@ -949,7 +954,7 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
             setImporting(null)
             await addVersion(library, here.id, backup, 'backup')
             const out = await trimVersions(library, here.id)
-            await leaveCloud(out.map((e) => e.id).filter((id) => synced[id])).catch(() => undefined)
+            await leaveCloud(out.map((e) => e.id)).catch(() => undefined)
             setNotice(`O backup ficou guardado como versão de “${cleanName(here.name) || 'Sem nome'}”.${out.length ? ' A versão mais antiga saiu para dar lugar (ficam 5).' : ''}`)
             afterVersions()
           }}
@@ -964,7 +969,7 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
             setImporting(null)
             await replaceWith(library, here.id, backup)
             const out = await trimVersions(library, here.id)
-            await leaveCloud(out.map((e) => e.id).filter((id) => synced[id])).catch(() => undefined)
+            await leaveCloud(out.map((e) => e.id)).catch(() => undefined)
             setNotice(`“${baseName(backup.name) || 'Sem nome'}” agora é o do backup. O que estava aqui ficou guardado como versão.`)
             afterVersions()
           }}
@@ -1308,6 +1313,7 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
           candidates={repeats}
           inCloud={(id) => Boolean(synced[id])}
           leaveCloud={leaveCloud}
+          onShelf={async () => (account.user && account.server ? universesOnShelf(await authClient(account.server), account.user.id) : new Set())}
           onDifferent={(ids) => {
             const next = new Set(different)
             for (const a of ids) for (const b of ids) if (a < b) next.add(`${a}|${b}`)

@@ -219,3 +219,63 @@ test('apagar o universo pelos Ajustes tira o livro da estante e da conta, e ele 
   await expect(lixeira).toContainText('Ilha Velha')
   await expect(page.getByRole('button', { name: 'Ilha Velha' })).toHaveCount(0)
 })
+
+test('arrumar repetidos tira da estante os livros da cópia (avisando dos comentários), e a versão aberta não os põe de volta', async ({ page }) => {
+  test.setTimeout(60_000)
+  const fake = createFakeSupabase()
+  fake.tables.papirus_profiles.push({ user_id: PEOPLE.ana.id, handle: 'ana', name: 'Ana', bio: '', avatar: null })
+  await page.context().addInitScript(() => localStorage.getItem('papirus:prefs') || localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, perfil: 'nenhum' })))
+  await fake.attach(page.context())
+  await page.goto('/app/')
+  await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Ilha Velha')
+  await page.getByRole('button', { name: 'Criar universo' }).click()
+  await page.getByRole('button', { name: 'Começar a escrever' }).first().click()
+  await page.getByRole('textbox', { name: 'Texto da cena' }).click()
+  await page.keyboard.type('O farol apagou na noite em que ela voltou.')
+  await signIn(page, PEOPLE.ana.email)
+  await irPara(page, 'Publicar', { exact: true })
+  await page.getByRole('button', { name: 'Novo livro' }).click()
+  await page.getByRole('textbox', { name: 'Título' }).fill('O Farol')
+  await page.getByRole('button', { name: 'Criar livro' }).click()
+  await page.getByRole('radiogroup', { name: 'Quem vê “O Farol” no seu perfil' }).getByRole('radio', { name: 'Todo mundo' }).click()
+  const naNuvem = () => JSON.stringify(fake.tables.papirus_universes[0]?.data ?? null)
+  await expect.poll(() => fake.tables.papirus_shelf.length, { timeout: 15_000 }).toBe(1)
+  await expect.poll(naNuvem, { timeout: 15_000 }).toContain('"shelfVisibility":"publico"')
+
+  // Uma cópia do mesmo universo, também na conta e na estante, com um comentário; e um livro solto de antes.
+  const original = fake.tables.papirus_universes[0]
+  const copia = '99999999-9999-4999-8999-999999999999'
+  const data = structuredClone(original.data) as { universe: { id: string; name: string; updatedAt: string } }
+  data.universe = { ...data.universe, id: copia, updatedAt: new Date(Date.parse(data.universe.updatedAt) - 86400000).toISOString() }
+  fake.tables.papirus_universes.push({ ...original, id: copia, data, updated_at: data.universe.updatedAt })
+  const linha = fake.tables.papirus_shelf[0]
+  fake.tables.papirus_shelf.push({ ...linha, id: `${copia}:livro` }, { ...linha, id: '88888888-8888-4888-8888-888888888888:livro', title: 'Livro solto' })
+  const naEstante = () => fake.tables.papirus_shelf.map((r) => String(r.id).split(':')[0]).sort()
+
+  await page.getByTitle('Trocar de universo').first().click()
+  await page.getByRole('region', { name: 'Livros repetidos' }).getByRole('button', { name: 'Arrumar' }).click({ timeout: 20_000 })
+  const tidy = page.getByRole('dialog', { name: 'Arrumar repetidos' })
+  await expect(tidy).toContainText('Uma das outras tem livro na estante. Ele sai de lá, com os comentários')
+  await tidy.getByRole('button', { name: 'Guardar as outras como versões' }).click()
+  await expect(tidy.getByRole('status')).toHaveText('Tudo arrumado: um universo por livro.')
+  await tidy.getByRole('button', { name: 'Fechar' }).click()
+  await expect.poll(naEstante).toEqual([String(original.id), '88888888-8888-4888-8888-888888888888'].sort())
+
+  // Aberta e mexida, a versão guardada não volta para a estante.
+  await page.getByRole('list', { name: 'Universos', exact: true }).getByText('1 versão guardada').click()
+  await page.getByRole('list', { name: 'Versões guardadas de Ilha Velha' }).getByRole('button', { name: 'Abrir' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Versão guardada' })).toBeVisible()
+  await page.waitForTimeout(3000)
+  expect(naEstante()).not.toContain(copia)
+
+  // O livro solto, de um universo que não está na conta: no perfil, dá para tirar. O do universo que existe, não.
+  await page.getByRole('status').filter({ hasText: 'Versão guardada' }).getByRole('button', { name: 'Sair' }).click()
+  await page.getByRole('button', { name: /^Conta:/ }).click()
+  const estante = page.getByRole('list', { name: 'Estante de @ana' })
+  await expect(estante.getByText('O universo deste livro não está mais na sua conta.')).toHaveCount(1)
+  await page.screenshot({ path: process.env.FOTO_SOLTO ?? test.info().outputPath('solto.png') })
+  await estante.getByRole('button', { name: 'Tirar da estante' }).click()
+  await page.getByRole('button', { name: 'Tirar da estante' }).last().click()
+  await expect(estante).not.toContainText('Livro solto')
+  expect(naEstante()).toEqual([String(original.id)])
+})

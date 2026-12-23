@@ -139,6 +139,14 @@ export interface TidyResult {
   removed: LibraryEntry[]
 }
 
+/** O id que fica quando `principalId` é a escolhida (veja `tidyGroup`). */
+export function keptId(group: RepeatGroup, principalId: string, anchored: (id: string) => boolean = () => false): string {
+  const principal = group.entries.find((e) => e.id === principalId)
+  if (principal?.cloudCopyOf) return group.entries.some((e) => e.id === principal.cloudCopyOf) ? principal.cloudCopyOf : principalId
+  if (anchored(principalId)) return principalId
+  return group.entries.find((e) => e.id !== principalId && !e.cloudCopyOf && anchored(e.id))?.id ?? principalId
+}
+
 /**
  * Arruma um grupo de repetidos: `principalId` fica como o universo; os outros viram versões
  * guardadas dele (`keep`) ou são apagados. Se a principal era uma versão, ela troca de lugar com o
@@ -149,14 +157,8 @@ export interface TidyResult {
 export async function tidyGroup(lib: Library, group: RepeatGroup, principalId: string, keep: boolean, anchored: (id: string) => boolean = () => false): Promise<TidyResult> {
   const principal = group.entries.find((e) => e.id === principalId)
   if (!principal) throw new Error('A principal não está no grupo.')
-  let mainId = principalId
-  const inGroup = (id: string | undefined) => Boolean(id && group.entries.some((e) => e.id === id))
-  const anchor = principal.cloudCopyOf || anchored(principalId) ? undefined : group.entries.find((e) => e.id !== principalId && !e.cloudCopyOf && anchored(e.id))
-  if (principal.cloudCopyOf && inGroup(principal.cloudCopyOf)) {
-    mainId = principal.cloudCopyOf
-    await keepVersion(lib, mainId, principalId)
-  } else if (anchor) {
-    mainId = anchor.id
+  const mainId = keptId(group, principalId, anchored)
+  if (mainId !== principalId) {
     await keepVersion(lib, mainId, principalId)
   } else if (principal.cloudCopyOf) {
     // Versão cujo universo não está no grupo: passa a ser o universo.

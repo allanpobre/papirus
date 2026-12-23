@@ -235,6 +235,15 @@ export async function syncShelf(sb: SupabaseClient, myId: string, universe: Univ
   return rows.length
 }
 
+/** O universo de um livro da estante (veja `shelfId`). */
+export const universeOfShelfId = (id: string) => id.split(':')[0]
+
+/** Os universos desta conta que têm livro na estante. */
+export async function universesOnShelf(sb: SupabaseClient, myId: string): Promise<Set<string>> {
+  const rows = check(await sb.from('papirus_shelf').select('id').eq('owner', myId)) as { id: string }[]
+  return new Set(rows.map((r) => universeOfShelfId(r.id)))
+}
+
 /** Tira da estante todos os livros de um universo (ele foi apagado). O texto deles sai junto, no servidor. */
 export async function clearShelf(sb: SupabaseClient, myId: string, universeId: string): Promise<void> {
   const rows = check(await sb.from('papirus_shelf').select('id').eq('owner', myId)) as { id: string }[]
@@ -242,6 +251,23 @@ export async function clearShelf(sb: SupabaseClient, myId: string, universeId: s
   if (ids.length) check(await sb.from('papirus_shelf').delete().eq('owner', myId).in('id', ids))
   // Se ele voltar da lixeira, os livros sobem de novo.
   for (const key of [...sent.keys()]) if (key.startsWith(`${myId}|${universeId}:`)) sent.delete(key)
+}
+
+/**
+ * Os livros da minha estante cujo universo não está mais na conta (virou versão de outro, ou foi apagado antes de o app
+ * tirar o livro junto). Um universo que ainda não subiu também não está lá: por isso só se oferece tirar, nunca se tira sozinho.
+ */
+export async function orphanBooks(sb: SupabaseClient, myId: string, books: { id: string }[]): Promise<Set<string>> {
+  if (!books.length) return new Set()
+  const rows = check(await sb.from('papirus_universes').select('id').eq('user_id', myId).eq('deleted', false)) as { id: string }[]
+  const alive = new Set(rows.map((r) => r.id))
+  return new Set(books.map((b) => b.id).filter((id) => !alive.has(universeOfShelfId(id))))
+}
+
+/** Tira um livro da minha estante (com o texto, os comentários e as reações, no servidor). */
+export async function removeFromShelf(sb: SupabaseClient, myId: string, id: string): Promise<void> {
+  check(await sb.from('papirus_shelf').delete().eq('owner', myId).eq('id', id))
+  sent.delete(`${myId}|${id}`)
 }
 
 /** Reduz uma foto para o perfil (quadrada, 256px, JPEG). */
