@@ -6,6 +6,7 @@ import { draftGroup, draftSession, insert, patch, removeGroup } from '../../mode
 import { SYSTEM_TEMPLATES, systemFromTemplate } from '../../rpg/systems'
 import { clearOpen, isPending } from '../../state/pendingOpen'
 import { useWorkspace } from '../../state/workspace'
+import { SafariNotice } from '../../ui/SafariNotice'
 import { Select } from '../../ui/bits'
 import { ConfirmButton } from '../../ui/ConfirmButton'
 import type { RpgTab } from './RpgView'
@@ -122,6 +123,7 @@ export function GmTab({ onGo, onSession }: { onGo: (t: RpgTab) => void; /** Abre
   return (
     <>
       {phone && <MovedHint id="inicio-secoes">“Preparar” agora se chama “Início” na barra: é o começo da Mesa. As Sessões continuam aqui no alto.</MovedHint>}
+      <SafariNotice />
       <GmHero
         next={next}
         onPrep={() => setPrepping(true)}

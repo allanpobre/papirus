@@ -72,7 +72,8 @@ export interface Workspace {
   /** Cópia do universo numa pasta do computador. */
   folder: FolderSync
   /** Baixa o backup completo em JSON e registra a data. */
-  downloadBackup: () => void
+  /** Baixa o backup deste universo; `false` se não deu para montar a cópia (a pessoa já foi avisada). */
+  downloadBackup: () => Promise<boolean>
   /** Abre a janela da conta (entrar ou criar). */
   openAccount: () => void
   openCapture: () => void

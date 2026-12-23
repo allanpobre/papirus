@@ -8,7 +8,7 @@ import { lastSceneOf } from '../logic/lastScene'
 import { todayKey } from '../logic/stats'
 import { universeKind } from '../model/kind'
 import { SESSION_STATUS_LABEL } from '../model/labels'
-import { isLocalOnly, isSample } from '../model/sample'
+import { isSample } from '../model/sample'
 import { addScene, bookScenes, sceneTitle } from '../model/universe'
 import { recall, remember } from '../state/prefs'
 import { useWorkspace, type View } from '../state/workspace'
@@ -198,7 +198,7 @@ export default function HomeView() {
   return (
     <div className="view home">
       <StorageNotice where="inicio" />
-      {!isLocalOnly(universe) && <SafariNotice hasContent={hasText} />}
+      <SafariNotice />
       <CloudNudge />
       <HomeEntry onNewScene={newScene} onSprint={sprint} />
 

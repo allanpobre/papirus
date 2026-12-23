@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-02-12a',
+    when: '23 de dezembro',
+    title: 'No iPhone, guarde antes de instalar',
+    items: [
+      'O Papirus na Tela de Início começa vazio: ele não enxerga o que você escreveu no Safari. O aviso do Início agora diz isso e traz os botões para guardar na conta ou baixar uma cópia antes.',
+      'Já instalou e abriu vazio? O texto não sumiu: a Casa explica como trazer o que ficou no Safari.',
+    ],
+  },
+  {
     id: '2027-02-11a',
     when: '23 de dezembro',
     title: 'Mundo e Mesa mais limpos no celular',

@@ -30,12 +30,12 @@ export function useCloudStatus(): CloudStatus {
 
 const message = (err: unknown) => (err instanceof Error ? err.message : String(err))
 
-/** Sincroniza a biblioteca toda (ao entrar, ao voltar para a biblioteca, no botão). */
-export async function syncLibrary(lib: Library, server: Parameters<typeof authClient>[0], userId: string): Promise<SyncReport | null> {
+/** Sincroniza a biblioteca toda (ao entrar, ao voltar para a biblioteca, no botão). `open`: o universo aberto, que o `useLiveSync` já cuida. */
+export async function syncLibrary(lib: Library, server: Parameters<typeof authClient>[0], userId: string, open?: string): Promise<SyncReport | null> {
   emit({ ...status, state: 'sincronizando' })
   try {
     const sb = await authClient(server)
-    const report = await syncAll(sb, userId, lib)
+    const report = await syncAll(sb, userId, lib, open)
     emit({ state: 'ok', at: new Date().toISOString(), report })
     return report
   } catch (err) {

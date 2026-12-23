@@ -1,4 +1,5 @@
 import { InstallButton } from '../ui/InstallButton'
+import { InstalledEmptyNotice } from '../ui/SafariNotice'
 import type { GuideId } from '../oficina/guides'
 import type { SocialTab } from '../social/SocialDialog'
 import { getNoticeCount, subscribeNoticeCount } from '../social/social'
@@ -106,6 +107,9 @@ const dateFmt = new Intl.DateTimeFormat('pt-BR', {
   dateStyle: 'medium',
   timeStyle: 'short',
 })
+
+/** O erro aparece no alto da Casa: leva a tela até ele. Fora do componente, para rolar só quando ele nasce. */
+const showError = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'center' })
 
 export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onChanged, onOpenShared }: Props) {
   const [name, setName] = useState('')
@@ -510,7 +514,7 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
   const start = (
     <>
       <div className="library-alt">
-        <InstallButton />
+        <InstallButton hasData={own.length > 0} />
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => fileRef.current?.click()}>
           <FileUp size={15} /> Importar backup (.json)
         </button>
@@ -535,23 +539,7 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
             <FolderOpen size={15} /> Abrir de uma pasta
           </button>
         )}
-        <input
-          ref={fileRef}
-          type="file"
-          accept="application/json,.json"
-          hidden
-          onChange={(e) => {
-            const f = e.target.files?.[0]
-            if (f) void importFile(f)
-            e.target.value = ''
-          }}
-        />
       </div>
-      {error && (
-        <p className="notice notice-error" role="alert">
-          {error}
-        </p>
-      )}
       <RecentlyDeleted library={library} entries={entries} onRestored={(id) => (onChanged(), onOpen(id))} />
     </>
   )
@@ -1259,6 +1247,24 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
         </nav>
 
       <main className={`library-main${sector === 'oficina' ? ' hub-main-wide' : ''}`}>
+        {/* Aqui, e não no fim da tela: os botões de trazer uma cópia estão em mais de um lugar, e o erro precisa ser visto. */}
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={(e) => {
+            const f = e.target.files?.[0]
+            if (f) void importFile(f)
+            e.target.value = ''
+          }}
+        />
+        {error && (
+          <p key={error} className="notice notice-error" role="alert" ref={showError}>
+            {error}
+          </p>
+        )}
+        {(sector === 'escrita' || sector === 'rpg') && own.length === 0 && <InstalledEmptyNotice onAccount={() => setAccountOpen('entrar')} onImport={() => fileRef.current?.click()} />}
         {/* Cada setor entra com a sua animação ao ser escolhido. */}
         <div key={sector} className="hub-sector">
           {sector === 'rpg' ? rpg : sector === 'oficina' ? oficina : sector === 'comunidade' ? comunidade : escrita}
