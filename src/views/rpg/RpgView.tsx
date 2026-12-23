@@ -417,10 +417,59 @@ function MesaView() {
       </RpgContext.Provider>
     )
 
+  const onTop = phone && !!group
+  const groupPick = universe.groups.length > 0 && (
+    <label className="inline-label mesa-bar-group">
+      <Users size={15} aria-hidden="true" />
+      <span className="sr-only">Grupo</span>
+      <select
+        className="input select input-sm"
+        value={group?.id ?? ''}
+        onChange={(e) => {
+          setGroupId(e.target.value)
+          remember(`rpg-grupo:${universe.id}`, e.target.value)
+        }}
+      >
+        {universe.groups.map((g) => (
+          <option key={g.id} value={g.id}>
+            {g.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+  const barEnd = (
+    <span className="mesa-bar-end">
+      {group && !readOnly && <MesaPresence group={group} onInvite={invite} />}
+      {/* Dados e tema, como no ⋯ da sessão: escolhas de vez em quando, fora do caminho. */}
+      <MoreMenu label="Mais da Mesa" popClass="mesa-more">
+        {(close) => (
+          <div className="sm-more">
+            <div className="sm-more-dice">{diceMode}</div>
+            {group && !readOnly && (
+              <button
+                type="button"
+                className="more-menu-item"
+                onClick={() => {
+                  close()
+                  setPicking(true)
+                }}
+              >
+                <Palette size={16} /> Tema da Mesa
+              </button>
+            )}
+          </div>
+        )}
+      </MoreMenu>
+    </span>
+  )
+
   return (
     <div className="view rpg-view">
       <ViewTop
         area="Mesa"
+        pick={onTop ? groupPick : undefined}
+        actions={onTop ? barEnd : undefined}
         parts={modeSlot ? undefined : PARTS.map(([p, label, Icon, tabs]) => ({ id: p, label, icon: Icon, current: tabs.includes(tab), onPick: () => pickPart(p) }))}
         partsLabel="Partes da Mesa"
         tabs
@@ -439,58 +488,20 @@ function MesaView() {
           </div>,
           modeSlot,
         )}
-      <div className="mesa-bar">
-        {universe.groups.length > 0 && (
-          <label className="inline-label mesa-bar-group">
-            <Users size={15} aria-hidden="true" />
-            <span className="sr-only">Grupo</span>
-            <select
-              className="input select input-sm"
-              value={group?.id ?? ''}
-              onChange={(e) => {
-                setGroupId(e.target.value)
-                remember(`rpg-grupo:${universe.id}`, e.target.value)
-              }}
-            >
-              {universe.groups.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        {group && <span className="mesa-system">{system ? system.name : 'sem sistema'}</span>}
-        {activeSession && <LiveSessionPill session={activeSession} />}
-        {activeSession && (
-          <button type="button" className="btn btn-primary btn-sm mesa-return" onClick={enterSession}>
-            <Swords size={14} /> Voltar para a sessão
-          </button>
-        )}
-        <span className="mesa-bar-end">
-          {group && !readOnly && <MesaPresence group={group} onInvite={invite} />}
-          {/* Dados e tema, como no ⋯ da sessão: escolhas de vez em quando, fora do caminho. */}
-          <MoreMenu label="Mais da Mesa" popClass="mesa-more">
-            {(close) => (
-              <div className="sm-more">
-                <div className="sm-more-dice">{diceMode}</div>
-                {group && !readOnly && (
-                  <button
-                    type="button"
-                    className="more-menu-item"
-                    onClick={() => {
-                      close()
-                      setPicking(true)
-                    }}
-                  >
-                    <Palette size={16} /> Tema da Mesa
-                  </button>
-                )}
-              </div>
-            )}
-          </MoreMenu>
-        </span>
-      </div>
+      {/* No celular o grupo, o convite e o ⋯ sobem para a linha do alto: a faixa só aparece com uma sessão em andamento. */}
+      {(!onTop || activeSession) && (
+        <div className="mesa-bar">
+          {!onTop && groupPick}
+          {group && <span className="mesa-system">{system ? system.name : 'sem sistema'}</span>}
+          {activeSession && <LiveSessionPill session={activeSession} />}
+          {activeSession && (
+            <button type="button" className="btn btn-primary btn-sm mesa-return" onClick={enterSession}>
+              <Swords size={14} /> Voltar para a sessão
+            </button>
+          )}
+          {!onTop && barEnd}
+        </div>
+      )}
       {subs.length > 1 && (
         <div className="segmented mesa-sub" role="tablist" aria-label={partLabel} onKeyDown={tabListKeys}>
           {subs.map((t) => (

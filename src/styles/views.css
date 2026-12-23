@@ -20104,3 +20104,92 @@ body:has(.overlay-is-care) .toasts {
     list-style: none;
   }
 }
+
+/* Revisão do Mundo no celular (dez/2026). */
+@media (max-width: 760px) {
+  /* Início: o nome do universo se lê por cima de qualquer mapa. */
+  .world-home .entry-bg::after {
+    background: linear-gradient(180deg, rgb(16 32 27 / 96%) 0%, rgb(16 32 27 / 84%) 48px, rgb(16 32 27 / 22%) 110px, rgb(16 32 27 / 78%) 62%, #10201b 100%);
+  }
+  /* Linha do tempo: as festas abrem com um toque, e os eventos começam mais em cima. */
+  details.feast-strip > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 40px;
+    color: var(--muted);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  details.feast-strip > summary::-webkit-details-marker {
+    display: none;
+  }
+  details.feast-strip > summary::after {
+    content: '';
+    width: 7px;
+    height: 7px;
+    margin: -3px 0 0 0.15rem;
+    border: solid currentcolor;
+    border-width: 0 1.8px 1.8px 0;
+    transform: rotate(45deg);
+  }
+  details.feast-strip[open] > summary::after {
+    margin-top: 3px;
+    transform: rotate(225deg);
+  }
+  .timeline-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 0.6rem;
+  }
+  .timeline-row > .feast-strip,
+  .timeline-row > .timeline-modes {
+    margin: 0;
+  }
+  .timeline-row > .feast-strip[open] {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .timeline-row > .feast-strip[open] ul {
+    padding-bottom: 0.6rem;
+  }
+  .timeline-view .tl-faces {
+    margin-inline-end: 0.75rem;
+  }
+  /* Ligações: o escuro vai até embaixo, atrás da barra. */
+  .shell[data-view='relacoes']:has(.graph-view.is-mural) {
+    background-color: #1d1220;
+  }
+  /* Ligações: os nomes por cima das linhas, e a palavra da ligação por cima do rosto. */
+  .graph-view.is-mural .focus-node:not(.is-center) b {
+    padding: 1px 4px;
+    border-radius: 6px;
+    background: color-mix(in srgb, #2b1a30 78%, transparent);
+  }
+  .graph-view.is-mural .focus-label {
+    z-index: 1;
+  }
+}
+@media (max-width: 400px) {
+  .atlas-toolbar .btn {
+    gap: 0.25rem;
+    padding-inline: 0.45rem;
+    font-size: 0.82rem;
+  }
+  .focus-mural-bar .focus-pick select {
+    padding-right: 1.5rem;
+    padding-left: 0.6rem;
+    font-size: 0.78rem;
+  }
+  .focus-mural-bar .btn {
+    padding-inline: 0.2rem;
+    font-size: 0.78rem;
+  }
+  .focus-graph-rest {
+    display: none;
+  }
+}

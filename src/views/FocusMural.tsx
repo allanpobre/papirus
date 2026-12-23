@@ -72,8 +72,11 @@ export function FocusMural({ centerId, onCenter, onFullGraph }: { centerId: stri
             ))}
           </select>
         </label>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={onFullGraph}>
-          <Network size={15} aria-hidden="true" /> Grafo completo
+        <button type="button" className="btn btn-ghost btn-sm" aria-label="Grafo completo" onClick={onFullGraph}>
+          <Network size={15} aria-hidden="true" />
+          <span>
+            Grafo<span className="focus-graph-rest"> completo</span>
+          </span>
         </button>
         {ruler.eye}
       </div>
@@ -87,8 +90,10 @@ export function FocusMural({ centerId, onCenter, onFullGraph }: { centerId: stri
         </svg>
         {shown.map((l, i) => {
           const p = at(i)
+          // Para os lados a linha é curta (a tela é estreita): a palavra fica no meio do vão, sem entrar atrás do rosto.
+          const far = 0.62 - 0.08 * Math.abs(p.x - 50) / 38
           return (
-            <span key={`f-${l.other.id}`} className="focus-label" style={{ left: `${50 + (p.x - 50) * 0.62}%`, top: `${47 + (p.y - 47) * 0.62}%` }}>
+            <span key={`f-${l.other.id}`} className="focus-label" style={{ left: `${50 + (p.x - 50) * far}%`, top: `${47 + (p.y - 47) * far}%` }}>
               {l.out ? `${l.label} →` : `← ${l.label}`}
             </span>
           )

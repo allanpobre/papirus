@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { RollDialog } from './RollDialog'
 import { RefsMural } from './ReferencesView'
 import { useWorkspace, type View } from '../state/workspace'
+import { useMediaQuery } from '../ui/useMediaQuery'
 import { ViewTop } from '../ui/ViewTop'
 import { WAITING } from '../logic/firstSteps'
 import type { PageTourId } from '../shell/pageTours'
@@ -74,20 +75,22 @@ export function AreaHead({ current, tour, actions }: { current: View; tour: Page
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [parts, current, go])
+  // No celular, Rolar e a Wiki são botões grandes no Início do Mundo: aqui repetiam, só com o desenho.
+  const inWorldHome = useMediaQuery('(max-width: 760px)') && area === 'mundo' && !hiddenViews.includes('fichas')
   const wikiButton =
-    area === 'mundo' ? (
+    area === 'mundo' && (!inWorldHome || hasRefs) ? (
       <>
-      <button type="button" className="btn btn-ghost btn-sm area-roll" aria-label="Rolar no mundo" title="Rolar no mundo: boatos, encontros, segredos, tirados do seu mundo" onClick={() => setRolling(true)}>
+      {!inWorldHome && <button type="button" className="btn btn-ghost btn-sm area-roll" aria-label="Rolar no mundo" title="Rolar no mundo: boatos, encontros, segredos, tirados do seu mundo" onClick={() => setRolling(true)}>
         <Dices size={15} aria-hidden="true" /> <span className="area-wiki-label">Rolar</span>
-      </button>
+      </button>}
       {hasRefs && (
         <button type="button" className="btn btn-ghost btn-sm area-mural" aria-label="Mural" title="Mural: as referências de todas as fichas juntas" onClick={() => setMural(true)}>
           <Images size={15} aria-hidden="true" /> <span className="area-wiki-label">Mural</span>
         </button>
       )}
-      <button type="button" className="btn btn-ghost btn-sm area-wiki" aria-label="Wiki" title="Ver, personalizar e baixar a wiki do mundo" onClick={() => go('wiki')}>
+      {!inWorldHome && <button type="button" className="btn btn-ghost btn-sm area-wiki" aria-label="Wiki" title="Ver, personalizar e baixar a wiki do mundo" onClick={() => go('wiki')}>
         <Globe size={15} aria-hidden="true" /> <span className="area-wiki-label">Wiki</span>
-      </button>
+      </button>}
       </>
     ) : null
   // A Linha do tempo mora no Mundo; da História, um atalho (e, por umas semanas, a dica de que ela mudou).
@@ -130,6 +133,11 @@ export function AreaHead({ current, tour, actions }: { current: View; tour: Page
           ) : undefined
         }
       />
+      {inWorldHome && (
+        <MovedHint id="rolar-wiki" action={{ label: 'Abrir', run: () => go('mundo') }}>
+          Rolar e a Wiki agora ficam no Início do Mundo.
+        </MovedHint>
+      )}
       {timelineButton && (
         <MovedHint id="linha-do-tempo" action={{ label: 'Abrir', run: () => go('timeline') }}>
           A Linha do tempo agora mora no Mundo, ao lado de Fichas, Ligações e Mapas.

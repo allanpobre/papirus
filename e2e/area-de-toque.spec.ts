@@ -18,7 +18,7 @@ async function alcance(page: Page, nome: string | RegExp) {
 test('os ícones e as abas do Mundo têm zona de toque de 44 px de altura', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
   await irPara(page, /^Fichas/)
-  for (const nome of ['Rolar no mundo', 'Wiki', 'Buscar em tudo']) {
+  for (const nome of ['Buscar em tudo', 'Como usar']) {
     const a = await alcance(page, nome)
     expect(a.acima, `${nome} (acima)`).toContain(nome)
     expect(a.abaixo, `${nome} (abaixo)`).toContain(nome)

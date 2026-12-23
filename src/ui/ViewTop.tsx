@@ -33,6 +33,7 @@ export function ViewTop({
   tabs = false,
   tour,
   actions,
+  pick,
   className = '',
 }: {
   area: string
@@ -42,6 +43,8 @@ export function ViewTop({
   tabs?: boolean
   tour: PageTourId
   actions?: ReactNode
+  /** Um controle à vista no lugar do nome (na Mesa do celular, o grupo): o nome continua para leitores de tela. */
+  pick?: ReactNode
   className?: string
 }) {
   const { openSearch } = useWorkspace()
@@ -50,7 +53,12 @@ export function ViewTop({
   const slide = useSlide<HTMLDivElement>(tabs ? '[aria-selected="true"]' : '[aria-current="page"]', parts?.find((p) => p.current)?.id)
   return (
     <header className={`view-top${many ? ' has-parts' : ''} ${className}`.trim()}>
-      {heading && heading !== area ? (
+      {pick ? (
+        <>
+          <h1 className="sr-only">{heading ?? area}</h1>
+          {pick}
+        </>
+      ) : heading && heading !== area ? (
         <>
           <p className="view-top-title" aria-hidden="true">
             {area}

@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts'
-import { fichaModo, openPart } from './areas.ts'
+import { inicioDoMundo, fichaModo, openPart } from './areas.ts'
 
 // Auditoria 23 (H6.2 e H10.1): na ficha, os botões do alto com nome e com área para o dedo; e as janelas
 // simples com um (?) que diz para que servem.
@@ -30,7 +30,7 @@ test('ficha no celular: Editar e E se sumir? com nome, ícones com 40 px e Arrum
 
 test('janela simples: o (?) explica para que ela serve', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
-  await page.getByRole('button', { name: 'Mundo', exact: true }).first().click()
+  await inicioDoMundo(page)
   await page.getByRole('button', { name: 'Rolar no mundo' }).first().click()
   const janela = page.getByRole('dialog', { name: 'Rolar no mundo' })
   const ajuda = janela.getByRole('button', { name: 'Para que serve esta janela' })

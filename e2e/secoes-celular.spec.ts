@@ -159,3 +159,31 @@ test('nenhuma parte das seções rola de lado, em 360 px', async ({ page }) => {
     }
   }
 })
+
+test('Mundo e Mesa em 360 px: nada por cima do grupo, eventos à vista e Rolar e Wiki no Início do Mundo', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.goto('/app/?exemplo')
+  await botaoSecao(page).tap()
+  await page.locator('#menu-mais').getByRole('button', { name: 'Mesa', exact: true }).tap()
+  // O alto da Mesa: o grupo, a ajuda, o convite e o ⋯ na mesma linha, sem um cobrir o outro.
+  const alto = page.locator('.rpg-view > .view-top')
+  await expect(alto.getByRole('combobox', { name: 'Grupo' })).toBeVisible()
+  await expect(alto.getByRole('button', { name: 'Convidar jogadores' })).toBeVisible()
+  const caixas = await alto.locator('select, button').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0).map((r) => [r.left, r.right, r.top]))
+  expect(caixas.length).toBeGreaterThanOrEqual(4)
+  caixas.sort((a, b) => a[0] - b[0])
+  for (let i = 1; i < caixas.length; i++) expect(caixas[i][0], `o ${i + 1}º controle do alto`).toBeGreaterThanOrEqual(caixas[i - 1][1] - 0.5)
+  expect(caixas.at(-1)![1]).toBeLessThanOrEqual(360)
+
+  await botaoSecao(page).tap()
+  await page.locator('#menu-mais').getByRole('button', { name: 'Mundo', exact: true }).tap()
+  await expect(page.locator('.world-home').getByRole('button', { name: 'Rolar no mundo' })).toBeVisible()
+  await expect(page.locator('.world-home').getByRole('button', { name: 'Wiki' })).toBeVisible()
+  // A Linha do tempo: o primeiro evento aparece inteiro sem rolar, e as festas abrem com um toque.
+  await page.locator('.rail-phone').getByRole('button', { name: 'Linha do tempo' }).tap()
+  await expect(page.locator('.tl-card').first()).toBeInViewport({ ratio: 1 })
+  const festa = page.locator('.feast-chip').first()
+  await expect(festa).toBeHidden()
+  await page.getByText(/festas? de todo ano/).tap()
+  await expect(festa).toBeVisible()
+})

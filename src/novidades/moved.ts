@@ -32,6 +32,8 @@ export const MOVED = {
   'inicio-uma-tela': { since: '2027-02-09a', until: '2027-02-22' },
   /** No celular, toda seção começa por um Início: na barra, “Preparar” (Mesa) e “Arrumar” (Organizar) passaram a se chamar assim. */
   'inicio-secoes': { since: '2027-02-10a', until: '2027-02-26' },
+  /** No celular, os ícones de Rolar e da Wiki saíram do alto das partes do Mundo: são botões do Início do Mundo. */
+  'rolar-wiki': { since: '2027-02-11a', until: '2027-02-26' },
   /** A Estrutura do celular abre em lista: os cartões e a faixa foram para o Mural. */
   'estrutura-lista': { since: '2027-02-04a', until: '2027-02-24' },
   /** Nomes mostra um por vez: a lista, com as caixas para resolver vários, ficou em “Ver em lista”. */

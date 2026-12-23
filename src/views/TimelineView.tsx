@@ -185,17 +185,19 @@ export default function TimelineView() {
       </div>}
 
       <TimeMachine />
-      <FeastStrip />
-      {events.length > 0 && (
-        <div className="chips timeline-modes" role="radiogroup" aria-label="Como ver">
-          <button type="button" role="radio" className="chip" aria-checked={!lanes} onClick={() => setLanes(false)}>
-            Lista
-          </button>
-          <button type="button" role="radio" className="chip" aria-checked={lanes} onClick={() => setLanes(true)}>
-            Faixas
-          </button>
-        </div>
-      )}
+      <div className="timeline-row">
+        <FeastStrip />
+        {events.length > 0 && (
+          <div className="chips timeline-modes" role="radiogroup" aria-label="Como ver">
+            <button type="button" role="radio" className="chip" aria-checked={!lanes} onClick={() => setLanes(false)}>
+              Lista
+            </button>
+            <button type="button" role="radio" className="chip" aria-checked={lanes} onClick={() => setLanes(true)}>
+              Faixas
+            </button>
+          </div>
+        )}
+      </div>
       {lanes && events.length > 0 && <TimelineLanes events={events} eras={eras} onOpen={setEditing} />}
 
       {!lanes && eras.length > 0 && (

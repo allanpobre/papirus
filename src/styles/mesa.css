@@ -3763,7 +3763,7 @@ details[open] > summary > .gm-chevron {
   }
   .gm-hero .entry-next {
     gap: 0.65rem;
-    padding-top: clamp(1.2rem, calc((100dvh - 700px) * 0.22), 6rem);
+    padding-top: clamp(1.2rem, calc((100dvh - 640px) * 0.4), 7rem);
   }
   .gm-hero .entry-excerpt {
     -webkit-line-clamp: 2;
@@ -3791,5 +3791,99 @@ details[open] > summary > .gm-chevron {
   }
   .gm-hero .entry-where {
     grid-row: auto;
+  }
+}
+
+/* Revisão da Mesa no celular (dez/2026): o grupo no alto, no lugar do nome, e a vida na linha toda. */
+@media (max-width: 760px) {
+  .rpg-view > .view-top {
+    flex-wrap: nowrap;
+    gap: 0.2rem;
+  }
+  .rpg-view > .view-top .mesa-bar-group {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+  }
+  .rpg-view > .view-top .mesa-bar-group > svg {
+    display: none;
+  }
+  /* O grupo toma o lugar da lupa: Buscar continua no primeiro botão da barra, como nos Inícios. */
+  .rpg-view > .view-top:has(.mesa-bar-group) .view-top-search {
+    display: none;
+  }
+  .rpg-view > .view-top .mesa-bar-group select {
+    width: 100%;
+    min-width: 0;
+    max-width: 16rem;
+    min-height: 40px;
+    padding-left: 0.6rem;
+    font-weight: 650;
+    text-overflow: ellipsis;
+  }
+  .rpg-view > .view-top .view-top-end {
+    flex: none;
+    gap: 0;
+  }
+  .rpg-view > .view-top .mesa-bar-end {
+    flex-wrap: nowrap;
+    gap: 0.1rem;
+    margin-left: 0.2rem;
+  }
+  .rpg-view > .view-top .mesa-invite {
+    min-width: 40px;
+    min-height: 38px;
+    padding-inline: 0.4rem;
+    justify-content: center;
+  }
+  .rpg-view > .view-top .mesa-invite-label,
+  .rpg-view > .view-top .mesa-presence-list {
+    display: none;
+  }
+  .sp-pools:has(> :only-child) {
+    grid-template-columns: 1fr;
+  }
+
+  /* O Codex: cada revelação numa linha só, com o tipo e a sessão embaixo do nome. */
+  .codex-manage .reveal-list li.reveal-row {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    gap: 0 0.45rem;
+    padding: 0.4rem 0;
+  }
+  .codex-manage .reveal-row > .reveal-label {
+    grid-row: 1;
+    grid-column: 1 / 3;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+  }
+  .codex-manage .reveal-row > .reveal-kind {
+    grid-row: 2;
+    grid-column: 1;
+    margin: 0;
+    padding: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 0.68rem;
+  }
+  .codex-manage .reveal-row > .muted {
+    grid-row: 2;
+    grid-column: 2;
+    justify-self: start;
+  }
+  .codex-manage .reveal-row > :not(.reveal-kind):not(.reveal-label):not(.btn-icon):not(.muted) {
+    grid-row: 1 / span 2;
+    grid-column: 3;
+    width: 7.2rem;
+  }
+  .codex-manage .reveal-row > .btn-icon {
+    grid-row: 1 / span 2;
+    grid-column: 4;
+    align-self: center;
+  }
+}
+@media (max-width: 760px) {
+  /* A ficha de jogo começa logo abaixo do alto. */
+  .rpg-view .entity.sheet {
+    padding-top: 0.3rem;
   }
 }

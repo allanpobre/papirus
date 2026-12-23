@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { fecharModos, irPara, openGraph, openPart, verModos, momento } from './areas.ts'
+import { inicioDoMundo, fecharModos, irPara, openGraph, openPart, verModos, momento } from './areas.ts'
 import { expect, test, type Page } from './fixtures.ts'
 
 const nav = (page: Page, name: string) => page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: new RegExp(`^${name}`) }).first()
@@ -113,7 +113,8 @@ for (const scheme of ['light', 'dark'] as const) {
     await expect(cartao).toHaveCount(0)
 
     // A página Wiki.
-    await openPart(page, 'Fichas')
+    await irPara(page, /^Mundo/)
+    if (await page.locator('.rail-phone').count()) await inicioDoMundo(page)
     await page.getByRole('button', { name: 'Wiki', exact: true }).click()
     await page.waitForTimeout(500)
     found.push(...(await audit(page, 'Wiki')))
