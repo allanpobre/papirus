@@ -20193,3 +20193,9 @@ body:has(.overlay-is-care) .toasts {
     display: none;
   }
 }
+@media (max-width: 860px) {
+  /* Com a ficha aberta o alto da lista some: a dica de “mudou de lugar” dele também. */
+  .split.has-detail > .moved-hint {
+    display: none;
+  }
+}

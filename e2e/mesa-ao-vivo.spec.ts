@@ -261,6 +261,15 @@ test('sessão ao vivo: convidar, ver quem está na mesa, a abertura e o fim, no 
   await expect(convite).toHaveCount(0)
   await expect(presence).toContainText('Taren')
   await expect(presence.getByRole('button', { name: 'Convidar', exact: true })).toBeVisible()
+  // O mestre no celular: no alto cabe só quantos são (o nome segue para leitores de tela), sem sair da tela.
+  const tamanho = page.viewportSize()!
+  await page.setViewportSize({ width: 360, height: 740 })
+  await expect(page.locator('.view-top .mesa-presence-count')).toBeVisible()
+  await expect(page.locator('.view-top .mesa-presence-count')).toHaveText('1')
+  await expect(page.locator('.view-top').getByRole('list', { name: 'Conectados agora' })).toContainText('Taren')
+  const convidar = (await page.locator('.view-top .mesa-invite').boundingBox())!
+  expect(convidar.x + convidar.width).toBeLessThanOrEqual(360)
+  await page.setViewportSize(tamanho)
 
   // Começar: a sessão abre na tela inteira, com o que houve na última vez e quem chegou.
   await page.getByRole('button', { name: 'Começar agora' }).click()

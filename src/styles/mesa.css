@@ -3794,6 +3794,9 @@ details[open] > summary > .gm-chevron {
   }
 }
 
+.mesa-presence-count {
+  display: none;
+}
 /* Revisão da Mesa no celular (dez/2026): o grupo no alto, no lugar do nome, e a vida na linha toda. */
 @media (max-width: 760px) {
   .rpg-view > .view-top {
@@ -3836,9 +3839,30 @@ details[open] > summary > .gm-chevron {
     padding-inline: 0.4rem;
     justify-content: center;
   }
-  .rpg-view > .view-top .mesa-invite-label,
-  .rpg-view > .view-top .mesa-presence-list {
+  .rpg-view > .view-top .mesa-invite-label {
     display: none;
+  }
+  /* Quem está conectado: o número ao lado do desenho (os nomes ficam só para leitores de tela). */
+  .rpg-view > .view-top .mesa-presence {
+    flex-wrap: nowrap;
+    gap: 0.35rem;
+  }
+  .rpg-view > .view-top .mesa-presence-who {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .rpg-view > .view-top .mesa-presence-list {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .rpg-view > .view-top .mesa-presence-count {
+    display: inline;
   }
   .sp-pools:has(> :only-child) {
     grid-template-columns: 1fr;

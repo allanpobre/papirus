@@ -708,8 +708,8 @@ export const PAGE_TOURS = {
   'rpg-mestre': {
     title: 'Preparar',
     steps: [
-      { target: '.rpg-view [data-tour="partes"], .rail-mesa-parts', title: 'A Mesa em quatro partes', body: 'Preparar (o painel e as sessões), Grupo (os personagens), Codex (o que os jogadores já sabem) e Regras (sistemas, dados e tabelas). Cada uma tem o seu (?). Durante o jogo, o app vira o modo sessão.' },
-      { target: '.mesa-bar', title: 'O grupo', body: 'Qual grupo de jogadores, o sistema dele e se há uma sessão ao vivo, com a hora em que começou.', optional: true },
+      { target: '.rpg-view [data-tour="partes"], .rail-mesa-parts', title: 'A Mesa em quatro partes', body: 'A primeira tem o painel e as sessões; depois vêm Personagens, Codex (o que os jogadores já sabem) e Regras (sistemas, dados e tabelas). Cada uma tem o seu (?). Durante o jogo, o app vira o modo sessão.' },
+      { target: '.rpg-view .mesa-bar-group', title: 'O grupo', body: 'Com qual grupo de jogadores você está. Com uma sessão ao vivo, a hora em que começou e o “Voltar para a sessão” aparecem logo abaixo.', optional: true },
       { target: '.mesa-presence', title: 'Quem está conectado', body: 'Os jogadores com o Codex aberto no celular aparecem aqui, pelo personagem. “Convidar” mostra o QR code e o link para eles entrarem.', optional: true },
       { target: '.mesa-dice-mode', title: 'Dados', body: 'De verdade (o padrão): você rola os dados na mesa e diz o que saiu; o app soma o bônus e vê o crítico. Do app: ele sorteia.' },
       { target: '[aria-label="Tema da Mesa"]', title: 'Tema', body: 'O clima da Mesa, pelo gênero do jogo. Os jogadores veem o mesmo no Codex e só escolhem claro ou escuro.', optional: true },

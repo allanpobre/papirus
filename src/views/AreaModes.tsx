@@ -75,8 +75,8 @@ export function AreaHead({ current, tour, actions }: { current: View; tour: Page
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [parts, current, go])
-  // No celular, Rolar e a Wiki são botões grandes no Início do Mundo: aqui repetiam, só com o desenho.
-  const inWorldHome = useMediaQuery('(max-width: 760px)') && area === 'mundo' && !hiddenViews.includes('fichas')
+  // No celular, Rolar e a Wiki são botões grandes no Início do Mundo (que só os mostra quando há fichas): aqui repetiam, só com o desenho.
+  const inWorldHome = useMediaQuery('(max-width: 760px)') && area === 'mundo' && !hiddenViews.includes('fichas') && universe.entities.length > 0
   const wikiButton =
     area === 'mundo' && (!inWorldHome || hasRefs) ? (
       <>
