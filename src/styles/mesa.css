@@ -623,7 +623,7 @@ body[data-sector='mesa'][data-mesa-tema] .rail {
   background: var(--surface-2);
 }
 .sp-value-abbr {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   color: var(--muted);
@@ -677,7 +677,7 @@ body[data-sector='mesa'][data-mesa-tema] .rail {
   color: var(--ink);
 }
 .sp-pool-abbr {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   color: var(--muted);
@@ -797,7 +797,7 @@ body[data-sector='mesa'][data-mesa-tema] .rail {
   transform: scale(0.97);
 }
 .sp-attr-abbr {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--muted);
@@ -877,7 +877,7 @@ body[data-sector='mesa'][data-mesa-tema] .rail {
   min-width: 0;
 }
 .sp-skill-attr {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   letter-spacing: 0.06em;
   color: var(--muted);
 }
@@ -1383,7 +1383,7 @@ body[data-sector='mesa'][data-mesa-tema] .rail {
 }
 
 .session-stats dt {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink-2);
@@ -1630,7 +1630,7 @@ body[data-sector='mesa'][data-mesa-tema] .rail {
   border-radius: 999px;
   background: rgb(var(--glow) / 14%);
   color: var(--ink);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .pc-card-foot {
@@ -1806,7 +1806,7 @@ body[data-sector='mesa'][data-mesa-tema] .rail {
 }
 
 .announce-preview-kicker {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-2);
@@ -1878,7 +1878,7 @@ body[data-sector='mesa'][data-mesa-tema] .rail {
 }
 
 .player-notice-h {
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-2);
@@ -1896,7 +1896,7 @@ body[data-sector='mesa'][data-mesa-tema] .rail {
 .player-who-player,
 .player-who-away {
   display: block;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   color: var(--ink-2);
 }
 
@@ -1988,7 +1988,7 @@ body[data-sector='mesa'][data-mesa-tema] .rail {
 
 .sm-kicker {
   margin: 0;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-2);
@@ -2104,7 +2104,7 @@ body[data-sector='mesa'][data-mesa-tema] .rail {
   border-radius: var(--radius);
   background: transparent;
   color: var(--ink-2);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .sm-dock button[aria-current='page'] {
@@ -2465,7 +2465,7 @@ body[data-sector='mesa'][data-mesa-tema] .rail {
 /* Condições com duração e o "Desfazer" do dano. */
 .cond-left {
   margin-left: 0.3rem;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   opacity: 0.85;
 }
 
@@ -2585,7 +2585,7 @@ body[data-sector='mesa'][data-mesa-tema] .rail {
 
 .shield-label {
   margin: 0;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -2711,7 +2711,7 @@ body[data-sector='mesa'][data-mesa-tema] .rail {
   border-radius: 999px;
   background: var(--accent);
   color: var(--accent-ink);
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -2759,7 +2759,7 @@ body[data-sector='mesa'][data-mesa-tema] .rail {
 }
 
 .stage-kick {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -3008,14 +3008,14 @@ body[data-sector='mesa'][data-mesa-tema] .rail {
     border-radius: 12px;
   }
   .sheet-playing .sp-attr-abbr {
-    font-size: 0.62rem;
+    font-size: 0.75rem;
     letter-spacing: 0.04em;
   }
   .sheet-playing .sp-attr-value {
     font-size: 1.1rem;
   }
   .sheet-playing .sp-attr-mod {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
   }
   .sheet-playing .sp-skills {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3063,7 +3063,7 @@ body[data-sector='mesa'][data-mesa-tema] .rail {
 }
 .prep15-eyebrow {
   margin: 0;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -3250,7 +3250,7 @@ html:has(.dice-tray) .rpg-view {
   margin: 0;
 }
 .road-eyebrow {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 750;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -3481,7 +3481,7 @@ html:has(.dice-tray) .rpg-view {
 }
 .player-voice-kick,
 .player-shown-kick {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 750;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -3887,7 +3887,7 @@ details[open] > summary > .gm-chevron {
     padding: 0;
     background: none;
     color: var(--muted);
-    font-size: 0.68rem;
+    font-size: 0.75rem;
   }
   .codex-manage .reveal-row > .muted {
     grid-row: 2;
@@ -3909,5 +3909,12 @@ details[open] > summary > .gm-chevron {
   /* A ficha de jogo começa logo abaixo do alto. */
   .rpg-view .entity.sheet {
     padding-top: 0.3rem;
+  }
+}
+
+/* Tela de toque: no mínimo 36 px (as peças comuns estão em base.css). */
+@media (pointer: coarse) {
+  .sp-toggle button {
+    min-height: 36px;
   }
 }

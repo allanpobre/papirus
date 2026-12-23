@@ -389,7 +389,7 @@ button.leitor-found-card {
   border-radius: 999px;
   background: var(--violet-soft);
   color: var(--violet);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -992,7 +992,7 @@ button.leitor-found-card {
     line-height: 1.1;
   }
   .leitor-btn-label {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     white-space: nowrap;
   }
 

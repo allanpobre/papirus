@@ -518,7 +518,7 @@ body:has([role='dialog']) .bubble-wrap {
 }
 
 .tree-loose {
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
@@ -575,7 +575,7 @@ body:has([role='dialog']) .bubble-wrap {
 }
 
 .tree-scene-words {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -695,7 +695,7 @@ body:has([role='dialog']) .bubble-wrap {
 }
 
 .cast-role {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--muted);
 }
 
@@ -718,7 +718,7 @@ body:has([role='dialog']) .bubble-wrap {
 }
 
 .knows {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 650;
   padding: 0 0.35rem;
   border-radius: 4px;
@@ -742,7 +742,7 @@ body:has([role='dialog']) .bubble-wrap {
 }
 
 .seed-status {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--muted);
 }
@@ -1448,7 +1448,7 @@ body.escrevendo-no-celular .shared-banner {
   color: var(--on-accent, #fff);
   border-radius: 999px;
   padding: 0 0.4rem;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   line-height: 1.3rem;
 }
 .beta-list {
@@ -1576,7 +1576,7 @@ body.escrevendo-no-celular .shared-banner {
 }
 
 .scene-frame-label {
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
@@ -2006,7 +2006,7 @@ body.escrevendo-no-celular .shared-banner {
 
 .scene-end-kick {
   grid-area: kick;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   color: var(--muted);
 }
 
@@ -2040,7 +2040,7 @@ body.escrevendo-no-celular .shared-banner {
 }
 
 .date-part-label {
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   color: var(--muted);
 }
 

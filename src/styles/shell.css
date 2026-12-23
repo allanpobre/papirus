@@ -148,7 +148,7 @@
 }
 
 .pair-label {
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -445,7 +445,7 @@
 
 .import-compare dt {
   flex: 0 0 5.5rem;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -630,7 +630,7 @@
 }
 
 .rail-group-label {
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   font-weight: 650;
@@ -695,7 +695,7 @@
   border-radius: 999px;
   background: var(--ochre-soft);
   color: var(--ochre);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   text-align: center;
 }
@@ -757,7 +757,7 @@
   right: 6px;
   min-width: 16px;
   padding: 0 4px;
-  font-size: 0.62rem;
+  font-size: 0.75rem;
 }
 
 .rail-collapsed .rail-bottom {
@@ -906,7 +906,7 @@
 }
 
 .palette-kind {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted);
@@ -1049,7 +1049,7 @@
     right: 0;
     min-width: 16px;
     padding: 0 4px;
-    font-size: 0.62rem;
+    font-size: 0.75rem;
   }
 }
 
@@ -1087,12 +1087,17 @@ body:has(.rail-phone) .toasts {
 
 .rail-phone .rail-item {
   position: relative;
-  flex: 1 1 0;
+  /* Cada botão do tamanho do nome dele, e a sobra repartida: "Personagens" cabe inteiro em 360 px. */
+  flex: 1 1 auto;
   min-width: 44px;
   min-height: 44px;
   justify-content: center;
   flex-direction: column;
   gap: 0.1rem;
+  padding-inline: 0.1rem;
+}
+.rail-phone .rail-item.rail-more-btn {
+  flex: 0 0 64px;
 }
 
 /* Cada botão da barra com o nome embaixo: ícone sozinho não diz para onde vai. */
@@ -1100,7 +1105,7 @@ body:has(.rail-phone) .toasts {
   display: block;
   max-width: 100%;
   overflow: hidden;
-  font-size: 0.66rem;
+  font-size: clamp(11px, 3.4vw, 0.75rem);
   line-height: 1.1;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1407,7 +1412,7 @@ body:has(.rail-phone) .toasts {
 }
 
 .tour-count {
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 650;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -2586,7 +2591,7 @@ body:has(.rail-phone) .live-return {
   background: var(--ochre-soft);
   color: var(--ochre);
   font-family: var(--font-ui);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.02em;
 }
@@ -2641,7 +2646,7 @@ body:has(.rail-phone) .live-return {
   border-radius: 999px;
   background: var(--accent);
   color: var(--accent-ink, #fff);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   line-height: 1.2rem;
   text-align: center;
 }
@@ -2834,7 +2839,7 @@ body:has(.rail-phone) .live-return {
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 650;
   cursor: pointer;
 }
@@ -2988,7 +2993,7 @@ body:has(.rail-phone) .live-return {
   padding-inline: 0.1rem;
 }
 .rail.rail-phone .rail-mesa-parts .rail-item .rail-label {
-  font-size: 0.62rem;
+  font-size: clamp(11px, 3.4vw, 0.75rem);
   letter-spacing: -0.02em;
 }
 
@@ -2997,7 +3002,7 @@ body:has(.rail-phone) .live-return {
   padding-inline: 0.1rem;
 }
 .rail.rail-phone .rail-organizar-parts .rail-item .rail-label {
-  font-size: 0.62rem;
+  font-size: clamp(11px, 3.4vw, 0.75rem);
   letter-spacing: -0.02em;
 }
 
@@ -3006,7 +3011,7 @@ body:has(.rail-phone) .live-return {
   padding-inline: 0;
 }
 .rail.rail-phone nav.rail-mode-items .rail-item .rail-label {
-  font-size: 0.62rem;
+  font-size: clamp(11px, 3.4vw, 0.75rem);
   letter-spacing: -0.03em;
 }
 
@@ -3845,7 +3850,7 @@ body:has(.rail-phone) .live-return {
     display: block;
     margin: 0.9rem 0 0.4rem;
     padding: 0;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -3936,7 +3941,7 @@ body:has(.rail-phone) .live-return {
     overflow-wrap: anywhere;
   }
   .library-list > .library-item:not(:has(.library-extra)) .library-meta {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     line-height: 1.25;
   }
   .library-list > .library-item:not(:has(.library-extra)) .more-menu {
@@ -4065,7 +4070,7 @@ body:has(.rail-phone) .live-return {
   align-items: center;
   gap: 0.35rem;
   color: var(--accent);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -4523,4 +4528,16 @@ body:has(.rail-more) .mobile-save {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+/* Tela de toque: no mínimo 36 px (as peças comuns estão em base.css). */
+@media (pointer: coarse) {
+  .start-chip,
+  .account-btn {
+    min-height: 36px;
+  }
+  .landing-note a {
+    display: inline-block;
+    padding-block: 0.5rem;
+  }
 }
