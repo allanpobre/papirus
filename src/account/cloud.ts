@@ -207,8 +207,16 @@ async function saveLocal(lib: Library, universe: Universe) {
   await lib.touch(universe)
 }
 
+let held: Promise<unknown> = Promise.resolve()
+/** A sincronização espera isto terminar (apagar um universo), por no máximo 20 segundos. */
+export function holdSync(work: Promise<unknown>) {
+  const done = work.catch(() => undefined)
+  held = Promise.all([held, Promise.race([done, new Promise((r) => setTimeout(r, 20_000))])])
+}
+
 /** Sincroniza todos os universos deste navegador com a conta. */
 export async function syncAll(sb: SupabaseClient, userId: string, lib: Library, open?: string): Promise<SyncReport> {
+  await held
   const report: SyncReport = { uploaded: 0, downloaded: 0, conflicts: 0, removed: 0, merged: 0 }
   /** Envia e guarda o ponto em comum: daqui em diante, este aparelho e a nuvem estão iguais. */
   const send = async (u: Universe) => {

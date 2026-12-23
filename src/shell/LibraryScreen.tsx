@@ -59,6 +59,8 @@ import { TidyDialog } from './TidyDialog'
 import { ProfileQuestion } from './ProfileQuestion'
 import { newWritingLevel, sectorOf, type Perfil } from '../logic/perfil'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { serverFrom } from '../share/useCodexSync'
+import { deleteUniverse, deletionSeen, lastDeletion } from '../share/withdraw'
 import { leaveShared, mySharedIds, sharedWithMe, shortName, stopSharing, type SharedWithMe } from '../share/sharing'
 import { migrate } from '../model/migrations'
 import { restoreEmbeddedImages } from '../images/backup'
@@ -117,6 +119,18 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
   // Nenhum sistema vem marcado (feedback das personas, Rafa): sem escolher, a mesa começa no Narrativo, sem números.
   const [rpgSystem, setRpgSystem] = useState('')
   const [error, setError] = useState<string | null>(null)
+  // Apagado de dentro do universo: o que não deu para tirar do servidor aparece aqui.
+  useEffect(() => {
+    let off = false
+    void lastDeletion()?.then((w) => {
+      if (off) return
+      deletionSeen()
+      if (w) setError(w)
+    })
+    return () => {
+      off = true
+    }
+  }, [])
   // A janela de entrar, e em que jeito abre. `?entrar` e `?criar` (a apresentação, o convite) já abrem nela.
   const [accountOpen, setAccountOpen] = useState<false | AccountMode>(() => {
     const q = new URLSearchParams(location.search)
@@ -588,18 +602,13 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
     </time>
   )
 
-  /** Apaga daqui e, se subiu algum dia, da conta. */
+  /** Apaga daqui e, com conta, tudo que era dele no servidor. */
   // O universo vai para a lixeira (30 dias, em "Apagados recentemente"); as versões guardadas dele somem junto.
   const removeEverywhere = async (e: LibraryEntry, toTrash = true) => {
-    await (toTrash ? library.trash(e.id) : library.remove(e.id))
-    if (!account.user || !account.server || !synced[e.id]) return
-    try {
-      const sb = await authClient(account.server)
-      if (mine.has(e.id)) await stopSharing(sb, account.user.id, e.id)
-      await removeFromCloud(sb, account.user.id, e.id)
-    } catch (err) {
-      setError(`Apagado aqui, mas não na conta: ${err instanceof Error ? err.message : String(err)}`)
-    }
+    const { rest } = await deleteUniverse(library, e.id, { account, codexServer: serverFrom(p), toTrash })
+    const warning = await rest
+    deletionSeen()
+    if (warning) setError(warning)
   }
 
   /** O lado da nuvem da dupla: igual ao deste aparelho, a caminho, ou parado. */
@@ -1287,7 +1296,7 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
         {first && sector === 'escrita' && (
           <p className="landing-note small">
             <ShieldCheck size={15} aria-hidden="true" /> Sem cadastro: tudo fica neste navegador. Com uma conta (opcional), seus universos aparecem em todos os seus aparelhos.{' '}
-            <a href="../">O que é o Papirus?</a>
+            <a href="../">O que é o Papirus?</a> · <a href="../privacidade/">Privacidade</a>
           </p>
         )}
       </main>

@@ -19,6 +19,8 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.getByRole('heading', { level: 1 }).waitFor()
     await page.waitForTimeout(700)
     found.push(...(await audit(page, 'apresentação')))
+    await page.goto('/privacidade/')
+    found.push(...(await audit(page, 'privacidade')))
     await page.goto('/app/')
     found.push(...(await audit(page, 'biblioteca')))
     await page.getByRole('button', { name: /O Alienista, de Machado de Assis/ }).click()

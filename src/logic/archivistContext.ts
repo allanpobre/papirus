@@ -7,7 +7,7 @@ import { MentionMatcher } from './detection'
 import { searchUniverse } from './search'
 import { derivedValue } from './derivedFields'
 import { scopeLabel } from './relations'
-import { stripSecrets } from './secrets'
+import { hasSecretMark, stripSecrets } from './secrets'
 import { snippet } from './text'
 
 export interface ContextOptions {
@@ -75,28 +75,34 @@ export function buildArchivistContext(universe: Universe, question: string, opti
   }
   const ids = new Set(entities.map((e) => e.id))
 
+  // Tudo passa por aqui: sem a escolha do autor, nenhum trecho [segredo] sai, seja de qual campo for.
+  const clean = (t: string) => unmarkReveals(options.includeSecrets || !hasSecretMark(t) ? t : stripSecrets(t))
   const lines: string[] = []
-  lines.push(`# Universo: ${universe.name}`)
-  if (universe.description) lines.push(universe.description)
+  const nameOf = (id: string) => clean(entityName(universe, id))
+  lines.push(`# Universo: ${clean(universe.name)}`)
+  if (clean(universe.description)) lines.push(clean(universe.description))
   if (suffix) lines.push(`Calendário: anos seguidos de “${suffix}”.`)
 
   lines.push('', '## Fichas')
   if (!entities.length) lines.push('(nenhuma ficha relevante encontrada)')
   for (const e of entities) {
     const span = [formatYear(e.startYear, suffix), formatYear(e.endYear, suffix)].filter(Boolean).join(' – ')
-    lines.push(`### ${e.name} (${kindLabel(e.kind)}; canon: ${CANON_LABEL[e.canon]})`)
-    if (e.aliases.length) lines.push(`Outros nomes: ${e.aliases.join(', ')}`)
-    if (e.parentId) lines.push(`Fica em: ${entityName(universe, e.parentId)}`)
+    lines.push(`### ${clean(e.name)} (${kindLabel(e.kind)}; canon: ${CANON_LABEL[e.canon]})`)
+    const aliases = e.aliases.map(clean).filter(Boolean)
+    if (aliases.length) lines.push(`Outros nomes: ${aliases.join(', ')}`)
+    if (e.parentId && !hiddenEntity(e.parentId)) lines.push(`Fica em: ${nameOf(e.parentId)}`)
     if (span) lines.push(`Período: ${span}`)
-    const clean = (t: string) => unmarkReveals(options.includeSecrets ? t : stripSecrets(t))
     if (clean(e.summary)) lines.push(`Resumo: ${clean(e.summary)}`)
     if (clean(e.description)) lines.push(`Descrição: ${clean(e.description)}`)
     // Campo vazio não conta; o que as ligações (ou o nascimento) já respondem, sim.
     for (const f of e.fields) {
-      const value = f.value.trim() || (f.key.trim() ? derivedValue(universe, e, f.key, { openOnly: !options.includeSecrets })?.text : null)
-      if (value) lines.push(`${f.key}: ${value}`)
+      // Um campo com o nome todo em segredo: a resposta também não vai.
+      if (f.key.trim() && !clean(f.key).trim()) continue
+      const value = clean(f.value).trim() || (f.key.trim() ? derivedValue(universe, e, f.key, { openOnly: !options.includeSecrets })?.text : null)
+      if (value) lines.push(`${clean(f.key)}: ${clean(value)}`)
     }
-    if (e.tags.length) lines.push(`Etiquetas: ${e.tags.join(', ')}`)
+    const tags = e.tags.map(clean).filter(Boolean)
+    if (tags.length) lines.push(`Etiquetas: ${tags.join(', ')}`)
   }
 
   const relations = universe.relations.filter((r) => ids.has(r.fromId) && ids.has(r.toId))
@@ -107,7 +113,7 @@ export function buildArchivistContext(universe: Universe, question: string, opti
     for (const r of visibleRelations) {
       const via = r.via.filter((v) => !hiddenEntity(v.entityId)).map((v) => `${v.role} ${entityName(universe, v.entityId)}`)
       const when = scopeLabel(universe, r)
-      lines.push(`- ${entityName(universe, r.fromId)} ${r.type} ${entityName(universe, r.toId)}${via.length ? `, ${via.join(', ')}` : ''} (canon: ${CANON_LABEL[r.canon]}${when ? `; vale ${when}` : ''})`)
+      lines.push(clean(`- ${entityName(universe, r.fromId)} ${r.type} ${entityName(universe, r.toId)}${via.length ? `, ${via.join(', ')}` : ''} (canon: ${CANON_LABEL[r.canon]}${when ? `; vale ${when}` : ''})`))
     }
   }
 
@@ -117,10 +123,10 @@ export function buildArchivistContext(universe: Universe, question: string, opti
   if (visibleFacts.length) {
     lines.push('', '## Fatos registrados')
     for (const f of visibleFacts) {
-      const who = f.speakerId ? (hiddenEntity(f.speakerId) ? 'segundo uma fonte que você mantém em segredo' : `segundo ${entityName(universe, f.speakerId)}`) : 'segundo o narrador'
-      lines.push(`- ${factSentence(universe, f)} (${who}; canon: ${CANON_LABEL[f.canon]})`)
+      const who = f.speakerId ? (hiddenEntity(f.speakerId) ? 'segundo uma fonte que você mantém em segredo' : `segundo ${nameOf(f.speakerId)}`) : 'segundo o narrador'
+      lines.push(`- ${clean(factSentence(universe, f))} (${who}; canon: ${CANON_LABEL[f.canon]})`)
       const holders = universe.knowledge.filter((k) => k.factId === f.id && ids.has(k.holderId))
-      for (const k of holders) lines.push(`  - ${entityName(universe, k.holderId)}: ${KNOWLEDGE_LABEL[k.state].toLowerCase()}`)
+      for (const k of holders) lines.push(`  - ${nameOf(k.holderId)}: ${KNOWLEDGE_LABEL[k.state].toLowerCase()}`)
     }
   }
 
@@ -132,23 +138,25 @@ export function buildArchivistContext(universe: Universe, question: string, opti
     lines.push('', '## Linha do tempo')
     for (const ev of events) {
       const range = ev.endYear !== null ? `${formatYear(ev.year, suffix)}–${formatYear(ev.endYear, suffix)}` : formatYear(ev.year, suffix)
-      lines.push(`- ${range}: ${ev.title}${ev.description ? ` — ${ev.description}` : ''}`)
+      const about = clean(ev.description)
+      lines.push(`- ${range}: ${clean(ev.title)}${about ? ` — ${about}` : ''}`)
     }
   }
 
   const seeds = universe.seeds.filter((s) => s.entityIds.some((id) => ids.has(id)))
   if (seeds.length) {
     lines.push('', '## Tramas e mistérios')
-    for (const s of seeds) lines.push(`- ${s.title} (${s.kind === 'misterio' ? 'mistério' : 'semente'}, ${s.status})${s.description ? `: ${s.description}` : ''}`)
+    for (const s of seeds) lines.push(`- ${clean(s.title)} (${s.kind === 'misterio' ? 'mistério' : 'semente'}, ${s.status})${clean(s.description) ? `: ${clean(s.description)}` : ''}`)
   }
 
   if (options.includeManuscript && entities.length) {
     const matcher = new MentionMatcher(entities)
     const snippets: string[] = []
     for (const scene of manuscriptOrder(universe)) {
-      const found = matcher.find(scene.text)
+      const text = clean(scene.text)
+      const found = matcher.find(text)
       if (!found.length) continue
-      snippets.push(`- Em “${scene.title || 'Sem título'}”: ${snippet(scene.text, found[0].from, found[0].to, 160)}`)
+      snippets.push(`- Em “${clean(scene.title) || 'Sem título'}”: ${snippet(text, found[0].from, found[0].to, 160)}`)
       if (snippets.length >= MAX_SCENE_SNIPPETS) break
     }
     if (snippets.length) lines.push('', '## Trechos do manuscrito', ...snippets)

@@ -235,6 +235,15 @@ export async function syncShelf(sb: SupabaseClient, myId: string, universe: Univ
   return rows.length
 }
 
+/** Tira da estante todos os livros de um universo (ele foi apagado). O texto deles sai junto, no servidor. */
+export async function clearShelf(sb: SupabaseClient, myId: string, universeId: string): Promise<void> {
+  const rows = check(await sb.from('papirus_shelf').select('id').eq('owner', myId)) as { id: string }[]
+  const ids = rows.map((r) => r.id).filter((id) => id.startsWith(`${universeId}:`))
+  if (ids.length) check(await sb.from('papirus_shelf').delete().eq('owner', myId).in('id', ids))
+  // Se ele voltar da lixeira, os livros sobem de novo.
+  for (const key of [...sent.keys()]) if (key.startsWith(`${myId}|${universeId}:`)) sent.delete(key)
+}
+
 /** Reduz uma foto para o perfil (quadrada, 256px, JPEG). */
 export async function shrinkAvatar(file: File): Promise<string> {
   const url = URL.createObjectURL(file)

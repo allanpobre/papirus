@@ -38,7 +38,10 @@ import { AllTools } from './AllTools'
 import { categoryFrom, matches, SETTINGS_CATEGORIES, SETTINGS_GROUPS, SETTINGS_HINTS, type SettingsCategory } from './settingsCategories'
 import { useMediaQuery } from '../ui/useMediaQuery'
 import { useBackLayer } from '../ui/useBackLayer'
+import { useAccount } from '../account/auth'
 import { isConfigured } from '../share/server'
+import { serverFrom } from '../share/useCodexSync'
+import { deleteUniverse } from '../share/withdraw'
 import { ViewTop } from '../ui/ViewTop'
 
 const QUESTION_LABEL: Record<QuestionType, string> = {
@@ -57,6 +60,7 @@ const dateFmt = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium', timeStyl
 
 export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Universe) => void }) {
   const ws = useWorkspace()
+  const account = useAccount()
   const { universe, update, prefs, setPref, repo, toast, library } = ws
   const [snapshots, setSnapshots] = useState<SnapshotInfo[]>([])
   const [snapName, setSnapName] = useState('')
@@ -411,6 +415,10 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
             Papirus {__APP_VERSION__} ·{' '}
             <a href="https://github.com/allanpobre/papirus" target="_blank" rel="noreferrer">
               código e novidades
+            </a>{' '}
+            ·{' '}
+            <a href="../privacidade/" target="_blank" rel="noreferrer">
+              privacidade e combinados
             </a>
           </p>
         </section>
@@ -763,7 +771,8 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
             onConfirm={async () => {
               // Salva antes de apagar, para que nenhuma gravação pendente recrie o universo depois.
               await ws.flush()
-              await library.trash(universe.id)
+              // Volta logo para a Casa; o servidor termina por trás (e o aviso, se houver, aparece lá).
+              await deleteUniverse(library, universe.id, { account, codexServer: serverFrom(prefs) })
               ws.closeUniverse()
             }}
           >
