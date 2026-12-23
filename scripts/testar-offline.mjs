@@ -43,17 +43,15 @@ try {
   await page.goto(`${base}/app/?exemplo`, { waitUntil: 'networkidle' })
   await areas(page).getByRole('button', { name: /: seções e menu$/ }).first().waitFor()
   const lista = await (await fetch(`${base}/precache.json`)).json()
-  await page.waitForFunction(
-    async (files) => {
-      // Cada arquivo da lista, e não só a quantidade: páginas e imagens também ficam ali.
-      const c = await caches.open('papirus-v4')
-      const guardados = new Set((await c.keys()).map((r) => new URL(r.url).pathname))
-      return files.every((f) => guardados.has(`/${f}`))
-    },
-    lista.files,
-    { timeout: 30_000 },
-  )
-  confere(true, `service worker guardou os ${lista.files.length} arquivos do app`)
+  // Cada arquivo da lista, e não só a quantidade: páginas e imagens também ficam ali. (O waitForFunction não espera função
+  // assíncrona: seguia na hora, com a maior parte das telas ainda por baixar.)
+  const faltam = () =>
+    page.evaluate(async (files) => {
+      const guardados = new Set((await (await caches.open('papirus-v4')).keys()).map((r) => new URL(r.url).pathname))
+      return files.filter((f) => !guardados.has(`/${f}`)).length
+    }, lista.files)
+  for (let i = 0; i < 60 && (await faltam()); i++) await page.waitForTimeout(500)
+  confere((await faltam()) === 0, `service worker guardou os ${lista.files.length} arquivos do app`)
   await page.reload({ waitUntil: 'networkidle' })
   confere(await page.evaluate(() => !!navigator.serviceWorker.controller), 'o service worker controla a página')
 
