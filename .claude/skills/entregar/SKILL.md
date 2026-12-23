@@ -45,4 +45,4 @@ Um pacote por vez. Se já há PR aberto (`gh api repos/{owner}/{repo}/pulls -q '
 
 ## 6. Contar ao dono
 
-Curto, em português comum, sem nome de arquivo: o que ele vai ver, o que mudou de lugar, o que foi decidido sozinho e como desfazer, o que não foi testado, e **o que experimentar no celular** em 2 ou 3 passos. Uma pergunta só no fim, se houver. Pacote grande terminado: sugerir uma conversa nova para o próximo.
+Curto, em português comum, sem nome de arquivo: o que ele vai ver, o que mudou de lugar, o que foi decidido sozinho e como desfazer, o que não foi testado, e **o que experimentar no celular** em 2 ou 3 passos. Sem pergunta no fim, a não ser que caia no “Parar e perguntar só quando” do `CLAUDE.md`: se há um próximo passo combinado, seguir para ele. Pacote grande terminado: sugerir uma conversa nova para o próximo.

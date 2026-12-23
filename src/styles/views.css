@@ -19301,6 +19301,11 @@ button.scene-row-num {
   color: inherit;
   font-weight: 700;
 }
+/* "Quem é?" e as respostas andam juntos: presos embaixo da tela, um nunca cobre o outro. */
+.name-focus-answer {
+  display: grid;
+  gap: 1rem;
+}
 .name-focus-kinds {
   display: flex;
   flex-wrap: wrap;
@@ -19357,12 +19362,35 @@ button.scene-row-num {
     height: 76px;
     font-size: 2rem;
   }
-  .name-focus-dock {
+  .name-focus-answer {
+    gap: 0.7rem;
     position: sticky;
     bottom: 0;
     z-index: 6;
     padding: 0.7rem 0 calc(0.4rem + env(safe-area-inset-bottom, 0px));
     background: linear-gradient(to top, var(--bg) 82%, transparent);
+  }
+  /* Tela baixa: sai o retrato vazio, que é só enfeite, para o trecho e as respostas caberem. */
+  @media (max-height: 780px) {
+    .name-focus-face {
+      display: none;
+    }
+    .name-focus-who h3 {
+      margin-top: 0;
+    }
+    .name-focus {
+      gap: 0.6rem;
+      margin-top: 0;
+    }
+    .name-focus-dock .name-focus-create {
+      min-height: 46px;
+    }
+  }
+  /* Baixa demais (ou deitada): nada fica preso, para o nome e o trecho poderem ser lidos. */
+  @media (max-height: 680px) {
+    .name-focus-answer {
+      position: static;
+    }
   }
   /* As respostas estão embaixo da tela: a lista de fichas abre para cima. */
   .name-focus-dock .picker-list {

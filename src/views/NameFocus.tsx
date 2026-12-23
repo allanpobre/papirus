@@ -59,21 +59,23 @@ export function NameFocus({ name, onCreate, onAlias, onIgnore, onLater }: { name
         )}
       </blockquote>
       {!readOnly && (
-        <>
-          <div className="name-focus-kinds" role="group" aria-label={`Quem é ${name.text}?`}>
-            <span className="section-label">Quem é?</span>
-            {main.map((k) => (
-              <button key={k} type="button" className="name-kind" aria-pressed={kind === k} onClick={() => setKind(k)}>
-                {kindLabel(k)}
-              </button>
-            ))}
-            <Select
-              label="Outro tipo"
-              value={others.includes(kind as (typeof others)[number]) ? kind : ''}
-              onChange={(v) => v && setKind(v)}
-              options={[{ value: '', label: 'Outro…' }, ...others.map((k) => ({ value: k, label: KIND_LABEL[k] }))]}
-            />
-          </div>
+        <div className="name-focus-answer">
+          {!aliasing && (
+            <div className="name-focus-kinds" role="group" aria-label={`Quem é ${name.text}?`}>
+              <span className="section-label">Quem é?</span>
+              {main.map((k) => (
+                <button key={k} type="button" className="name-kind" aria-pressed={kind === k} onClick={() => setKind(k)}>
+                  {kindLabel(k)}
+                </button>
+              ))}
+              <Select
+                label="Outro tipo"
+                value={others.includes(kind as (typeof others)[number]) ? kind : ''}
+                onChange={(v) => v && setKind(v)}
+                options={[{ value: '', label: 'Outro…' }, ...others.map((k) => ({ value: k, label: KIND_LABEL[k] }))]}
+              />
+            </div>
+          )}
           <div className="name-focus-dock">
             {aliasing ? (
               <>
@@ -104,7 +106,7 @@ export function NameFocus({ name, onCreate, onAlias, onIgnore, onLater }: { name
               </>
             )}
           </div>
-        </>
+        </div>
       )}
     </article>
   )

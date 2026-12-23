@@ -3778,6 +3778,12 @@ body:has(.rail-phone) .live-return {
   .stage > .view > :first-child > .view-top:first-child {
     padding-left: 58px;
   }
+  /* As partes ficam numa linha só delas, embaixo da capa: usam a largura toda. */
+  :root:not([data-abas='baixo']) body[data-nova] .stage > .view > .view-top.has-parts:first-child .view-top-parts {
+    flex-basis: calc(100% + 58px);
+    max-width: none;
+    margin-left: -58px;
+  }
 }
 @media (max-width: 760px) {
   /* A dica de "mudou de lugar" desce para não ficar embaixo da capa. */
