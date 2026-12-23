@@ -220,9 +220,10 @@ test('apagar o universo pelos Ajustes tira o livro da estante e da conta, e ele 
   await expect(page.getByRole('button', { name: 'Ilha Velha' })).toHaveCount(0)
 })
 
-test('arrumar repetidos tira da estante os livros da cópia (avisando dos comentários), e a versão aberta não os põe de volta', async ({ page }) => {
-  test.setTimeout(60_000)
-  const fake = createFakeSupabase()
+const COPIA = '99999999-9999-4999-8999-999999999999'
+
+/** Um universo na conta com um livro na estante; uma cópia dele também na conta e na estante; e um livro solto, de antes. */
+async function comCopiaNaEstante(page: Page, fake: Fake) {
   fake.tables.papirus_profiles.push({ user_id: PEOPLE.ana.id, handle: 'ana', name: 'Ana', bio: '', avatar: null })
   await page.context().addInitScript(() => localStorage.getItem('papirus:prefs') || localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, perfil: 'nenhum' })))
   await fake.attach(page.context())
@@ -244,14 +245,19 @@ test('arrumar repetidos tira da estante os livros da cópia (avisando dos coment
 
   // Uma cópia do mesmo universo, também na conta e na estante, com um comentário; e um livro solto de antes.
   const original = fake.tables.papirus_universes[0]
-  const copia = '99999999-9999-4999-8999-999999999999'
   const data = structuredClone(original.data) as { universe: { id: string; name: string; updatedAt: string } }
-  data.universe = { ...data.universe, id: copia, updatedAt: new Date(Date.parse(data.universe.updatedAt) - 86400000).toISOString() }
-  fake.tables.papirus_universes.push({ ...original, id: copia, data, updated_at: data.universe.updatedAt })
+  data.universe = { ...data.universe, id: COPIA, updatedAt: new Date(Date.parse(data.universe.updatedAt) - 86400000).toISOString() }
+  fake.tables.papirus_universes.push({ ...original, id: COPIA, data, updated_at: data.universe.updatedAt })
   const linha = fake.tables.papirus_shelf[0]
-  fake.tables.papirus_shelf.push({ ...linha, id: `${copia}:livro` }, { ...linha, id: '88888888-8888-4888-8888-888888888888:livro', title: 'Livro solto' })
+  fake.tables.papirus_shelf.push({ ...linha, id: `${COPIA}:livro` }, { ...linha, id: '88888888-8888-4888-8888-888888888888:livro', title: 'Livro solto' })
   const naEstante = () => fake.tables.papirus_shelf.map((r) => String(r.id).split(':')[0]).sort()
+  return { original, naEstante }
+}
 
+test('arrumar repetidos tira da estante os livros da cópia (avisando dos comentários), e a versão aberta não os põe de volta', async ({ page }) => {
+  test.setTimeout(60_000)
+  const fake = createFakeSupabase()
+  const { original, naEstante } = await comCopiaNaEstante(page, fake)
   await page.getByTitle('Trocar de universo').first().click()
   await page.getByRole('region', { name: 'Livros repetidos' }).getByRole('button', { name: 'Arrumar' }).click({ timeout: 20_000 })
   const tidy = page.getByRole('dialog', { name: 'Arrumar repetidos' })
@@ -266,7 +272,7 @@ test('arrumar repetidos tira da estante os livros da cópia (avisando dos coment
   await page.getByRole('list', { name: 'Versões guardadas de Ilha Velha' }).getByRole('button', { name: 'Abrir' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Versão guardada' })).toBeVisible()
   await page.waitForTimeout(3000)
-  expect(naEstante()).not.toContain(copia)
+  expect(naEstante()).not.toContain(COPIA)
 
   // O livro solto, de um universo que não está na conta: no perfil, dá para tirar. O do universo que existe, não.
   await page.getByRole('status').filter({ hasText: 'Versão guardada' }).getByRole('button', { name: 'Sair' }).click()
@@ -278,4 +284,21 @@ test('arrumar repetidos tira da estante os livros da cópia (avisando dos coment
   await page.getByRole('button', { name: 'Tirar da estante' }).last().click()
   await expect(estante).not.toContainText('Livro solto')
   expect(naEstante()).toEqual([String(original.id)])
+})
+
+test('arrumar repetidos com a estante sem responder: avisa antes do que pode sumir, e depois do que pode não ter saído', async ({ page }) => {
+  test.setTimeout(60_000)
+  const fake = createFakeSupabase()
+  await comCopiaNaEstante(page, fake)
+  await page.route('**/rest/v1/papirus_shelf?**', (route) => route.abort())
+  await page.getByTitle('Trocar de universo').first().click()
+  await page.getByRole('region', { name: 'Livros repetidos' }).getByRole('button', { name: 'Arrumar' }).click({ timeout: 20_000 })
+  const tidy = page.getByRole('dialog', { name: 'Arrumar repetidos' })
+  await expect(tidy).toContainText('Não deu para ver a sua estante agora.', { timeout: 15_000 })
+  await tidy.getByRole('button', { name: 'Guardar as outras como versões' }).click()
+  await expect(tidy.getByRole('alert')).toContainText('Arrumado neste aparelho, mas pode não ter saído tudo da conta', { timeout: 15_000 })
+  // Aqui ficou arrumado: um universo só, com a outra guardada dentro.
+  await expect(tidy.getByRole('status')).toHaveText('Tudo arrumado: um universo por livro.')
+  await tidy.getByRole('button', { name: 'Fechar' }).click()
+  await expect(page.getByRole('list', { name: 'Universos', exact: true }).getByText('1 versão guardada')).toBeVisible()
 })

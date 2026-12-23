@@ -8,13 +8,14 @@ interface Props {
   onConfirm: () => void
   title?: string
   className?: string
+  disabled?: boolean
 }
 
 /**
  * Botão de ação destrutiva com confirmação no próprio lugar, sem caixas de
  * diálogo do navegador (que alguns ambientes bloqueiam). Esc ou "Cancelar" desistem.
  */
-export function ConfirmButton({ children, question, confirmLabel, onConfirm, title, className }: Props) {
+export function ConfirmButton({ children, question, confirmLabel, onConfirm, title, className, disabled }: Props) {
   const [asking, setAsking] = useState(false)
   const cancelRef = useRef<HTMLButtonElement>(null)
 
@@ -24,7 +25,7 @@ export function ConfirmButton({ children, question, confirmLabel, onConfirm, tit
 
   if (!asking) {
     return (
-      <button type="button" className={className ?? 'btn btn-ghost'} title={title} onClick={() => setAsking(true)}>
+      <button type="button" className={className ?? 'btn btn-ghost'} title={title} disabled={disabled} onClick={() => setAsking(true)}>
         {children}
       </button>
     )

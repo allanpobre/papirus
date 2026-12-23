@@ -238,9 +238,15 @@ export async function syncShelf(sb: SupabaseClient, myId: string, universe: Univ
 /** O universo de um livro da estante (veja `shelfId`). */
 export const universeOfShelfId = (id: string) => id.split(':')[0]
 
-/** Os universos desta conta que têm livro na estante. */
+/** Os universos desta conta que têm livro na estante (servidor sem a Comunidade: nenhum). */
 export async function universesOnShelf(sb: SupabaseClient, myId: string): Promise<Set<string>> {
-  const rows = check(await sb.from('papirus_shelf').select('id').eq('owner', myId)) as { id: string }[]
+  let rows: { id: string }[]
+  try {
+    rows = check(await sb.from('papirus_shelf').select('id').eq('owner', myId)) as { id: string }[]
+  } catch (err) {
+    if (err instanceof Error && err.message.startsWith('O servidor ainda não')) return new Set()
+    throw err
+  }
   return new Set(rows.map((r) => universeOfShelfId(r.id)))
 }
 
