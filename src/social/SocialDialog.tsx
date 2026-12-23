@@ -4,6 +4,7 @@ import { leavePage } from '../shell/backStack'
 import { ArrowLeft, BookOpen, Camera, Check, Cloud, Copy, LogIn, LogOut, Pencil, RefreshCw, Search, Trash2, Trophy, UserMinus, UserPlus, Users, X } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { authClient, signOut, useAccount } from '../account/auth'
+import { DeleteAccount } from '../account/DeleteAccount'
 import { syncLibrary, useCloudStatus } from '../account/useCloud'
 import type { Library } from '../persistence/repository'
 import { anonClient } from '../share/server'
@@ -580,6 +581,7 @@ function AccountPanel({ library, onSynced, onClose }: { library: Library | null;
       </button>
       {error && <p className="notice notice-error small" role="alert">{error}</p>}
       <p className="muted tiny">Ao sair, você volta para a apresentação do Papirus. Os universos continuam neste navegador; nada é apagado.</p>
+      <DeleteAccount library={library} server={server} user={user} onDone={onClose} />
     </div>
   )
 }

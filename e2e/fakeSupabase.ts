@@ -141,6 +141,7 @@ export function createFakeSupabase() {
   let confirmarEmail = false
   /** Quem entra pelo botão do Google (o servidor só tem o Google ligado se houver alguém aqui). */
   let google: { email: string; name: string } | null = null
+  let semApagarConta = false
   let semComunidade = false
 
   async function attach(context: BrowserContext) {
@@ -286,6 +287,16 @@ export function createFakeSupabase() {
         if (funcao) return route.fulfill({ status: 404, headers: cors, json: { code: 'PGRST202', message: `Could not find the function public.${funcao[1]} in the schema cache` } })
       }
 
+      // supabase/apagar-conta.sql: só com o script rodado; com imagem sobrando, não apaga.
+      if (path === 'rpc/papirus_can_delete_account' || path === 'rpc/papirus_delete_account') {
+        if (semApagarConta) return route.fulfill({ status: 404, headers: cors, json: { code: 'PGRST202', message: `Could not find the function public.${path.slice(4)} in the schema cache` } })
+        if (!me) return route.fulfill({ status: 401, headers: cors, json: { message: 'permission denied for function' } })
+        if (path === 'rpc/papirus_can_delete_account') return route.fulfill({ headers: cors, json: true })
+        if (usage(me.id)) return route.fulfill({ status: 400, headers: cors, json: { message: 'ainda há imagens da conta no servidor' } })
+        for (const [t, rows] of Object.entries(tables)) tables[t] = rows.filter((r) => t === 'papirus_reports' || !(JSON.stringify(r).includes(me.id) || r.email === me.email))
+        accounts.splice(accounts.findIndex((x) => x.id === me.id), 1)
+        return route.fulfill({ status: 204, headers: cors, body: '' })
+      }
       if (path === 'rpc/papirus_image_usage') {
         if (!me) return route.fulfill({ status: 401, headers: cors, json: { message: 'permission denied for function papirus_image_usage' } })
         return route.fulfill({ headers: cors, json: usage(me.id) })
@@ -516,5 +527,5 @@ export function createFakeSupabase() {
     })
   }
 
-  return { tables, images, attach, mail, linkFor, setOffline: (v: boolean) => (offline = v), setSemComunidade: (v: boolean) => (semComunidade = v), setConfirmarEmail: (v: boolean) => (confirmarEmail = v), setGoogle: (who: { email: string; name: string } | null) => (google = who) }
+  return { tables, images, attach, mail, linkFor, setOffline: (v: boolean) => (offline = v), setSemComunidade: (v: boolean) => (semComunidade = v), setSemApagarConta: (v: boolean) => (semApagarConta = v), setConfirmarEmail: (v: boolean) => (confirmarEmail = v), setGoogle: (who: { email: string; name: string } | null) => (google = who) }
 }
