@@ -78,7 +78,8 @@ export function buildArchivistContext(universe: Universe, question: string, opti
   // Tudo passa por aqui: sem a escolha do autor, nenhum trecho [segredo] sai, seja de qual campo for.
   const clean = (t: string) => unmarkReveals(options.includeSecrets || !hasSecretMark(t) ? t : stripSecrets(t))
   const lines: string[] = []
-  lines.push(`# Universo: ${universe.name}`)
+  const nameOf = (id: string) => clean(entityName(universe, id))
+  lines.push(`# Universo: ${clean(universe.name)}`)
   if (clean(universe.description)) lines.push(clean(universe.description))
   if (suffix) lines.push(`Calendário: anos seguidos de “${suffix}”.`)
 
@@ -89,12 +90,14 @@ export function buildArchivistContext(universe: Universe, question: string, opti
     lines.push(`### ${clean(e.name)} (${kindLabel(e.kind)}; canon: ${CANON_LABEL[e.canon]})`)
     const aliases = e.aliases.map(clean).filter(Boolean)
     if (aliases.length) lines.push(`Outros nomes: ${aliases.join(', ')}`)
-    if (e.parentId && !hiddenEntity(e.parentId)) lines.push(`Fica em: ${entityName(universe, e.parentId)}`)
+    if (e.parentId && !hiddenEntity(e.parentId)) lines.push(`Fica em: ${nameOf(e.parentId)}`)
     if (span) lines.push(`Período: ${span}`)
     if (clean(e.summary)) lines.push(`Resumo: ${clean(e.summary)}`)
     if (clean(e.description)) lines.push(`Descrição: ${clean(e.description)}`)
     // Campo vazio não conta; o que as ligações (ou o nascimento) já respondem, sim.
     for (const f of e.fields) {
+      // Um campo com o nome todo em segredo: a resposta também não vai.
+      if (f.key.trim() && !clean(f.key).trim()) continue
       const value = clean(f.value).trim() || (f.key.trim() ? derivedValue(universe, e, f.key, { openOnly: !options.includeSecrets })?.text : null)
       if (value) lines.push(`${clean(f.key)}: ${clean(value)}`)
     }
@@ -120,10 +123,10 @@ export function buildArchivistContext(universe: Universe, question: string, opti
   if (visibleFacts.length) {
     lines.push('', '## Fatos registrados')
     for (const f of visibleFacts) {
-      const who = f.speakerId ? (hiddenEntity(f.speakerId) ? 'segundo uma fonte que você mantém em segredo' : `segundo ${entityName(universe, f.speakerId)}`) : 'segundo o narrador'
+      const who = f.speakerId ? (hiddenEntity(f.speakerId) ? 'segundo uma fonte que você mantém em segredo' : `segundo ${nameOf(f.speakerId)}`) : 'segundo o narrador'
       lines.push(`- ${clean(factSentence(universe, f))} (${who}; canon: ${CANON_LABEL[f.canon]})`)
       const holders = universe.knowledge.filter((k) => k.factId === f.id && ids.has(k.holderId))
-      for (const k of holders) lines.push(`  - ${entityName(universe, k.holderId)}: ${KNOWLEDGE_LABEL[k.state].toLowerCase()}`)
+      for (const k of holders) lines.push(`  - ${nameOf(k.holderId)}: ${KNOWLEDGE_LABEL[k.state].toLowerCase()}`)
     }
   }
 

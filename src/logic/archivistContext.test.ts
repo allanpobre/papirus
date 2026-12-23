@@ -34,8 +34,9 @@ describe('contexto do Archivist', () => {
     const vaelor = u.entities.find((e) => e.name.startsWith('Vaelor'))!
     const m = {
       ...u,
+      name: s('Ostria'),
       description: s('Um mundo'),
-      entities: u.entities.map((e) => (e.id === kael.id ? { ...e, parentId: vaelor.id, summary: s('resumo'), description: s('descrição'), tags: [s('etiqueta')], fields: [{ ...e.fields[0], id: 'c1', key: 'Medo', value: s('fogo') }] } : e)),
+      entities: u.entities.map((e) => (e.id === kael.id ? { ...e, parentId: vaelor.id, summary: s('resumo'), description: s('descrição'), tags: [s('etiqueta')], fields: [{ ...e.fields[0], id: 'c1', key: 'Medo', value: s('fogo') }, { ...e.fields[0], id: 'c2', key: '[segredo]Pai[/segredo]', value: 'VAZOU o pai' }] } : e)),
       events: u.events.map((e) => ({ ...e, title: s(e.title), description: s('acontecimento') })),
       facts: u.facts.map((f) => ({ ...f, note: s('nota') })),
       seeds: u.seeds.map((x) => ({ ...x, title: s(x.title), description: s('trama'), entityIds: [kael.id] })),

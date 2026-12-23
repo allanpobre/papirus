@@ -1,20 +1,31 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { authClient } from '../account/auth'
-import { removeFromCloud, syncedMap } from '../account/cloud'
+import { holdSync, removeFromCloud, syncedMap } from '../account/cloud'
 import type { Library } from '../persistence/repository'
 import { closeWorld } from '../social/community'
 import { clearShelf } from '../social/social'
 import { deleteCodex, type ServerConfig } from './server'
 import { stopSharing } from './sharing'
 
-/** Os Codex ao vivo de um universo que nenhum outro universo daqui usa (uma cópia dele tem as mesmas chaves). */
-export async function codexOnlyIn(library: Library, id: string): Promise<{ id: string; key: string }[]> {
+type Share = { id: string; key: string }
+
+/**
+ * Os Codex ao vivo que somem com um universo. Uma cópia dele tem as mesmas chaves: se outro universo daqui ainda usa
+ * o link, ele fica (as versões guardadas do próprio não contam). `unsure`: não deu para ler o universo.
+ */
+export async function codexOnlyIn(library: Library, id: string): Promise<{ codex: Share[]; unsure: boolean }> {
   const shares = async (u: string) => ((await library.repository(u).load())?.groups ?? []).flatMap((g) => (g.share ? [g.share] : []))
-  const mine = await shares(id)
-  if (!mine.length) return []
+  let mine: Share[]
+  try {
+    mine = await shares(id)
+  } catch {
+    return { codex: [], unsure: true }
+  }
+  if (!mine.length) return { codex: [], unsure: false }
   const others = new Set<string>()
-  for (const e of await library.list()) if (e.id !== id) for (const s of await shares(e.id)) others.add(s.id)
-  return mine.filter((s) => !others.has(s.id))
+  // Um universo ilegível não abre, então também não publica: não segura o link dos outros.
+  for (const e of await library.list()) if (e.id !== id && e.cloudCopyOf !== id) for (const s of await shares(e.id).catch(() => [])) others.add(s.id)
+  return { codex: mine.filter((s) => !others.has(s.id)), unsure: false }
 }
 
 /** Servidor sem o script daquela parte ("O servidor ainda não tem…"): não havia nada lá para tirar. */
@@ -42,32 +53,42 @@ const text = (err: unknown) => (err instanceof Error ? err.message : String(err)
 
 /**
  * Apaga um universo daqui (para a lixeira de 30 dias, ou de vez) e tira do servidor o que era dele.
- * Devolve o que não deu para tirar, para a tela dizer.
+ * Volta assim que ele sai daqui; `rest` termina quando o servidor responde, com o que não deu para tirar.
+ * Enquanto isso, a sincronização espera: sem isso, a Casa traria de volta o que está sendo apagado.
  */
 export async function deleteUniverse(
   library: Library,
   id: string,
   { account, codexServer, toTrash = true }: { account: { user: { id: string } | null; server: ServerConfig | null }; codexServer: ServerConfig | null; toTrash?: boolean },
-): Promise<string | null> {
+): Promise<{ rest: Promise<string | null> }> {
   // As chaves do Codex moram no universo: ler antes de apagar.
-  const codex = codexServer ? await codexOnlyIn(library, id).catch(() => []) : []
+  const { codex, unsure } = codexServer ? await codexOnlyIn(library, id) : { codex: [], unsure: false }
   await (toTrash ? library.trash(id) : library.remove(id))
-  let warning: string | null = null
-  try {
-    for (const c of codex) await deleteCodex(codexServer!, c.id, c.key)
-  } catch (err) {
-    warning = `Apagado aqui, mas o link dos jogadores pode continuar abrindo: ${text(err)}`
-  }
-  if (account.user && account.server)
-    try {
-      await withdrawFromServer(await authClient(account.server), account.user.id, id)
-    } catch (err) {
-      warning = `Apagado aqui, mas nem tudo saiu da conta: ${text(err)}`
-    }
-  return warning
+  const rest = (async () => {
+    const problems: string[] = []
+    let codexError: string | null = unsure ? 'não deu para ler o universo' : null
+    for (const c of codex)
+      try {
+        await deleteCodex(codexServer!, c.id, c.key)
+      } catch (err) {
+        codexError ??= text(err)
+      }
+    if (codexError) problems.push(`o link dos jogadores pode continuar abrindo (${codexError})`)
+    if (account.user && account.server)
+      try {
+        await withdrawFromServer(await authClient(account.server), account.user.id, id)
+      } catch (err) {
+        problems.push(`nem tudo saiu da conta (${text(err)})`)
+      }
+    return problems.length ? `Apagado aqui, mas ${problems.join(', e ')}.` : null
+  })()
+  holdSync(rest)
+  last = rest
+  return { rest }
 }
 
-let left: string | null = null
-/** O aviso de quem apagou de dentro do universo: aparece na Casa, para onde a pessoa volta. */
-export const leaveWarning = (w: string | null) => void (left = w)
-export const leftWarning = () => left
+let last: Promise<string | null> | null = null
+/** O fim da última vez que se apagou (de dentro do universo, a pessoa já voltou para a Casa: é lá que o aviso aparece). */
+export const lastDeletion = () => last
+/** O aviso já apareceu: não mostrar de novo na próxima vez que a Casa abrir. */
+export const deletionSeen = () => void (last = null)

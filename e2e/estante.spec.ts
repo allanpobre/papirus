@@ -209,9 +209,11 @@ test('apagar o universo pelos Ajustes tira o livro da estante e da conta, e ele 
   await page.getByRole('button', { name: 'Apagar universo' }).click()
   const lixeira = page.getByRole('region', { name: 'Apagados recentemente' })
   await expect(lixeira).toContainText('Ilha Velha')
+  await expect.poll(() => fake.tables.papirus_universes.map((r) => [r.deleted, r.data])).toEqual([[true, null]])
   expect(fake.tables.papirus_shelf).toEqual([])
   expect(fake.tables.papirus_shelf_text).toEqual([])
-  expect(fake.tables.papirus_universes[0]).toMatchObject({ deleted: true, data: null })
+  await expect(lixeira).toContainText('Ilha Velha')
+  await expect(page.getByRole('button', { name: 'Ilha Velha' })).toHaveCount(0)
   // A sincronização da Casa não traz de volta o que foi apagado.
   await page.reload()
   await expect(lixeira).toContainText('Ilha Velha')

@@ -1,13 +1,18 @@
 // @vitest-environment jsdom
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { authClient } from '../account/auth'
 import { setSynced, syncedMap } from '../account/cloud'
 import type { Universe } from '../model/schema'
 import { createUniverse } from '../model/universe'
 import { ostriaUniverse } from '../model/sampleOstria'
 import { Library } from '../persistence/repository'
 import { memoryStore } from '../persistence/storage'
-import { codexOnlyIn, withdrawFromServer } from './withdraw'
+import { deleteCodex } from './server'
+import { codexOnlyIn, deleteUniverse, withdrawFromServer } from './withdraw'
+
+vi.mock('./server', async (original) => ({ ...(await original<typeof import('./server')>()), deleteCodex: vi.fn() }))
+vi.mock('../account/auth', async (original) => ({ ...(await original<typeof import('../account/auth')>()), authClient: vi.fn() }))
 
 type Row = Record<string, unknown>
 
@@ -99,8 +104,38 @@ describe('apagar um universo tira do servidor o que era dele', () => {
     const a: Universe = { ...base, id: createUniverse('x').id, groups: base.groups.map((g, i) => (i ? g : { ...g, share })) }
     const b: Universe = { ...a, id: createUniverse('y').id }
     await put(a)
-    expect(await codexOnlyIn(lib, a.id)).toEqual([share])
+    expect(await codexOnlyIn(lib, a.id)).toEqual({ codex: [share], unsure: false })
+    // Uma versão guardada do próprio não segura o link; um universo ilegível também não.
     await put(b)
-    expect(await codexOnlyIn(lib, a.id)).toEqual([])
+    const list = (await lib.store.get('library:index')) as { id: string; cloudCopyOf?: string }[]
+    await lib.store.set('library:index', list.map((e) => (e.id === b.id ? { ...e, cloudCopyOf: a.id } : e)))
+    expect((await codexOnlyIn(lib, a.id)).codex).toEqual([share])
+    // Outro universo de verdade com o mesmo link: fica.
+    await lib.store.set('library:index', list)
+    expect((await codexOnlyIn(lib, a.id)).codex).toEqual([])
+    await lib.store.set(`universe:${b.id}:current`, { lixo: true })
+    expect((await codexOnlyIn(lib, a.id)).codex).toEqual([share])
+  })
+
+  it('um Codex que não apaga não impede o seguinte nem a conta, e os dois avisos aparecem', async () => {
+    const lib = new Library(memoryStore())
+    const base = ostriaUniverse()
+    const u: Universe = { ...base, groups: ['c1', 'c2'].map((id) => ({ ...base.groups[0], id: createUniverse(id).id, share: { id, key: 'k'.repeat(40) } })) }
+    await lib.repository(u.id).save(u)
+    await lib.touch(u)
+    const tried: string[] = []
+    vi.mocked(deleteCodex).mockImplementation(async (_s, id) => {
+      tried.push(id)
+      if (id === 'c1') throw new Error('Sem conexão com o servidor.')
+    })
+    vi.mocked(authClient).mockResolvedValue(fake(server(), { papirus_shares: 'Failed to fetch' }))
+    const cfg = { url: 'https://x.supabase.co', anonKey: 'k' }
+    const { rest } = await deleteUniverse(lib, u.id, { account: { user: { id: 'ana' }, server: cfg }, codexServer: cfg })
+    // Já saiu daqui antes de o servidor responder.
+    expect(await lib.list()).toEqual([])
+    const warning = await rest
+    expect(tried).toEqual(['c1', 'c2'])
+    expect(warning).toContain('o link dos jogadores pode continuar abrindo')
+    expect(warning).toContain('nem tudo saiu da conta')
   })
 })

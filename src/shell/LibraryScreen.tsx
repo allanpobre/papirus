@@ -60,7 +60,7 @@ import { ProfileQuestion } from './ProfileQuestion'
 import { newWritingLevel, sectorOf, type Perfil } from '../logic/perfil'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { serverFrom } from '../share/useCodexSync'
-import { deleteUniverse, leaveWarning, leftWarning } from '../share/withdraw'
+import { deleteUniverse, deletionSeen, lastDeletion } from '../share/withdraw'
 import { leaveShared, mySharedIds, sharedWithMe, shortName, stopSharing, type SharedWithMe } from '../share/sharing'
 import { migrate } from '../model/migrations'
 import { restoreEmbeddedImages } from '../images/backup'
@@ -118,8 +118,19 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
   const [template, setTemplate] = useState<UniverseTemplate['id']>('branco')
   // Nenhum sistema vem marcado (feedback das personas, Rafa): sem escolher, a mesa começa no Narrativo, sem números.
   const [rpgSystem, setRpgSystem] = useState('')
-  const [error, setError] = useState<string | null>(leftWarning)
-  useEffect(() => leaveWarning(null), [])
+  const [error, setError] = useState<string | null>(null)
+  // Apagado de dentro do universo: o que não deu para tirar do servidor aparece aqui.
+  useEffect(() => {
+    let off = false
+    void lastDeletion()?.then((w) => {
+      if (off) return
+      deletionSeen()
+      if (w) setError(w)
+    })
+    return () => {
+      off = true
+    }
+  }, [])
   // A janela de entrar, e em que jeito abre. `?entrar` e `?criar` (a apresentação, o convite) já abrem nela.
   const [accountOpen, setAccountOpen] = useState<false | AccountMode>(() => {
     const q = new URLSearchParams(location.search)
@@ -594,7 +605,9 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
   /** Apaga daqui e, com conta, tudo que era dele no servidor. */
   // O universo vai para a lixeira (30 dias, em "Apagados recentemente"); as versões guardadas dele somem junto.
   const removeEverywhere = async (e: LibraryEntry, toTrash = true) => {
-    const warning = await deleteUniverse(library, e.id, { account, codexServer: serverFrom(p), toTrash })
+    const { rest } = await deleteUniverse(library, e.id, { account, codexServer: serverFrom(p), toTrash })
+    const warning = await rest
+    deletionSeen()
     if (warning) setError(warning)
   }
 

@@ -41,7 +41,7 @@ import { useBackLayer } from '../ui/useBackLayer'
 import { useAccount } from '../account/auth'
 import { isConfigured } from '../share/server'
 import { serverFrom } from '../share/useCodexSync'
-import { deleteUniverse, leaveWarning } from '../share/withdraw'
+import { deleteUniverse } from '../share/withdraw'
 import { ViewTop } from '../ui/ViewTop'
 
 const QUESTION_LABEL: Record<QuestionType, string> = {
@@ -771,7 +771,8 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
             onConfirm={async () => {
               // Salva antes de apagar, para que nenhuma gravação pendente recrie o universo depois.
               await ws.flush()
-              leaveWarning(await deleteUniverse(library, universe.id, { account, codexServer: serverFrom(prefs) }))
+              // Volta logo para a Casa; o servidor termina por trás (e o aviso, se houver, aparece lá).
+              await deleteUniverse(library, universe.id, { account, codexServer: serverFrom(prefs) })
               ws.closeUniverse()
             }}
           >
