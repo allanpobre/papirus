@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-02-11a',
+    when: '23 de dezembro',
+    title: 'Mundo e Mesa mais limpos no celular',
+    items: [
+      'Na Mesa, o grupo fica no alto da tela, e cada parte ganhou uma linha a mais de espaço. O Codex mostra cada revelação numa linha só.',
+      'Na Linha do tempo, os eventos começam mais em cima. As festas de todo ano abrem com um toque.',
+      'Rolar e a Wiki saíram do alto das partes do Mundo: são botões do Início do Mundo.',
+    ],
+  },
+  {
     id: '2027-02-10a',
     when: '22 de dezembro',
     title: 'Cada seção do celular tem o seu Início',

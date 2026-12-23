@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from '@playwright/test'
-import { botaoSecao, irPara } from './areas.ts'
+import { inicioDoMundo, botaoSecao, irPara } from './areas.ts'
 
 /*
  * Jornada de quem mestra, no celular: cria a campanha, faz o mundo com a Semente, escolhe um sistema e cria 3
@@ -67,7 +67,7 @@ test('o mestre vai da campanha ao fim da primeira sessão', async ({ page }) => 
   mark('3 sistema e fichas de jogo')
 
   // 4. Rola um boato do mundo e o vira pista.
-  await irPara(page, /^Mundo/)
+  await inicioDoMundo(page)
   await tap(page.getByRole('button', { name: 'Rolar no mundo' }))
   const rolar = page.getByRole('dialog', { name: 'Rolar no mundo' })
   await tap(rolar.getByRole('radio', { name: /^Bo/ }))

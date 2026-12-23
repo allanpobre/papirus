@@ -59,7 +59,7 @@ test.describe('campanha, no celular', () => {
     await abrirCampanhas(page)
     await page.getByRole('textbox', { name: 'Nome da campanha' }).fill('Mar')
     await page.getByRole('button', { name: 'Criar campanha' }).click()
-    await expect(page.locator('.mesa-bar')).toBeVisible()
+    await expect(page.locator('.rpg-view .mesa-bar-group select')).toBeVisible()
     await expect((await verModos(page)).getByRole('button')).toHaveText(['Mundo', 'Mesa', 'Organizar'])
     await fecharModos(page)
     await expect((await verModos(page)).getByRole('button', { name: 'Mesa' })).toHaveAttribute('aria-current', 'true')

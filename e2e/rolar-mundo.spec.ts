@@ -1,12 +1,12 @@
 import { expect, test } from './fixtures.ts'
-import { openPart } from './areas.ts'
+import { inicioDoMundo, irPara } from './areas.ts'
 
 /* Rolar no mundo: a tabela sorteia do mundo e o resultado vira pista. No celular. */
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 
 test('rolar no mundo: sorteia com nomes do mundo e vira pista', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
-  await openPart(page, 'Fichas')
+  await inicioDoMundo(page)
   await page.getByRole('button', { name: 'Rolar no mundo' }).click()
   const dialog = page.getByRole('dialog', { name: 'Rolar no mundo' })
   await dialog.getByRole('radio', { name: /Boato/ }).click()
@@ -20,4 +20,14 @@ test('rolar no mundo: sorteia com nomes do mundo e vira pista', async ({ page })
   await result.getByRole('button', { name: 'Virar pista' }).click()
   await expect(page.getByText('Virou pista')).toBeVisible()
   await expect(result).toHaveCount(0)
+})
+
+test('num mundo ainda sem fichas, Rolar e Wiki continuam no alto das partes', async ({ page }) => {
+  await page.goto('/app/')
+  await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Vazio')
+  await page.getByRole('button', { name: 'Criar universo' }).click()
+  await irPara(page, /^Fichas/)
+  // O Início do Mundo só mostra os dois quando há fichas: sem isso, ficariam sem entrada.
+  await expect(page.getByRole('button', { name: 'Rolar no mundo' })).toBeVisible()
+  await expect(page.locator('.area-wiki')).toBeVisible()
 })

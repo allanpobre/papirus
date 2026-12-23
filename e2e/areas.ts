@@ -274,3 +274,10 @@ export async function verMundo(page: Page) {
   await folha.waitFor()
   return folha
 }
+
+/** No celular: o Início do Mundo, onde moram os botões Rolar e Wiki. */
+export async function inicioDoMundo(page: Page) {
+  await irPara(page, /^Mundo/)
+  if (!(await page.locator('.world-home').count())) await page.locator('.rail-phone').getByRole('button', { name: 'Mundo: início' }).click()
+  await page.locator('.world-home').waitFor()
+}

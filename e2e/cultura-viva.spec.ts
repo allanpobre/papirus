@@ -26,5 +26,7 @@ test('cultura viva: cartas, um dia na vida e festa na linha do tempo', async ({ 
   await oficina.getByRole('button', { name: 'Festa', exact: true }).click()
   await expect(oficina.getByRole('list', { name: 'Festas' })).toContainText('Primeira Chuva')
   await openPart(page, 'Linha do tempo')
-  await expect(page.getByRole('region', { name: 'Festas de todo ano' })).toContainText('Gente do Sal')
+  // No celular, as festas abrem com um toque.
+  await page.getByText('1 festa de todo ano').click()
+  await expect(page.locator('.feast-strip .feast-chip')).toContainText('Gente do Sal')
 })

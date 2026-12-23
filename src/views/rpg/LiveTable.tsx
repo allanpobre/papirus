@@ -126,6 +126,10 @@ export function MesaPresence({ group, onInvite }: { group: Group; onInvite: () =
       {people.length > 0 && (
         <span className="mesa-presence-who">
           <Users size={14} aria-hidden="true" />
+          {/* No alto do celular cabe só o número; os nomes seguem para leitores de tela e em Convidar. */}
+          <span className="mesa-presence-count" aria-hidden="true">
+            {people.length}
+          </span>
           <ul className="mesa-presence-list" aria-label="Conectados agora">
             {people.slice(0, 4).map((p, i) => (
               <li key={p.name ?? `alguem-${i}`} className="mesa-presence-chip">
