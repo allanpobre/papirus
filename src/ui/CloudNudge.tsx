@@ -5,6 +5,7 @@ import { countWords } from '../persistence/repository'
 import { isSample } from '../model/sample'
 import { recall, remember } from '../state/prefs'
 import { useWorkspace } from '../state/workspace'
+import { safariNoticePending } from './SafariNotice'
 
 /*
  * O convite para guardar na nuvem, na hora certa (auditoria 26, Lia: “onde está o meu livro?”). Quando o livro
@@ -22,7 +23,9 @@ export function CloudNudge() {
     const at = Date.parse(recall(key) ?? '')
     return Number.isFinite(at) && Date.now() - at < DAYS * 86400_000
   })
-  if (hidden || readOnly || user || source.kind !== 'proprio' || isSample(universe) || folder.state === 'ok') return null
+  // No iPhone, o aviso do Safari oferece as mesmas saídas: um de cada vez.
+  const [waiting] = useState(() => safariNoticePending(universe.id))
+  if (hidden || waiting || readOnly || user || source.kind !== 'proprio' || isSample(universe) || folder.state === 'ok') return null
   const words = countWords(universe)
   if (words < NUDGE_WORDS) return null
   const later = () => {
@@ -43,9 +46,8 @@ export function CloudNudge() {
         <button
           type="button"
           className="btn btn-sm"
-          onClick={() => {
-            downloadBackup()
-            later()
+          onClick={async () => {
+            if (await downloadBackup()) later()
           }}
         >
           Baixar uma cópia

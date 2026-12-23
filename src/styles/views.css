@@ -14502,6 +14502,8 @@ body[data-nova] .view-top.has-parts .view-top-end {
 /* ---------------------------------------------------------------- Aviso do Safari (iPhone/iPad sem instalar) */
 .safari-notice {
   position: relative;
+  /* Por cima do desenho do Início (o céu da Mesa sobe até aqui), e por baixo dos menus do alto (2). */
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
@@ -14511,7 +14513,13 @@ body[data-nova] .view-top.has-parts .view-top-end {
 }
 .safari-notice p {
   margin: 0;
-  flex: 1 1 240px;
+  flex: 1 1 100%;
+}
+.safari-notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  flex-basis: 100%;
 }
 .safari-notice svg {
   vertical-align: -2px;
@@ -20197,5 +20205,12 @@ body:has(.overlay-is-care) .toasts {
   /* Com a ficha aberta o alto da lista some: a dica de “mudou de lugar” dele também. */
   .split.has-detail > .moved-hint {
     display: none;
+  }
+}
+
+/* No celular, o botão do universo flutua no alto do Início: o aviso que vem antes do desenho começa abaixo dele. */
+@media (max-width: 760px) {
+  .view.home > :is(.safari-notice, .cloud-nudge):first-child {
+    margin-top: 3.6rem;
   }
 }

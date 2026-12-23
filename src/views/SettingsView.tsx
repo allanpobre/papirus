@@ -405,7 +405,7 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
             <button type="button" className="btn btn-ghost btn-sm" onClick={ws.startTour}>
               <Compass size={14} /> Refazer o tour
             </button>
-            <InstallButton />
+            <InstallButton hasData />
           </div>
           <p className="muted tiny">
             Papirus {__APP_VERSION__} ·{' '}

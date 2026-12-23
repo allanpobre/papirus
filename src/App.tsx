@@ -12,6 +12,7 @@ import { authClient } from './account/auth'
 import { LibraryScreen } from './shell/LibraryScreen'
 import { WorkspaceShell } from './shell/WorkspaceShell'
 import { accountServer, startAccount, useAccount } from './account/auth'
+import { syncedMap } from './account/cloud'
 import { syncLibrary } from './account/useCloud'
 import { remember, usePrefs } from './state/prefs'
 import type { View } from './state/workspace'
@@ -68,6 +69,18 @@ export default function App() {
     if (!library || !userId || !account.server || !inLibrary) return
     void syncLibrary(library, account.server, userId).then((r) => r && refresh(library))
   }, [library, userId, account.server, inLibrary, refresh])
+
+  // Quem entra na conta de dentro de um universo: ele sobe pelo useLiveSync, e os outros, que nunca subiram, sobem
+  // daqui, sem esperar a pessoa voltar para a Casa (ela pode ir direto instalar o app e abrir lá).
+  const openId = opened && (opened.source?.kind ?? 'proprio') === 'proprio' ? opened.universe.id : null
+  useEffect(() => {
+    if (!library || !userId || !account.server || !openId) return
+    const accountOn = account.server
+    void library.list().then((all) => {
+      const sent = syncedMap(userId)
+      if (all.some((e) => e.id !== openId && !e.sample && !e.cloudCopyOf && !sent[e.id])) void syncLibrary(library, accountOn, userId, openId)
+    })
+  }, [library, userId, account.server, openId])
 
   const openFromShare = useCallback(async (item: SharedWithMe) => {
     if (!account.server) return

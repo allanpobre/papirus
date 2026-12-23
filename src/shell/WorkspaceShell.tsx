@@ -469,12 +469,19 @@ export function WorkspaceShell({ library, initial, askedView, recovered, prefsAp
     [prefs.backups, initial.id, setPref],
   )
 
-  const downloadBackup = useCallback(() => {
+  const downloadBackup = useCallback(async () => {
     const date = new Date().toISOString().slice(0, 10)
     // Tudo dentro do arquivo (imagens, versões guardadas, o livro escolhido): o backup sozinho basta para ter tudo de volta.
-    void backupOf(repo, universe).then((file) => downloadText(fileNameFor(`${universe.name}-backup-${date}`, 'json'), JSON.stringify(file, null, 2), 'application/json'))
+    try {
+      const file = await backupOf(repo, universe)
+      downloadText(fileNameFor(`${universe.name}-backup-${date}`, 'json'), JSON.stringify(file, null, 2), 'application/json')
+    } catch {
+      toast('Não deu para baixar a cópia. Tente de novo ou guarde na sua conta.')
+      return false
+    }
     markBackup({ last: new Date().toISOString() })
-  }, [universe, repo, markBackup])
+    return true
+  }, [universe, repo, markBackup, toast])
 
   // Momento de abertura do universo: o lembrete é avaliado uma vez por visita.
   const [openedAt] = useState(() => Date.now())

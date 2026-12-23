@@ -208,7 +208,7 @@ async function saveLocal(lib: Library, universe: Universe) {
 }
 
 /** Sincroniza todos os universos deste navegador com a conta. */
-export async function syncAll(sb: SupabaseClient, userId: string, lib: Library): Promise<SyncReport> {
+export async function syncAll(sb: SupabaseClient, userId: string, lib: Library, open?: string): Promise<SyncReport> {
   const report: SyncReport = { uploaded: 0, downloaded: 0, conflicts: 0, removed: 0, merged: 0 }
   /** Envia e guarda o ponto em comum: daqui em diante, este aparelho e a nuvem estão iguais. */
   const send = async (u: Universe) => {
@@ -221,6 +221,7 @@ export async function syncAll(sb: SupabaseClient, userId: string, lib: Library):
   const synced = syncedMap(userId)
 
   for (const [id, entry] of local) {
+    if (id === open) continue
     // O exemplo fica só neste aparelho; a versão da nuvem guardada ao lado também.
     if (entry.sample || entry.cloudCopyOf) {
       // Versão guardada que já não está na nuvem (ou nunca esteve): deixa de contar como "na nuvem".

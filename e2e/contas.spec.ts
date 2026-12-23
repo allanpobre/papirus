@@ -96,6 +96,26 @@ test('conta opcional: entrar, levar os universos para a nuvem e sair sem perder 
   await expect(page.getByRole('button', { name: /^Continuar escrevendo Ostria/ })).toBeVisible()
 })
 
+test('entrar na conta de dentro de um universo leva também os outros, sem passar pela Casa', async ({ page, context }) => {
+  const rows = await fakeAccounts(context)
+  await page.goto('/app/')
+  await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Ostria')
+  await page.getByRole('button', { name: 'Criar universo' }).click()
+  await page.getByRole('button', { name: 'Ostria: trocar de universo' }).click()
+  await page.getByRole('button', { name: 'Novo universo' }).click()
+  await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Varn')
+  await page.getByRole('button', { name: 'Criar universo' }).click()
+  await page.getByRole('button', { name: 'Entrar' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Entrar no Papirus' })
+  await dialog.getByRole('textbox', { name: 'Endereço do projeto' }).fill(SERVER)
+  await dialog.getByRole('textbox', { name: 'Chave pública (anon key)' }).fill('eyJ.chave-de-teste')
+  await dialog.getByRole('button', { name: 'Pronto' }).click()
+  await dialog.getByRole('textbox', { name: 'E-mail' }).fill('ana@exemplo.com')
+  await dialog.getByLabel('Senha').fill('segredo123')
+  await dialog.getByRole('button', { name: 'Entrar', exact: true }).click()
+  await expect.poll(() => [...rows.values()].map((r) => r.name).sort()).toEqual(['Ostria', 'Varn'])
+})
+
 test('duplas: a cópia antiga vira versão guardada dentro do universo, e na nuvem fica um só', async ({ page, context }) => {
   const rows = await fakeAccounts(context)
   await page.goto('/app/')

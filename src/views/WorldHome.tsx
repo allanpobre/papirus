@@ -10,6 +10,7 @@ import { worldLevel } from '../model/kind'
 import { draftEntity, insert } from '../model/universe'
 import { askOpen } from '../state/pendingOpen'
 import { useWorkspace } from '../state/workspace'
+import { SafariNotice } from '../ui/SafariNotice'
 import { Modal } from '../ui/Modal'
 import { PageHelp } from '../ui/PageTour'
 import { AtlasCard } from './AtlasCard'
@@ -77,6 +78,7 @@ export default function WorldHome() {
 
   return (
     <div className="view home world-home">
+      <SafariNotice />
       <div className="entry" data-kind="mundo">
         {image && (
           <div className="entry-bg" aria-hidden="true">
