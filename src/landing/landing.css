@@ -5531,3 +5531,9 @@ body,
     opacity: 0.12;
   }
 }
+
+/* A página já estava à vista (escrita em HTML): a viva entra no lugar dela sem repetir a subida. */
+.lp-ja-pronta .lp-hero-copy > *,
+.lp-ja-pronta .lp-page {
+  animation: none;
+}
