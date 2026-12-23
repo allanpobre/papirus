@@ -21,7 +21,7 @@ function stripDeep<T>(value: T): T {
 /**
  * O universo como quem só pode ver o recebe. É isto que vai para a cópia de leitura
  * no servidor: o resto nunca sai do Papirus de quem edita.
- * - sempre fora: o e-mail do dono do mundo original (num AU), a Inbox (ideias soltas do autor), as estrelas e os desejos dos jogadores, as referências e as fases planejadas das fichas e as chaves do Codex ao vivo;
+ * - sempre fora: o e-mail do dono do mundo original (num AU), as versões guardadas das cenas, a Inbox (ideias soltas do autor), as estrelas e os desejos dos jogadores, as referências e as fases planejadas das fichas e as chaves do Codex ao vivo;
  * - sem `showSecrets`: fichas, relações, eventos e fatos secretos, e os trechos [segredo].
  */
 export function readerCopy(universe: Universe, showSecrets: boolean): Universe {
@@ -36,6 +36,8 @@ export function readerCopy(universe: Universe, showSecrets: boolean): Universe {
     inbox: [],
     // Lixeira e histórico guardam versões antigas (inclusive o que era secreto).
     trash: [],
+    // As versões guardadas de cada cena também: são rascunhos, e o nome delas pode dizer quem escreveu ("Versão de ana").
+    scenes: universe.scenes.map((s) => (s.versions.length ? { ...s, versions: [] } : s)),
     history: [],
     // Num AU, o e-mail de quem fez o mundo original é só de quem criou o AU.
     derivedFrom: universe.derivedFrom ? { ...universe.derivedFrom, ownerEmail: '' } : universe.derivedFrom,

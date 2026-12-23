@@ -13,7 +13,7 @@ import { arrivalNotice, newEntries } from '../logic/changes'
 import type { HistoryEntry } from '../model/schema'
 import { clashNotice, mergeUniverse, stableJson } from './merge'
 import { anonClient, type ServerConfig } from './server'
-import { fetchByLink, getShare, onShareChanged, openShared, refreshReaderCopy, saveShared, sharedStamp, shortName, type Share } from './sharing'
+import { liveChannelName, fetchByLink, getShare, onShareChanged, openShared, refreshReaderCopy, saveShared, sharedStamp, shortName, type Share } from './sharing'
 
 /**
  * De onde vem o universo aberto:
@@ -275,9 +275,10 @@ export function useLiveSync({ lib, universe, status, source, sceneId, entityId =
 
     // Avisos na hora (quando outra pessoa grava) e quem está com o universo aberto.
     const presenceKey = newId()
-    void client().then((sb) => {
+    const channelName = liveChannelName(universeId, ownerId)
+    if (channelName) void client().then((sb) => {
       if (stopped) return
-      const ch = sb.channel(`papirus-u-${universeId}`, { config: { presence: { key: presenceKey } } })
+      const ch = sb.channel(channelName, { config: { presence: { key: presenceKey } } })
       ch.on('broadcast', { event: 'mudou' }, () => void tick())
         .on('presence', { event: 'sync' }, () => {
           const state = ch.presenceState<{ who: string; sceneId: string | null; entityId?: string | null }>()

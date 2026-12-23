@@ -5,6 +5,7 @@ import { ostriaUniverse } from '../model/sampleOstria'
 import type { Universe } from '../model/schema'
 import { shelfTextOf } from '../social/shelfText'
 import { readerCopy } from './readerCopy'
+import { liveChannelName } from './sharing'
 
 /** Um AU: guarda o e-mail de quem fez o mundo original, para poder mostrar o AU a essa pessoa. */
 const au: Universe = {
@@ -20,6 +21,21 @@ describe('o e-mail de ninguém sai junto do que se compartilha', () => {
       // O original continua reconhecível (o dono dele acha os AUs do seu mundo por aqui).
       expect(copy.derivedFrom).toMatchObject({ ownerId: 'dono', universeId: 'u0' })
     }
+  })
+
+  it('as versões guardadas das cenas ficam com o autor (o nome delas diz quem escreveu)', () => {
+    const [cena, ...resto] = au.scenes
+    const u = { ...au, scenes: [{ ...cena, versions: [{ id: 'v', name: 'Versão de ana · 12/12 10:30', at: '2026-12-12T10:30:00.000Z', doc: cena.doc, text: 'rascunho velho' }] }, ...resto] }
+    for (const segredos of [true, false]) {
+      const json = JSON.stringify(readerCopy(u, segredos))
+      expect(json).not.toContain('Versão de ana')
+      expect(json).not.toContain('rascunho velho')
+    }
+  })
+
+  it('quem lê pelo link não entra no canal de quem está aqui agora', () => {
+    expect(liveChannelName('u1', null)).toBeNull()
+    expect(liveChannelName('u1', 'dono')).toContain('dono')
   })
 
   it('o livro da estante não leva de que mundo veio nem quem pode criar AU', () => {
