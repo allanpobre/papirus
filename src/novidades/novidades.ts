@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-02-15a',
+    when: '23 de dezembro',
+    title: 'Letras e botões mais fáceis de ler e de tocar',
+    items: [
+      'As letras miúdas cresceram no app inteiro: na barra de baixo, nas fichas, nos mapas e na Mesa. Quer ainda maior? Ajustes, “Tamanho da letra do app”.',
+      'No celular, os botões e campos baixinhos ficaram mais altos, e os links soltos aceitam o toque em volta deles.',
+      'Na Oficina, as cores das trilhas ficaram mais legíveis, no claro e no escuro.',
+    ],
+  },
+  {
     id: '2027-02-14a',
     when: '23 de dezembro',
     title: 'Apagar a conta, sem pedir a ninguém',

@@ -12,6 +12,8 @@ test('a Página é só o texto; as ferramentas e o Menu continuam a um toque', a
   const pagina = page.locator('.view.write.is-clean')
   await expect(pagina).toBeVisible()
   await expect(page.locator('.phone-top')).toBeHidden()
+  // O botão do menu não passa por cima do rodapé.
+  expect((await page.locator('.rail-more-btn').boundingBox())!.width).toBeLessThanOrEqual(45)
   await expect(page.locator('.write-foot').getByRole('button', { name: 'Fechar o dia' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
 

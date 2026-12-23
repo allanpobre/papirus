@@ -29,6 +29,8 @@ test('a Lista: uma linha por cena, com "você está aqui"; arrastar pelo número
   await expect(page.locator('.scene-row.is-here')).toHaveCount(1)
   await expect(linhas.first()).toContainText('palavras')
   await semRolagemDeLado(page, 'Lista')
+  // Sem movimento: no meio da entrada da tela, o texto ainda está claro e o contraste dá errado.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   const { violations } = await new AxeBuilder({ page }).include('.organize-view').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect(violations.map((v) => `${v.id}: ${v.nodes[0].target.join(' ')}`)).toEqual([])
 

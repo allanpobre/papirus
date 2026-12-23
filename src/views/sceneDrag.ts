@@ -46,6 +46,7 @@ export function useSceneDrag(axis: 'x' | 'y') {
   // Perto da borda de cima ou de baixo, a tela rola sozinha enquanto o dedo segura o cartão (senão, no celular, não dá para
   // levar uma cena para longe: arrastando, a página não rola). O alvo é refeito a cada quadro, com o dedo parado.
   const point = useRef<{ x: number; y: number } | null>(null)
+  const start = useRef({ x: 0, y: 0 })
   const targetRef = useRef(target)
   useEffect(() => {
     targetRef.current = target
@@ -84,6 +85,7 @@ export function useSceneDrag(axis: 'x' | 'y') {
       e.preventDefault()
       e.currentTarget.setPointerCapture(e.pointerId)
       point.current = { x: e.clientX, y: e.clientY }
+      start.current = point.current
       setDrag({ id, story, before: next })
     },
     onPointerMove: (e: PointerEvent<HTMLElement>) => {
@@ -92,8 +94,13 @@ export function useSceneDrag(axis: 'x' | 'y') {
       const t = target(e.clientX, e.clientY)
       if (t && (t.story !== drag.story || t.before !== drag.before)) setDrag({ ...drag, ...t })
     },
-    onPointerUp: () => {
-      if (drag) update((u) => placeScene(u, drag.id, drag.story, drag.before))
+    onPointerUp: (e: PointerEvent<HTMLElement>) => {
+      if (drag) {
+        // Onde o dedo saiu, e não onde a tela tinha desenhado: soltando rápido, o último movimento ainda não apareceu.
+        const moved = point.current && (point.current.x !== start.current.x || point.current.y !== start.current.y)
+        const to = { ...drag, ...(moved ? target(e.clientX, e.clientY) : null) }
+        update((u) => placeScene(u, to.id, to.story, to.before))
+      }
       end()
     },
     onPointerCancel: end,

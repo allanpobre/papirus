@@ -166,7 +166,7 @@ small {
 kbd,
 .kbd {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   padding: 1px 5px;
   border: 1px solid var(--line);
   border-bottom-width: 2px;
@@ -390,7 +390,7 @@ kbd,
 }
 
 .field-hint {
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   color: var(--muted);
 }
 
@@ -584,7 +584,7 @@ button.chip:hover {
   align-items: center;
   padding: 0.05rem 0.45rem;
   border-radius: 4px;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.01em;
   background: var(--surface-3);
@@ -667,7 +667,7 @@ button.chip:hover {
   border-radius: 999px;
   background: var(--ochre-soft);
   color: var(--ochre);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
@@ -831,7 +831,7 @@ button.chip:hover {
 
 .table th {
   text-align: left;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
@@ -1210,6 +1210,46 @@ input[type='radio'] {
 
   .segmented button {
     min-height: 36px;
+  }
+
+  /* O resto que se toca: no mínimo 36 px (quem pede mais, mais adiante, continua com mais). */
+  .btn,
+  .btn-sm,
+  .input,
+  .input-sm,
+  .tab,
+  .tag-input-field {
+    min-height: 36px;
+  }
+
+  .btn-lg,
+  .input-lg {
+    min-height: 44px;
+  }
+
+  .btn.btn-xs {
+    min-height: 30px;
+  }
+
+  .btn-icon {
+    min-height: 0;
+  }
+
+  /* Links soltos e o "x" das etiquetas: a área cresce sem empurrar nada (pouco, para não cair no vizinho da lista). */
+  .link-btn,
+  .chip-x {
+    position: relative;
+  }
+
+  .link-btn::after,
+  .chip-x::after {
+    content: '';
+    position: absolute;
+    inset: -4px -3px;
+  }
+
+  .chip-x::after {
+    inset: -6px;
   }
 }
 
