@@ -13,7 +13,7 @@ import { arrivalNotice, newEntries } from '../logic/changes'
 import type { HistoryEntry } from '../model/schema'
 import { clashNotice, mergeUniverse, stableJson } from './merge'
 import { anonClient, type ServerConfig } from './server'
-import { fetchByLink, getShare, onShareChanged, openShared, refreshReaderCopy, saveShared, sharedStamp, shortName, type Share } from './sharing'
+import { liveChannelName, fetchByLink, getShare, onShareChanged, openShared, refreshReaderCopy, saveShared, sharedStamp, shortName, type Share } from './sharing'
 
 /**
  * De onde vem o universo aberto:
@@ -24,7 +24,7 @@ import { fetchByLink, getShare, onShareChanged, openShared, refreshReaderCopy, s
 export type LiveSource =
   | { kind: 'proprio' }
   | { kind: 'editar' | 'ver'; ownerId: string; ownerEmail: string; stamp: string }
-  | { kind: 'link'; token: string; stamp: string; server: ServerConfig; ownerEmail: string }
+  | { kind: 'link'; token: string; stamp: string; server: ServerConfig }
 
 export const isReadOnly = (s: LiveSource) => s.kind === 'ver' || s.kind === 'link'
 
@@ -184,7 +184,7 @@ export function useLiveSync({ lib, universe, status, source, sceneId, entityId =
           if (!got) {
             cb.current.notify('O dono desligou este link de leitura.', 'erro')
             stopped = true
-          } else if (!sameTime(got.stamp, stamp.current)) receive(got.universe, got.stamp, shortName(got.ownerEmail))
+          } else if (!sameTime(got.stamp, stamp.current)) receive(got.universe, got.stamp, '')
           return
         }
         if (initialSource.kind === 'ver') {
@@ -275,9 +275,10 @@ export function useLiveSync({ lib, universe, status, source, sceneId, entityId =
 
     // Avisos na hora (quando outra pessoa grava) e quem está com o universo aberto.
     const presenceKey = newId()
-    void client().then((sb) => {
+    const channelName = liveChannelName(universeId, ownerId)
+    if (channelName) void client().then((sb) => {
       if (stopped) return
-      const ch = sb.channel(`papirus-u-${universeId}`, { config: { presence: { key: presenceKey } } })
+      const ch = sb.channel(channelName, { config: { presence: { key: presenceKey } } })
       ch.on('broadcast', { event: 'mudou' }, () => void tick())
         .on('presence', { event: 'sync' }, () => {
           const state = ch.presenceState<{ who: string; sceneId: string | null; entityId?: string | null }>()

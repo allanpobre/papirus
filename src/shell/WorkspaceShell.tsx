@@ -1764,7 +1764,7 @@ function MenuBlocks({ groups, facts, mapImage, current, onPick }: { groups: Menu
 /** Faixa no topo de um universo de outra pessoa: de quem é e o que dá para fazer. */
 function SharedBanner({ source, onLeave, onRead, onCreateAU }: { source: LiveSource; onLeave: () => void; onRead: () => void; onCreateAU?: () => void }) {
   if (source.kind === 'proprio') return null
-  const owner = shortName(source.ownerEmail) || 'outra pessoa'
+  const owner = (source.kind !== 'link' && shortName(source.ownerEmail)) || 'outra pessoa'
   return (
     <div className={`shared-banner${source.kind === 'editar' ? ' shared-edit' : ''}`} role="status">
       {source.kind === 'editar' ? <Users size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
@@ -1779,7 +1779,7 @@ function SharedBanner({ source, onLeave, onRead, onCreateAU }: { source: LiveSou
           </>
         ) : (
           <>
-            Você está lendo <strong>pelo link</strong>{source.ownerEmail ? <> de {owner}</> : null}. Nada aqui pode ser mudado.
+            Você está lendo <strong>pelo link</strong>. Nada aqui pode ser mudado.
           </>
         )}
       </span>

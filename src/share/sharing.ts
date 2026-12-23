@@ -201,13 +201,19 @@ export async function refreshReaderCopy(sb: SupabaseClient, share: Pick<Share, '
   )
 }
 
-/** Lê pelo link, sem conta. */
-export async function fetchByLink(server: ServerConfig, token: string): Promise<{ universe: Universe; stamp: string; ownerEmail: string } | null> {
+/**
+ * O canal de "quem está aqui agora" e dos avisos na hora. O nome leva o id da conta do dono, que quem lê pelo link não
+ * recebe: ali passa o começo do e-mail de cada um. Pelo link não há canal (`null`): a checagem periódica basta.
+ */
+export const liveChannelName = (universeId: string, ownerId: string | null | undefined) => (ownerId ? `papirus-u-${universeId}-${ownerId}` : null)
+
+/** Lê pelo link, sem conta. De quem é não vem junto: o link pode parar na mão de qualquer pessoa. */
+export async function fetchByLink(server: ServerConfig, token: string): Promise<{ universe: Universe; stamp: string } | null> {
   const sb = await anonClient(server)
-  const rows = check(await sb.rpc('papirus_link_get', { token })) as { data: unknown; updated_at: string; owner_email: string }[]
+  const rows = check(await sb.rpc('papirus_link_get', { token })) as { data: unknown; updated_at: string }[]
   const row = rows?.[0]
   if (!row?.data) return null
-  return { universe: migrate(row.data).universe, stamp: row.updated_at, ownerEmail: row.owner_email }
+  return { universe: migrate(row.data).universe, stamp: row.updated_at }
 }
 
 const toB64Url = (s: string) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
