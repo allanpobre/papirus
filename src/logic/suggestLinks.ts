@@ -39,7 +39,7 @@ const KIN_RE = new RegExp(`\\b(${KIN.join('|')})\\s+(?:de|da|do|dos|das)\\s+$`, 
 const textOf = (e: Universe['entities'][number]) => [e.summary, e.description, ...e.fields.map((f) => f.value)].filter(Boolean).join('\n')
 
 export function suggestLinks(u: Universe): SuggestedLink[] {
-  const names = u.entities.flatMap((e) => [e.name, ...(e.aliases ?? [])].filter((n) => n.trim().length >= 2).map((n) => ({ id: e.id, name: n.trim() })))
+  const names = u.entities.flatMap((e) => [e.name, ...(e.aliases ?? [])].filter((n) => n.trim().length >= 2).map((n) => ({ id: e.id, name: n.trim(), low: n.trim().toLowerCase(), re: null as RegExp | null })))
   // Nomes compridos primeiro: “Casa Vaelor” antes de “Vaelor”.
   names.sort((a, b) => b.name.length - a.name.length)
   const linked = new Set(u.relations.flatMap((r) => [`${r.fromId}>${r.toId}`, `${r.toId}>${r.fromId}`]))
@@ -49,11 +49,14 @@ export function suggestLinks(u: Universe): SuggestedLink[] {
     if (e.canon === 'secreto') continue
     const text = textOf(e)
     if (!text) continue
-    for (const { id, name } of names) {
-      if (id === e.id) continue
+    // São fichas × nomes: a procura simples descarta quase tudo, e cada busca com regras é montada uma vez só.
+    const low = text.toLowerCase()
+    for (const n of names) {
+      const { id, name } = n
+      if (id === e.id || !low.includes(n.low)) continue
       const pair = `${e.id}>${id}`
       if (linked.has(pair) || seen.has(pair) || seen.has(`${id}>${e.id}`)) continue
-      const re = new RegExp(`(^|[^\\p{L}])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'giu')
+      const re = (n.re ??= new RegExp(`(^|[^\\p{L}])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'giu'))
       for (const m of text.matchAll(re)) {
         const at = (m.index ?? 0) + m[1].length
         const before = text.slice(Math.max(0, at - 40), at)

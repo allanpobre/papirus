@@ -17,7 +17,7 @@ if (!process.argv.includes('--sem-build') && spawnSync('npx', ['vite', 'build'],
   console.error('O build falhou.')
   process.exit(1)
 }
-const servidor = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' })
+const servidor = spawn('node_modules/.bin/vite', ['preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' })
 for (let i = 0; i < 40; i++) {
   if (await fetch(base).then((r) => r.ok, () => false)) break
   await new Promise((r) => setTimeout(r, 250))
@@ -25,36 +25,47 @@ for (let i = 0; i < 40; i++) {
 
 const browser = await chromium.launch(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {})
 const areas = (page) => page.getByRole('navigation', { name: 'Áreas' })
-const mais = (page) => areas(page).getByRole('button', { name: /^Mais/ })
+/** O botão da seção aberta, na barra de baixo: abre o menu com todas as áreas. */
+const secao = (page) => areas(page).getByRole('button', { name: /: seções e menu$/ })
 
-/** Abre uma área pelo menu do celular (pelo "Mais" quando ela não está na barra de baixo). */
-async function abrir(page, area) {
-  const direto = areas(page).getByRole('button', { name: new RegExp(`^${area}`) }).first()
-  if (await direto.isVisible()) return direto.click()
-  await mais(page).click()
-  await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: area, exact: true }).click()
+/** Deixa o botão da área à vista (abrindo o menu, se ela não está na barra) e o devolve: só o toque nele é medido. */
+async function botaoDaArea(page, area) {
+  const direto = areas(page).getByRole('button', { name: new RegExp(`^${area}(?!.*seções e menu)`) }).first()
+  if (await direto.isVisible()) return direto
+  await secao(page).click()
+  const menu = page.locator('#menu-mais')
+  const botao = menu.getByRole('button', { name: area, exact: true }).first()
+  await botao.waitFor()
+  return botao
 }
+const area = (nome) => (page) => botaoDaArea(page, nome)
 const parte = (nome) => async (page) => {
-  await abrir(page, 'Mundo')
-  await page.locator('[data-tour="partes"]').getByRole('button', { name: nome }).click()
+  const botao = page.locator('[data-tour="partes"]').getByRole('button', { name: nome })
+  if (!(await botao.isVisible())) await (await botaoDaArea(page, 'Mundo')).click()
+  await botao.waitFor()
+  await page.waitForTimeout(600)
+  return botao
 }
 
+/** Cada tela: o nome e como chegar ao botão que a abre. Na ordem das seções: a barra só mostra as áreas da seção aberta. */
 const TODAS = [
-  ['Início', (p) => abrir(p, 'Início')],
-  ['Escrever', (p) => abrir(p, 'Escrever')],
-  ['Fichas', (p) => abrir(p, 'Mundo')],
+  ['Escrever', area('Escrever')],
+  ['História', area('História')],
+  ['Publicar', area('Publicar')],
+  ['Início', area('Início')],
+  ['Mundo', area('Mundo')],
+  ['Fichas', parte('Fichas')],
   ['Ligações', parte('Ligações')],
   ['Linha do tempo', parte('Linha do tempo')],
   ['Mapas', parte('Mapas')],
-  ['Trama', (p) => abrir(p, 'Trama')],
-  ['Publicar', (p) => abrir(p, 'Publicar')],
-  ['Mesa', (p) => abrir(p, 'Mesa')],
+  ['Mesa', area('Mesa')],
 ]
 
 const TELAS = SO ? TODAS.filter(([n]) => SO.split(',').includes(n)) : TODAS
 
-/** Roda a ação e devolve [ms até calmar, ms travado]. */
-async function medir(page, acao) {
+/** Toca no botão da tela e devolve [ms até calmar, ms travado]. */
+async function medir(page, achar) {
+  const botao = await achar(page)
   await page.evaluate(() => {
     window.__m = { ultima: 0, travado: 0 }
     new MutationObserver(() => (window.__m.ultima = performance.now())).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true })
@@ -62,7 +73,7 @@ async function medir(page, acao) {
     window.__m.t0 = performance.now()
     window.__m.ultima = window.__m.t0
   })
-  await acao(page)
+  await botao.click()
   await page.waitForFunction(() => performance.now() - window.__m.ultima > 400, null, { timeout: 60_000, polling: 100 })
   return page.evaluate(() => [Math.round(window.__m.ultima - window.__m.t0 - 0), Math.round(window.__m.travado)])
 }
@@ -71,10 +82,10 @@ const resultado = new Map(TELAS.map(([n]) => [n, []]))
 try {
   for (let r = 0; r < RODADAS; r++) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
-    await ctx.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true })))
+    await ctx.addInitScript(() => localStorage.setItem('papirus:prefs', JSON.stringify({ tourDone: true, perfil: 'nenhum' })))
     const page = await ctx.newPage()
     await page.goto(`${base}/app/?exemplo`, { waitUntil: 'networkidle' })
-    await areas(page).getByRole('button', { name: /^Mundo/ }).first().waitFor()
+    await areas(page).getByRole('button', { name: /: seções e menu$/ }).waitFor()
     // Só o processador mais lento a partir daqui (o carregamento inicial não conta).
     const cdp = await ctx.newCDPSession(page)
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: LENTO })
