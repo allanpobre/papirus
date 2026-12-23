@@ -37,7 +37,8 @@ const medir = () => {
   const palco = document.querySelector('.stage') ?? document.scrollingElement
   const naVista = (e) => {
     const r = e.getBoundingClientRect()
-    return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight
+    // Até 1 px é texto só para o leitor de tela (sr-only): não está à vista.
+    return r.width > 1 && r.height > 1 && r.bottom > 0 && r.top < innerHeight
   }
   const cortados = [...document.querySelectorAll('button, a, h1, h2, h3, .rail-label, label')]
     .filter((e) => naVista(e) && getComputedStyle(e).overflowX !== 'visible' && e.scrollWidth > e.clientWidth + 1)

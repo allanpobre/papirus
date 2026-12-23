@@ -11,6 +11,8 @@ App (PWA) de escrita, mundo (worldbuilding) e RPG de mesa. React + TypeScript + 
 - Ser honesto no fim: dizer o que foi testado e o que **não** foi (ex.: formato real de exportações, duas pessoas ao vivo).
 - **Decisões de produto:** decidir e contar no fim, dizendo como desfazer (tirar uma função, mudar o que o usuário vê, esconder algo). Nunca tirar algo calado.
 - **Pode sem perguntar:** commit e push no ramo do PR; juntar (merge) um PR no main quando o CI (Testes) estiver verde e ele não depender de outro PR aberto.
+- **Não ficar esperando o dono:** coisa pequena, que dá para desfazer e cabe no que ele já pediu, se faz, se junta e se conta no fim. Defeito visto no caminho: consertar no mesmo pacote (se for pequeno) ou no seguinte, em vez de só anotar. Terminou um passo de uma ordem combinada: seguir para o próximo. Não fechar com "quer que eu faça?" quando a resposta é óbvia.
+- **Parar e perguntar só quando:** tirar uma função ou mudar o jeito de andar pelo app inteiro; apagar dados, ramos ou algo que não volta; mexer em conta, dinheiro, nuvem, segredos ou no que outras pessoas veem dele; ou houver dois caminhos bem diferentes e só ele souber qual. Aí, uma pergunta só, com a recomendação. **"Calma", "planeja" ou "analisa"** é para não programar até ele dizer.
 - **Pronto é:** PR aberto, testes ligados à mudança passando, sem conflito com os outros PRs abertos, e a descrição dizendo o que não foi testado. Só dizer "pronto" assim.
 - **Antes de abrir o PR:** rodar `/code-review` na mudança e corrigir o que for de verdade.
 - **Modelo:** trabalho repetitivo (migrar testes, ajustes em série) cabe no Sonnet; produto, desenho e análise, no Opus. Sugerir a troca quando a tarefa mudar de tipo.
@@ -20,7 +22,7 @@ App (PWA) de escrita, mundo (worldbuilding) e RPG de mesa. React + TypeScript + 
 
 1. Cada mudança num ramo novo a partir do main: `git fetch -q origin main && git checkout -q -B produto/<nome> origin/main`.
 2. Fazer, testar, commitar e dar push (`git push -u origin produto/<nome>`).
-3. Abrir o pedido (PR) para o main; o dono junta (merge). Mudança em PR ainda aberto vai para o mesmo ramo.
+3. Abrir o pedido (PR) para o main e juntar quando puder (ver "Pode sem perguntar"). Mudança em PR ainda aberto vai para o mesmo ramo.
 4. Descrição do PR em português: o que muda, para quem, e os testes que rodaram.
 5. **Um pacote por vez:** abrir o PR e esperar ele entrar no main antes do próximo pacote (evita cadeias longas de PRs e conflitos). Se o dono pedir vários de uma vez, avisar o custo e propor a ordem.
 6. Várias etapas que dependem uma da outra: cada ramo parte do anterior, todos os PRs para o main, e a descrição diz **"Juntar depois do #N"**. Antes de dar por pronto, conferir que nenhum par de PRs abertos conflita (`git merge-tree --write-tree origin/A origin/B`).

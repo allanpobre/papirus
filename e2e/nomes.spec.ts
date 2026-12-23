@@ -212,3 +212,34 @@ test('Juntar em 360 px: a janela cabe e as duas fichas aparecem uma embaixo da o
   await janela.getByRole('button', { name: 'Cancelar' }).click()
   await expect(janela).toHaveCount(0)
 })
+
+test('numa tela baixa, as respostas presas embaixo não cobrem o "Quem é?"', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.goto('/app/?exemplo')
+  await (await verModos(page)).getByRole('button', { name: 'Organizar' }).click()
+  await page.locator('.rail-phone').getByRole('button', { name: 'Nomes' }).click()
+  const quem = page.getByRole('group', { name: /^Quem é / })
+  await expect(quem).toBeVisible()
+  // Cada opção recebe mesmo o toque: nada por cima do meio dela.
+  const cobertas = () =>
+    quem.locator('button, select').evaluateAll((els) =>
+      els
+        .filter((e) => {
+          const r = e.getBoundingClientRect()
+          const alvo = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+          return !alvo || !(e === alvo || e.contains(alvo) || alvo.contains(e))
+        })
+        .map((e) => e.textContent),
+    )
+  await expect.poll(cobertas).toEqual([])
+  await quem.getByRole('button', { name: 'Lugar' }).tap()
+  await expect(quem.getByRole('button', { name: 'Lugar' })).toHaveAttribute('aria-pressed', 'true')
+  // E nem o trecho: "abrir a cena", a última linha dele, também recebe o toque.
+  const trecho = page.locator('.name-quote')
+  const presas = page.locator('.name-focus-answer')
+  const sobra = async () => (await presas.boundingBox())!.y - ((await trecho.boundingBox())!.y + (await trecho.boundingBox())!.height)
+  await expect.poll(sobra).toBeGreaterThanOrEqual(0)
+  // Deitada, as respostas rolam com a página, em vez de tapar o que se lê.
+  await page.setViewportSize({ width: 667, height: 375 })
+  await expect.poll(sobra).toBeGreaterThanOrEqual(0)
+})
