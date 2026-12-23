@@ -16,7 +16,11 @@ export const NOVIDADES: Novidade[] = [
     id: '2027-02-13a',
     when: '23 de dezembro',
     title: 'O que o Papirus guarda, e onde',
-    items: ['Uma página nova conta, sem juridiquês, o que fica no seu aparelho, o que vai para a nuvem e quem vê. Está em Ajustes, na parte “Menu e ajuda”, e no pé da apresentação.'],
+    items: [
+      'Uma página nova conta, sem juridiquês, o que fica no seu aparelho, o que vai para a nuvem e quem vê. Está em Ajustes, na parte “Menu e ajuda”, e no pé da apresentação.',
+      'Apagar um universo agora tira também os livros dele da estante e desliga o Codex dos jogadores. Apagar pelos Ajustes passou a valer para a conta também.',
+      '“Perguntar ao mundo” não envia mais trechos [segredo] de campos, eventos e tramas se você não marcar “Enviar segredos”.',
+    ],
   },
   {
     id: '2027-02-12a',

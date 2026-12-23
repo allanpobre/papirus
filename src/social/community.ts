@@ -189,7 +189,11 @@ export async function setWorldOpen(sb: SupabaseClient, me: string, universe: { i
         .from('papirus_open_worlds')
         .upsert({ owner: me, universe_id: universe.id, name: universe.name.slice(0, 200), blurb: universe.description.slice(0, 1000), updated_at: new Date().toISOString() }, { onConflict: 'owner,universe_id' }),
     )
-  else check(await sb.from('papirus_open_worlds').delete().eq('owner', me).eq('universe_id', universe.id))
+  else await closeWorld(sb, me, universe.id)
+}
+
+export async function closeWorld(sb: SupabaseClient, me: string, universeId: string) {
+  check(await sb.from('papirus_open_worlds').delete().eq('owner', me).eq('universe_id', universeId))
 }
 
 export type AURequestStatus = 'pendente' | 'aceito' | 'recusado'
