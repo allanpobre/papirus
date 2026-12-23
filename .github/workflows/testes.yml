@@ -47,7 +47,8 @@ jobs:
       # O repositório apt da Microsoft (que o runner já traz) às vezes responde 403 e derruba a instalação do Chromium:
       # o Chromium não precisa dele, então tira da lista antes.
       - run: sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources /etc/apt/sources.list.d/*microsoft*
-      - run: npx playwright install --with-deps chromium
+      # Em geral leva menos de 1 minuto, mas já ficou preso 27 (dez/2026): passou de 4, para e tenta mais uma vez.
+      - run: timeout -k 10 240 npx playwright install --with-deps chromium || timeout -k 10 240 npx playwright install --with-deps chromium
       - run: npx playwright test --shard=${{ matrix.parte }}/4 --trace retain-on-failure
         env:
           CI: '1'
