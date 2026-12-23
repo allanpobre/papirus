@@ -1,0 +1,90 @@
+/*
+ * Privacidade e combinados: página de texto, sem script (abre até com o JavaScript desligado).
+ * As mesmas cores e letras da apresentação.
+ */
+@import '@fontsource-variable/literata/opsz.css';
+@import '@fontsource-variable/instrument-sans/index.css';
+@import '@fontsource/young-serif/400.css';
+@import '../styles/tokens.css';
+@import '../styles/base.css';
+@import './landing.css';
+
+.pv {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.6rem var(--lp-gutter-r) 3rem var(--lp-gutter-l);
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+
+.pv h1 {
+  margin: 0.3rem 0 0.8rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 7vw, 2.7rem);
+  font-weight: 400;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.pv h2 {
+  margin: 2.6rem 0 0.6rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.25;
+  scroll-margin-top: 5rem;
+}
+
+.pv h3 {
+  margin: 1.4rem 0 0.2rem;
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.pv p,
+.pv ul {
+  margin: 0 0 0.9rem;
+}
+
+.pv ul {
+  padding-left: 1.2rem;
+}
+
+.pv li {
+  margin-bottom: 0.45rem;
+}
+
+.pv main a,
+.pv-date a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.pv-short {
+  margin: 1.4rem 0;
+  padding: 1.1rem 1.2rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.pv-short h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.2rem;
+}
+
+.pv-date {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.pv-nav {
+  position: static;
+  background: none;
+  backdrop-filter: none;
+}
+
+.pv-nav a:last-child {
+  margin-left: auto;
+}

@@ -411,6 +411,10 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
             Papirus {__APP_VERSION__} ·{' '}
             <a href="https://github.com/allanpobre/papirus" target="_blank" rel="noreferrer">
               código e novidades
+            </a>{' '}
+            ·{' '}
+            <a href="../privacidade/" target="_blank" rel="noreferrer">
+              privacidade e combinados
             </a>
           </p>
         </section>

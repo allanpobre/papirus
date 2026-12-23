@@ -1287,7 +1287,7 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
         {first && sector === 'escrita' && (
           <p className="landing-note small">
             <ShieldCheck size={15} aria-hidden="true" /> Sem cadastro: tudo fica neste navegador. Com uma conta (opcional), seus universos aparecem em todos os seus aparelhos.{' '}
-            <a href="../">O que é o Papirus?</a>
+            <a href="../">O que é o Papirus?</a> · <a href="../privacidade/">Privacidade</a>
           </p>
         )}
       </main>

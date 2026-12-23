@@ -418,6 +418,17 @@ export function AccountDialog({
               </>
             )}
 
+            {/* Em "Entrar", o Google também cria a conta de quem ainda não tem. */}
+            {(mode === 'criar' || (google && mode === 'entrar')) && (
+              <p className="auth-note">
+                Ao criar a conta, você aceita os{' '}
+                <a href="../privacidade/" target="_blank" rel="noreferrer">
+                  combinados e a privacidade
+                </a>
+                . Tem menos de 16 anos? Crie junto com quem é responsável por você.
+              </p>
+            )}
+
             <p className="auth-switch">
               {mode === 'criar' ? (
                 <>

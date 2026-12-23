@@ -82,3 +82,20 @@ test('a apresentação mostra a mesa dos dois lados e as telas de cada setor', a
   await page.waitForTimeout(8500)
   await expect(mesa.getByRole('tab', { name: 'Combate' })).toHaveAttribute('aria-selected', 'true')
 })
+
+test('a página de privacidade abre pela apresentação e pela Casa, e serve sem script', async ({ page, browser, baseURL }) => {
+  await page.goto('/')
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Privacidade e combinados' }).click()
+  await expect(page).toHaveURL(/\/privacidade\/$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Privacidade e combinados' })).toBeVisible()
+  await page.getByRole('link', { name: 'Abrir o Papirus' }).click()
+  await expect(page).toHaveURL(/\/app\/$/)
+  await expect(page.getByRole('link', { name: 'Privacidade', exact: true })).toHaveAttribute('href', '../privacidade/')
+
+  // Só texto: abre com o script desligado e cabe no celular mais estreito.
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: { width: 320, height: 640 } })
+  const plain = await context.newPage()
+  await plain.goto('/privacidade/')
+  for (const name of ['O que fica no aparelho', 'O que sai do aparelho, e quando', 'Ver, levar embora e apagar', 'Idade', 'Contato']) await expect(plain.getByRole('heading', { name, exact: true })).toBeVisible()
+  await context.close()
+})

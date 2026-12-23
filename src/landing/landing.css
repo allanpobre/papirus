@@ -603,6 +603,17 @@ body,
   text-decoration: none;
 }
 
+.lp-footer-link + .lp-footer-link {
+  margin-left: 0;
+}
+
+/* No celular os links descem: os dois na mesma margem. */
+@media (max-width: 760px) {
+  .lp-footer-link {
+    margin-left: 0;
+  }
+}
+
 .lp-footer-link:hover {
   color: var(--accent);
 }

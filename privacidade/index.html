@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5ebe0" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#3b0b1b" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Privacidade e combinados — Papirus</title>
+    <meta name="description" content="O que o Papirus guarda, onde guarda, o que sai do seu aparelho e quando. Sem anúncios e sem rastreio." />
+    <link rel="stylesheet" href="/src/landing/privacidade.css" />
+  </head>
+  <body>
+    <div class="lp">
+      <!-- Ao mudar o que sai do aparelho (servidor, link de fora, IA), mude aqui também, e a data. -->
+      <header class="lp-nav pv-nav">
+        <a class="lp-brand" href="../">
+          <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="var(--accent)" />
+            <rect x="10" y="9" width="12" height="15" fill="var(--accent-ink)" />
+            <rect x="7.5" y="6.5" width="17" height="4.6" rx="2.3" fill="var(--accent-ink)" stroke="var(--accent)" stroke-width="1.1" />
+            <rect x="7.5" y="21.2" width="17" height="4.6" rx="2.3" fill="var(--accent-ink)" stroke="var(--accent)" stroke-width="1.1" />
+            <path d="M12.5 14.4h7M12.5 17.6h5" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+          Papirus</a>
+        <a href="../app/">Abrir o Papirus</a>
+      </header>
+      <div class="pv">
+        <main>
+          <h1>Privacidade e combinados</h1>
+          <p class="pv-date">Vale desde 23 de dezembro de 2026.</p>
+
+          <section class="pv-short" aria-labelledby="resumo">
+            <h2 id="resumo">Em poucas palavras</h2>
+            <ul>
+              <li><strong>Sem conta, o que você escreve fica no seu aparelho.</strong> Não vai para nenhum servidor nosso.</li>
+              <li><strong>Com conta (opcional), vai uma cópia para a nuvem</strong>, para aparecer nos seus outros aparelhos.</li>
+              <li><strong>Os outros só veem o que você resolver mostrar.</strong></li>
+              <li><strong>Não há anúncios nem programas que seguem o que você faz.</strong> Não vendemos dados.</li>
+              <li><strong>O que você escreve é seu.</strong></li>
+            </ul>
+          </section>
+
+          <h2 id="aparelho">O que fica no aparelho</h2>
+          <p>Seus universos, as imagens, as versões guardadas, os Ajustes e onde você parou de ler ficam no navegador. Por isso, limpar os dados do navegador apaga tudo que não está na sua conta nem numa cópia baixada.</p>
+          <p>O Papirus não usa cookies. Quem entra na conta continua entrado porque essa informação também fica no navegador.</p>
+
+          <h2 id="sai">O que sai do aparelho, e quando</h2>
+
+          <h3>Ao abrir o site</h3>
+          <p>As páginas do Papirus ficam no GitHub Pages. Como em qualquer site, o GitHub recebe o endereço de internet (IP) de quem abre a página e pode guardá-lo por segurança. O aplicativo também pergunta ali se saiu uma versão nova.</p>
+
+          <h3>Se você criar uma conta</h3>
+          <p>A conta e a nuvem usam um serviço chamado Supabase. Lá ficam:</p>
+          <ul>
+            <li>o seu e-mail e a sua senha (a senha, embaralhada: nós não conseguimos ler);</li>
+            <li>os seus universos e as imagens deles;</li>
+            <li>o seu perfil: nome, @, foto e a frase sobre você. O @ nasce do começo do seu e-mail, e você pode trocar;</li>
+            <li>o que você faz na Comunidade: amigos, quem você segue, livros na estante, até onde leu, comentários, desafios, treinos e denúncias.</li>
+          </ul>
+          <p>Se você entrar com o Google, ele nos passa o seu e-mail, o seu nome e a sua foto, e fica sabendo que você entrou aqui.</p>
+          <p>A nuvem não é um cofre: quem cuida do servidor do Papirus consegue, tecnicamente, abrir o que está guardado lá. Só fazemos isso para consertar um problema, atender um pedido seu, olhar uma denúncia ou cumprir a lei.</p>
+
+          <h3>Se você compartilhar</h3>
+          <ul>
+            <li><strong>Link de leitura e da wiki:</strong> quem tem o link lê, mesmo sem conta. O link leva junto o seu e-mail, e o começo dele aparece na tela. Desligou o compartilhar, o link para de abrir.</li>
+            <li><strong>Convite por e-mail:</strong> a pessoa convidada vê ou edita, como você escolher, até você tirar.</li>
+            <li><strong>Segredos:</strong> ficam de fora do que você compartilha, a não ser que você escolha mostrar. Quem pode editar vê tudo.</li>
+            <li><strong>Codex da mesa de RPG:</strong> o que você revelou aos jogadores vai para o servidor, e quem tem o link ou o QR code vê.</li>
+            <li><strong>Imagens:</strong> quem tiver o endereço exato de uma imagem consegue abri-la. O endereço é longo e não dá para adivinhar.</li>
+          </ul>
+
+          <h3>Na Comunidade</h3>
+          <p>O seu perfil pode ser visto por qualquer pessoa com conta. Se você puser um livro como público, ele e o seu perfil aparecem até para quem não tem conta. Os amigos veem os capítulos novos dos livros que você pôs na estante e quando você bate a meta do dia (dá para desligar isso em Sua conta). O autor de um livro vê quantas pessoas leram, nunca quem. Já um comentário, uma reação ou um “quero ler” aparece com o seu nome.</p>
+
+          <h3>Se você usar “Perguntar ao mundo”</h3>
+          <p>É a única parte com inteligência artificial, e só funciona se você puser uma chave sua da Anthropic. A chave fica no aparelho. A pergunta e as fichas ligadas a ela vão direto para a Anthropic, sem passar por nós. Segredos e trechos do texto só vão se você marcar. O Papirus não usa o que você escreve para treinar inteligência artificial.</p>
+
+          <h3>Se você puser um link nas Referências</h3>
+          <p>Para mostrar a capa, o aparelho pede a imagem ao site do link (YouTube, Spotify, Vimeo, SoundCloud ou o site da imagem). Esse site recebe o seu endereço de internet, mas não de qual página veio o pedido.</p>
+
+          <h3>Se você ouvir o texto em voz alta</h3>
+          <p>Quem lê é a voz do seu navegador. Algumas vozes funcionam pela internet: nesse caso, o trecho passa pela empresa que faz a voz.</p>
+
+          <h2 id="onde">Onde isso fica</h2>
+          <p>O GitHub, o Supabase, o Google e a Anthropic são empresas de fora do Brasil, e os dados podem ficar guardados fora do país. Cada uma tem as próprias regras de privacidade.</p>
+
+          <h2 id="direitos">Ver, levar embora e apagar</h2>
+          <ul>
+            <li><strong>Levar embora:</strong> em Ajustes e dados, baixe uma cópia de cada universo quando quiser.</li>
+            <li><strong>Apagar um universo:</strong> o texto e as fichas saem da nuvem na hora (ficam só o nome e a data, para os seus outros aparelhos saberem que ele foi apagado). As imagens saem quando você usa a limpeza de imagens, em Ajustes e dados. No aparelho, ele fica 30 dias na lixeira, para o caso de arrependimento.</li>
+            <li><strong>Mudar ou esconder:</strong> troque o perfil, tire livros da estante, desligue links e desfaça amizades quando quiser.</li>
+            <li><strong>Apagar a conta:</strong> ainda não há um botão para isso. Peça pelo contato abaixo, e apagamos a conta com o que está na nuvem dela. Cópias de segurança do servidor podem levar mais um tempo para sumir.</li>
+          </ul>
+          <p>A lei brasileira de proteção de dados (LGPD) garante a você saber o que temos, corrigir, levar e apagar. É só pedir.</p>
+
+          <h2 id="idade">Idade</h2>
+          <p>Escrever sem conta não pede dado nenhum. Se você tem menos de 16 anos, crie a conta junto com quem é responsável por você. Hoje o Papirus não confere a idade.</p>
+
+          <h2 id="combinados">Os combinados</h2>
+          <ul>
+            <li><strong>O que você escreve é seu.</strong> Guardamos e mostramos só para o aplicativo funcionar como você pediu.</li>
+            <li><strong>O Papirus é grátis</strong> e feito com cuidado, mas pode falhar ou sair do ar. Baixe uma cópia de vez em quando.</li>
+            <li><strong>Na Comunidade, não vale:</strong> publicar o que é de outra pessoa sem permissão, ofender ou perseguir alguém, expor dados dos outros nem publicar o que a lei proíbe. Conteúdo sexual com menores é proibido, também em ficção.</li>
+            <li><strong>Viu algo errado?</strong> Use “Denunciar” no comentário, ou bloqueie a pessoa no perfil dela. Podemos tirar do ar o que quebrar estes combinados e fechar a conta de quem insistir.</li>
+          </ul>
+
+          <h2 id="contato">Contato</h2>
+          <p>Para pedir algo ou tirar uma dúvida, <a href="https://github.com/allanpobre/papirus/issues" target="_blank" rel="noreferrer">escreva na página do projeto no GitHub</a>. Ela é pública: diga só o que precisa, sem e-mail nem outro dado pessoal, e combinamos o resto por lá.</p>
+
+          <h2 id="mudancas">Se isto mudar</h2>
+          <p>A data no alto muda junto, e o que for importante aparece nas Novidades do aplicativo. O <a href="https://github.com/allanpobre/papirus/commits/main/privacidade/index.html" target="_blank" rel="noreferrer">histórico desta página</a> é público.</p>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

@@ -13,6 +13,12 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-02-13a',
+    when: '23 de dezembro',
+    title: 'O que o Papirus guarda, e onde',
+    items: ['Uma página nova conta, sem juridiquês, o que fica no seu aparelho, o que vai para a nuvem e quem vê. Está em Ajustes, na parte “Menu e ajuda”, e no pé da apresentação.'],
+  },
+  {
     id: '2027-02-12a',
     when: '23 de dezembro',
     title: 'No iPhone, guarde antes de instalar',

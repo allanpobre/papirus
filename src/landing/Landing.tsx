@@ -472,6 +472,9 @@ export function Landing() {
           <BrandMark size={20} /> Papirus
         </span>
         <span className="muted small">Feito para escritores e mestres. Código aberto. Versão {__APP_VERSION__}.</span>
+        <a className="lp-footer-link" href="privacidade/">
+          <ShieldCheck size={16} aria-hidden="true" /> Privacidade e combinados
+        </a>
         <a className="lp-footer-link" href="https://github.com/allanpobre/papirus" target="_blank" rel="noreferrer">
           <ExternalLink size={16} aria-hidden="true" /> Código no GitHub
         </a>
