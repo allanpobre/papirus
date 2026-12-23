@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures.ts'
+import { botaoSecao } from './areas.ts'
 
 test('Ctrl+K: ações além da busca', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
@@ -24,9 +25,14 @@ test('Ctrl+K: ações além da busca', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 })
 
-test('no celular, a lupa do alto leva direto a uma aba da Mesa e a uma categoria dos Ajustes', async ({ page }) => {
+test('no celular, a busca leva direto a uma aba da Mesa e a uma categoria dos Ajustes', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/app/?exemplo')
+  // Na Mesa o grupo ocupa o lugar da lupa: Buscar está na janelinha do primeiro botão da barra.
+  const buscarDaMesa = async () => {
+    await botaoSecao(page).click()
+    await page.locator('#menu-mais').getByRole('button', { name: 'Buscar', exact: true }).click()
+  }
   const input = page.getByRole('combobox', { name: 'Buscar no universo' })
   // "tabelas": Mesa › Regras › Dados e tabelas, sem passar por Regras.
   await page.getByRole('button', { name: 'Buscar em tudo' }).first().click()
@@ -34,12 +40,12 @@ test('no celular, a lupa do alto leva direto a uma aba da Mesa e a uma categoria
   await page.getByRole('option', { name: /Mesa › Regras › Dados e tabelas/ }).click()
   await expect(page.getByRole('tab', { name: 'Dados e tabelas', exact: true })).toHaveAttribute('aria-selected', 'true')
   // "sessões": Mesa › Preparar › Sessões.
-  await page.getByRole('button', { name: 'Buscar em tudo' }).first().click()
+  await buscarDaMesa()
   await input.fill('sessoes')
   await page.getByRole('option', { name: /Mesa › Preparar › Sessões/ }).click()
   await expect(page.getByRole('tab', { name: 'Sessões', exact: true })).toHaveAttribute('aria-selected', 'true')
   // "aparência": a categoria dos Ajustes.
-  await page.getByRole('button', { name: 'Buscar em tudo' }).first().click()
+  await buscarDaMesa()
   await input.fill('aparencia')
   await page.getByRole('option', { name: /Ajustes › Aparência/ }).click()
   await expect(page.getByRole('heading', { name: 'Aparência', level: 2 }).first()).toBeVisible()
