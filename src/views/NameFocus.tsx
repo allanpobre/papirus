@@ -6,6 +6,7 @@ import { byId, sceneTitle } from '../model/universe'
 import { useWorkspace } from '../state/workspace'
 import { Select } from '../ui/bits'
 import { EntityPicker } from '../ui/EntityPicker'
+import { useMediaQuery } from '../ui/useMediaQuery'
 
 /** Os tipos que quase todo nome de texto é; os outros ficam em "Outro tipo…". */
 const MAIN_KINDS = ['personagem', 'lugar', 'faccao']
@@ -37,6 +38,8 @@ export function NameFocus({ name, onCreate, onAlias, onIgnore, onLater }: { name
   const { universe, go, readOnly } = useWorkspace()
   const [kind, setKind] = useState<string>(name.guess)
   const [aliasing, setAliasing] = useState(false)
+  // Celular baixo: um trecho mais curto, para as respostas presas embaixo não o cobrirem.
+  const short = useMediaQuery('(max-width: 760px) and (max-height: 780px)')
   const owner = likelyOwner(universe, name.text)
   const scene = byId(universe, 'scenes', name.sceneId)
   const main = [...new Set([name.guess, ...MAIN_KINDS])]
@@ -51,7 +54,7 @@ export function NameFocus({ name, onCreate, onAlias, onIgnore, onLater }: { name
         <p className="muted small">{name.count === 1 ? 'aparece 1 vez' : `aparece ${name.count} vezes`}</p>
       </div>
       <blockquote className="name-quote">
-        <NameQuote name={name} />
+        <NameQuote name={name} radius={short ? 55 : undefined} />
         {scene && (
           <button type="button" className="link-btn small" onClick={() => go('escrever', scene.id)}>
             {sceneTitle(scene)} · abrir a cena
