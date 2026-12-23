@@ -8,15 +8,20 @@
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#6b1630" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2a0712" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Papirus — escreva e mestre o seu mundo</title>
-    <meta name="description" content="Caderno de mundo para quem escreve histórias e para quem mestra RPG: fichas, linha do tempo, mapas, segredos e o Codex ao vivo para os jogadores. Grátis, sem cadastro, funciona no navegador." />
-    <meta property="og:title" content="Papirus" />
-    <meta property="og:description" content="Seu mundo, escrito e jogado no mesmo caderno." />
-    <meta property="og:type" content="website" />
+    <title>Papirus — app grátis para escrever livros, criar mundos e RPG</title>
+    <meta name="description" content="Escreva o seu livro, organize personagens, mapas e linha do tempo e mestre RPG de mesa no mesmo caderno. Em português, grátis e sem cadastro, no celular e no computador." />
+    <meta property="og:title" content="Papirus: escreva, crie mundos e mestre RPG" />
+    <meta property="og:description" content="O seu livro, o seu mundo e a sua mesa no mesmo caderno. Grátis, em português e sem cadastro." />
     <script>
       // Links antigos de jogadores (?mesa=) e retornos de login por e-mail (#access_token) vão para o app.
       ;(function () {
         var s = location.search, h = location.hash
+        // O tema escolhido já na primeira pintura: a página chega pronta, antes do código dela.
+        try {
+          var p = JSON.parse(localStorage.getItem('papirus:prefs') || '{}'), d = document.documentElement
+          if (p.theme === 'escuro' || p.theme === 'claro') d.setAttribute('data-theme', p.theme === 'escuro' ? 'dark' : 'light')
+          if (p.accent === 'floresta' || p.accent === 'noite') d.setAttribute('data-accent', p.accent)
+        } catch (e) {}
         if (/[?&](mesa|ler)=/.test(s) || /access_token=|error_description=|type=(signup|recovery|magiclink)/.test(h)) location.replace('app/' + s + h)
       })()
     </script>

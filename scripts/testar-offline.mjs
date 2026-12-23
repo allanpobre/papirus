@@ -36,18 +36,21 @@ try {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 } })
   const page = await ctx.newPage()
   const falhas = []
-  page.on('requestfailed', (r) => falhas.push(r.url().replace(base, '')))
+  // O que o navegador só cancelou ao trocar de página não é falha.
+  page.on('requestfailed', (r) => r.failure()?.errorText !== 'net::ERR_ABORTED' && falhas.push(r.url().replace(base, '')))
 
   // 1) Primeira visita, com internet: o service worker assume e baixa tudo.
   await page.goto(`${base}/app/?exemplo`, { waitUntil: 'networkidle' })
-  await areas(page).getByRole('button', { name: /^Mundo/ }).first().waitFor()
+  await areas(page).getByRole('button', { name: /: seções e menu$/ }).first().waitFor()
   const lista = await (await fetch(`${base}/precache.json`)).json()
   await page.waitForFunction(
-    async (n) => {
+    async (files) => {
+      // Cada arquivo da lista, e não só a quantidade: páginas e imagens também ficam ali.
       const c = await caches.open('papirus-v4')
-      return (await c.keys()).length >= n
+      const guardados = new Set((await c.keys()).map((r) => new URL(r.url).pathname))
+      return files.every((f) => guardados.has(`/${f}`))
     },
-    lista.files.length,
+    lista.files,
     { timeout: 30_000 },
   )
   confere(true, `service worker guardou os ${lista.files.length} arquivos do app`)
@@ -61,20 +64,22 @@ try {
     await page.goto(base + caminho, { waitUntil: 'load' })
     // "?exemplo" abre o universo de exemplo (menu de áreas); sem ele, abre a lista de universos
     // ou o último universo aberto (o app decide); o que importa é que algo do app apareça.
-    const menu = areas(page).getByRole('button', { name: /^Mundo/ }).first()
+    const menu = areas(page).getByRole('button', { name: /: seções e menu$/ }).first()
     const marca = caminho.includes('exemplo') ? menu : menu.or(page.getByRole('heading', { name: 'Papirus' }).first())
     const ok = await marca.waitFor({ timeout: 10_000 }).then(() => true, () => false)
     confere(ok && falhas.length === 0, `sem internet abre ${caminho} (arquivos que falharam: ${falhas.length})`)
   }
 
   // 3) Telas carregadas sob demanda (nunca abertas com internet) também aparecem.
-  for (const tela of ['Mundo', 'Trama', 'Publicar', 'Mesa']) {
+  for (const tela of ['Mundo', 'História', 'Publicar', 'Mesa']) {
     await page.goto(`${base}/app/?exemplo`, { waitUntil: 'load' })
     falhas.length = 0
-    if (tela === 'Publicar' || tela === 'Mesa') {
-      await page.getByRole('button', { name: 'Mais', exact: true }).click()
-      await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: tela, exact: true }).click()
-    } else await areas(page).getByRole('button', { name: new RegExp(`^${tela}`) }).first().click()
+    const direto = areas(page).getByRole('button', { name: tela, exact: true })
+    if (await direto.waitFor({ timeout: 2_000 }).then(() => true, () => false)) await direto.click()
+    else {
+      await areas(page).getByRole('button', { name: /: seções e menu$/ }).click()
+      await page.locator('#menu-mais').getByRole('button', { name: tela, exact: true }).click()
+    }
     await page.waitForTimeout(1500)
     const vazia = (await page.locator('main').innerText()).trim().length < 20
     confere(falhas.length === 0 && !vazia, `sem internet abre a tela ${tela} (arquivos que falharam: ${falhas.length})`)

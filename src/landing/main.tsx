@@ -14,7 +14,11 @@ import { Landing } from './Landing'
 // As barras do celular na cor da tela, e não no verde fixo.
 followThemeColor()
 
-createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root')!
+// A página já veio escrita (vite.apresentacao.ts): ao trocar pela viva, o alto não entra em cena de novo.
+if (root.hasChildNodes()) document.documentElement.classList.add('lp-ja-pronta')
+
+createRoot(root).render(
   <StrictMode>
     <Landing />
   </StrictMode>,

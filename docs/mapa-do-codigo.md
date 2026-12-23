@@ -20,6 +20,6 @@ Onde mora cada coisa, em detalhe. O `CLAUDE.md` tem só o resumo: ler aqui a par
 - `views/rpg/GmHero.tsx` — o alto do Painel do mestre (usa as peças `.entry` do Início).
 - `rpg/road.ts` + `views/rpg/Road.tsx` — a estrada do grupo e as Estrelas e desejos (as do jogador em `player/PlayerVoice.tsx`, pelo canal da mesa).
 - `player/`, `share/` — celular do jogador, canal da mesa, compartilhar e presença ao vivo (`useLiveSync.ts`, com a ficha aberta).
-- `landing/` — a apresentação (`/`): `Landing.tsx`, telinhas em `Demos.tsx`, Mundo e Livro em `WorldDemos.tsx`.
+- `landing/` — a apresentação (`/`): `Landing.tsx`, telinhas em `Demos.tsx`, Mundo e Livro em `WorldDemos.tsx`.  Na publicação, `vite.apresentacao.ts` a escreve em HTML (para buscadores) e põe a imagem do link (`scripts/imagem-do-link.mjs`); por isso ela não pode exigir `window` ao desenhar.
 - `ui/` — peças comuns (`ViewTop`, `Modal`, capa gerada…). `styles/` — CSS por área (`views.css` é o maior; blocos novos vão no fim). Cores de cada área e tipo de ficha em `tokens.css` (`--area-*`, `--kind-*`, com versão escura).
 - `e2e/` — Playwright; `areas.ts` tem `irPara(page, 'Publicar')` (vai pelo menu e troca de modo se precisar), `abrirMenu(page)` (o Menu inteiro no celular), `botaoSecao(page)`, `openPart(page, 'Ligações')`, `openGraph`, `abrirFiltros`, `fecharCriador`, `abaFicha` e `escolherLivro`, `verTudo` e `verMundo` (o cartão do mundo no celular); `mundos.spec.ts` cobre o cartão do mundo.

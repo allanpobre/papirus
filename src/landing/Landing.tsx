@@ -51,7 +51,8 @@ import { accentAttr, cleanAccent } from '../state/prefs'
 const APP = 'app/'
 
 type Theme = 'light' | 'dark'
-const systemTheme = (): Theme => (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+// (Sem `matchMedia`: a página está sendo escrita em HTML na hora de publicar; ver vite.apresentacao.ts.)
+const systemTheme = (): Theme => (typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
 
 /** Página de apresentação do Papirus. O app fica em /app/. */
 export function Landing() {
