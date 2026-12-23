@@ -60,3 +60,27 @@ $$;
 
 revoke all on function public.papirus_can_delete_account(), public.papirus_delete_account() from public, anon;
 grant execute on function public.papirus_can_delete_account(), public.papirus_delete_account() to authenticated;
+
+-- A conta ainda existe? O aparelho que ficou aberto segue com a chave por até uma hora depois de a conta ser apagada:
+-- sem esta conferência, ele ainda poria imagens que ninguém mais conseguiria tirar.
+create or replace function public.papirus_account_exists() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from auth.users where id = auth.uid())
+$$;
+revoke all on function public.papirus_account_exists() from public, anon;
+grant execute on function public.papirus_account_exists() to authenticated;
+
+-- A mesma regra de supabase/imagens.sql, para quem já tinha rodado aquele script antes.
+do $do$ begin
+  if to_regprocedure('public.papirus_image_usage()') is not null then
+    drop policy if exists "papirus imagens: enviar" on storage.objects;
+    create policy "papirus imagens: enviar" on storage.objects
+      for insert to authenticated
+      with check (
+        bucket_id = 'papirus-imagens'
+        and name ~ '^[0-9a-f]{32}$'
+        and public.papirus_account_exists()
+        and public.papirus_image_usage() < 100 * 1024 * 1024
+      );
+  end if;
+end $do$;

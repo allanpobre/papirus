@@ -60,6 +60,8 @@ interface Props {
   /** Biblioteca deste navegador (para "Sincronizar agora"). */
   library?: Library | null
   onSynced?: () => void
+  /** Em Seus universos, sem universo aberto: só ali dá para apagar a conta. */
+  atHome?: boolean
   /** Contar aos amigos quando bater a meta (fica nas preferências deste aparelho). */
   shareProgress?: { on: boolean; set: (on: boolean) => void }
 }
@@ -68,7 +70,7 @@ interface Props {
  * A conta num lugar só: perfil, amigos (e a estante de cada um) e a sincronização.
  * Tudo opcional: cada livro só vai para a estante se o autor escolher.
  */
-export function SocialDialog({ onClose, onAccount, initialHandle, publicUrl = '', initialTab, library = null, onSynced, shareProgress, inline = false, onOpenUniverse }: Props) {
+export function SocialDialog({ onClose, onAccount, initialHandle, publicUrl = '', initialTab, library = null, onSynced, shareProgress, inline = false, atHome = false, onOpenUniverse }: Props) {
   const { user, server } = useAccount()
   // Com avisos novos, abre neles.
   const [tab, setTabState] = useState<SocialTab>(() => initialTab ?? (inline || getNoticeCount() > 0 ? 'avisos' : 'perfil'))
@@ -314,7 +316,7 @@ export function SocialDialog({ onClose, onAccount, initialHandle, publicUrl = ''
         {error && <p className="notice notice-error small" role="alert">{error}</p>}
 
         {tab === 'conta' ? (
-          <AccountPanel library={library} onSynced={onSynced} onClose={onClose} />
+          <AccountPanel library={library} onSynced={onSynced} onClose={onClose} atHome={atHome} />
         ) : tab === 'desafios' && me ? (
           <ChallengesTab myId={user.id} client={client} />
         ) : tab === 'lendo' && me ? (
@@ -541,7 +543,7 @@ function Frame({ inline, title, size, help, onClose, children }: { inline: boole
 }
 
 /** Nuvem e sair. */
-function AccountPanel({ library, onSynced, onClose }: { library: Library | null; onSynced?: () => void; onClose: () => void }) {
+function AccountPanel({ library, onSynced, onClose, atHome }: { library: Library | null; onSynced?: () => void; onClose: () => void; atHome: boolean }) {
   const { user, server } = useAccount()
   const cloud = useCloudStatus()
   const [error, setError] = useState<string | null>(null)
@@ -581,7 +583,15 @@ function AccountPanel({ library, onSynced, onClose }: { library: Library | null;
       </button>
       {error && <p className="notice notice-error small" role="alert">{error}</p>}
       <p className="muted tiny">Ao sair, você volta para a apresentação do Papirus. Os universos continuam neste navegador; nada é apagado.</p>
-      <DeleteAccount library={library} server={server} user={user} onDone={onClose} />
+      <DeleteAccount
+        library={atHome ? library : null}
+        server={server}
+        user={user}
+        onDone={() => {
+          onSynced?.()
+          onClose()
+        }}
+      />
     </div>
   )
 }

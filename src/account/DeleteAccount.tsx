@@ -1,11 +1,15 @@
 import { Trash2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Library } from '../persistence/repository'
 import type { ServerConfig } from '../share/server'
 import { Field } from '../ui/bits'
-import { bringHome, canDeleteAccount, deleteAccount } from './deleteAccount'
+import { accountGone, afterDeleted, bringHome, canDeleteAccount, deleteAccount } from './deleteAccount'
 
-/** Apagar a conta, na aba Conta. Sem o script do servidor, mostra a quem pedir. */
+/**
+ * Apagar a conta, na aba Conta. Sem o script do servidor, mostra a quem pedir.
+ * `library`: a biblioteca do aparelho, só em Seus universos. De dentro de um universo (que pode ser de outra pessoa, ou
+ * estar com mudanças na tela), não vem, e a tela diz aonde ir.
+ */
 export function DeleteAccount({ library, server, user, onDone }: { library: Library | null; server: ServerConfig; user: { id: string; email?: string }; onDone: () => void }) {
   const [can, setCan] = useState<boolean | null>(null)
   const [open, setOpen] = useState(false)
@@ -13,6 +17,14 @@ export function DeleteAccount({ library, server, user, onDone }: { library: Libr
   const [typed, setTyped] = useState('')
   const [step, setStep] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // Fechar a janela enquanto as coisas vêm para o aparelho é desistir.
+  const alive = useRef(true)
+  useEffect(() => {
+    alive.current = true
+    return () => {
+      alive.current = false
+    }
+  }, [])
   useEffect(() => {
     let off = false
     void canDeleteAccount(server).then((ok) => !off && setCan(ok))
@@ -32,6 +44,7 @@ export function DeleteAccount({ library, server, user, onDone }: { library: Libr
         .
       </p>
     )
+  if (!library) return <p className="muted tiny">Para apagar a conta, volte para Seus universos e abra Sua conta por lá.</p>
   if (!open)
     return (
       <button type="button" className="btn btn-ghost btn-sm account-signout" onClick={() => setOpen(true)}>
@@ -45,12 +58,15 @@ export function DeleteAccount({ library, server, user, onDone }: { library: Libr
   const run = async () => {
     setError(null)
     try {
-      if (keep && library) {
-        setStep('Trazendo tudo para este aparelho…')
-        await bringHome(library, server, user.id)
+      setStep(keep ? 'Trazendo tudo para este aparelho… Feche para desistir.' : 'Apagando a conta…')
+      // Uma tentativa anterior pode ter apagado sem a resposta chegar.
+      if (await accountGone(server)) await afterDeleted(library, server, user.id)
+      else {
+        if (keep) await bringHome(library, server, user.id)
+        if (!alive.current) return
+        setStep('Apagando a conta…')
+        await deleteAccount(library, server, user.id)
       }
-      setStep('Apagando a conta…')
-      await deleteAccount(server, user.id)
       onDone()
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))

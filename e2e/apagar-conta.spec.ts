@@ -1,4 +1,5 @@
 import { createFakeSupabase, PASSWORD, PEOPLE, SERVER } from './fakeSupabase.ts'
+import { abrirMenu, sairDoUniverso } from './areas.ts'
 import { expect, test, type Page } from './fixtures.ts'
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
@@ -27,7 +28,7 @@ async function preparar(page: Page) {
   await page.goto('/app/')
   await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Ilha Velha')
   await page.getByRole('button', { name: 'Criar universo' }).click()
-  await page.goto('/app/')
+  await sairDoUniverso(page)
   return fake
 }
 
@@ -60,4 +61,36 @@ test('servidor sem o script: no lugar do botão, a quem pedir', async ({ page })
   const conta = await entrar(page)
   await expect(conta.getByRole('link', { name: 'Peça por aqui' })).toHaveAttribute('href', '../privacidade/#contato')
   await expect(conta.getByRole('button', { name: 'Apagar a conta…' })).toHaveCount(0)
+})
+
+test('de dentro de um universo, a tela diz aonde ir; fechar enquanto as coisas vêm é desistir', async ({ page }) => {
+  const fake = await preparar(page)
+  const conta = await entrar(page)
+  await expect.poll(() => fake.tables.papirus_universes.length).toBe(1)
+  await conta.getByRole('button', { name: 'Apagar a conta…' }).click()
+  const form = conta.getByRole('form', { name: 'Apagar a conta' })
+  await form.getByRole('textbox').fill(PEOPLE.ana.email)
+  // A lista de universos da conta demora: dá tempo de fechar.
+  let soltar = () => {}
+  const espera = new Promise<void>((r) => (soltar = r))
+  await page.route(`${SERVER}/rest/v1/papirus_universes**`, async (route) => {
+    await espera
+    await route.fallback()
+  })
+  await form.getByRole('button', { name: 'Apagar a conta de vez' }).click()
+  await expect(form.getByRole('status')).toContainText('Feche para desistir')
+  await conta.getByRole('button', { name: 'Fechar' }).click()
+  soltar()
+  await page.waitForTimeout(1500)
+  expect(fake.tables.papirus_universes.length).toBe(1)
+  expect(fake.tables.papirus_profiles.length).toBe(2)
+
+  await page.getByText('Ilha Velha').first().click()
+  await expect(page.getByRole('navigation', { name: 'Áreas' })).toBeVisible()
+  await abrirMenu(page)
+  await page.getByRole('button', { name: /^Conta|ana@exemplo\.com/ }).first().click()
+  const dentro = page.getByRole('dialog', { name: 'Sua conta' })
+  await dentro.getByRole('tab', { name: 'Conta' }).click()
+  await expect(dentro).toContainText('volte para Seus universos')
+  await expect(dentro.getByRole('button', { name: 'Apagar a conta…' })).toHaveCount(0)
 })

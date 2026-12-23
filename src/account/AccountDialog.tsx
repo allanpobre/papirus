@@ -99,6 +99,7 @@ export function AccountDialog({
   setPref,
   onClose,
   onSynced,
+  atHome,
   initialMode = 'entrar',
 }: {
   library: Library | null
@@ -106,6 +107,8 @@ export function AccountDialog({
   setPref: <K extends keyof Prefs>(k: K, v: Prefs[K]) => void
   onClose: () => void
   onSynced?: () => void
+  /** Em Seus universos, sem universo aberto. */
+  atHome?: boolean
   /** Abrir já em "Criar conta" (o cartão da tela inicial, o link da apresentação). */
   initialMode?: AccountMode
 }) {
@@ -153,6 +156,7 @@ export function AccountDialog({
       <SocialDialog
         library={library}
         onSynced={onSynced}
+        atHome={atHome}
         publicUrl={prefs.publicUrl}
         onClose={onClose}
         shareProgress={{ on: prefs.shareProgress, set: (on) => setPref('shareProgress', on) }}

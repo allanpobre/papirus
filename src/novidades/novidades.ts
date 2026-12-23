@@ -16,7 +16,7 @@ export const NOVIDADES: Novidade[] = [
     id: '2027-02-14a',
     when: '23 de dezembro',
     title: 'Apagar a conta, sem pedir a ninguém',
-    items: ['Em Sua conta, na parte Conta, “Apagar a conta” tira da nuvem tudo que é seu. Antes, o Papirus traz para o aparelho o que só estava lá.'],
+    items: ['Em Seus universos, abra Sua conta: na parte Conta, “Apagar a conta” tira da nuvem tudo que é seu. Antes, o Papirus traz para o aparelho o que só estava lá.'],
   },
   {
     id: '2027-02-13a',
