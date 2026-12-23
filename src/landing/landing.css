@@ -4254,6 +4254,10 @@ body,
   flex-wrap: wrap;
   margin-bottom: 0.7rem;
 }
+.lp-queue.is-wide .lp-qface {
+  width: auto;
+  min-width: 2.6rem;
+}
 
 .lp-modes-how {
   margin: 0 0 0.7rem;
