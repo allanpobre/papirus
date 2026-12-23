@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { clearDeleted, mergeFromCloud, pendingFor, type Treino } from './treino'
+import { clearDeleted, mergeFromCloud, pendingFor, savedTreinoIds, type Treino } from './treino'
 
 /**
  * Os treinos na nuvem da conta (tabela papirus_treinos, de supabase/treinos.sql).
@@ -41,4 +41,27 @@ export async function syncTreinos(sb: SupabaseClient, userId: string): Promise<n
   const before = new Set(pendingFor(userId).upload.map((t) => t.id))
   mergeFromCloud(userId, remote, upload.map((t) => t.id))
   return remote.filter((t) => !before.has(t.id)).length
+}
+
+/** Traz todos, também os que passam do limite da sincronização, e confere se ficaram gravados aqui (antes de apagar a conta). */
+export async function bringAllTreinos(sb: SupabaseClient, userId: string): Promise<void> {
+  await syncTreinos(sb, userId)
+  const ids: string[] = []
+  // Até vir vazio: o servidor pode devolver menos por vez do que se pede.
+  for (;;) {
+    const { data, error } = await sb
+      .from(TABLE)
+      .select(COLUMNS)
+      .eq('user_id', userId)
+      .order('at', { ascending: false })
+      .order('id')
+      .range(ids.length, ids.length + 499)
+    if (error) throw new TreinoCloudError(explain(error.message))
+    if (!data?.length) break
+    const page = data.map((r) => ({ ...r, day: String(r.day).slice(0, 10) }) as Treino)
+    mergeFromCloud(userId, page)
+    ids.push(...page.map((t) => t.id))
+  }
+  const saved = savedTreinoIds()
+  if (ids.some((id) => !saved.has(id))) throw new TreinoCloudError('Sem espaço neste aparelho para guardar os treinos.')
 }

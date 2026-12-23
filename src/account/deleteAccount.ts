@@ -3,13 +3,13 @@ import { listCloudImages, removeCloudImages } from '../images/cloud'
 import { imagesInUseHere } from '../images/cleanup'
 import { imageIdsIn } from '../images/ref'
 import { imageUrl, setImageServer } from '../images/resolve'
-import { savedImageIds } from '../images/store'
+import { loadImage, savedImageIds, saveImage } from '../images/store'
 import { markSent } from '../images/useImageSync'
 import type { Library } from '../persistence/repository'
 import { deleteCodex, type ServerConfig } from '../share/server'
-import { syncTreinos } from '../treino/cloud'
+import { bringAllTreinos } from '../treino/cloud'
 import { authClient, forgetAccount } from './auth'
-import { pendingConflicts } from './cloud'
+import { pendingConflicts, syncedMap } from './cloud'
 import { syncLibrary } from './useCloud'
 
 /** O servidor sabe apagar contas (supabase/apagar-conta.sql)? Na dúvida, não: a tela mostra o contato. */
@@ -57,10 +57,10 @@ export async function bringHome(library: Library, server: ServerConfig, userId: 
 
   const sb = await authClient(server)
   try {
-    await syncTreinos(sb, userId)
+    await bringAllTreinos(sb, userId)
   } catch (err) {
     // Servidor sem os treinos: não há nada lá.
-    if (!(err instanceof Error && err.message.startsWith('O servidor ainda não'))) throw new Error('Os seus treinos não chegaram a este aparelho. Confira a internet e tente de novo.')
+    if (!(err instanceof Error && err.message.startsWith('O servidor ainda não'))) throw new Error('Os seus treinos não chegaram a este aparelho. Confira a internet e o espaço livre, e tente de novo.')
   }
 
   setImageServer(server)
@@ -70,14 +70,27 @@ export async function bringHome(library: Library, server: ServerConfig, userId: 
   for (const t of await library.trashed()) imageIdsIn(t.universe, used)
   const wanted = [...used].filter((id) => inCloud.has(id))
   for (const id of wanted) await imageUrl(id)
-  const saved = await savedImageIds()
+  let saved = await savedImageIds()
+  // Numa tentativa anterior sem espaço, ela ficou só na memória: gravar de novo.
+  for (const id of wanted)
+    if (!saved.has(id)) {
+      const kept = await loadImage(id)
+      if (kept) await saveImage(kept)
+    }
+  saved = await savedImageIds()
   const missing = wanted.filter((id) => !saved.has(id)).length
   if (missing) throw new Error(`${missing === 1 ? 'Uma imagem não ficou guardada' : `${missing} imagens não ficaram guardadas`} neste aparelho. Confira a internet e o espaço livre, e tente de novo.`)
 }
 
-/** Os Codex dos universos daqui param de publicar: sem isso, abrir um deles poria o link de volta no ar. */
-async function stopCodex(library: Library, server: ServerConfig) {
+/**
+ * Os Codex dos universos da conta param de publicar: sem isso, abrir um deles poria o link de volta no ar.
+ * No servidor eles já saíram com a conta (apagar-conta.sql); pedir de novo aqui pega um link criado neste instante.
+ * Os universos que não eram desta conta (de outra, ou de nenhuma) continuam publicando.
+ */
+async function stopCodex(library: Library, server: ServerConfig, userId: string) {
+  const mine = syncedMap(userId)
   for (const e of await library.list()) {
+    if (!mine[e.id]) continue
     const repo = library.repository(e.id)
     const u = await repo.load().catch(() => null)
     if (!u?.groups.some((g) => g.share)) continue
@@ -110,7 +123,7 @@ export async function deleteAccount(library: Library, server: ServerConfig, user
 
 /** Depois que a conta sumiu do servidor: este navegador a esquece (os universos daqui ficam). */
 export async function afterDeleted(library: Library, server: ServerConfig, userId: string): Promise<void> {
-  await stopCodex(library, server).catch(() => undefined)
+  await stopCodex(library, server, userId).catch(() => undefined)
   for (const k of ['nuvem', 'conflitos', 'avisos-vistos', 'capitulos-vistos', 'progresso-contado'])
     try {
       localStorage.removeItem(`papirus:${k}:${userId}`)
