@@ -353,7 +353,11 @@ export function createFakeSupabase() {
       if (path === 'rpc/papirus_link_get') {
         const { token } = req.postDataJSON() as { token: string }
         const s = tables.papirus_shares.find((x) => x.link_token && x.link_token === token)
-        return route.fulfill({ headers: cors, json: s ? [{ universe_id: s.universe_id, name: s.name, owner_email: s.owner_email, data: s.data, updated_at: s.updated_at }] : [] })
+        // Como no servidor: nada da conta do dono sai pelo link.
+        const data = structuredClone(s?.data) as { universe?: { settings?: { au?: unknown }; derivedFrom?: { ownerEmail?: string } | null } } | null | undefined
+        if (data?.universe?.settings) delete data.universe.settings.au
+        if (data?.universe?.derivedFrom) data.universe.derivedFrom.ownerEmail = ''
+        return route.fulfill({ headers: cors, json: s ? [{ universe_id: s.universe_id, name: s.name, owner_email: '', data, updated_at: s.updated_at }] : [] })
       }
       if (path === 'rpc/papirus_feedback_add') {
         const { token, o, u, scene, q, b, n } = req.postDataJSON() as Record<string, string | null>

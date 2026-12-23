@@ -885,7 +885,7 @@ export default function WriteView() {
             )}
             {lore && (
               <p className="notice small au-lore" role="status">
-                Esta cena é do original, de {ws.universe.derivedFrom ? ws.universe.derivedFrom.ownerEmail.split('@')[0] : 'outra pessoa'}: é lore, dá para ler, não para mudar. Escreva as suas numa história nova.
+                Esta cena é do original, de {ws.universe.derivedFrom?.ownerEmail.split('@')[0] || 'outra pessoa'}: é lore, dá para ler, não para mudar. Escreva as suas numa história nova.
               </p>
             )}
             {!ws.readOnly && (unclosedSecrets(scene.text) > 0 || nearMissSecretMarks(scene.text).length > 0) && (

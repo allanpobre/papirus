@@ -86,9 +86,14 @@ end
 $$;
 
 -- Link de leitura: devolve a cópia de leitura de quem tem o token, sem conta.
+-- Quem lê pelo link não recebe nada da conta do dono: o e-mail vai vazio (a coluna fica, para o app antigo
+-- não quebrar), e saem da cópia o e-mail do mundo original (num AU) e a lista de quem pode criar AU.
 create or replace function public.papirus_link_get(token text) returns table (universe_id uuid, name text, owner_email text, data jsonb, updated_at timestamptz)
 language sql stable security definer set search_path = '' as $$
-  select s.universe_id, s.name, s.owner_email, s.data, s.updated_at from public.papirus_shares s
+  select s.universe_id, s.name, ''::text,
+    jsonb_set(s.data #- '{universe,settings,au}', '{universe,derivedFrom,ownerEmail}', '""', false),
+    s.updated_at
+  from public.papirus_shares s
   where token is not null and length(token) >= 32 and s.link_token = token
 $$;
 

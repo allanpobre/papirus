@@ -96,7 +96,10 @@ test('compartilhar: convidar para editar, as mudanças chegam, o link só lê e 
   // Pelo link, sem conta: lê, mas não escreve.
   const reader = await newPerson(browser, fake)
   const local = new URL(link)
+  const resposta = reader.waitForResponse((res) => res.url().includes('rpc/papirus_link_get'))
   await reader.goto(`/app/${local.search}`)
+  // Quem lê pelo link não recebe o e-mail do dono: nem na tela, nem nos dados.
+  expect(await (await resposta).text()).not.toContain('@exemplo.com')
   await expect(reader.getByRole('status').filter({ hasText: 'pelo link' })).toBeVisible()
   await reader.getByRole('button', { name: 'Escrever' }).click()
   const readerText = reader.getByRole('textbox', { name: 'Texto da cena' })

@@ -24,7 +24,7 @@ import { fetchByLink, getShare, onShareChanged, openShared, refreshReaderCopy, s
 export type LiveSource =
   | { kind: 'proprio' }
   | { kind: 'editar' | 'ver'; ownerId: string; ownerEmail: string; stamp: string }
-  | { kind: 'link'; token: string; stamp: string; server: ServerConfig; ownerEmail: string }
+  | { kind: 'link'; token: string; stamp: string; server: ServerConfig }
 
 export const isReadOnly = (s: LiveSource) => s.kind === 'ver' || s.kind === 'link'
 
@@ -184,7 +184,7 @@ export function useLiveSync({ lib, universe, status, source, sceneId, entityId =
           if (!got) {
             cb.current.notify('O dono desligou este link de leitura.', 'erro')
             stopped = true
-          } else if (!sameTime(got.stamp, stamp.current)) receive(got.universe, got.stamp, shortName(got.ownerEmail))
+          } else if (!sameTime(got.stamp, stamp.current)) receive(got.universe, got.stamp, '')
           return
         }
         if (initialSource.kind === 'ver') {

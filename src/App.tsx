@@ -4,7 +4,7 @@ import { BookLooks } from './book/BookLooks'
 import type { Universe } from './model/schema'
 import { Library, type LibraryEntry } from './persistence/repository'
 import { memoryStore, openBestStore, requestPersistentStorage } from './persistence/storage'
-import { fetchByLink, openShared, parseReadLink, shortName, type SharedWithMe } from './share/sharing'
+import { fetchByLink, openShared, parseReadLink, type SharedWithMe } from './share/sharing'
 import type { ServerConfig } from './share/server'
 import { commentSender } from './share/feedback'
 import type { LiveSource } from './share/useLiveSync'
@@ -33,9 +33,9 @@ interface Opened {
   source?: LiveSource
   memory?: Library
   /** Link "como livro": só o modo leitor, sem a área de trabalho. */
-  book?: { key: string; ownerEmail: string }
+  book?: { key: string }
   /** Link de leitura no modo wiki: só a wiki do mundo, sem a área de trabalho. */
-  wiki?: { ownerEmail: string; server: ServerConfig }
+  wiki?: { server: ServerConfig }
 }
 
 /** Guarda um universo de fora numa biblioteca só de memória. */
@@ -148,9 +148,9 @@ export default function App() {
             recovered: false,
             nonce: Date.now(),
             memory,
-            source: { kind: 'link', token: link.token, stamp: got.stamp, server: link.server, ownerEmail: got.ownerEmail },
-            book: link.mode === 'livro' ? { key: `leitor:link:${link.token.slice(0, 16)}`, ownerEmail: got.ownerEmail } : undefined,
-            wiki: link.mode === 'wiki' ? { ownerEmail: got.ownerEmail, server: link.server } : undefined,
+            source: { kind: 'link', token: link.token, stamp: got.stamp, server: link.server },
+            book: link.mode === 'livro' ? { key: `leitor:link:${link.token.slice(0, 16)}` } : undefined,
+            wiki: link.mode === 'wiki' ? { server: link.server } : undefined,
           })
         } catch (err) {
           if (!cancelled) setError(err instanceof Error ? err.message : String(err))
@@ -260,7 +260,7 @@ export default function App() {
   if (opened.wiki)
     return (
       <Suspense fallback={null}>
-        <WikiLinkPage universe={opened.universe} ownerEmail={opened.wiki.ownerEmail} server={opened.wiki.server} />
+        <WikiLinkPage universe={opened.universe} server={opened.wiki.server} />
       </Suspense>
     )
 
@@ -275,7 +275,7 @@ export default function App() {
           actions={<BookLooks universe={opened.universe} />}
           footer={
             <p className="leitor-made muted tiny">
-              Compartilhado {opened.book.ownerEmail ? `por ${shortName(opened.book.ownerEmail)} ` : ''}com o <a href="../">Papirus</a>. O caderno guarda só o que você já leu.
+              Compartilhado com o <a href="../">Papirus</a>. O caderno guarda só o que você já leu.
             </p>
           }
         />

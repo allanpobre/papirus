@@ -38,6 +38,9 @@ export function shelfTextOf(
     tables: [],
     continuity: [],
     book: null,
+    // De que mundo este nasceu e quem pode criar AU não interessam a quem lê o livro.
+    derivedFrom: undefined,
+    settings: { ...r.settings, au: undefined },
     // A imagem não vai dentro do texto (pesaria): só a referência dela na pasta de imagens.
     books: [{ ...book, cover: isImageRef(covers.cover) ? covers.cover : null, backCover: isImageRef(covers.backCover) ? covers.backCover : null }],
     dailyStart: {},

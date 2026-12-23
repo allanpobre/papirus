@@ -5,14 +5,13 @@ import { setImageServer } from '../images/resolve'
 import type { Universe } from '../model/schema'
 import { wikiImages } from '../views/wikiImages'
 import type { ServerConfig } from './server'
-import { shortName } from './sharing'
 
 /**
  * A wiki do mundo aberta pelo link (`?ler=…&modo=wiki`), sem conta: a mesma wiki que o dono vê na
  * página Wiki, com o visual escolhido por ele e sem nada secreto (a wiki tira os segredos sozinha,
  * e o link só recebe a cópia de leitura). Dá para baixar o arquivo e abrir sem internet.
  */
-export function WikiLinkPage({ universe, ownerEmail, server }: { universe: Universe; ownerEmail: string; server: ServerConfig }) {
+export function WikiLinkPage({ universe, server }: { universe: Universe; server: ServerConfig }) {
   const [html, setHtml] = useState('')
   const [failed, setFailed] = useState(false)
   const name = universe.name || 'Sem nome'
@@ -42,7 +41,7 @@ export function WikiLinkPage({ universe, ownerEmail, server }: { universe: Unive
           Wiki de <strong>{name}</strong>
           <span className="muted">
             {' '}
-            · compartilhada {ownerEmail ? `por ${shortName(ownerEmail)} ` : ''}com o <a href="../">Papirus</a>
+            · compartilhada com o <a href="../">Papirus</a>
           </span>
         </p>
         <button type="button" className="btn btn-sm" disabled={!html} onClick={() => downloadText(fileNameFor(`${name} wiki`, 'html'), html, 'text/html')}>
