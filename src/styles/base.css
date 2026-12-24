@@ -530,7 +530,7 @@ kbd,
   color: var(--ink-2);
 }
 
-button.chip:hover {
+button.chip:not([aria-pressed='true'], [aria-checked='true']):hover {
   border-color: var(--line-strong);
   color: var(--ink);
 }

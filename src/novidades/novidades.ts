@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-02-21a',
+    when: '24 de dezembro',
+    title: 'Quando você quer escrever?',
+    items: [
+      'Combine um momento com você, como “Depois do café, escrever 10 minutos”. Nos dias escolhidos, o Início lembra, e “Começar agora” abre a cena com o relógio ligado.',
+      'Quer um aviso na hora? Escolha o horário e ponha o lembrete na agenda do celular: ela avisa mesmo com o Papirus fechado.',
+      'É opcional e não cobra o dia perdido. Para mudar ou tirar: Ajustes e dados, Escrita.',
+    ],
+  },
+  {
     id: '2027-02-20a',
     when: '24 de dezembro',
     title: 'A história anda, e vai para onde você posta',

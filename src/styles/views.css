@@ -18592,6 +18592,7 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
  * trocadas só aqui dentro: os cartões do dia e o menu herdam.
  */
 .entry {
+  color-scheme: dark;
   --ink: var(--noite-luz);
   --ink-2: var(--noite-luz-tinta-2);
   --muted: var(--noite-luz-apagada);
@@ -20442,4 +20443,54 @@ body:has(.overlay-is-care) .toasts {
 /* Links no texto dos Ajustes: na cor do app, não no azul do navegador. */
 .settings-card p a {
   color: var(--accent);
+}
+
+/* O combinado de escrever: o momento, os minutos e os dias. */
+.plan-form,
+.plan-calendar {
+  display: grid;
+  gap: 1rem;
+}
+.plan-form > p,
+.plan-calendar > p {
+  margin: 0;
+}
+.plan-chips,
+.plan-calendar-actions,
+.plan-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.plan-chips .chip {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+}
+.plan-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.35rem;
+  max-width: 22rem;
+}
+.plan-days .chip {
+  min-height: 44px;
+  padding: 0;
+  justify-content: center;
+}
+.plan-time {
+  max-width: 10rem;
+}
+.plan-preview {
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  background: var(--surface-2);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+}
+.plan-preview + .plan-calendar {
+  margin-top: 1rem;
+}
+.arrival-plan > .btn {
+  justify-self: start;
 }

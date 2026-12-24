@@ -87,10 +87,11 @@ export default function HomeView() {
     })
     go('escrever', id)
   }
-  const sprint = () => {
-    startSprint(universe, 15, bookId)
-    toast('Sprint de 15 minutos: o relógio fica no rodapé da cena.')
-    go('escrever', last?.id ?? null)
+  const sprint = (minutes = 15) => {
+    startSprint(universe, minutes, bookId)
+    toast(`Sprint de ${minutes} minutos: o relógio fica no rodapé da cena.`)
+    if (last) go('escrever', last.id)
+    else newScene()
   }
 
   // Para quando der: até três coisas que pedem um olhar, sem cobrança.

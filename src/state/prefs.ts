@@ -3,6 +3,7 @@ import type { QuestionType } from '../logic/continuity'
 import { cleanFirstSteps, type FirstSteps } from '../logic/firstSteps'
 import { cleanPerfil, type Perfil } from '../logic/perfil'
 import type { View } from './workspace'
+import { cleanPlan, type WritePlan } from '../logic/writePlan'
 import { type UniverseKind } from '../model/kind'
 
 /** Preferências deste navegador (não fazem parte do universo). */
@@ -41,6 +42,8 @@ export interface Prefs {
   cuidar?: number
   /** A pausa sem culpa: uma folga a cada 7 dias não quebra a sequência. Sem valor ou true: ligada; false: desligada. */
   folga?: boolean
+  /** O combinado de escrever ("Depois do café, escrever 10 minutos"). Sem valor: nenhum. */
+  combinado?: WritePlan
   /** Já viu a apresentação da primeira vez. */
   onboarded: boolean
   /** Primeira vez mais curta: partes que esperam o uso no primeiro universo (sem valor: nunca ligou). */
@@ -163,6 +166,11 @@ function read(): Prefs {
     if ('chegada' in saved && typeof saved.chegada !== 'boolean') delete saved.chegada
     if ('pergunta' in saved && typeof saved.pergunta !== 'boolean') delete saved.pergunta
     if ('folga' in saved && typeof saved.folga !== 'boolean') delete saved.folga
+    if ('combinado' in saved) {
+      const combinado = cleanPlan(saved.combinado)
+      if (combinado) saved.combinado = combinado
+      else delete saved.combinado
+    }
     if ('cuidar' in saved) {
       const dia = saved.cuidar
       if (typeof dia !== 'number' || !Number.isInteger(dia) || dia < 0 || dia > 6) delete saved.cuidar
