@@ -69,6 +69,10 @@ test('universo novo: só a primeira cena; depois de escrever, o dia e o bilhete'
   await expect(page.getByText('Seu ritmo', { exact: true })).toHaveCount(0)
   await expect(page.locator('.home-stats')).toHaveText('')
   await expect(next(page).getByText('Deixar um bilhete para amanhã')).toHaveCount(0)
+  // O caminho já vem começado: criar o universo é o primeiro passo, feito.
+  const passos = page.getByRole('region', { name: 'Primeiros passos' })
+  await expect(passos.getByRole('listitem').first()).toHaveText('Criou o universo (feito)')
+  await expect(passos).toContainText('1 de 4')
   // No celular, tudo isso e os Primeiros passos cabem sem rolar.
   await page.setViewportSize({ width: 360, height: 740 })
   await expect(page.getByRole('region', { name: 'Primeiros passos' })).toBeVisible()

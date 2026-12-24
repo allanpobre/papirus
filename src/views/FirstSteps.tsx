@@ -16,7 +16,8 @@ interface FirstStep {
 
 /**
  * Os primeiros passos de um universo novo, no Início: três coisas que levam ao lugar certo e ficam
- * riscadas quando estão feitas. No lugar da janela do tour na primeira abertura.
+ * riscadas quando estão feitas. Antes delas, a que a pessoa já fez (criar o universo): quem vê o caminho
+ * começado vai mais longe. Ela não conta como passo dado nas regras do Início (`firstStepsDone`). No lugar da janela do tour na primeira abertura.
  */
 export function FirstSteps({ onScene, onTour }: { onScene: () => void; onTour?: () => void }) {
   const { universe, go, readOnly, kind, startTour, update, toast } = useWorkspace()
@@ -78,6 +79,8 @@ export function FirstSteps({ onScene, onTour }: { onScene: () => void; onTour?: 
           },
         ]
   if (steps.every((s) => s.done)) return null
+  const created = kind === 'campanha' ? 'Criou a campanha' : 'Criou o universo'
+  const doneCount = 1 + steps.filter((s) => s.done).length
 
   return (
     <section className="home-card home-first" aria-labelledby="primeiros-passos">
@@ -85,6 +88,9 @@ export function FirstSteps({ onScene, onTour }: { onScene: () => void; onTour?: 
         <h2 id="primeiros-passos" className="section-title">
           Primeiros passos
         </h2>
+        <span className="first-steps-count small muted">
+          {doneCount} de {steps.length + 1}
+        </span>
         <button
           type="button"
           className="btn-icon btn-sm"
@@ -99,6 +105,13 @@ export function FirstSteps({ onScene, onTour }: { onScene: () => void; onTour?: 
         </button>
       </div>
       <ol className="first-steps">
+        <li className="is-done">
+          <CheckCircle2 size={18} aria-hidden="true" className="first-step-icon" />
+          <span className="first-step-label">
+            {created}
+            <span className="sr-only"> (feito)</span>
+          </span>
+        </li>
         {steps.map((s) => (
           <li key={s.id} className={s.done ? 'is-done' : undefined}>
             {s.done ? <CheckCircle2 size={18} aria-hidden="true" className="first-step-icon" /> : <Circle size={18} aria-hidden="true" className="first-step-icon" />}

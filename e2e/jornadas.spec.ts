@@ -32,7 +32,7 @@ test.describe('escritora no celular', () => {
     // Nenhuma janela de tour: o Início mostra os primeiros passos.
     await page.waitForTimeout(1000)
     await expect(page.locator('.tour')).toHaveCount(0)
-    await expect(firstSteps(page).getByRole('listitem')).toHaveCount(3)
+    await expect(firstSteps(page).getByRole('listitem')).toHaveCount(4)
     await tap(firstSteps(page).getByRole('button', { name: 'Escreva a primeira cena' }))
 
     // A Página: enquanto se escreve, os nomes aparecem na barra acima do teclado (e no rodapé, com o teclado fechado).
@@ -59,7 +59,7 @@ test.describe('escritora no celular', () => {
     await tap(page.getByRole('group', { name: 'Seções e menu' }).getByRole('button', { name: /^Início/ }))
     // Dado o primeiro passo, os outros moram em "Ver tudo".
     await verTudo(page)
-    await expect(firstSteps(page).locator('li.is-done')).toHaveCount(2)
+    await expect(firstSteps(page).locator('li.is-done')).toHaveCount(3)
     await expect(firstSteps(page).getByRole('button', { name: 'Deixe um bilhete para amanhã' })).toBeVisible()
   })
 })
@@ -99,6 +99,6 @@ test('mestre no computador: da apresentação à sessão 1 encerrada, pelos prim
   await irPara(page, /^Mundo/)
   await expect(page.locator('.entity-row-name', { hasText: /^Kaya$/ })).toBeVisible()
   await irPara(page, /^Início/)
-  await expect(firstSteps(page).locator('li.is-done')).toHaveCount(2)
+  await expect(firstSteps(page).locator('li.is-done')).toHaveCount(3)
   await expect(firstSteps(page).getByRole('button', { name: 'Convide o grupo' })).toBeVisible()
 })
