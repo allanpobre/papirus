@@ -183,7 +183,7 @@ export default function HomeView() {
         >
           <summary>
             <span className="home-day-title">Seu ritmo</span>
-            <span className="muted small">calendário, prazo, nível e medalhas</span>
+            <span className="muted small">{prefs.medalhas === false ? 'calendário e prazo' : 'calendário, prazo, nível e medalhas'}</span>
           </summary>
           {rhythmOpen && (
             <div className="home-day-body">

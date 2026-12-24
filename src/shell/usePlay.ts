@@ -21,7 +21,7 @@ export async function totalWritten(library: Library, current: Universe): Promise
  * Depois de uma pausa na escrita: confere o desafio do dia, a meta e as medalhas, e
  * comemora o que for novo (se a pessoa quiser comemorações).
  */
-export function usePlay(universe: Universe, library: Library, readOnly: boolean, on: boolean, toast: (m: string) => void) {
+export function usePlay(universe: Universe, library: Library, readOnly: boolean, on: boolean, medals: boolean, toast: (m: string) => void) {
   useEffect(() => {
     if (readOnly) return
     let off = false
@@ -59,8 +59,9 @@ export function usePlay(universe: Universe, library: Library, readOnly: boolean,
       const fresh = MEDALS.filter((m) => got.includes(m.id) && !seen.includes(m.id))
       if (!fresh.length) return
       markMedalsSeen([...new Set([...seen, ...got])])
-      if (on) {
-        for (const m of fresh) toast(`${m.emoji} Nova medalha: ${m.name}`)
+      // Desligadas, contam em silêncio: ao ligar de novo, não vem uma enxurrada.
+      if (on && medals) {
+        for (const m of fresh) toast(`${m.emoji} Nova medalha: ${m.name}. ${m.did}`)
         celebrate()
       }
     }, 2000)
@@ -68,5 +69,5 @@ export function usePlay(universe: Universe, library: Library, readOnly: boolean,
       off = true
       clearTimeout(t)
     }
-  }, [universe, library, readOnly, on, toast])
+  }, [universe, library, readOnly, on, medals, toast])
 }

@@ -5600,6 +5600,7 @@ button.arc-dot {
   align-items: center;
   gap: 0.6rem;
   width: 100%;
+  margin-top: 0.6rem;
   padding: 0.5rem 0.6rem;
   border: 1px dashed var(--line-strong);
   border-radius: var(--radius);
@@ -5628,13 +5629,8 @@ button.arc-dot {
   align-items: center;
   gap: 0.7rem;
   padding: 0.5rem 0.6rem;
-  border: 1px solid var(--line);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
   border-radius: var(--radius);
-  opacity: 0.6;
-}
-.play-medal-list li.is-got {
-  opacity: 1;
-  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
   background: var(--accent-faint);
 }
 .play-medal-list li > span:nth-child(2) {

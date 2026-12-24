@@ -1,14 +1,13 @@
-import { Medal as MedalIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { challengesDone, levelFor, MEDALS } from '../logic/play'
+import { challengesDone, earnedMedals, levelFor } from '../logic/play'
 import { totalWritten } from '../shell/usePlay'
 import { wordsHistory } from '../social/dailyWords'
 import { useWorkspace } from '../state/workspace'
 import { Modal } from '../ui/Modal'
 
-/** Nível de escritor e medalhas (dentro do cartão "Hoje"; os dias seguidos ficam no calendário). */
+/** Nível de escritor e medalhas (em "Seu ritmo"; os dias seguidos ficam no calendário). Só as conquistadas: as outras são surpresa. */
 export function ProgressSection() {
-  const { universe, library } = useWorkspace()
+  const { universe, library, prefs, setPref, toast } = useWorkspace()
   const [total, setTotal] = useState<number | null>(null)
   const [open, setOpen] = useState(false)
   useEffect(() => {
@@ -18,10 +17,10 @@ export function ProgressSection() {
       off = true
     }
   }, [library, universe])
-  if (total === null) return null
+  if (total === null || prefs.medalhas === false) return null
   const level = levelFor(total)
   const stats = { totalWords: total, history: wordsHistory(), goal: universe.settings.dailyWordGoal, challengesDone: challengesDone(), entities: universe.entities.length }
-  const got = MEDALS.filter((m) => m.got(stats))
+  const got = earnedMedals(stats)
   const pct = level.to ? ((total - level.from) / (level.to - level.from)) * 100 : 100
 
   return (
@@ -42,33 +41,50 @@ export function ProgressSection() {
       <span className="resource-bar" aria-hidden="true">
         <span style={{ width: `${pct}%` }} />
       </span>
-      <button type="button" className="play-medals" onClick={() => setOpen(true)} aria-label={`Medalhas: ${got.length} de ${MEDALS.length}. Ver todas`}>
-        <span className="play-medals-row" aria-hidden="true">
-          {got.length ? got.slice(-6).map((m) => <span key={m.id}>{m.emoji}</span>) : <MedalIcon size={16} />}
-        </span>
-        <span className="small">
-          {got.length} de {MEDALS.length} medalhas
-        </span>
-      </button>
+      {got.length > 0 && (
+        <button type="button" className="play-medals" onClick={() => setOpen(true)} aria-label={`Suas medalhas: ${got.length}. Ver`}>
+          <span className="play-medals-row" aria-hidden="true">
+            {got.slice(-6).map((m) => (
+              <span key={m.id}>{m.emoji}</span>
+            ))}
+          </span>
+          <span className="small">{got.length === 1 ? '1 medalha' : `${got.length} medalhas`}</span>
+        </button>
+      )}
       {open && (
-        <Modal title="Medalhas" size="sm" onClose={() => setOpen(false)} help="medalhas">
+        <Modal
+          title="Medalhas"
+          size="sm"
+          onClose={() => setOpen(false)}
+          help="medalhas"
+          footer={
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => {
+                setPref('medalhas', false)
+                setOpen(false)
+                toast('Medalhas e nível desligados. Para voltar: Ajustes e dados, Escrita.', { action: { label: 'Desfazer', run: () => setPref('medalhas', true) } })
+              }}
+            >
+              Desligar medalhas e nível
+            </button>
+          }
+        >
           <ul className="play-medal-list">
-            {MEDALS.map((m) => {
-              const has = got.includes(m)
-              return (
-                <li key={m.id} className={has ? 'is-got' : ''}>
-                  <span className="play-medal-emoji" aria-hidden="true">
-                    {has ? m.emoji : '🔒'}
-                  </span>
-                  <span>
-                    <strong>{m.name}</strong>
-                    <span className="muted small">{m.how}</span>
-                  </span>
-                  <span className="sr-only">{has ? 'conquistada' : 'ainda não'}</span>
-                </li>
-              )
-            })}
+            {got.map((m) => (
+              <li key={m.id}>
+                <span className="play-medal-emoji" aria-hidden="true">
+                  {m.emoji}
+                </span>
+                <span>
+                  <strong>{m.name}</strong>
+                  <span className="muted small">{m.did}</span>
+                </span>
+              </li>
+            ))}
           </ul>
+          <p className="muted small">As outras vêm como surpresa.</p>
         </Modal>
       )}
     </div>

@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-02-22a',
+    when: '24 de dezembro',
+    title: 'Medalhas são surpresa',
+    items: [
+      'A lista de medalhas agora mostra só as que você já ganhou, e pelo quê. As que faltam saíram da lista: elas chegam enquanto você escreve, sem virar tarefa.',
+      'Medalha ganha não se perde mais, mesmo que você apague fichas ou mude a meta.',
+      'Não gosta de medalhas nem de nível? Desligue os dois na própria janela das medalhas ou em Ajustes e dados, Escrita.',
+    ],
+  },
+  {
     id: '2027-02-21a',
     when: '24 de dezembro',
     title: 'Quando você quer escrever?',

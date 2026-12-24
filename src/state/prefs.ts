@@ -42,6 +42,8 @@ export interface Prefs {
   cuidar?: number
   /** A pausa sem culpa: uma folga a cada 7 dias não quebra a sequência. Sem valor ou true: ligada; false: desligada. */
   folga?: boolean
+  /** Medalhas e nível de escritor. Sem valor ou true: aparecem; false: desligados. */
+  medalhas?: boolean
   /** O combinado de escrever ("Depois do café, escrever 10 minutos"). Sem valor: nenhum. */
   combinado?: WritePlan
   /** Já viu a apresentação da primeira vez. */
@@ -165,6 +167,7 @@ function read(): Prefs {
     // A Chegada: só verdadeiro ou falso (qualquer outra coisa volta ao padrão, ligada).
     if ('chegada' in saved && typeof saved.chegada !== 'boolean') delete saved.chegada
     if ('pergunta' in saved && typeof saved.pergunta !== 'boolean') delete saved.pergunta
+    if ('medalhas' in saved && typeof saved.medalhas !== 'boolean') delete saved.medalhas
     if ('folga' in saved && typeof saved.folga !== 'boolean') delete saved.folga
     if ('combinado' in saved) {
       const combinado = cleanPlan(saved.combinado)

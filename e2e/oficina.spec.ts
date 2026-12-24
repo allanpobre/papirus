@@ -168,13 +168,24 @@ test('desafio do dia é o treino de hoje: bater o mínimo conta para a medalha',
   await expect(treino.getByText('Mínimo batido!')).toBeVisible()
   await treino.getByRole('button', { name: 'Fechar o treino' }).click()
   await expect(card).toContainText('Feito hoje: 105 palavras em 5 min')
-  // As medalhas, com as que faltam (no "Seu ritmo" do Início, dobrado).
+  // As medalhas (no "Seu ritmo" do Início, dobrado): só as conquistadas; as outras são surpresa.
   await page.getByRole('button', { name: 'Fechar a Oficina' }).click()
   await page.getByText('Seu ritmo', { exact: true }).click()
-  await page.getByRole('button', { name: /Medalhas: \d+ de \d+/ }).click()
+  await page.getByRole('button', { name: /^Suas medalhas: \d+/ }).click()
   const medalhas = page.getByRole('dialog', { name: 'Medalhas' })
-  await expect(medalhas.getByRole('listitem').filter({ hasText: 'Topei o desafio' })).toHaveClass(/is-got/)
-  await expect(medalhas.getByRole('listitem').filter({ hasText: 'Hábito de escritor' })).not.toHaveClass(/is-got/)
+  await expect(medalhas.getByRole('listitem').filter({ hasText: 'Topei o desafio' })).toContainText('Você completou um desafio do dia.')
+  await expect(medalhas).not.toContainText('Hábito de escritor')
+  await expect(medalhas).toContainText('As outras vêm como surpresa.')
+  // Desligar some com o nível junto; os Ajustes trazem de volta.
+  await medalhas.getByRole('button', { name: 'Desligar medalhas e nível' }).click()
+  const progresso = page.getByRole('group', { name: 'Seu progresso' })
+  await expect(progresso).toHaveCount(0)
+  await expect(page.getByText('calendário e prazo', { exact: true })).toBeVisible()
+  await irPara(page, 'Ajustes e dados', { exact: true })
+  await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: /^Escrita/ }).click()
+  await page.getByLabel(/^Medalhas e nível de escritor/).click()
+  await irPara(page, /^Início/)
+  await expect(progresso.getByRole('button', { name: /^Suas medalhas:/ })).toBeVisible()
 })
 
 test('Oficina: técnicas, guias de mestre, gerador de ideias e exercícios feitos', async ({ page }) => {

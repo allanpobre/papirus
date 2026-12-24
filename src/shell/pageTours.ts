@@ -70,7 +70,7 @@ export const PAGE_TOURS = {
       { target: '.home-first', title: 'Primeiros passos', body: 'Num universo novo, o primeiro já vem feito: você criou o universo. Os outros três levam ao lugar certo e ficam riscados quando estão feitos. Dá para esconder; o treino de escrita fica na Oficina.', optional: true },
       { target: '.home-world', title: 'O seu mundo', body: 'Quanto já tem em cada parte do universo, numa linha. Toque num número para ir até lá.', optional: true },
       { target: '.world-card', title: 'O que falta no mundo', body: 'Fichas sem resumo, soltas, lugares fora do mapa: toque para ir à primeira. Daqui também saem a semente (com o mundo vazio), uma lenda nova, trazer de outro app e a wiki.', optional: true },
-      { target: '.home-day', title: 'Seu ritmo', body: 'Dobrado para não pesar: o prazo, o calendário de escrita, o nível e as medalhas. Abra quando quiser.', optional: true },
+      { target: '.home-day', title: 'Seu ritmo', body: 'Dobrado para não pesar: o prazo, o calendário de escrita, o nível e as medalhas (dá para desligar esses dois em Ajustes e dados, Escrita). Abra quando quiser.', optional: true },
     ],
   },
   escrever: {
@@ -636,7 +636,7 @@ export const PAGE_TOURS = {
   },
   medalhas: {
     title: 'Medalhas',
-    steps: [{ target: '.play-medal-list', title: 'As medalhas', body: 'Cada uma e como ganhar. As que faltam ficam com o cadeado. Nada disso é obrigatório: é só para quem gosta.' }],
+    steps: [{ target: '.play-medal-list', title: 'As medalhas', body: 'As que você já ganhou, e pelo quê. As outras vêm como surpresa, enquanto você escreve. Não quer? Desligue aqui embaixo; para voltar, é em Ajustes e dados, Escrita.' }],
   },
   'dado-fisico': {
     title: 'Dado de verdade',

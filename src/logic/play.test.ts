@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bestStreak, DAILY_PROMPTS, levelFor, MEDALS, promptOfTheDay, WORLD_LEVELS, worldLevelFor, worldPoints } from './play'
+import { bestStreak, DAILY_PROMPTS, earnedMedals, levelFor, MEDALS, promptOfTheDay, WORLD_LEVELS, worldLevelFor, worldPoints } from './play'
 
 describe('jogo da escrita', () => {
   it('o desafio muda a cada dia e repete o mesmo no mesmo dia', () => {
@@ -20,6 +20,15 @@ describe('jogo da escrita', () => {
     const stats = { totalWords: 12_000, history: { '2026-10-01': 1200, '2026-10-02': 300, '2026-10-03': 400 }, goal: 500, challengesDone: 1, entities: 3 }
     const got = MEDALS.filter((m) => m.got(stats)).map((m) => m.id)
     expect(got).toEqual(['primeira-pagina', 'meta-batida', 'mil-num-dia', 'tres-dias', 'dez-mil', 'desafio'])
+  })
+})
+
+describe('medalhas conquistadas', () => {
+  const nada = { totalWords: 0, history: {}, goal: 0, challengesDone: 0, entities: 0 }
+  it('uma medalha ganha não se perde (a ficha apagada, a meta aumentada), e as que faltam não aparecem', () => {
+    expect(earnedMedals({ ...nada, entities: 20 }, null).map((m) => m.id)).toEqual(['mundo-vivo'])
+    expect(earnedMedals({ ...nada, entities: 19 }, ['mundo-vivo']).map((m) => m.id)).toEqual(['mundo-vivo'])
+    expect(earnedMedals(nada, ['de-outra-versao'])).toEqual([])
   })
 })
 
