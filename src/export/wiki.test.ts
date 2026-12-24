@@ -229,6 +229,15 @@ describe('a capa e os assuntos', () => {
   })
 })
 
+it('até uma cena, o acontecimento não mostra o trecho que se revela depois', () => {
+  const u = ostriaUniverse()
+  const last = manuscriptOrder(u).at(-1)!
+  const events = u.events.map((e) => (e.title === 'Fundação de Ostria' ? { ...e, description: `Pedra branca.[a partir de "${last.title}" #${last.id.slice(0, 6)}] Sobre ossos.[/a partir]` } : e))
+  const { html } = buildWiki({ ...u, events }, { upTo: 0 })
+  expect(html).toContain('Pedra branca.')
+  expect(html).not.toMatch(/Sobre ossos|a partir de/)
+})
+
 describe('as ligações em cartões', () => {
   const kael = { id: 'k', name: 'Kael' }
   const mira = { id: 'm', name: 'Mira' }
@@ -239,6 +248,11 @@ describe('as ligações em cartões', () => {
     expect(tieOf('Kael faz parte de Mira (Membros, líder)', kael, mira, 'k')?.after).toBe('(Membros, líder)')
     // A lista com o nome da própria ficha não se repete.
     expect(tieOf('Kael faz parte de Mira (Quem é Mira)', kael, mira, 'k')?.after).toBe('')
+  })
+  it('o papel na lista fica, e o nome é a palavra inteira', () => {
+    expect(tieOf('Kael faz parte de Mira (Quem é Mira, líder)', kael, mira, 'k')?.after).toBe('(líder)')
+    expect(tieOf('Kael faz parte de Mira (Guardas de Mira, capitão)', kael, mira, 'k')?.after).toBe('(Guardas de Mira, capitão)')
+    expect(tieOf('Kael é Aliado de Ali', kael, { id: 'a', name: 'Ali' }, 'k')).toEqual({ other: 'a', before: 'é Aliado de', after: '' })
   })
   it('quem só está por trás fica com a frase inteira', () => {
     expect(tieOf('Kael traiu Mira, a mando de Odo', kael, mira, 'o')).toBeNull()

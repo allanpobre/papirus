@@ -37,7 +37,8 @@ describe('caderno do leitor', () => {
   it('linha do tempo: eventos entram quando quem participou já apareceu; secretos nunca', () => {
     expect(book.events.some((e) => e.title === 'Retorno do Homem Pálido')).toBe(false)
     // Nem o que só é citado no texto: a Era das Torres fala da Casa de Vaelor, que não está ligada a ela.
-    for (const ev of book.events.filter((e) => e.at === 0)) expect(`${ev.title} ${ev.description}`).not.toMatch(/Vaelor|Torre de Marfim|Cassian/)
+    for (const ev of book.events.filter((e) => e.at === 0)) expect(`${ev.title} ${ev.description}`).not.toMatch(/Casa de Vaelor|Torre de Marfim|Cassian/)
+    expect(book.events.some((e) => e.title === 'Era das Torres'), 'espera, mas não some').toBe(true)
     for (const ev of book.events) for (const id of ev.entityIds) expect(book.first.get(id)).toBeLessThanOrEqual(ev.at)
   })
 

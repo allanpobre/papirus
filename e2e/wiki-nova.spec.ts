@@ -80,6 +80,14 @@ test('o arquivo da wiki: capa, assunto, ficha, busca, mapa sem nomes por cima un
   expect(await batidas()).toBe(0)
   expect(await wiki.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
 
+  // As rotas estão na lista; um link cortado no meio de um acento cai no início; o trecho achado não gruda as palavras.
+  await expect(wiki.locator('.page.on .legenda .rota').first()).toContainText('dias')
+  await wiki.goto('about:blank')
+  await wiki.goto(`${url}#g-Na%C3%A7%C`)
+  await expect(wiki.getByRole('heading', { level: 1 })).toBeVisible()
+  await wiki.locator('#busca').fill('cachorro de')
+  await expect(wiki.locator('#resultados mark').first()).toBeVisible()
+  for (const t of await wiki.locator('#resultados .card small:has(mark)').allTextContents()) expect(t).not.toMatch(/[a-zà-ú][A-ZÀ-Ú]/)
   await wiki.goto(`${url}#inicio`)
   await wiki.getByRole('button', { name: 'Ficha ao acaso' }).click()
   await expect(wiki.locator('.page.on.entry h2').first()).toBeVisible()
@@ -107,3 +115,16 @@ for (const [estilo, cor] of [['Clássico', 'light'], ['Clássico', 'dark'], ['Mo
     expect(found).toEqual([])
   })
 }
+
+test('na página Wiki, a prévia acompanha o que se escolhe em “O que entra”', async ({ page }) => {
+  await page.goto('/app/?exemplo=ostria')
+  await irPara(page, /^Mundo/)
+  await page.getByRole('button', { name: 'Wiki' }).click()
+  const capa = page.frameLocator('iframe.wiki-view-preview').locator('#inicio')
+  await expect(capa).toContainText('16 fichas')
+  await page.getByRole('combobox', { name: 'O que entra' }).selectOption('0')
+  await expect(page.getByRole('status').filter({ hasText: 'A prévia vai só até “A chegada”.' })).toBeVisible()
+  await expect(capa).toContainText('4 fichas')
+  const [aba] = await Promise.all([page.waitForEvent('popup'), page.getByRole('button', { name: 'Ver em tela cheia' }).click()])
+  await expect(aba.locator('#inicio')).toContainText('4 fichas')
+})

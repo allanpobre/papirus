@@ -20,21 +20,27 @@ export default function WikiView() {
   const [html, setHtml] = useState('')
   // Se o dono limitou o link a uma cena (no Compartilhar), a prévia mostra o mesmo: é o que o link mostra.
   const upScene = universe.settings.wiki?.upToScene ? manuscriptOrder(universe).find((s) => s.id === universe.settings.wiki?.upToScene) : undefined
+  // “O que entra”, no Baixar: enquanto ninguém mexe, vale o do link; a prévia acompanha a escolha.
+  const scenes = manuscriptOrder(universe)
+  const [cut, setCut] = useState<string | null>(null)
+  const linkCut = upScene ? String(scenes.indexOf(upScene)) : 'tudo'
+  const chosen = cut !== null && (cut === 'tudo' || scenes[Number(cut)]) ? cut : linkCut
+  const cutScene = chosen === 'tudo' ? undefined : scenes[Number(chosen)]
   const images = useRef<Map<string, string> | null>(null)
   useEffect(() => {
     let alive = true
     const t = setTimeout(() => {
       void (async () => {
-        const [{ buildWiki, linkUpTo }, imgs, fonts] = await Promise.all([import('../export/wiki'), images.current ? Promise.resolve(images.current) : wikiImages(universe), wikiFonts(universe.settings.wiki)])
+        const [{ buildWiki }, imgs, fonts] = await Promise.all([import('../export/wiki'), images.current ? Promise.resolve(images.current) : wikiImages(universe), wikiFonts(universe.settings.wiki)])
         images.current = imgs
-        if (alive) setHtml(buildWiki(universe, { upTo: linkUpTo(universe), images: imgs, fonts }).html)
+        if (alive) setHtml(buildWiki(universe, { upTo: chosen === 'tudo' ? null : Number(chosen), images: imgs, fonts }).html)
       })()
     }, 250)
     return () => {
       alive = false
       clearTimeout(t)
     }
-  }, [universe])
+  }, [universe, chosen])
 
   /** A wiki sozinha, numa aba: do tamanho que os leitores vão ver. */
   const openFull = () => {
@@ -48,7 +54,12 @@ export default function WikiView() {
       <ViewTop area="Wiki" tour="wiki" />
       <div className="wiki-view-body">
         <div className="wiki-view-preview-wrap">
-          {upScene && (
+          {chosen !== linkCut && (
+            <p className="wiki-view-limit small" role="status">
+              {cutScene ? `A prévia vai só até “${cutScene.title || 'Sem título'}”.` : 'A prévia mostra tudo, menos os segredos.'} {canLink && 'O link não muda com esta escolha.'}
+            </p>
+          )}
+          {chosen === linkCut && upScene && (
             <p className="wiki-view-limit small" role="status">
               A prévia vai só até “{upScene.title || 'Sem título'}”: é o que o link mostra. Para mudar, abra o Compartilhar.
             </p>
@@ -75,7 +86,7 @@ export default function WikiView() {
               </button>
             </section>
           )}
-          <WikiCard editor />
+          <WikiCard editor cut={[chosen, setCut]} />
         </div>
       </div>
     </div>

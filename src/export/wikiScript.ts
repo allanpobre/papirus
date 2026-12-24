@@ -14,8 +14,10 @@ var st=d.createElement('style');st.textContent=css;d.head.appendChild(st);
 
 var atual='',alturas={},porLink=false,foco=false;
 function show(id){pages.forEach(function(p){p.classList.toggle('on',p.id===id)})}
+// O endereço devolve os acentos em código; um link cortado no meio cai no início.
+function aqui(){try{return decodeURIComponent(location.hash.slice(1))||'inicio'}catch(e){return'inicio'}}
 function route(){
-  var id=decodeURIComponent(location.hash.slice(1))||'inicio',p=d.getElementById(id);
+  var id=aqui(),p=d.getElementById(id);
   if(!p||!p.classList.contains('page')||id==='resultados')id='inicio';
   p=d.getElementById(id);show(id);q.value='';some();
   $$('a',nav).forEach(function(a){if(a.getAttribute('href')==='#'+id){a.setAttribute('aria-current','page');var g=a.closest('details');if(g)g.open=true}else a.removeAttribute('aria-current')});
@@ -26,10 +28,11 @@ function route(){
   porLink=false;foco=true;atual=id;arruma();
 }
 function fecha(){nav.classList.remove('aberto');btn.setAttribute('aria-expanded','false')}
-function vai(id){some();alturas[atual]=window.scrollY;porLink=true;if(location.hash==='#'+id||(id==='inicio'&&!location.hash))route();else location.hash=id}
+function vai(id){some();alturas[atual]=window.scrollY;porLink=true;if(aqui()===id)route();else location.hash=id}
 
 function norm(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
-var fichas=$$('.entry').map(function(el){var c=el.cloneNode(true);$$('.pager,.migalhas,.legenda',c).forEach(function(x){x.remove()});var h=$('h2',el);
+var fichas=$$('.entry').map(function(el){var c=el.cloneNode(true);$$('.pager,.migalhas,.legenda,.thumb,.mini',c).forEach(function(x){x.remove()});
+  $$('p,li,h2,h3,h4,dt,dd,div,header,small,.quem strong,.citam a,.when',c).forEach(function(x){x.parentNode.insertBefore(d.createTextNode(' '),x.nextSibling)});var h=$('h2',el);
   return{id:el.id,nome:h.textContent,n:norm(h.textContent),chaves:norm(el.dataset.search||''),kind:($('.kind',el)||{}).textContent||'',resumo:($('.summary',el)||{}).textContent||'',texto:c.textContent.replace(/\s+/g,' ').trim(),tom:el.style.getPropertyValue('--k')}});
 function rosto(f){var t=d.createElement('span');t.className='thumb';t.dataset.of=f.id;t.style.setProperty('--k',f.tom);t.textContent=(f.nome.trim()[0]||'?').toUpperCase();t.setAttribute('aria-hidden','true');return t}
 function pedaco(f,t){var i=norm(f.texto).indexOf(t);if(i<0||f.n.indexOf(t)>=0)return null;var s=d.createElement('small'),a=Math.max(0,i-40);

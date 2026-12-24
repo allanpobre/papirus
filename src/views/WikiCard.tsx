@@ -13,12 +13,13 @@ const FORMATS = { html: '.html', md: '.md', json: '.json' } as const
 
 /**
  * Wiki do mundo: um arquivo HTML para jogadores ou leitores, sem segredos (e, se quiser, sem spoiler).
- * Na página Wiki (`editor`) vem com o Personalizar aberto; nas janelas, com o atalho para lá.
+ * Na página Wiki (`editor`) o Personalizar e a prévia ficam ao lado; nas janelas, com o atalho para lá.
  */
-export function WikiCard({ editor = false }: { editor?: boolean }) {
+export function WikiCard({ editor = false, cut }: { editor?: boolean; /** O recorte, quando quem manda é a página Wiki (a prévia segue a mesma escolha). */ cut?: [string, (v: string) => void] }) {
   const { universe, go } = useWorkspace()
   const scenes = manuscriptOrder(universe)
-  const [upTo, setUpTo] = useState<string>('tudo')
+  const own = useState<string>('tudo')
+  const [upTo, setUpTo] = cut ?? own
   const [format, setFormat] = useState<'html' | 'md' | 'json'>('html')
 
   const download = async () => {

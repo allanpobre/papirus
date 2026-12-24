@@ -1,7 +1,7 @@
 import { derivedValue } from '../logic/derivedFields'
 import { factSentence } from '../logic/codex'
 import { MentionMatcher } from '../logic/detection'
-import { readerBook, readerEntities } from '../logic/reader'
+import { readerBook, readerEntities, readerText } from '../logic/reader'
 import { entityAt } from '../logic/phases'
 import { relationSentence } from '../logic/relations'
 import { unmarkReveals } from '../logic/reveals'
@@ -60,11 +60,14 @@ interface Tie {
 export function tieOf(text: string, from: { id: string; name: string }, to: { id: string; name: string }, self: string): Tie | null {
   if (from.id === to.id || (self !== from.id && self !== to.id) || !text.startsWith(`${from.name} `)) return null
   const rest = text.slice(from.name.length + 1)
-  const i = rest.indexOf(to.name)
+  // O nome inteiro, não um pedaço de palavra ("Ali" dentro de "é Aliado de Ali").
+  let i = rest.indexOf(to.name)
+  while (i >= 0 && (/[\p{L}\p{N}]/u.test(rest[i - 1] ?? '') || /[\p{L}\p{N}]/u.test(rest[i + to.name.length] ?? ''))) i = rest.indexOf(to.name, i + 1)
   if (i < 0) return null
   const verb = rest.slice(0, i).trim()
-  // "(Quem é Carne e osso)": a lista tem o nome da própria ficha, não diz nada novo.
-  const tail = rest.slice(i + to.name.length).replace(/^\s*\(([^)]*)\)/, (all, list: string) => (list.includes(to.name) ? '' : all))
+  // "(Quem é Carne e osso, chefe)": a lista só repete o nome da ficha; o papel fica.
+  const own = `Quem é ${to.name}`
+  const tail = rest.slice(i + to.name.length).replace(/^\s*\(([^)]*)\)/, (all, list: string) => (list === own ? '' : list.startsWith(`${own}, `) ? ` (${list.slice(own.length + 2)})` : all))
   if (!verb) return null
   return self === from.id ? { other: to.id, before: verb, after: tail.replace(/^[\s,]+/, '') } : { other: from.id, before: '', after: `${verb} ${to.name}${tail}` }
 }
@@ -151,7 +154,7 @@ export function buildWiki(universe: Universe, { upTo, images, fonts = '' }: Wiki
     entries = readerEntities(book, upTo)
     facts = book.facts.filter((f) => f.at <= upTo).map((f) => ({ text: f.text, ids: f.entityIds }))
     relations = book.relations.filter((r) => r.at <= upTo).map((r) => ({ text: r.text, ids: r.entityIds }))
-    events = book.events.filter((e) => e.at <= upTo).map((e) => ({ ...e, ids: e.entityIds }))
+    events = book.events.filter((e) => e.at <= upTo).map((e) => ({ ...e, description: readerText(e.description, upTo, book.scenes), ids: e.entityIds }))
   }
   entries.sort((a, b) => a.entity.name.localeCompare(b.entity.name, 'pt-BR'))
   // O que o escritor escolheu em Personalizar: fichas e tipos de fora, campos escondidos, seções e aparência.
@@ -373,6 +376,12 @@ ${cites.length ? `<h3>Citado em</h3><div class="citam">${cites.map((id) => `<a h
         .join('')}</ol></section>`
     : ''
   // Rotas entre marcadores que saem na wiki, com os dias (a pé; no mar, de barco).
+  const roadsOf = (m: (typeof maps)[number]) =>
+    (m.routes ?? []).flatMap((r) => {
+      const [a, b] = [r.from, r.to].map((id) => m.pins.find((p) => p.id === id))
+      const d = routeDays(m, r)
+      return a && b && d !== null ? [{ a, b, days: daysText(d) }] : []
+    })
   const roadsHtml = (m: (typeof maps)[number]) => {
     const roads = (m.routes ?? []).map((r) => ({ r, a: m.pins.find((p) => p.id === r.from), b: m.pins.find((p) => p.id === r.to) })).filter((x) => x.a && x.b)
     if (!roads.length) return ''
@@ -404,7 +413,7 @@ ${cites.length ? `<h3>Citado em</h3><div class="citam">${cites.map((id) => `<a h
               .map((p, n) => `<a class="pin" href="#${anchor(p.entityId)}" aria-label="${esc(p.label || nameOf(p.entityId))}" style="left:${(p.x * 100).toFixed(2)}%;top:${(p.y * 100).toFixed(2)}%">${n + 1}<span>${esc(p.label || nameOf(p.entityId))}</span></a>`)
               .join('')}</div></div>${
               m.pins.length + m.regions.length
-                ? `<ul class="legenda" aria-label="Quem está neste mapa">${m.pins.map((p, n) => `<li><a href="#${anchor(p.entityId)}"><i aria-hidden="true">${n + 1}</i>${esc(p.label || nameOf(p.entityId))}</a></li>`).join('')}${[...new Set(m.regions.map((r) => r.entityId))].map((id) => `<li><a href="#${anchor(id)}"><i class="cor" style="--r:${coverLook(nameOf(id)).tone}" aria-hidden="true"></i>${esc(nameOf(id))}</a></li>`).join('')}</ul>`
+                ? `<ul class="legenda" aria-label="Quem está neste mapa">${m.pins.map((p, n) => `<li><a href="#${anchor(p.entityId)}"><i aria-hidden="true">${n + 1}</i>${esc(p.label || nameOf(p.entityId))}</a></li>`).join('')}${[...new Set(m.regions.map((r) => r.entityId))].map((id) => `<li><a href="#${anchor(id)}"><i class="cor" style="--r:${coverLook(nameOf(id)).tone}" aria-hidden="true"></i>${esc(nameOf(id))}</a></li>`).join('')}${roadsOf(m).map((r) => `<li class="rota"><i aria-hidden="true"></i>${esc(r.a.label || nameOf(r.a.entityId))} – ${esc(r.b.label || nameOf(r.b.entityId))}: ${esc(r.days)}</li>`).join('')}</ul>`
                 : ''
             }</figure>`,
         )
