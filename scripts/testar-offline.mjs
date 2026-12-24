@@ -68,6 +68,10 @@ try {
     confere(ok && falhas.length === 0, `sem internet abre ${caminho} (arquivos que falharam: ${falhas.length})`)
   }
 
+  // O convite da mesa nunca aberto aqui: sem a página de entrada, cai no app com o mesmo código.
+  await page.goto(`${base}/mesa/?mesa=6f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f`, { waitUntil: 'load' }).catch(() => undefined)
+  confere(/\/app\/\?mesa=6f1c2d3e/.test(page.url()), 'sem internet, o convite da mesa leva ao app')
+
   // 3) Telas carregadas sob demanda (nunca abertas com internet) também aparecem.
   for (const tela of ['Mundo', 'História', 'Publicar', 'Mesa']) {
     await page.goto(`${base}/app/?exemplo`, { waitUntil: 'load' })

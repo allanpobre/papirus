@@ -1,8 +1,8 @@
-import { Check, Copy } from 'lucide-react'
+import { Check, Copy, TriangleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 /** Copia a rolagem para colar no chat do grupo. O próprio botão diz se deu certo (o celular do jogador não tem avisos). */
-export function CopyRoll({ text, what, className = '' }: { text: string; /** Para quem ouve a tela: qual rolagem. */ what: string; className?: string }) {
+export function CopyRoll({ text, what }: { text: string; /** Para quem ouve a tela: qual rolagem. */ what: string }) {
   const [state, setState] = useState<'copiado' | 'erro' | null>(null)
   useEffect(() => {
     if (!state) return
@@ -13,7 +13,7 @@ export function CopyRoll({ text, what, className = '' }: { text: string; /** Par
   return (
     <button
       type="button"
-      className={`btn-icon btn-sm copy-roll ${className}`}
+      className={`btn-icon btn-sm copy-roll ${state === 'erro' ? 'is-error' : ''}`}
       aria-label={label}
       title={state ? label : 'Copiar para o chat (Discord, WhatsApp)'}
       onClick={() => {
@@ -26,7 +26,8 @@ export function CopyRoll({ text, what, className = '' }: { text: string; /** Par
           )
       }}
     >
-      {state === 'copiado' ? <Check size={15} /> : <Copy size={15} />}
+      {state === 'copiado' ? <Check size={15} /> : state === 'erro' ? <TriangleAlert size={15} /> : <Copy size={15} />}
+      {state === 'erro' && <span className="tiny">Não copiou</span>}
     </button>
   )
 }

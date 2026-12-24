@@ -20502,3 +20502,10 @@ body:has(.overlay-is-care) .toasts {
   background: color-mix(in srgb, currentcolor 16%, transparent);
   color: inherit;
 }
+/* Não deu para copiar: diz com todas as letras, senão a pessoa cola a coisa errada no chat. */
+.copy-roll.is-error {
+  grid-auto-flow: column;
+  gap: 0.25rem;
+  width: auto;
+  padding: 0 0.4rem;
+}
