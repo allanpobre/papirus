@@ -4,10 +4,12 @@ import { DiceError, roll, type DiceRoll } from '../../logic/dice'
 import { rollTable } from '../../logic/worldRolls'
 import type { RandomTable } from '../../model/schema'
 import { insert, patch, remove } from '../../model/universe'
+import { chatRoll } from '../../rpg/chatRoll'
 import { resolveRoll } from '../../rpg/rolls'
 import { makeSystem } from '../../rpg/systems'
 import { useWorkspace } from '../../state/workspace'
 import { ConfirmButton } from '../../ui/ConfirmButton'
+import { CopyRoll } from '../../ui/CopyRoll'
 import { Bestiary } from './Bestiary'
 import { RpgContext } from './rpgContext'
 
@@ -103,6 +105,7 @@ export function DiceTab() {
                   </span>
                 ))}
               </span>
+              <CopyRoll text={chatRoll({ label: 'Rolagem', total: last.total, verdict: null, expression: last.expression, faces: last.parts.flatMap((p) => p.rolls) })} what={last.expression} />
             </>
           ) : (
             <span className="muted">Role algo.</span>

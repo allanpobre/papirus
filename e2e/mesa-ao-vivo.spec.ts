@@ -7,7 +7,7 @@ import { irPara } from './areas.ts'
 const SERVER = 'https://papirus-teste.supabase.co'
 const tray = (page: Page) => page.getByRole('complementary', { name: 'Últimas rolagens' })
 
-/** Problemas de acessibilidade (WCAG A e AA) na página, num texto curto. */
+/** Problemas de acessibilidade (WCAG A e AA) na página, num texto curto. Usar com `expect.poll`: logo depois de trocar claro e escuro, as cores ainda estão mudando. */
 async function audit(page: Page) {
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   return violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => `${n.target.join(' ')} [${n.any[0]?.message ?? ''}]`).join(' | ')}`)
@@ -169,7 +169,10 @@ test('Codex ao vivo: o jogador rola pela ficha, o mestre confere e todos veem', 
 
   // Taren no celular: escolhe quem é e vê que é a vez dele.
   const taren = await context.newPage()
+  // O link passa pela página de entrada (a da prévia no chat) e cai no app, com o mesmo código.
+  expect(link).toContain('/mesa/?mesa=')
   await taren.goto(link)
+  await expect(taren).toHaveURL(/\/app\/\?mesa=/)
   await expect(taren.locator('.turn-queue')).toContainText('Taren')
   await taren.getByRole('region', { name: 'Qual é o seu personagem?' }).getByRole('button', { name: 'Taren' }).click()
   // A vez dele chega no meio da tela, com os ataques; ele fecha para ver o resto.
@@ -211,6 +214,16 @@ test('Codex ao vivo: o jogador rola pela ficha, o mestre confere e todos veem', 
   await expect(page.getByRole('region', { name: 'Registro' })).toContainText('Taren — Espada longa contra Bandido (CA 13): 19 (Acerta) · 1d20+5 [14] · dado físico · pelo Codex')
   await expect(feed).toContainText('Acerta')
   await expect(feed.getByLabel('conferido pelo mestre')).toBeVisible()
+  // Copiar para o chat do grupo: sem a CA, que os jogadores não veem, nem na cópia do mestre.
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await taren.bringToFront()
+  await feed.getByRole('button', { name: 'Copiar para o chat: Espada longa contra Bandido' }).click()
+  await expect(feed.getByRole('button', { name: 'Copiado' })).toBeVisible()
+  expect(await taren.evaluate(() => navigator.clipboard.readText())).toBe('🎲 Taren · Espada longa contra Bandido: 19 (Acerta) — 1d20+5 [14] · dado físico')
+  await page.bringToFront()
+  await tray(page).getByRole('button', { name: 'Copiar para o chat: Espada longa contra Bandido' }).click()
+  await expect(tray(page).getByRole('button', { name: 'Copiado' })).toBeVisible()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('🎲 Taren · Espada longa contra Bandido: 19 (Acerta) — 1d20+5 [14] · dado físico')
   await expect(ilmar.getByRole('list', { name: 'Rolagens da mesa' })).toContainText('Taren · Espada longa contra Bandido')
 
   // O dano também vem do celular; o mestre decide tirar da vida.
@@ -225,8 +238,8 @@ test('Codex ao vivo: o jogador rola pela ficha, o mestre confere e todos veem', 
   for (const scheme of ['light', 'dark'] as const) {
     for (const p of [page, taren]) await p.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
     await page.waitForTimeout(300)
-    expect(await audit(page)).toEqual([])
-    expect(await audit(taren)).toEqual([])
+    await expect.poll(() => audit(page)).toEqual([])
+    await expect.poll(() => audit(taren)).toEqual([])
   }
 })
 
@@ -285,7 +298,7 @@ test('sessão ao vivo: convidar, ver quem está na mesa, a abertura e o fim, no 
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
     await page.waitForTimeout(200)
-    expect(await audit(page)).toEqual([])
+    await expect.poll(() => audit(page)).toEqual([])
   }
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
 
@@ -311,8 +324,8 @@ test('sessão ao vivo: convidar, ver quem está na mesa, a abertura e o fim, no 
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
     await taren.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
     await page.waitForTimeout(200)
-    expect(await audit(page)).toEqual([])
-    expect(await audit(taren)).toEqual([])
+    await expect.poll(() => audit(page)).toEqual([])
+    await expect.poll(() => audit(taren)).toEqual([])
   }
   // Taren fecha o Codex: sai da mesa para o mestre.
   await taren.close({ runBeforeUnload: true })
@@ -392,7 +405,7 @@ test('improvisar na mesa: quem não veio, anunciar e revelar na hora, e o celula
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
     await page.waitForTimeout(200)
-    expect(await audit(page)).toEqual([])
+    await expect.poll(() => audit(page)).toEqual([])
   }
   await anunciar.getByRole('button', { name: 'Anunciar', exact: true }).click()
   await expect(anunciar).toHaveCount(0)
@@ -402,7 +415,7 @@ test('improvisar na mesa: quem não veio, anunciar e revelar na hora, e o celula
   for (const scheme of ['light', 'dark'] as const) {
     await brisa.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
     await brisa.waitForTimeout(200)
-    expect(await audit(brisa)).toEqual([])
+    await expect.poll(() => audit(brisa)).toEqual([])
   }
   await aviso.click()
   const revelou = brisa.getByRole('status').filter({ hasText: 'O mestre revelou' })
@@ -422,7 +435,7 @@ test('improvisar na mesa: quem não veio, anunciar e revelar na hora, e o celula
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
     await page.waitForTimeout(200)
-    expect(await audit(page)).toEqual([])
+    await expect.poll(() => audit(page)).toEqual([])
   }
 })
 
@@ -458,7 +471,7 @@ test('modo sessão: o app vira a mesa, sai e volta de qualquer lugar, e no celul
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
     await page.waitForTimeout(200)
-    expect(await audit(page)).toEqual([])
+    await expect.poll(() => audit(page)).toEqual([])
   }
 
   // Sair: o app volta, a sessão continua; de qualquer área, um toque volta para ela.
@@ -485,7 +498,7 @@ test('modo sessão: o app vira a mesa, sai e volta de qualquer lugar, e no celul
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
     await page.waitForTimeout(200)
-    expect(await audit(page)).toEqual([])
+    await expect.poll(() => audit(page)).toEqual([])
   }
 
   // Encerrar: o resumo, e o app volta ao normal, sem a pílula.
@@ -564,7 +577,7 @@ test('o mestre pede um teste, põe inimigos prontos no combate e publica o diár
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
     await page.waitForTimeout(200)
-    expect(await audit(page)).toEqual([])
+    await expect.poll(() => audit(page)).toEqual([])
   }
   await testes.getByRole('button', { name: 'Encerrar' }).click()
   await expect(testes).toHaveCount(0)
@@ -590,7 +603,7 @@ test('o mestre pede um teste, põe inimigos prontos no combate e publica o diár
   for (const scheme of ['light', 'dark'] as const) {
     await brisa.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
     await brisa.waitForTimeout(200)
-    expect(await audit(brisa)).toEqual([])
+    await expect.poll(() => audit(brisa)).toEqual([])
   }
 
   // O bestiário fica em Dados e tabelas, para criar e acertar os inimigos.
@@ -603,7 +616,7 @@ test('o mestre pede um teste, põe inimigos prontos no combate e publica o diár
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
     await page.waitForTimeout(200)
-    expect(await audit(page)).toEqual([])
+    await expect.poll(() => audit(page)).toEqual([])
   }
 })
 
@@ -651,7 +664,7 @@ test('escudo e cartão: roteiro e cena, relógio, pipoca pelo celular e por lado
   for (const scheme of ['light', 'dark'] as const) {
     await brisa.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
     await brisa.waitForTimeout(200)
-    expect(await audit(brisa)).toEqual([])
+    await expect.poll(() => audit(brisa)).toEqual([])
   }
   await vez.getByRole('group', { name: 'Terminei: quem vem agora?' }).getByRole('button', { name: 'Goblin das falésias' }).click()
   await expect(vez).toHaveCount(0)
@@ -667,7 +680,7 @@ test('escudo e cartão: roteiro e cena, relógio, pipoca pelo celular e por lado
   for (const scheme of ['light', 'dark'] as const) {
     await brisa.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
     await brisa.waitForTimeout(200)
-    expect(await audit(brisa)).toEqual([])
+    await expect.poll(() => audit(brisa)).toEqual([])
   }
 
   // Por lados: os heróis escolhem a ordem; quando todos agiram, vem a vez dos inimigos.
@@ -689,7 +702,7 @@ test('escudo e cartão: roteiro e cena, relógio, pipoca pelo celular e por lado
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
     await page.waitForTimeout(200)
-    expect(await audit(page)).toEqual([])
+    await expect.poll(() => audit(page)).toEqual([])
   }
 })
 

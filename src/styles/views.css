@@ -2655,7 +2655,7 @@ code {
 
 .tray-roll {
   display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr);
+  grid-template-columns: 3rem minmax(0, 1fr) auto;
   gap: 0.6rem;
   align-items: center;
   color: color-mix(in srgb, var(--surface) 80%, var(--ink));
@@ -3536,7 +3536,7 @@ code {
 
 .player-roll {
   display: grid;
-  grid-template-columns: 2.6rem minmax(0, 1fr);
+  grid-template-columns: 2.6rem minmax(0, 1fr) auto;
   gap: 0.55rem;
   align-items: center;
 }
@@ -20490,4 +20490,15 @@ body:has(.overlay-is-care) .toasts {
 }
 .arrival-plan > .btn {
   justify-self: start;
+}
+
+/* Copiar a rolagem para o chat: na bandeja e no resultado, a cor é a do fundo escuro de lá. */
+.tray-roll .copy-roll,
+.dice-result .copy-roll {
+  color: inherit;
+}
+.tray-roll .copy-roll:hover,
+.dice-result .copy-roll:hover {
+  background: color-mix(in srgb, currentcolor 16%, transparent);
+  color: inherit;
 }

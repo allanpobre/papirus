@@ -11,9 +11,10 @@ import pkg from './package.json' with { type: 'json' }
 export const publicUrl = () => `${(process.env.VITE_PAPIRUS_PUBLIC_URL || 'https://allanpobre.github.io/papirus/').replace(/\/+$/, '')}/`
 
 const IMAGEM_ALT = 'Papirus: escreva o livro, crie o mundo e jogue na mesa, no mesmo caderno. Ao lado, o mapa da Terra de Oz.'
+const IMAGEM_MESA_ALT = 'Papirus: a mesa está te chamando. Ao lado, um dado de vinte lados.'
 
 /** O que se vê quando alguém manda o link numa conversa, e o endereço oficial de cada página. */
-export function headTags(page: 'apresentacao' | 'app' | 'privacidade'): HtmlTagDescriptor[] {
+export function headTags(page: 'apresentacao' | 'app' | 'privacidade' | 'mesa'): HtmlTagDescriptor[] {
   const base = publicUrl()
   const url = page === 'apresentacao' ? base : `${base}${page}/`
   const meta = (attrs: Record<string, string>): HtmlTagDescriptor => ({ tag: 'meta', attrs, injectTo: 'head' })
@@ -21,15 +22,15 @@ export function headTags(page: 'apresentacao' | 'app' | 'privacidade'): HtmlTagD
     meta({ property: 'og:site_name', content: 'Papirus' }),
     meta({ property: 'og:locale', content: 'pt_BR' }),
     meta({ property: 'og:type', content: 'website' }),
-    meta({ property: 'og:image', content: `${base}imagem-do-link.jpg` }),
+    meta({ property: 'og:image', content: `${base}${page === 'mesa' ? 'imagem-da-mesa' : 'imagem-do-link'}.jpg` }),
     meta({ property: 'og:image:type', content: 'image/jpeg' }),
     meta({ property: 'og:image:width', content: '1200' }),
     meta({ property: 'og:image:height', content: '630' }),
-    meta({ property: 'og:image:alt', content: IMAGEM_ALT }),
+    meta({ property: 'og:image:alt', content: page === 'mesa' ? IMAGEM_MESA_ALT : IMAGEM_ALT }),
     meta({ name: 'twitter:card', content: 'summary_large_image' }),
   ]
   // O app fica fora dos buscadores (e os links de leitura, que moram nele, têm cada um o seu endereço).
-  if (page === 'app') return tags
+  if (page === 'app' || page === 'mesa') return tags
   tags.push(meta({ property: 'og:url', content: url }), { tag: 'link', attrs: { rel: 'canonical', href: url }, injectTo: 'head' })
   if (page === 'apresentacao')
     tags.push({
@@ -89,7 +90,7 @@ export function apresentacao(): Plugin {
     transformIndexHtml: {
       order: 'pre',
       async handler(html, { filename }) {
-        const page = /app\/index\.html$/.test(filename) ? 'app' : /privacidade\/index\.html$/.test(filename) ? 'privacidade' : 'apresentacao'
+        const page = /app\/index\.html$/.test(filename) ? 'app' : /privacidade\/index\.html$/.test(filename) ? 'privacidade' : /mesa\/index\.html$/.test(filename) ? 'mesa' : 'apresentacao'
         // No servidor de desenvolvimento a página continua vazia: o React a monta, como sempre.
         const body = building && page === 'apresentacao' ? html.replace('<div id="root"></div>', `<div id="root">${(await renderLanding()).replaceAll('$', '$$$$')}</div>`) : html
         return { html: body, tags: headTags(page) }

@@ -481,9 +481,9 @@ const fromB64Url = (s: string) => decodeURIComponent(escape(atob(s.replace(/-/g,
 
 /** Link dos jogadores. Só leva o servidor quando ele não é o da publicação. */
 export function playerLink(publicUrl: string, cfg: ServerConfig, id: string): string {
-  // O app fica em /app/ do endereço público; a apresentação fica na raiz.
+  // /mesa/ é uma página de entrada: mostra uma prévia da mesa no chat e leva ao app com o mesmo código (os links antigos, em /app/, continuam valendo).
   const base = new URL(publicUrl || DEFAULT_PUBLIC_URL)
-  const url = new URL(base.pathname.replace(/\/app\/?$/, '/').replace(/\/?$/, '/') + 'app/', base)
+  const url = new URL(base.pathname.replace(/\/app\/?$/, '/').replace(/\/?$/, '/') + 'mesa/', base)
   url.searchParams.set('mesa', id)
   const same = BUILD_SERVER && BUILD_SERVER.url === cfg.url && BUILD_SERVER.anonKey === cfg.anonKey
   if (!same) url.searchParams.set('srv', toB64Url(JSON.stringify([cfg.url.trim(), cfg.anonKey.trim()])))
