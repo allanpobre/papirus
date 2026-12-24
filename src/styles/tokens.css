@@ -611,3 +611,13 @@
   --noite-menu-tinta: #172036;
   --noite-menu-apagada: #535f78;
 }
+
+/* Quanto a cor do tipo escurece quando é o fundo de uma inicial branca (o .rosto-tipo). */
+:root[data-theme='dark'] {
+  --rosto-escurece: 52%;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --rosto-escurece: 52%;
+  }
+}

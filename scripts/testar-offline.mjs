@@ -47,7 +47,7 @@ try {
   // assíncrona: seguia na hora, com a maior parte das telas ainda por baixar.)
   const faltam = () =>
     page.evaluate(async (files) => {
-      const guardados = new Set((await (await caches.open('papirus-v4')).keys()).map((r) => new URL(r.url).pathname))
+      const guardados = new Set((await (await caches.open('papirus-v5')).keys()).map((r) => new URL(r.url).pathname))
       return files.filter((f) => !guardados.has(`/${f}`)).length
     }, lista.files)
   for (let i = 0; i < 60 && (await faltam()); i++) await page.waitForTimeout(500)

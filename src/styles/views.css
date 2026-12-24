@@ -16806,6 +16806,11 @@ body[data-nova] .entity-list.is-cards .entity-row > :not(.entity-card-face) {
   color: #fff;
   font: 700 var(--rosto-fs) / 1 var(--font-display);
 }
+/* A cor do tipo clareia no escuro, para servir de letra; aqui ela é o fundo da inicial branca e volta a escurecer. */
+.rosto-tipo,
+.focus-initial.rosto-tipo {
+  background: color-mix(in srgb, var(--rosto), #000 var(--rosto-escurece, 0%));
+}
 .rosto-p {
   --rosto-s: 24px;
   --rosto-fs: 0.75rem;
@@ -20269,6 +20274,7 @@ body:has(.overlay-is-care) .toasts {
     --sky: #8bbbe6;
     --sky-soft: #1d2d3d;
     /* Os tipos, as áreas e os modos também: os do claro somem no fundo escuro. */
+    --rosto-escurece: 52%;
     --kind-personagem: #e2a95c;
     --kind-lugar: #8fc0cf;
     --kind-reino: #b9abe3;

@@ -145,7 +145,7 @@ function Face({ e }: { e: Entity }) {
       {e.image ? (
         <Picture value={e.image} className="focus-img" />
       ) : (
-        <span className="focus-initial" style={{ '--rosto': faceColor(e.id, e.kind) } as React.CSSProperties} aria-hidden="true">
+        <span className={e.kind === 'personagem' ? 'focus-initial' : 'focus-initial rosto-tipo'} style={{ '--rosto': faceColor(e.id, e.kind) } as React.CSSProperties} aria-hidden="true">
           {initialOf(e.name)}
         </span>
       )}
