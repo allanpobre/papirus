@@ -4,7 +4,7 @@ import type { Universe } from '../model/schema'
 import { families } from './cloudCopy'
 import { Library } from './repository'
 import { memoryStore } from './storage'
-import { addVersion, baseName, confirmRepeats, keepVersion, repeatHints, replaceWith, tidyGroup, trimVersions, versionLabel } from './versions'
+import { addVersion, baseName, confirmRepeats, keepVersion, keptId, repeatHints, replaceWith, tidyGroup, trimVersions, versionLabel } from './versions'
 
 async function put(lib: Library, u: Universe) {
   await lib.repository(u.id).save(u)
@@ -136,6 +136,9 @@ describe('arrumar os repetidos', () => {
     await put(lib, u)
     await put(lib, imported)
     const [group] = await confirmRepeats(lib, repeatHints(await lib.list(), () => false))
+    // A tela avisa pelo id que fica, antes de arrumar: os dois têm de concordar.
+    expect(keptId(group, imported.id, (id) => id === u.id)).toBe(u.id)
+    expect(keptId(group, imported.id)).toBe(imported.id)
     const r = await tidyGroup(lib, group, imported.id, true, (id) => id === u.id)
     expect(r.mainId).toBe(u.id)
     expect(await lib.repository(u.id).load()).toMatchObject({ name: 'Ostria', description: 'a boa', cloudCopyOf: null })

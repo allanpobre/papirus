@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-02-16a',
+    when: '23 de dezembro',
+    title: 'Estante sem livro repetido',
+    items: [
+      'Ao arrumar universos repetidos, os livros dos que deixam de ser universo também saem da sua estante. Se isso for apagar comentários de quem leu, o Papirus avisa antes.',
+      'Ficou algum livro solto na sua estante, de um universo que não está mais na conta? No seu perfil, ele agora tem “Tirar da estante”.',
+    ],
+  },
+  {
     id: '2027-02-15a',
     when: '23 de dezembro',
     title: 'Letras e botões mais fáceis de ler e de tocar',

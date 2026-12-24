@@ -10,6 +10,8 @@ const jwt = (sub: string) => `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub, 
 async function fakeAccounts(context: BrowserContext, rows = new Map<string, Record<string, unknown>>(), net = { down: false }) {
   const user = { id: '11111111-1111-4111-8111-111111111111', email: 'ana@exemplo.com', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString() }
   const cors = { 'access-control-allow-origin': '*' }
+  // As outras tabelas (estante, links, mundos abertos) existem e estão vazias.
+  await context.route(`${SERVER}/rest/v1/**`, (route) => route.fulfill({ headers: { ...cors, 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }, json: [] }))
   await context.route(`${SERVER}/auth/v1/**`, async (route) => {
     const url = route.request().url()
     if (url.includes('/token')) {

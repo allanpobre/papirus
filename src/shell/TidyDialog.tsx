@@ -1,7 +1,7 @@
 import { Download, Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { Library, LibraryEntry } from '../persistence/repository'
-import { baseName, confirmRepeats, tidyGroup, VERSION_LIMIT, type RepeatGroup } from '../persistence/versions'
+import { baseName, confirmRepeats, keptId, tidyGroup, VERSION_LIMIT, type RepeatGroup } from '../persistence/versions'
 import { ConfirmButton } from '../ui/ConfirmButton'
 import { Modal } from '../ui/Modal'
 
@@ -11,12 +11,17 @@ interface Props {
   candidates: LibraryEntry[][]
   /** Tem registro na nuvem (subiu algum dia)? */
   inCloud: (id: string) => boolean
-  /** Tira estes da nuvem (os que deixaram de ser universo). */
-  leaveCloud: (ids: string[]) => Promise<void>
+  /** Os universos com livro na estante da conta. */
+  onShelf: () => Promise<Set<string>>
+  /** Tira estes da conta (os que deixaram de ser universo). */
+  leaveAccount: (ids: string[]) => Promise<void>
   /** "São universos diferentes": não perguntar de novo por este grupo. */
   onDifferent: (ids: string[]) => void
   onDownload: (e: LibraryEntry) => Promise<void> | void
+  /** Arrumou: atualizar a lista e sincronizar. */
   onChanged: () => void
+  /** Só atualizar a lista (a conta falhou: sincronizar agora traria de volta o que não saiu de lá). */
+  onRefresh: () => void
   onClose: () => void
 }
 
@@ -34,12 +39,24 @@ function was(e: LibraryEntry): string {
  * Arrumar os repetidos: para cada livro que aparece mais de uma vez, a pessoa escolhe qual é o
  * universo. Os outros viram versões guardadas dele (ou são apagados) e saem da nuvem: fica um por livro.
  */
-export function TidyDialog({ library, candidates, inCloud, leaveCloud, onDifferent, onDownload, onChanged, onClose }: Props) {
+export function TidyDialog({ library, candidates, inCloud, onShelf, leaveAccount, onDifferent, onDownload, onChanged, onRefresh, onClose }: Props) {
   const [groups, setGroups] = useState<RepeatGroup[] | null>(null)
   const [choice, setChoice] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState<string | null>(null)
   const [done, setDone] = useState(0)
   const [error, setError] = useState<string | null>(null)
+  // Tirar da estante apaga comentários: os botões esperam esta resposta, e sem ela o aviso é geral.
+  const [shelved, setShelved] = useState<Set<string> | 'conferindo' | 'falhou'>('conferindo')
+  useEffect(() => {
+    let off = false
+    void onShelf()
+      .then((s) => !off && setShelved(s))
+      .catch(() => !off && setShelved('falhou'))
+    return () => {
+      off = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [library])
 
   // Confere uma vez, ao abrir: depois de arrumar um grupo, ele só sai da lista.
   useEffect(() => {
@@ -61,16 +78,23 @@ export function TidyDialog({ library, candidates, inCloud, leaveCloud, onDiffere
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [library])
 
+  const waiting = busy !== null || shelved === 'conferindo'
   const key = (g: RepeatGroup) => g.entries.map((e) => e.id).sort().join('|')
   const apply = async (g: RepeatGroup, keep: boolean) => {
     setBusy(key(g))
     setError(null)
     try {
       const r = await tidyGroup(library, g, choice[key(g)] ?? g.suggested, keep, inCloud)
-      await leaveCloud([...new Set([...r.leaveCloud, ...r.removed.map((e) => e.id)])].filter(inCloud))
+      // Aqui já está arrumado: se a conta falhar, o grupo sai da lista do mesmo jeito, e o que faltou é dito.
+      try {
+        await leaveAccount([...new Set([...r.leaveCloud, ...r.removed.map((e) => e.id)])])
+        onChanged()
+      } catch (err) {
+        setError(`Arrumado neste aparelho, mas pode não ter saído tudo da conta (${err instanceof Error ? err.message : String(err)}). Se um repetido voltar, arrume de novo; se sobrar um livro na sua estante, tire no seu perfil.`)
+        onRefresh()
+      }
       setGroups((list) => (list ?? []).filter((x) => x !== g))
       setDone((n) => n + 1)
-      onChanged()
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
     } finally {
@@ -80,7 +104,7 @@ export function TidyDialog({ library, candidates, inCloud, leaveCloud, onDiffere
 
   return (
     <Modal about="Fichas que parecem a mesma coisa com nomes diferentes. Juntar soma as ligações, cenas e campos numa só; nada se perde." title="Arrumar repetidos" onClose={onClose} size="lg">
-      <p className="muted small tidy-lede">Para cada livro que aparece mais de uma vez, escolha qual é o universo. Os outros viram versões guardadas dentro dele, só neste aparelho, e saem da nuvem: fica um por livro.</p>
+      <p className="muted small tidy-lede">Para cada livro que aparece mais de uma vez, escolha qual é o universo. Os outros viram versões guardadas dentro dele, só neste aparelho, e saem da nuvem e da estante: fica um por livro.</p>
       {error && (
         <p className="alert" role="alert">
           {error}
@@ -101,6 +125,8 @@ export function TidyDialog({ library, candidates, inCloud, leaveCloud, onDiffere
           const name = baseName(g.entries[0].name) || 'Sem nome'
           const over = Math.max(0, g.entries.length - 1 - VERSION_LIMIT)
           const mains = g.entries.filter((e) => !e.cloudCopyOf)
+          const kept = keptId(g, picked, inCloud)
+          const offShelf = typeof shelved !== 'string' && g.entries.some((e) => e.id !== kept && shelved.has(e.id))
           return (
             <section key={id} className="tidy-group" aria-label={name}>
               <h3 className="tidy-title">
@@ -125,11 +151,21 @@ export function TidyDialog({ library, candidates, inCloud, leaveCloud, onDiffere
                   Guardando, ficam as {VERSION_LIMIT} versões mais recentes; {over === 1 ? 'a mais antiga será apagada' : `as ${over} mais antigas serão apagadas`}.
                 </p>
               )}
+              {offShelf && (
+                <p className="small tidy-warn">
+                  Uma das outras tem livro na estante. Ele sai de lá, com os comentários e os “Quero ler” que recebeu, e não dá para trazer isso de volta.
+                </p>
+              )}
+              {shelved === 'falhou' && (
+                <p className="small tidy-warn">
+                  Não deu para ver a sua estante agora. Se uma das outras tiver livro lá, ele sai, com os comentários e os “Quero ler” que recebeu, e não dá para trazer isso de volta.
+                </p>
+              )}
               <div className="tidy-actions">
-                <button type="button" className="btn btn-primary btn-sm" disabled={busy !== null} onClick={() => void apply(g, true)}>
+                <button type="button" className="btn btn-primary btn-sm" disabled={waiting} onClick={() => void apply(g, true)}>
                   {busy === id ? <Loader2 size={15} className="spin" aria-hidden="true" /> : null} Guardar as outras como versões
                 </button>
-                <ConfirmButton className="btn btn-sm" question={`Apagar ${g.entries.length - 1 === 1 ? 'a outra' : `as outras ${g.entries.length - 1}`} de vez, aqui e na nuvem?`} confirmLabel="Apagar as outras" onConfirm={() => apply(g, false)}>
+                <ConfirmButton className="btn btn-sm" disabled={waiting} question={`Apagar ${g.entries.length - 1 === 1 ? 'a outra' : `as outras ${g.entries.length - 1}`} de vez, aqui e na nuvem?`} confirmLabel="Apagar as outras" onConfirm={() => apply(g, false)}>
                   Apagar as outras
                 </ConfirmButton>
                 <button

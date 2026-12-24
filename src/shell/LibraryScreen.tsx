@@ -2,7 +2,7 @@ import { InstallButton } from '../ui/InstallButton'
 import { InstalledEmptyNotice } from '../ui/SafariNotice'
 import type { GuideId } from '../oficina/guides'
 import type { SocialTab } from '../social/SocialDialog'
-import { getNoticeCount, subscribeNoticeCount } from '../social/social'
+import { getNoticeCount, subscribeNoticeCount, universesOnShelf } from '../social/social'
 import { useMesaSector } from '../rpg/useMesaSector'
 import { useOficinaSector } from '../oficina/useOficinaSector'
 import {
@@ -49,7 +49,7 @@ const AccountDialog = lazy(() => import('../account/AccountDialog').then((m) => 
 type AccountMode = import('../account/AccountDialog').AccountMode
 import { cleanName, families } from '../persistence/cloudCopy'
 import { authClient, useAccount } from '../account/auth'
-import { pendingConflicts, removeFromCloud, resolveConflict, syncedMap, type Diff } from '../account/cloud'
+import { holdSync, pendingConflicts, removeFromCloud, resolveConflict, syncedMap, type Diff } from '../account/cloud'
 import { clashNotice } from '../share/merge'
 import { syncLibrary, useCloudStatus } from '../account/useCloud'
 import { addVersion, baseName, keepVersion, repeatHints, replaceWith, trimVersions, versionLabel } from '../persistence/versions'
@@ -60,7 +60,7 @@ import { ProfileQuestion } from './ProfileQuestion'
 import { newWritingLevel, sectorOf, type Perfil } from '../logic/perfil'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { serverFrom } from '../share/useCodexSync'
-import { deleteUniverse, deletionSeen, lastDeletion } from '../share/withdraw'
+import { deleteUniverse, deletionSeen, lastDeletion, withdrawFromServer } from '../share/withdraw'
 import { leaveShared, mySharedIds, sharedWithMe, shortName, stopSharing, type SharedWithMe } from '../share/sharing'
 import { migrate } from '../model/migrations'
 import { restoreEmbeddedImages } from '../images/backup'
@@ -289,7 +289,7 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
     onChanged()
     if (account.user && account.server) void syncLibrary(library, account.server, account.user.id).then(() => onChanged())
   }
-  /** Tira da nuvem os que deixaram de ser universo (viraram versão ou foram apagados). */
+  /** Tira da nuvem as versões antigas que deram lugar a outras. A estante fica como está: tirar de lá apagaria comentários sem avisar. */
   const leaveCloud = async (ids: string[]) => {
     if (!account.user || !account.server || !ids.length) return
     const sb = await authClient(account.server)
@@ -297,6 +297,24 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
       if (mine.has(id)) await stopSharing(sb, account.user.id, id)
       await removeFromCloud(sb, account.user.id, id)
     }
+  }
+  /** Tira da conta os que deixaram de ser universo ao arrumar os repetidos: a nuvem, o link e os livros na estante. A sincronização espera. */
+  const leaveAccount = async (ids: string[]) => {
+    if (!account.user || !account.server || !ids.length) return
+    const { user, server } = account
+    const work = (async () => {
+      const sb = await authClient(server)
+      let failed: unknown
+      for (const id of ids)
+        try {
+          await withdrawFromServer(sb, user.id, id)
+        } catch (err) {
+          failed ??= err
+        }
+      if (failed) throw failed
+    })()
+    holdSync(work)
+    await work
   }
   // "São universos diferentes": pares de nome igual que a pessoa já disse que não são o mesmo livro.
   const [different, setDifferent] = useState<Set<string>>(() => {
@@ -1307,7 +1325,8 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
           library={library}
           candidates={repeats}
           inCloud={(id) => Boolean(synced[id])}
-          leaveCloud={leaveCloud}
+          leaveAccount={leaveAccount}
+          onShelf={async () => (account.user && account.server ? universesOnShelf(await authClient(account.server), account.user.id) : new Set())}
           onDifferent={(ids) => {
             const next = new Set(different)
             for (const a of ids) for (const b of ids) if (a < b) next.add(`${a}|${b}`)
@@ -1316,6 +1335,7 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
           }}
           onDownload={downloadBackup}
           onChanged={afterVersions}
+          onRefresh={onChanged}
           onClose={() => setTidying(false)}
         />
       )}
