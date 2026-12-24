@@ -20300,3 +20300,57 @@ body:has(.overlay-is-care) .toasts {
     --modo-organizar: #c3a6f2;
   }
 }
+
+/* A página Wiki: a aparência à vista; o resto em grupos que abrem. */
+.wiki-view-options {
+  display: grid;
+  gap: 1rem;
+}
+.wiki-view-options > .settings-card {
+  margin: 0;
+}
+.wiki-view-options .wiki-custom {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.wiki-view-full {
+  margin-top: 0.4rem;
+}
+.wiki-group {
+  border-top: 1px solid var(--line);
+}
+.wiki-group > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0.6rem;
+  min-height: 44px;
+  padding: 0.65rem 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+.wiki-group > summary > .muted {
+  flex: 1;
+  font-weight: 400;
+}
+.wiki-group > summary::after {
+  content: '';
+  align-self: center;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.wiki-group[open] > summary::after {
+  transform: rotate(-135deg);
+}
+.wiki-group > .wiki-custom-group {
+  padding-bottom: 0.9rem;
+}
+.wiki-style {
+  font-size: 0.85rem;
+}

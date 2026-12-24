@@ -123,17 +123,26 @@ export function readerBook(universe: Universe): ReaderBook {
     relations[relations.length - 1].text = relationText(universe, r, at, first)
   }
 
-  // Eventos da linha do tempo: entram quando tudo que está ligado a eles já apareceu.
+  // Eventos da linha do tempo: entram quando tudo que está ligado a eles, ou citado no texto deles, já apareceu.
+  // Os segredos e o que tem hora própria para se revelar não contam: o leitor ainda não lê aquele pedaço.
+  const named = new MentionMatcher(visible)
+  const plain = (text: string) =>
+    splitReveals(stripSecretsKeepingReveals(text))
+      .filter((p) => p.sceneTitle === null)
+      .map((p) => p.text)
+      .join('')
   const suffix = universe.settings.calendarSuffix
   const events: ReaderEvent[] = []
   for (const ev of universe.events) {
     if (isSecret(ev.canon)) continue
     const ids = [...ev.entityIds, ev.placeId].filter((x): x is string => Boolean(x))
     if (ids.some((id) => !entities.has(id))) continue
+    // Citado que nunca entra em cena (pano de fundo): o acontecimento espera o fim, mas não se perde.
+    const cited = named.find(`${ev.title}\n${plain(ev.description)}`).map((m) => first.get(m.entityId) ?? scenes.length - 1)
     const seen = ids.map((id) => first.get(id))
     if (seen.some((x) => x === undefined)) continue
     events.push({
-      at: Math.max(0, ...(seen as number[])),
+      at: Math.max(0, ...(seen as number[]), ...cited),
       id: ev.id,
       year: ev.year,
       when: ev.endYear !== null ? `${formatYear(ev.year, suffix)} – ${formatYear(ev.endYear, suffix)}` : formatYear(ev.year, suffix),

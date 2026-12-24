@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { downloadText, fileNameFor } from '../export/download'
 import { setImageServer } from '../images/resolve'
 import type { Universe } from '../model/schema'
+import { wikiFonts } from '../views/wikiFonts'
 import { wikiImages } from '../views/wikiImages'
 import type { ServerConfig } from './server'
 
@@ -23,8 +24,8 @@ export function WikiLinkPage({ universe, server }: { universe: Universe; server:
     let alive = true
     void (async () => {
       try {
-        const [{ buildWiki, linkUpTo }, images] = await Promise.all([import('../export/wiki'), wikiImages(universe)])
-        if (alive) setHtml(buildWiki(universe, { upTo: linkUpTo(universe), images }).html)
+        const [{ buildWiki, linkUpTo }, images, fonts] = await Promise.all([import('../export/wiki'), wikiImages(universe), wikiFonts(universe.settings.wiki)])
+        if (alive) setHtml(buildWiki(universe, { upTo: linkUpTo(universe), images, fonts }).html)
       } catch {
         if (alive) setFailed(true)
       }

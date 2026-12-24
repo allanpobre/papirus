@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ostriaUniverse } from '../model/sampleOstria'
 import { createUniverse, draftEntity, insert, manuscriptOrder } from '../model/universe'
-import { buildWiki, linkUpTo } from './wiki'
+import { buildWiki, linkUpTo, tieOf } from './wiki'
 
 describe('wiki do mundo', () => {
   it('oficinas do mundo: festas, palavras, causa do evento e rotas com dias', () => {
@@ -106,7 +106,7 @@ describe('frases das ligações', () => {
     expect(relationVerb('Aliado de')).toBe('é Aliado de')
     expect(relationVerb('governa')).toBe('governa')
     expect(relationVerb('desconfia de')).toBe('desconfia de')
-    expect(buildWiki(ostriaUniverse(), { upTo: null }).html).toContain('Kael é irmão de')
+    expect(buildWiki(ostriaUniverse(), { upTo: null }).html).toContain('<small>é irmão de</small> <strong>Mira</strong>')
   })
 })
 
@@ -130,7 +130,7 @@ describe('wiki personalizada', () => {
     expect(html).not.toContain('id="linha-do-tempo"')
     expect(html).not.toContain('<h3>Citado em</h3>')
     expect(html).toContain('--tone:#123456')
-    expect(html).toContain('--font:system-ui')
+    expect(html).toContain("--font:'Wiki Sans',system-ui")
     if (kael.fields[0]) expect(data.fichas.find((f) => f.nome === 'Kael')!.campos.map((c) => c.nome)).not.toContain(kael.fields[0].key)
     expect(data.mundo).toMatchObject({ nome: 'Ostria para jogadores', autor: 'Ana' })
   })
@@ -196,5 +196,65 @@ describe('até onde vai a wiki do link', () => {
     const early = buildWiki(withScene(order[0].id), { upTo: linkUpTo(withScene(order[0].id)) })
     expect(early.html).toContain('até “A chegada”')
     expect(early.html).not.toContain('<h2>Cassian</h2>')
+  })
+})
+
+describe('a capa e os assuntos', () => {
+  const { html } = buildWiki(ostriaUniverse(), { upTo: null })
+  const capa = html.slice(html.indexOf('id="inicio"'), html.indexOf('</section>', html.indexOf('id="inicio"')))
+
+  it('a capa começa por gente, não pela ordem alfabética dos tipos, e leva a cada assunto', () => {
+    expect(capa).toContain('Quem é quem')
+    expect(capa.indexOf('href="#g-personagem"')).toBeLessThan(capa.indexOf('href="#g-artefato"'))
+    expect(html).toContain('<section class="page" id="g-personagem">')
+    // O nome do mundo de exemplo sai sem o "Exemplo —".
+    expect(capa).toContain('<h1>As Cinzas de Ostria</h1>')
+    // Quem lê não precisa saber que existem segredos.
+    expect(html).not.toContain('menos os segredos')
+  })
+
+  it('quem tem papel principal vem primeiro; até uma cena, só quem já apareceu', () => {
+    const u = ostriaUniverse()
+    const comPapel = { ...u, entities: u.entities.map((e) => (e.name === 'Odo' ? { ...e, role: 'protagonista' as const } : e)) }
+    expect(buildWiki(comPapel, { upTo: null }).html).toContain('Começar por Odo')
+    const cedo = buildWiki(u, { upTo: 0 }).html
+    expect(cedo).not.toContain('Cassian')
+    expect(cedo).not.toContain('Casa de Vaelor')
+  })
+
+  it('todo link interno tem uma página no arquivo, e nada repete o mesmo id', () => {
+    const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1])
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const m of html.matchAll(/href="#([^"]+)"/g)) expect(ids, m[1]).toContain(m[1])
+  })
+})
+
+it('até uma cena, o acontecimento não mostra o trecho que se revela depois', () => {
+  const u = ostriaUniverse()
+  const last = manuscriptOrder(u).at(-1)!
+  const events = u.events.map((e) => (e.title === 'Fundação de Ostria' ? { ...e, description: `Pedra branca.[a partir de "${last.title}" #${last.id.slice(0, 6)}] Sobre ossos.[/a partir]` } : e))
+  const { html } = buildWiki({ ...u, events }, { upTo: 0 })
+  expect(html).toContain('Pedra branca.')
+  expect(html).not.toMatch(/Sobre ossos|a partir de/)
+})
+
+describe('as ligações em cartões', () => {
+  const kael = { id: 'k', name: 'Kael' }
+  const mira = { id: 'm', name: 'Mira' }
+  it('de cada ponta, a frase se lê com o nome da outra', () => {
+    expect(tieOf('Kael é irmão de Mira', kael, mira, 'k')).toEqual({ other: 'm', before: 'é irmão de', after: '' })
+    expect(tieOf('Kael é irmão de Mira', kael, mira, 'm')).toEqual({ other: 'k', before: '', after: 'é irmão de Mira' })
+    expect(tieOf('Kael traiu Mira, a mando de Odo', kael, mira, 'k')).toEqual({ other: 'm', before: 'traiu', after: 'a mando de Odo' })
+    expect(tieOf('Kael faz parte de Mira (Membros, líder)', kael, mira, 'k')?.after).toBe('(Membros, líder)')
+    // A lista com o nome da própria ficha não se repete.
+    expect(tieOf('Kael faz parte de Mira (Quem é Mira)', kael, mira, 'k')?.after).toBe('')
+  })
+  it('o papel na lista fica, e o nome é a palavra inteira', () => {
+    expect(tieOf('Kael faz parte de Mira (Quem é Mira, líder)', kael, mira, 'k')?.after).toBe('(líder)')
+    expect(tieOf('Kael faz parte de Mira (Guardas de Mira, capitão)', kael, mira, 'k')?.after).toBe('(Guardas de Mira, capitão)')
+    expect(tieOf('Kael é Aliado de Ali', kael, { id: 'a', name: 'Ali' }, 'k')).toEqual({ other: 'a', before: 'é Aliado de', after: '' })
+  })
+  it('quem só está por trás fica com a frase inteira', () => {
+    expect(tieOf('Kael traiu Mira, a mando de Odo', kael, mira, 'o')).toBeNull()
   })
 })
