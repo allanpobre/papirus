@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-// Os temas de cores (03/12/2026): Vinho e ouro (padrão) e Noite, no claro e no escuro, com contraste de verdade.
+// Os temas de cores (03/12/2026): Vinho e ouro e Noite (o padrão desde 24/12/2026), no claro e no escuro, com contraste de verdade.
 const css = readFileSync(new URL('./tokens.css', import.meta.url), 'utf8')
 
 const lum = (hex: string) => {
@@ -82,5 +82,28 @@ describe('tipos de ficha em tinta antiga', () => {
     expect(vars(":root[data-theme='dark']:not([data-accent])")).toEqual(vars(':root:not([data-accent])'))
     expect(vars(":root[data-theme='dark'][data-accent='noite']")).toEqual(vars(":root[data-accent='noite']"))
     expect(vars(":root[data-theme='dark']:not([data-accent='floresta'])")).toEqual(vars(":root:not([data-accent='floresta'])"))
+  })
+})
+
+describe('as telas sempre escuras (Casa, Início, menu do celular e a abertura da apresentação)', () => {
+  // O bloco das --noite-* é o último de cada seletor.
+  const noite = (selector: string) => {
+    const body = css.slice(css.lastIndexOf(`${selector} {`))
+    return (name: string) => new RegExp(`--noite-${name}:\\s*(#[0-9a-f]{6})`).exec(body.slice(0, body.indexOf('}')))![1]!
+  }
+  it.each([['ameixa (Vinho e Floresta)', ':root'], ['azul-tinta (Noite)', ":root[data-accent='noite']"]])('%s: letra e botão se leem', (_nome, selector) => {
+    const t = noite(selector)
+    for (const fg of ['luz', 'luz-tinta-2', 'luz-apagada']) for (const bg of ['fundo', 'cartao', 'sup-2', 'sup-3', 'pilula', 'janela', 'janela-sup-2']) expect(ratio(t(fg), t(bg)), `${fg} sobre ${bg}`).toBeGreaterThanOrEqual(4.5)
+    expect(ratio(t('tinta'), '#f2c14e')).toBeGreaterThanOrEqual(4.5)
+    expect(ratio('#fff4e8', t('secao'))).toBeGreaterThanOrEqual(4.5)
+    for (const fg of ['menu-tinta', 'menu-apagada']) expect(ratio(t(fg), t('menu'))).toBeGreaterThanOrEqual(4.5)
+  })
+  it('os dois blocos têm as mesmas variáveis', () => {
+    const nomes = (selector: string) => {
+      const body = css.slice(css.lastIndexOf(`${selector} {`))
+      return [...body.slice(0, body.indexOf('}')).matchAll(/--noite-[\w-]+/g)].map((m) => m[0])
+    }
+    expect(nomes(":root[data-accent='noite']")).toEqual(nomes(':root'))
+    expect(nomes(':root').length).toBeGreaterThan(30)
   })
 })

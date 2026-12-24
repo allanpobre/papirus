@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-accent="noite">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#6b1630" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2a0712" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#0f1522" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1522" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Papirus — app grátis para escrever livros, criar mundos e RPG</title>
     <meta name="description" content="Escreva o seu livro, organize personagens, mapas e linha do tempo e mestre RPG de mesa no mesmo caderno. Em português, grátis e sem cadastro, no celular e no computador." />
@@ -20,7 +20,8 @@
         try {
           var p = JSON.parse(localStorage.getItem('papirus:prefs') || '{}'), d = document.documentElement
           if (p.theme === 'escuro' || p.theme === 'claro') d.setAttribute('data-theme', p.theme === 'escuro' ? 'dark' : 'light')
-          if (p.accent === 'floresta' || p.accent === 'noite') d.setAttribute('data-accent', p.accent)
+          if (p.accent === 'vinho') d.removeAttribute('data-accent')
+          else if (p.accent === 'floresta') d.setAttribute('data-accent', 'floresta')
         } catch (e) {}
         if (/[?&](mesa|ler)=/.test(s) || /access_token=|error_description=|type=(signup|recovery|magiclink)/.test(h)) location.replace('app/' + s + h)
       })()

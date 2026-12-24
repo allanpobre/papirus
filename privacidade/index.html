@@ -1,17 +1,26 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-accent="noite">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5ebe0" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#3b0b1b" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e7eaf0" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1522" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Privacidade e combinados — Papirus</title>
     <meta name="description" content="O que o Papirus guarda, onde guarda, o que sai do seu aparelho e quando. Sem anúncios e sem rastreio." />
     <meta property="og:title" content="Privacidade e combinados — Papirus" />
     <meta property="og:description" content="O que o Papirus guarda, onde guarda, o que sai do seu aparelho e quando." />
     <link rel="stylesheet" href="/src/landing/privacidade.css" />
+    <script>
+      // Só as cores escolhidas no app; sem script, a página abre com as do padrão (a Noite).
+      try {
+        var p = JSON.parse(localStorage.getItem('papirus:prefs') || '{}'), d = document.documentElement
+        if (p.theme === 'escuro' || p.theme === 'claro') d.setAttribute('data-theme', p.theme === 'escuro' ? 'dark' : 'light')
+        if (p.accent === 'vinho') d.removeAttribute('data-accent')
+        else if (p.accent === 'floresta') d.setAttribute('data-accent', 'floresta')
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div class="lp">
