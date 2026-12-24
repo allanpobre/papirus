@@ -1,8 +1,9 @@
+import { secretRanges } from './secrets'
+
 /**
  * Onde ficam as marcações de segredo e de spoiler num texto, para o campo de escrita
  * mostrar cada trecho destacado (e as marcas apagadas) e para desfazer uma marca.
  */
-const SECRET = /\[segredo\]([\s\S]*?)\[\/segredo\]/gi
 const REVEAL = /\[a partir de(?:\s+"[^"\]]*")?(?:\s+#[0-9a-z-]{4,})?\s*\]([\s\S]*?)\[\/a partir\]/gi
 /** A máscara: o que o leitor lê até a cena da revelação. */
 const MASK = /\[até(?:\s+"[^"\]]*")?(?:\s+#[0-9a-z-]{4,})?\s*\]([\s\S]*?)\[\/até\]/gi
@@ -18,9 +19,9 @@ export interface MarkRange {
 }
 
 export function markRanges(text: string): MarkRange[] {
-  const out: MarkRange[] = []
+  // Os segredos casam como na hora de esconder: um dentro do outro.
+  const out: MarkRange[] = secretRanges(text).map((r) => ({ kind: 'secret', ...r }))
   for (const [kind, re, close] of [
-    ['secret', SECRET, '[/segredo]'.length],
     ['reveal', REVEAL, '[/a partir]'.length],
     ['mask', MASK, '[/até]'.length],
   ] as const) {

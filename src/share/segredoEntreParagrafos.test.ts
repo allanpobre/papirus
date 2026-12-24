@@ -34,6 +34,12 @@ describe('segredo que atravessa o documento', () => {
     expect(json).toMatch(/B/)
   })
 
+  it('marcas que não casam escondem de mais, nunca de menos', () => {
+    const { json } = limpa(p(t('A [segredo]um')), p(t('[segredo]dois [segredo]três[/segredo] quatro[/segredo] B')))
+    expect(json).not.toMatch(/um|dois|três|quatro/)
+    expect(json).toMatch(/B/)
+  })
+
   it('o texto puro esconde o mesmo que o documento', () => {
     const doc = { type: 'doc', content: [p(t('[segredo]um'), { type: 'hardBreak' }, t('dois'))] }
     expect(sceneWithoutSecrets({ text: '[segredo]um\ndois', doc }).text).toBe('')

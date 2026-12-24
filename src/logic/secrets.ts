@@ -20,7 +20,7 @@ export const hasSecretMark = (text: string): boolean => /\[\s*\/?\s*segredos?\s*
 
 /**
  * Onde fecha o segredo aberto em `tags[k]`: contando os que estão dentro dele (marcar um trecho que já tinha um segredo);
- * se as marcas não casam, no primeiro fechamento. `tags.length` = não fecha.
+ * se as marcas não casam, nos primeiros fechamentos seguidos (melhor esconder de mais que de menos). `tags.length` = não fecha.
  */
 function closingOf(tags: RegExpMatchArray[], k: number): number {
   let depth = 0
@@ -32,7 +32,23 @@ function closingOf(tags: RegExpMatchArray[], k: number): number {
       if (--depth === 0) return j
     }
   }
+  while (first + 1 < tags.length && tags[first + 1][1]) first++
   return first
+}
+
+/** Cada segredo fechado do texto, com as posições das marcas, inclusive os que estão dentro de outro. */
+export function secretRanges(text: string): { start: number; innerStart: number; innerEnd: number; end: number }[] {
+  const open: { start: number; innerStart: number }[] = []
+  const out: { start: number; innerStart: number; innerEnd: number; end: number }[] = []
+  for (const t of text.matchAll(TAG)) {
+    const end = t.index + t[0].length
+    if (!t[1]) open.push({ start: t.index, innerStart: end })
+    else {
+      const from = open.pop()
+      if (from) out.push({ ...from, innerEnd: t.index, end })
+    }
+  }
+  return out
 }
 
 /** Divide o texto em partes públicas e secretas, para exibir com destaque. */
