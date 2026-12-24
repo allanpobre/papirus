@@ -99,3 +99,35 @@ test('a página de privacidade abre pela apresentação e pela Casa, e serve sem
   for (const name of ['O que fica no aparelho', 'O que sai do aparelho, e quando', 'Ver, levar embora e apagar', 'Idade', 'Contato']) await expect(plain.getByRole('heading', { name, exact: true })).toBeVisible()
   await context.close()
 })
+
+test('no celular: o atalho leva à parte escolhida, os mundos passam de lado e o resto das listas abre em "Mais"', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 })
+  await page.goto('/')
+  const atalho = page.getByRole('navigation', { name: 'Ir direto para' })
+  await expect(atalho.getByRole('link')).toHaveText(['Escrita', 'Mundo', 'Livro', 'Mesa de RPG', 'Oficina', 'Amigos'])
+  await atalho.getByRole('link', { name: 'Mesa de RPG' }).click()
+  await expect(page.getByRole('heading', { name: 'O mesmo mundo, agora na mesa.' })).toBeInViewport()
+
+  // O terceiro mundo fica fora da tela até passar de lado; a página em si não rola de lado.
+  const ultimo = page.locator('#mundos').getByRole('link', { name: 'Abrir o mundo' }).nth(2)
+  await ultimo.focus()
+  await expect(ultimo).toBeInViewport()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+
+  await expect(page.getByRole('heading', { name: 'Linha do tempo', exact: true })).toBeHidden()
+  await page.getByText('Mais 10 coisas que ele faz').click()
+  await expect(page.getByRole('heading', { name: 'Linha do tempo', exact: true })).toBeVisible()
+  await page.getByText('Mais 2 coisas com os amigos').click()
+  await expect(page.getByRole('heading', { name: 'Placar dos treinos' })).toBeVisible()
+})
+
+test('as cores: quem chega vê a Noite; quem já usava o Vinho continua com ele, na apresentação, na privacidade e no app', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('html')).toHaveAttribute('data-accent', 'noite')
+  await page.evaluate(() => localStorage.setItem('papirus:prefs', JSON.stringify({ accent: 'vinho' })))
+  for (const url of ['/', '/privacidade/', '/app/']) {
+    await page.goto(url)
+    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+    await expect(page.locator('html')).not.toHaveAttribute('data-accent', /./)
+  }
+})

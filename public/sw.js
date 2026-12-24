@@ -3,7 +3,8 @@
 // Arquivos (js, css, fontes, ícones): cache primeiro; os nomes mudam a cada versão.
 // v2: marca e ícones novos (os nomes dos ícones não mudam, então o cache antigo sai).
 // v4: acha os arquivos mesmo com "Vary" no servidor, só guarda página que veio certa e baixa todas as telas de antemão.
-const CACHE = 'papirus-v4'
+// v5: ícones e manifesto em azul e ouro (mesmos nomes de arquivo, então o cache antigo sai de novo).
+const CACHE = 'papirus-v5'
 // A raiz do site (onde mora este arquivo): "/" no domínio próprio, "/nome/" numa subpasta.
 const ROOT = new URL('./', self.location).pathname
 

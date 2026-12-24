@@ -278,8 +278,10 @@ test('ajustes por categoria: busca, cores do app e tema rápido', async ({ page 
   await irPara(page, /^Ajustes e dados/)
   // As cores do app ficam em Este aparelho › Aparência: o Vinho e ouro é o padrão (sem atributo); a Floresta é a cara de antes.
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: 'Aparência' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-accent', 'noite')
+  await expect(page.getByRole('radio', { name: /^Noite/ })).toHaveAttribute('aria-checked', 'true')
+  await page.getByRole('radio', { name: /^Vinho e ouro/ }).click()
   await expect(page.locator('html')).not.toHaveAttribute('data-accent', /./)
-  await expect(page.getByRole('radio', { name: /^Vinho e ouro/ })).toHaveAttribute('aria-checked', 'true')
   await page.getByRole('radio', { name: /^Floresta/ }).click()
   await expect(page.locator('html')).toHaveAttribute('data-accent', 'floresta')
   // A busca leva à categoria certa.

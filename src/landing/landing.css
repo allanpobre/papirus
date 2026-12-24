@@ -5558,3 +5558,154 @@ body,
     font-size: 1.15rem;
   }
 }
+
+/* Atalho para as partes da página: só no celular, onde o do alto não cabe. */
+.lp-jump {
+  display: none;
+}
+.lp-more > .lp-features {
+  margin-top: 1.2rem;
+}
+.lp-together + .lp-more {
+  margin-top: 1.2rem;
+}
+@media (max-width: 640px) {
+  .lp-jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .lp-jump a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.95rem;
+    border: 1px solid var(--line-strong, var(--line));
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.92rem;
+    text-decoration: none;
+  }
+  .lp-more > summary {
+    padding-block: 0.65rem;
+  }
+
+  /* Os mundos passam de lado, com a ponta do próximo à vista. (Os quadros não: menores, a letra some.) */
+  .lp-world-cards {
+    display: flex;
+    gap: 0.8rem;
+    margin-right: calc(-1 * var(--lp-gutter-r));
+    padding: 0 var(--lp-gutter-r) 1rem 0;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+  }
+  .lp-world-cards > * {
+    flex: 0 0 86%;
+    scroll-snap-align: start;
+  }
+
+  /* Cartões de recurso: o ícone ao lado do nome, para gastar menos altura. */
+  .lp-features {
+    gap: 0.9rem;
+  }
+  .lp-feature {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.3rem 0.6rem;
+  }
+  .lp-feature p {
+    grid-column: 1 / -1;
+  }
+  .lp-principle-list {
+    gap: 0.8rem;
+  }
+  .lp-principle-list blockquote {
+    gap: 0.35rem;
+    padding: 1rem 1.1rem 1.05rem;
+  }
+  .lp-principle-list p {
+    font-size: 1.25rem;
+  }
+}
+
+/*
+ * A noite do app (a Casa e o Início do celular) na abertura, na barra do alto e no fim, no claro e no escuro:
+ * quem toca em "Começar" entra num app com a mesma cara. As cores são as do tema (--noite-*, em tokens.css).
+ */
+.lp-noite {
+  --ink: var(--noite-luz);
+  --ink-2: var(--noite-luz-tinta-2);
+  --muted: var(--noite-luz-apagada);
+  --bg: var(--noite-fundo);
+  --paper: var(--noite-cartao);
+  --surface: var(--noite-cartao);
+  --surface-2: var(--noite-sup-2);
+  --surface-3: var(--noite-sup-3);
+  --line: rgb(255 255 255 / 16%);
+  --line-strong: rgb(255 255 255 / 30%);
+  --accent: #f2c14e;
+  --accent-hover: #f7d27a;
+  --accent-ink: var(--noite-tinta);
+  --accent-soft: rgb(242 193 78 / 20%);
+  --accent-faint: rgb(242 193 78 / 10%);
+  --ok: #79c991;
+  color: var(--ink);
+}
+/* Opaca: por cima da parte clara, a transparência virava cinza. */
+.lp-nav.lp-noite {
+  background: var(--noite-fundo);
+}
+.lp-abertura {
+  overflow: hidden;
+  background-color: var(--noite-fundo);
+  background-image:
+    radial-gradient(760px 520px at 82% 12%, var(--noite-luz-3) 0%, transparent 68%),
+    radial-gradient(620px 460px at 0% 100%, var(--noite-luz-4) 0%, transparent 70%);
+}
+/* A página que se escreve continua papel: é a luz acesa no meio da noite. */
+.lp-abertura .lp-sheet {
+  --paper: #fffaf0;
+  --surface: #fffaf0;
+  --ink: var(--noite-tinta);
+  --ink-2: var(--noite-tinta-2);
+  --muted: var(--noite-tinta-5);
+  --accent: var(--noite-realce);
+  --line: rgb(20 27 42 / 14%);
+  --ochre-soft: #fbe6ad;
+  --ochre-line: #e0ac34;
+  color: var(--ink);
+}
+.lp-zone-final.lp-noite {
+  background:
+    radial-gradient(700px 300px at 50% 0%, var(--noite-luz-3), transparent 70%),
+    var(--noite-fundo);
+}
+/* Na Noite, o laranja das seções misturado ao azul dava um cinza sujo: o fundo é o papel do tema. */
+:root[data-accent='noite'] :is(.lp-zone-mundo, .lp-zone-livro) {
+  background: var(--surface);
+}
+:root[data-accent='noite'] .lp-mesa {
+  --band-bg: #0b101b;
+  --band-line: #2a3650;
+  --band-accent: #f2c14e;
+  background:
+    radial-gradient(800px 420px at 85% 0%, rgb(53 84 143 / 45%), transparent 65%),
+    radial-gradient(600px 360px at 0% 100%, rgb(242 193 78 / 9%), transparent 70%),
+    var(--band-bg);
+  border-block-color: var(--band-line);
+}
+:root[data-accent='noite'] .lp-mesa .lp-more > summary {
+  color: #f2c14e;
+}
+/* Celular estreito: a barra do alto cabe inteira, sem o botão encostar na borda. */
+@media (max-width: 380px) {
+  .lp-nav,
+  .lp-nav-actions {
+    gap: 0.2rem;
+  }
+  .lp-nav .btn {
+    padding-inline: 0.5rem;
+  }
+}

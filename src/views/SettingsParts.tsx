@@ -10,9 +10,9 @@ import { DEFAULT_LIST_TEMPLATES } from '../model/lists'
 import { removeTemplate, renameTemplate, templatesOf } from '../model/entityTemplates'
 
 const ACCENTS: { id: Accent; label: string; hint: string }[] = [
-  { id: 'vinho', label: 'Vinho e ouro', hint: 'O padrão do Papirus' },
-  { id: 'floresta', label: 'Floresta (o de antes)', hint: 'O verde de antes' },
-  { id: 'noite', label: 'Noite', hint: 'Azul-tinta e ouro' },
+  { id: 'noite', label: 'Noite', hint: 'O padrão: azul-tinta e ouro' },
+  { id: 'vinho', label: 'Vinho e ouro', hint: 'Papel creme e vinho' },
+  { id: 'floresta', label: 'Floresta', hint: 'O verde da primeira versão' },
 ]
 
 /** As cores do app (o tema): vale para os botões, as barras e o fundo, no claro e no escuro. */

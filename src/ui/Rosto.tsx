@@ -12,7 +12,7 @@ export function Rosto({ ficha, size = 'm', className = '' }: { ficha: RostoFicha
   const cls = `rosto rosto-${size}${className ? ` ${className}` : ''}`
   if (ficha.image) return <Picture value={ficha.image} className={`${cls} rosto-img`} />
   return (
-    <span className={cls} style={{ '--rosto': faceColor(ficha.id, ficha.kind) } as CSSProperties} aria-hidden="true">
+    <span className={ficha.kind === 'personagem' ? cls : `${cls} rosto-tipo`} style={{ '--rosto': faceColor(ficha.id, ficha.kind) } as CSSProperties} aria-hidden="true">
       {initialOf(ficha.name)}
     </span>
   )

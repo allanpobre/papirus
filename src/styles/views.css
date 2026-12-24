@@ -14729,6 +14729,14 @@ button.presence-dot::before { content: ''; position: absolute; inset: -9px; }
 .start-example {
   margin-top: 0.4rem;
   justify-self: start;
+  /* O texto comprido quebra em duas linhas: cortado, some o nome dos apps nas pontas. */
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+  text-align: left;
+}
+.start-example > svg {
+  flex: none;
 }
 
 /* Ligações achadas no texto (auditoria 26): a faixa em Ligações e a lista para aceitar. */
@@ -16798,6 +16806,11 @@ body[data-nova] .entity-list.is-cards .entity-row > :not(.entity-card-face) {
   color: #fff;
   font: 700 var(--rosto-fs) / 1 var(--font-display);
 }
+/* A cor do tipo clareia no escuro, para servir de letra; aqui ela é o fundo da inicial branca e volta a escurecer. */
+.rosto-tipo,
+.focus-initial.rosto-tipo {
+  background: color-mix(in srgb, var(--rosto), #000 var(--rosto-escurece, 0%));
+}
 .rosto-p {
   --rosto-s: 24px;
   --rosto-fs: 0.75rem;
@@ -17456,23 +17469,23 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
 
 /* Fechar o dia com a nova cara (plano 11): escuro, rostos com nome, onde foi hoje, a frase num cartão e o bilhete em papel. */
 .modal.is-dayclose {
-  --ink: #fbeede;
-  --ink-2: #efdfd2;
-  --muted: #d9c6cc;
-  --paper: #241628;
-  --surface: #2e1f32;
-  --surface-2: #3a2a3e;
-  --surface-3: #46354a;
+  --ink: var(--noite-luz);
+  --ink-2: var(--noite-luz-tinta-2);
+  --muted: var(--noite-luz-apagada);
+  --paper: var(--noite-janela-papel);
+  --surface: var(--noite-janela-sup);
+  --surface-2: var(--noite-janela-sup-2);
+  --surface-3: var(--noite-janela-sup-3);
   --line: rgb(255 255 255 / 18%);
   --line-strong: rgb(255 255 255 / 32%);
   --accent: #f2c879;
   --accent-hover: #f6d79a;
-  --accent-ink: #2b1b1f;
+  --accent-ink: var(--noite-tinta);
   --accent-soft: rgb(242 200 121 / 20%);
   --accent-faint: rgb(242 200 121 / 10%);
   color: var(--ink);
-  background-color: #24162a;
-  background-image: radial-gradient(120% 60% at 20% 0%, #44213b 0%, #24162a 55%, #170e19 100%);
+  background-color: var(--noite-janela);
+  background-image: radial-gradient(120% 60% at 20% 0%, var(--noite-luz-1) 0%, var(--noite-janela) 55%, var(--noite-fundo-2) 100%);
   border-color: var(--line);
 }
 .modal.is-dayclose .modal-header h2 {
@@ -17566,10 +17579,10 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
   line-height: 1.3;
 }
 .dayclose-paper {
-  --ink: #2b1b1f;
-  --ink-2: #3d2a2f;
-  --muted: #5a4046;
-  --accent: #7a2433;
+  --ink: var(--noite-tinta);
+  --ink-2: var(--noite-tinta-2);
+  --muted: var(--noite-tinta-4);
+  --accent: var(--noite-realce);
   --line: #d9b65a;
   --surface: #fbe7a8;
   margin: 0.2rem 0.2rem;
@@ -17601,16 +17614,16 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
 
 /* A nova cara do Organizar (plano 11, "Cuidar do mundo"): o próximo passo no mesmo escuro do Início. */
 .tidy-next {
-  --ink: #fbeede;
-  --ink-2: #efdfd2;
-  --muted: #d9c6cc;
-  --surface: #2e1f32;
-  --surface-2: #3a2a3e;
+  --ink: var(--noite-luz);
+  --ink-2: var(--noite-luz-tinta-2);
+  --muted: var(--noite-luz-apagada);
+  --surface: var(--noite-janela-sup);
+  --surface-2: var(--noite-janela-sup-2);
   --line: rgb(255 255 255 / 18%);
   --line-strong: rgb(255 255 255 / 32%);
   --accent: #f2c879;
   --accent-hover: #f6d79a;
-  --accent-ink: #2b1b1f;
+  --accent-ink: var(--noite-tinta);
   --accent-soft: rgb(242 200 121 / 20%);
   --accent-faint: rgb(242 200 121 / 10%);
   gap: 0.45rem;
@@ -17618,10 +17631,10 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
   border: 0;
   border-radius: 20px;
   color: var(--ink);
-  background-color: #24162a;
+  background-color: var(--noite-janela);
   background-image:
     radial-gradient(90% 120% at 100% 0%, rgb(242 200 121 / 14%), transparent 60%),
-    linear-gradient(160deg, #3a2442 0%, #24162a 60%, #170e19 100%);
+    linear-gradient(160deg, var(--noite-luz-2) 0%, var(--noite-janela) 60%, var(--noite-fundo-2) 100%);
   box-shadow: 0 16px 36px -18px rgb(23 14 25 / 70%);
 }
 .tidy-next h2 {
@@ -17643,43 +17656,43 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
  */
 @media (max-width: 760px) {
   .shell:is([data-view='inicio'], [data-view='mundo']) {
-    background-color: #1d1220;
-    --frame: #1d1220;
-    --frame-2: #2a1a2e;
-    --frame-3: #3a2740;
-    --frame-ink: #fbeede;
-    --frame-muted: #d9c6cc;
+    background-color: var(--noite-fundo);
+    --frame: var(--noite-fundo);
+    --frame-2: var(--noite-cartao);
+    --frame-3: var(--noite-sup-3);
+    --frame-ink: var(--noite-luz);
+    --frame-muted: var(--noite-luz-apagada);
     --frame-line: rgb(255 255 255 / 8%);
     --frame-hi: #f2c879;
-    --frame-hi-ink: #2b1b1f;
+    --frame-hi-ink: var(--noite-tinta);
   }
   .view.home {
-    --ink: #fbeede;
-    --ink-2: #efdfd2;
-    --muted: #d9c6cc;
-    --bg: #1d1220;
-    --paper: #2a1a2e;
-    --surface: #2a1a2e;
-    --surface-2: #33223a;
-    --surface-3: #3a2740;
+    --ink: var(--noite-luz);
+    --ink-2: var(--noite-luz-tinta-2);
+    --muted: var(--noite-luz-apagada);
+    --bg: var(--noite-fundo);
+    --paper: var(--noite-cartao);
+    --surface: var(--noite-cartao);
+    --surface-2: var(--noite-sup-2);
+    --surface-3: var(--noite-sup-3);
     --line: rgb(255 255 255 / 14%);
     --line-strong: rgb(255 255 255 / 28%);
     --accent: #f2c879;
     --accent-hover: #f6d79a;
-    --accent-ink: #2b1b1f;
+    --accent-ink: var(--noite-tinta);
     --accent-soft: rgb(242 200 121 / 20%);
     --accent-faint: rgb(242 200 121 / 10%);
     --shadow-page: none;
     min-height: 100%;
     color: var(--ink);
-    background-color: #1d1220;
+    background-color: var(--noite-fundo);
   }
   /* O resto do Início segue no mesmo escuro, em cartões discretos. */
   .view.home .home-card,
   .view.home .world-card,
   .view.home .first-steps {
     border-color: rgb(255 255 255 / 10%);
-    background-color: #1d1220;
+    background-color: var(--noite-fundo);
     box-shadow: none;
   }
   .view.home .home-layout {
@@ -17826,33 +17839,33 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
  */
 @media (max-width: 760px) {
   .shell[data-view='relacoes']:has(.graph-view.is-mural) {
-    --tela-fundo: #1d1220;
-    --tela-2: #2a1a2e;
-    --tela-3: #3a2740;
-    --tela-ink: #fbeede;
-    --tela-muted: #d9c6cc;
+    --tela-fundo: var(--noite-fundo);
+    --tela-2: var(--noite-cartao);
+    --tela-3: var(--noite-sup-3);
+    --tela-ink: var(--noite-luz);
+    --tela-muted: var(--noite-luz-apagada);
     --tela-line: rgb(255 255 255 / 8%);
     --tela-hi: #f2c879;
-    --tela-hi-ink: #2b1b1f;
+    --tela-hi-ink: var(--noite-tinta);
     --modo-papel-escrita: #9cc4f2;
     --modo-papel-mundo: #7fdcae;
     --modo-papel-mesa: #f4a59d;
     --modo-papel-organizar: #c4b2fb;
   }
   .view.graph-view.is-mural {
-    --ink: #fbeede;
-    --ink-2: #efdfd2;
-    --muted: #d9c6cc;
-    --bg: #1d1220;
-    --paper: #2a1a2e;
-    --surface: #2a1a2e;
-    --surface-2: #33223a;
-    --surface-3: #3a2740;
+    --ink: var(--noite-luz);
+    --ink-2: var(--noite-luz-tinta-2);
+    --muted: var(--noite-luz-apagada);
+    --bg: var(--noite-fundo);
+    --paper: var(--noite-cartao);
+    --surface: var(--noite-cartao);
+    --surface-2: var(--noite-sup-2);
+    --surface-3: var(--noite-sup-3);
     --line: rgb(255 255 255 / 16%);
     --line-strong: rgb(255 255 255 / 30%);
     --accent: #f2c879;
     --accent-hover: #f6d79a;
-    --accent-ink: #2b1b1f;
+    --accent-ink: var(--noite-tinta);
     --accent-soft: rgb(242 200 121 / 20%);
     --accent-faint: rgb(242 200 121 / 10%);
     --shadow-page: none;
@@ -17860,14 +17873,14 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
     flex-direction: column;
     min-height: 100%;
     color: var(--ink);
-    background-color: #1d1220;
-    background-image: radial-gradient(ellipse at 50% 45%, #3a2240 0%, #1d1220 70%);
+    background-color: var(--noite-fundo);
+    background-image: radial-gradient(ellipse at 50% 45%, var(--noite-luz-2) 0%, var(--noite-fundo) 70%);
   }
   .view.graph-view.is-mural > .suggested-links {
     order: 5;
     margin-top: 0.6rem;
     border: 1px solid rgb(255 255 255 / 12%);
-    background: #2e1f32;
+    background: var(--noite-janela-sup);
     color: var(--ink);
   }
   .view.graph-view.is-mural .quadro-modes .chip[aria-pressed='true'],
@@ -17893,23 +17906,23 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
     border-radius: 0;
   }
   .timeline-view .time-machine {
-    --ink: #fbeede;
-    --ink-2: #efdfd2;
-    --muted: #d9c6cc;
-    --paper: #2e1f32;
-    --surface: #2e1f32;
-    --surface-2: #3a2740;
+    --ink: var(--noite-luz);
+    --ink-2: var(--noite-luz-tinta-2);
+    --muted: var(--noite-luz-apagada);
+    --paper: var(--noite-janela-sup);
+    --surface: var(--noite-janela-sup);
+    --surface-2: var(--noite-sup-3);
     --line: rgb(255 255 255 / 16%);
     --line-strong: rgb(255 255 255 / 30%);
     --accent: #f2c879;
     --accent-hover: #f6d79a;
-    --accent-ink: #2b1b1f;
+    --accent-ink: var(--noite-tinta);
     --accent-soft: rgb(242 200 121 / 20%);
     --accent-faint: rgb(242 200 121 / 10%);
     border: 0;
     border-radius: 18px;
     color: var(--ink);
-    background-color: #2b1b2e;
+    background-color: var(--noite-pilula);
     box-shadow: 0 12px 26px -14px rgb(20 10 22 / 60%);
   }
   .timeline-view .time-machine-head h2 {
@@ -18348,15 +18361,15 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
 }
 /* A estante: papel claro nos dois temas, para as lombadas e a madeira valerem. */
 .modal.is-dayclose.is-estante {
-  --ink: #2b1b1f;
-  --ink-2: #4a343a;
-  --muted: #5f474d;
+  --ink: var(--noite-tinta);
+  --ink-2: var(--noite-tinta-3);
+  --muted: var(--noite-tinta-5);
   --surface: #fffaf3;
   --surface-3: #ecdcc8;
   --line: #d8c3a8;
   --line-strong: #b89a76;
-  --accent: #7a2433;
-  --accent-hover: #5e1b28;
+  --accent: var(--noite-realce);
+  --accent-hover: var(--noite-realce-2);
   --accent-ink: #ffffff;
   background-color: #f1e3d0;
   background-image: linear-gradient(180deg, #f7ecdd 0%, #ecdac3 100%);
@@ -18398,7 +18411,7 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
   z-index: 1;
   padding: 0.1rem 0.4rem;
   border-radius: 999px;
-  background: #7a2433;
+  background: var(--noite-realce);
   color: #fff;
   font-size: 0.75rem;
   font-weight: 700;
@@ -18527,18 +18540,18 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
  * trocadas só aqui dentro: os cartões do dia e o menu herdam.
  */
 .entry {
-  --ink: #fbeede;
-  --ink-2: #efdfd2;
-  --muted: #d9c6cc;
-  --paper: #2a1a2e;
-  --surface: #2e1f32;
-  --surface-2: #3a2a3e;
-  --surface-3: #46354a;
+  --ink: var(--noite-luz);
+  --ink-2: var(--noite-luz-tinta-2);
+  --muted: var(--noite-luz-apagada);
+  --paper: var(--noite-cartao);
+  --surface: var(--noite-janela-sup);
+  --surface-2: var(--noite-janela-sup-2);
+  --surface-3: var(--noite-janela-sup-3);
   --line: rgb(255 255 255 / 18%);
   --line-strong: rgb(255 255 255 / 32%);
   --accent: #f3c04f;
   --accent-hover: #f7d07a;
-  --accent-ink: #2b1b1f;
+  --accent-ink: var(--noite-tinta);
   --accent-soft: rgb(243 192 79 / 20%);
   --accent-faint: rgb(243 192 79 / 10%);
   --shadow-page: none;
@@ -18549,9 +18562,9 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
   padding: 1.4rem 1.6rem 1.2rem;
   border-radius: var(--radius-l);
   color: var(--ink);
-  background-color: #1d1220;
+  background-color: var(--noite-fundo);
   /* Sem nenhuma imagem no universo, a luz da hora faz as vezes do lugar. */
-  background-image: radial-gradient(130% 340px at 85% 0, #6b3350 0%, transparent 70%), radial-gradient(110% 380px at 0% 60px, #3f3557 0%, transparent 72%);
+  background-image: radial-gradient(130% 340px at 85% 0, var(--noite-luz-3) 0%, transparent 70%), radial-gradient(110% 380px at 0% 60px, var(--noite-luz-4) 0%, transparent 72%);
   background-repeat: no-repeat;
 }
 /* O “⋯” abre para baixo e passa do quadro: por isso só o fundo é recortado, e o quadro sobe enquanto ele está aberto. */
@@ -18578,7 +18591,7 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgb(29 18 32 / 45%) 0%, rgb(29 18 32 / 30%) 25%, rgb(29 18 32 / 78%) 62%, #1d1220 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--noite-fundo) 45%, transparent) 0%, color-mix(in srgb, var(--noite-fundo) 30%, transparent) 25%, color-mix(in srgb, var(--noite-fundo) 78%, transparent) 62%, var(--noite-fundo) 100%);
 }
 .entry-top {
   display: flex;
@@ -18597,7 +18610,7 @@ body[data-nova] .entry-top h1 {
   font-weight: 700;
   letter-spacing: 0.14em;
   text-overflow: ellipsis;
-  text-shadow: 0 1px 10px rgb(29 18 32 / 80%);
+  text-shadow: 0 1px 10px color-mix(in srgb, var(--noite-fundo) 80%, transparent);
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -18605,7 +18618,7 @@ body[data-nova] .entry-top h1 {
   flex: none;
   color: var(--ink-2);
   font-size: 0.84rem;
-  text-shadow: 0 1px 10px rgb(29 18 32 / 80%);
+  text-shadow: 0 1px 10px color-mix(in srgb, var(--noite-fundo) 80%, transparent);
 }
 .entry-next {
   display: grid;
@@ -18627,7 +18640,7 @@ body[data-nova] .entry-top h1 {
   font-size: 1rem;
   font-style: italic;
   line-height: 1.4;
-  text-shadow: 0 1px 12px rgb(29 18 32 / 90%);
+  text-shadow: 0 1px 12px color-mix(in srgb, var(--noite-fundo) 90%, transparent);
 }
 .entry[data-kind='mundo'] .entry-title,
 .entry[data-kind='mesa'] .entry-title {
@@ -18647,7 +18660,7 @@ body[data-nova] .entry-top h1 {
   border: 1px solid rgb(255 255 255 / 18%);
   border-radius: 18px;
   color: var(--ink);
-  background-color: rgb(43 27 48 / 82%);
+  background-color: color-mix(in srgb, var(--noite-pilula) 82%, transparent);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
@@ -18683,7 +18696,7 @@ body[data-nova] .entry-top h1 {
 }
 .entry-faces > * {
   border-radius: 50%;
-  box-shadow: 0 0 0 2px #2b1b30;
+  box-shadow: 0 0 0 2px var(--noite-pilula);
 }
 .entry-faces > * + * {
   margin-left: -0.5rem;
@@ -18735,18 +18748,18 @@ body[data-nova] .entry-top h1 {
   border: 1px solid rgb(255 255 255 / 14%);
   border-radius: 14px;
   color: var(--ink);
-  background: #2e1f32;
+  background: var(--noite-janela-sup);
   font-weight: 650;
   text-align: left;
   cursor: pointer;
 }
 /* O bilhete: um papel amarelo colado com fita, com a letra de quem escreveu à mão (cores de volta para o escuro no claro). */
 .entry .next-note:not(.next-note-add) {
-  --ink: #2b1b1f;
-  --ink-2: #3d2a2f;
-  --muted: #5a4046;
-  --accent: #7a2433;
-  --accent-hover: #5e1b28;
+  --ink: var(--noite-tinta);
+  --ink-2: var(--noite-tinta-2);
+  --muted: var(--noite-tinta-4);
+  --accent: var(--noite-realce);
+  --accent-hover: var(--noite-realce-2);
   --accent-ink: #ffffff;
   --line: #d9b65a;
   --surface: #fbe7a8;
@@ -18818,7 +18831,7 @@ body[data-nova] .entry-top h1 {
   border: 1px solid transparent;
   border-radius: 16px;
   color: var(--ink);
-  background: #372a3a;
+  background: var(--noite-janela-sup-2);
   font-size: 1rem;
   font-weight: 700;
   line-height: 1.15;
@@ -18826,7 +18839,7 @@ body[data-nova] .entry-top h1 {
   cursor: pointer;
 }
 .entry-tile:hover {
-  background: #46354a;
+  background: var(--noite-janela-sup-3);
 }
 .entry-tile:first-child {
   color: var(--accent-ink);
@@ -18909,7 +18922,7 @@ body[data-nova] .entry-top h1 {
   padding: 0.95rem 1.05rem;
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: #2e1f32;
+  background: var(--noite-janela-sup);
 }
 .entry-one > * + * {
   display: none;
@@ -19535,8 +19548,8 @@ button.scene-row-num {
   margin: 0;
   padding: 0.85rem 0.95rem;
   border-radius: 20px;
-  background-color: #1d0d18;
-  color: #fbeede;
+  background-color: var(--noite-ceu);
+  color: var(--noite-luz);
 }
 .care-sky-title {
   color: #f3c04f;
@@ -19651,7 +19664,7 @@ button.scene-row-num {
 }
 /* Papelão, com a fita no meio: a cor é da caixa nos dois temas (a etiqueta é sempre papel claro). */
 .moving-box {
-  --ink: #2b1b1f;
+  --ink: var(--noite-tinta);
   --muted: #5d4527;
   --surface: #fffaf0;
   display: grid;
@@ -20019,7 +20032,7 @@ body:has(.overlay-is-care) .toasts {
   }
   /* Numa campanha, o fundo da Mesa aparecia claro em volta da barra. */
   body[data-sector='mesa'][data-mesa-tema] .shell[data-view='inicio'] {
-    background: #1d1220;
+    background: var(--noite-fundo);
   }
   body[data-sector='mesa'][data-mesa-tema] .shell[data-view='mundo'] {
     background: #10201b;
@@ -20170,13 +20183,13 @@ body:has(.overlay-is-care) .toasts {
   }
   /* Ligações: o escuro vai até embaixo, atrás da barra. */
   .shell[data-view='relacoes']:has(.graph-view.is-mural) {
-    background-color: #1d1220;
+    background-color: var(--noite-fundo);
   }
   /* Ligações: os nomes por cima das linhas, e a palavra da ligação por cima do rosto. */
   .graph-view.is-mural .focus-node:not(.is-center) b {
     padding: 1px 4px;
     border-radius: 6px;
-    background: color-mix(in srgb, #2b1a30 78%, transparent);
+    background: color-mix(in srgb, var(--noite-pilula) 78%, transparent);
   }
   .graph-view.is-mural .focus-label {
     z-index: 1;
@@ -20260,5 +20273,30 @@ body:has(.overlay-is-care) .toasts {
     --wine-soft: #3c2030;
     --sky: #8bbbe6;
     --sky-soft: #1d2d3d;
+    /* Os tipos, as áreas e os modos também: os do claro somem no fundo escuro. */
+    --rosto-escurece: 52%;
+    --kind-personagem: #e2a95c;
+    --kind-lugar: #8fc0cf;
+    --kind-reino: #b9abe3;
+    --kind-faccao: #f19a90;
+    --kind-cultura: #f0a66c;
+    --kind-religiao: #d2a3e2;
+    --kind-magia: #eb9cc6;
+    --kind-artefato: #e7c45c;
+    --kind-especie: #b6d080;
+    --kind-conceito: #d0c3b9;
+    --kind-documento: #ddb089;
+    --area-escrever: #8fc0cf;
+    --area-livro: #f0a66c;
+    --area-fichas: #e2a95c;
+    --area-tramas: #b9abe3;
+    --area-rpg: #f19a90;
+    --area-inbox: #e7c45c;
+    --area-archivist: #8fc0cf;
+    --area-oficina: #eb9cc6;
+    --modo-escrita: #8fc0cf;
+    --modo-mundo: #e2a95c;
+    --modo-mesa: #f19a90;
+    --modo-organizar: #c3a6f2;
   }
 }

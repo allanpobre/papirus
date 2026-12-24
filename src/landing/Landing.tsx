@@ -37,6 +37,7 @@ import {
   Sun,
   Swords,
   WifiOff,
+  type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { BrandMark } from '../shell/Brand'
@@ -83,6 +84,7 @@ export function Landing() {
     try {
       const accent = accentAttr(cleanAccent(JSON.parse(localStorage.getItem('papirus:prefs') ?? '{}').accent))
       if (accent) document.documentElement.setAttribute('data-accent', accent)
+      else document.documentElement.removeAttribute('data-accent')
     } catch {
       // Sem armazenamento: fica a cor padrão.
     }
@@ -106,18 +108,17 @@ export function Landing() {
       <a href="#conteudo" className="skip-link">
         Pular para o conteúdo
       </a>
-      <header className="lp-nav">
+      <header className="lp-nav lp-noite">
         <a className="lp-brand" href="./" aria-label="Papirus, início">
           <BrandMark size={28} />
           <span>Papirus</span>
         </a>
         <nav className="lp-links" aria-label="Seções">
-          <a href="#escrever">Escrita</a>
-          <a href="#mundo">Mundo</a>
-          <a href="#livro">Livro</a>
-          <a href="#mestrar">Mesa de RPG</a>
-          <a href="#oficina">Oficina</a>
-          <a href="#juntos">Amigos</a>
+          {PARTS.map(([id, label]) => (
+            <a key={id} href={`#${id}`}>
+              {label}
+            </a>
+          ))}
         </nav>
         <div className="lp-nav-actions">
           <button type="button" className="btn-icon" aria-label={theme === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'} onClick={toggleTheme}>
@@ -134,6 +135,7 @@ export function Landing() {
       </header>
 
       <main id="conteudo">
+        <div className="lp-noite lp-abertura">
         <section className="lp-hero">
           <div className="lp-hero-copy">
             <p className="lp-eyebrow">Escrita, mesa de RPG e oficina, num app só</p>
@@ -172,6 +174,14 @@ export function Landing() {
                 <Lock size={15} aria-hidden="true" /> Seus dados ficam com você
               </li>
             </ul>
+            {/* No celular as seções do alto não cabem: o atalho mora aqui. */}
+            <nav className="lp-jump" aria-label="Ir direto para">
+              {PARTS.map(([id, label]) => (
+                <a key={id} href={`#${id}`}>
+                  {label}
+                </a>
+              ))}
+            </nav>
           </div>
           <div className="lp-hero-art">
             {/* O mapa da Terra de Oz (o do exemplo, desenhado no próprio Papirus) atrás da página que se escreve. */}
@@ -179,6 +189,7 @@ export function Landing() {
             <Manuscript />
           </div>
         </section>
+        </div>
 
         <section className="lp-section lp-worlds" id="mundos" aria-labelledby="mundos-titulo">
           <p className="lp-eyebrow">Mundos para abrir agora</p>
@@ -397,14 +408,12 @@ export function Landing() {
           <h2 id="juntos-titulo">Escrever é sozinho. Ler pode ser junto.</h2>
           <p className="lp-lede">Com uma conta (opcional), você ganha um perfil, adiciona amigos e decide, livro por livro, quem pode ler: só você, os amigos ou todo mundo.</p>
           <div className="lp-together-wrap">
-            <div className="lp-features lp-together">
-              {TOGETHER.map(({ icon: Icon, title, text }) => (
-                <article key={title} className="lp-feature">
-                  <Icon size={20} aria-hidden="true" />
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                </article>
-              ))}
+            <div>
+              <FeatureCards items={TOGETHER.slice(0, 4)} className="lp-together" />
+              <details className="lp-more">
+                <summary>Mais {TOGETHER.length - 4} coisas com os amigos</summary>
+                <FeatureCards items={TOGETHER.slice(4)} className="lp-together" />
+              </details>
             </div>
             <FriendsPhone />
           </div>
@@ -414,15 +423,12 @@ export function Landing() {
         <div className="lp-zone lp-zone-tudo">
         <section className="lp-section" aria-labelledby="tudo-titulo">
           <h2 id="tudo-titulo">Tudo o que um mundo precisa</h2>
-          <div className="lp-features">
-            {FEATURES.map(({ icon: Icon, title, text }) => (
-              <article key={title} className="lp-feature">
-                <Icon size={20} aria-hidden="true" />
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </article>
-            ))}
-          </div>
+          {/* Quatro à vista; o resto num “ver mais” (no celular eram quatorze cartões, três telas e meia). */}
+          <FeatureCards items={FEATURES.slice(0, 4)} />
+          <details className="lp-more">
+            <summary>Mais {FEATURES.length - 4} coisas que ele faz</summary>
+            <FeatureCards items={FEATURES.slice(4)} />
+          </details>
         </section>
         </div>
 
@@ -451,7 +457,7 @@ export function Landing() {
         </section>
         </div>
 
-        <div className="lp-zone lp-zone-final">
+        <div className="lp-zone lp-zone-final lp-noite">
         <section className="lp-final" aria-labelledby="final-titulo">
           <img className="lp-final-map" src={OZ_MAP} alt="" aria-hidden="true" loading="lazy" />
           <h2 id="final-titulo">Abra o caderno.</h2>
@@ -484,20 +490,45 @@ export function Landing() {
   )
 }
 
+/** As partes da página, para pular direto. */
+const PARTS = [
+  ['escrever', 'Escrita'],
+  ['mundo', 'Mundo'],
+  ['livro', 'Livro'],
+  ['mestrar', 'Mesa de RPG'],
+  ['oficina', 'Oficina'],
+  ['juntos', 'Amigos'],
+] as const
+
+function FeatureCards({ items, className = '' }: { items: { icon: LucideIcon; title: string; text: string }[]; className?: string }) {
+  return (
+    <div className={`lp-features ${className}`.trim()}>
+      {items.map(({ icon: Icon, title, text }) => (
+        <article key={title} className="lp-feature">
+          <Icon size={20} aria-hidden="true" />
+          <h3>{title}</h3>
+          <p>{text}</p>
+        </article>
+      ))}
+    </div>
+  )
+}
+
+/** As quatro primeiras ficam à vista: o que as outras partes da página não mostram. */
 const FEATURES = [
   { icon: BookMarked, title: 'Fichas', text: 'Personagens, lugares, facções e o que mais você inventar, com o papel de cada um na história (protagonista, antagonista…). A ficha é uma página que você edita ali mesmo, e a vazia traz perguntas para começar.' },
+  { icon: EyeOff, title: 'Segredos e spoilers', text: 'Trechos secretos nas fichas, fatos falsos com quem os contou e partes que o leitor só vê depois de certa cena.' },
+  { icon: BookOpenCheck, title: 'Vários livros num universo', text: 'Uma série inteira no mesmo mundo: escolha em qual livro você está (ou junte alguns) e as telas mostram só ele.' },
+  { icon: WifiOff, title: 'Instala e funciona offline', text: 'Vira app no celular e no computador e abre sem internet. Backup em arquivo, numa pasta ou na conta.' },
   { icon: History, title: 'A ficha acompanha a história', text: 'Escolha até onde na história e veja o personagem como está ali: a idade, o nome, o que mudou. “Ver como o leitor” esconde o que ele ainda não descobriu.' },
   { icon: Network, title: 'Ligações', text: 'Quem é filho, rival ou criador de quem, num grafo que você navega cena a cena, sem um nome encostar no outro. Uma ligação pode ter vários nomes.' },
-  { icon: BookOpenCheck, title: 'Vários livros num universo', text: 'Uma série inteira no mesmo mundo: escolha em qual livro você está (ou junte alguns) e as telas mostram só ele.' },
   { icon: CalendarRange, title: 'Linha do tempo', text: 'Eras, eventos e cenas datadas, com um calendário próprio (“12 de Neblina de 359 DC”) e a idade de cada um em cada evento.' },
   { icon: MapIcon, title: 'Mapas', text: 'Suba a imagem do seu mapa e marque os lugares. Revele ao grupo só os marcadores que ele conhece.' },
-  { icon: EyeOff, title: 'Segredos e spoilers', text: 'Trechos secretos nas fichas, fatos falsos com quem os contou e partes que o leitor só vê depois de certa cena.' },
   { icon: ImageIcon, title: 'Imagens', text: 'Capa do universo, retratos, mapas e imagens nas cenas, encolhidas sozinhas para não pesar.' },
   { icon: Headphones, title: 'Ler e ouvir', text: 'Leia como livro, com um caderno que não dá spoiler, ou ouça o texto em voz alta para revisar.' },
   { icon: Printer, title: 'Livro pronto', text: 'Do manuscrito ao livro: revisar, o que os leitores disseram, diagramar e baixar em PDF, EPUB ou Word, com a lombada e o molde da capa para a gráfica.' },
   { icon: Target, title: 'Começar sem travar', text: 'O Início abre na cena em que você parou, com a última frase e o bilhete que você deixou para amanhã. Meta do dia (ou a do prazo), a semana e o calendário de escrita.' },
   { icon: MessageSquareText, title: 'Comentários e versões', text: 'Notas presas ao texto e versões de cada cena para comparar e voltar atrás.' },
-  { icon: WifiOff, title: 'Instala e funciona offline', text: 'Vira app no celular e no computador e abre sem internet. Backup em arquivo, numa pasta ou na conta.' },
   { icon: ScrollText, title: 'Perguntar ao mundo (opcional)', text: 'Pergunte à sua lore com IA, usando a sua chave. Ele só lê o que você manda e nunca muda nada.' },
 ]
 

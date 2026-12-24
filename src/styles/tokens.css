@@ -534,3 +534,90 @@
   --modo-mesa: #f19a90;
   --modo-organizar: #c3a6f2;
 }
+
+/*
+ * As telas sempre escuras do celular (Casa, Início, mural, Fechar o dia, barra de baixo, Menu) e a noite da
+ * apresentação: cor de ameixa no Vinho e na Floresta, azul-tinta na Noite. Iguais no claro e no escuro.
+ */
+:root {
+  --noite-fundo: #1d1220;
+  --noite-cartao: #2a1a2e;
+  --noite-cartao-2: #261829;
+  --noite-sup-2: #33223a;
+  --noite-sup-3: #3a2740;
+  --noite-sup-4: #4a3450;
+  --noite-pilula: #2b1b2e;
+  --noite-janela: #24162a;
+  --noite-janela-papel: #241628;
+  --noite-janela-sup: #2e1f32;
+  --noite-janela-sup-2: #3a2a3e;
+  --noite-janela-sup-3: #46354a;
+  --noite-luz-1: #44213b;
+  --noite-fundo-2: #170e19;
+  --noite-alto: #2a1830;
+  --noite-luz-2: #3a2240;
+  --noite-luz-3: #6b3350;
+  --noite-luz-4: #3f3557;
+  --noite-ceu: #1d0d18;
+  --noite-tinta: #2b1b1f;
+  --noite-tinta-2: #3d2a2f;
+  --noite-tinta-3: #4a343a;
+  --noite-tinta-4: #5a4046;
+  --noite-tinta-5: #5f474d;
+  --noite-realce: #7a2433;
+  --noite-realce-2: #5e1b28;
+  --noite-luz: #fbeede;
+  --noite-luz-tinta-2: #efdfd2;
+  --noite-luz-apagada: #d9c6cc;
+  --noite-secao: #8a2a4c;
+  --noite-secao-clara: #f0d4dc;
+  --noite-menu: #f8efe6;
+  --noite-menu-tinta: #24161a;
+  --noite-menu-apagada: #6a5458;
+}
+:root[data-accent='noite'] {
+  --noite-fundo: #0f1522;
+  --noite-cartao: #172033;
+  --noite-cartao-2: #141c2d;
+  --noite-sup-2: #1d2840;
+  --noite-sup-3: #24314d;
+  --noite-sup-4: #31405f;
+  --noite-pilula: #172036;
+  --noite-janela: #121a2b;
+  --noite-janela-papel: #141c2e;
+  --noite-janela-sup: #1a253b;
+  --noite-janela-sup-2: #22304b;
+  --noite-janela-sup-3: #2d3c5b;
+  --noite-luz-1: #27406e;
+  --noite-fundo-2: #0a0f19;
+  --noite-alto: #1b2947;
+  --noite-luz-2: #223457;
+  --noite-luz-3: #35548f;
+  --noite-luz-4: #2a3b63;
+  --noite-ceu: #0c1220;
+  --noite-tinta: #141b2a;
+  --noite-tinta-2: #36415a;
+  --noite-tinta-3: #3b4661;
+  --noite-tinta-4: #4d5870;
+  --noite-tinta-5: #535f78;
+  --noite-realce: #1f3a68;
+  --noite-realce-2: #162a4d;
+  --noite-luz: #f4efe4;
+  --noite-luz-tinta-2: #dbe0ea;
+  --noite-luz-apagada: #b7c1d4;
+  --noite-secao: #2d4f8f;
+  --noite-secao-clara: #d5dff2;
+  --noite-menu: #edf0f6;
+  --noite-menu-tinta: #172036;
+  --noite-menu-apagada: #535f78;
+}
+
+/* Quanto a cor do tipo escurece quando é o fundo de uma inicial branca (o .rosto-tipo). */
+:root[data-theme='dark'] {
+  --rosto-escurece: 52%;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --rosto-escurece: 52%;
+  }
+}

@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-02-17a',
+    when: '24 de dezembro',
+    title: 'A Noite, de ponta a ponta',
+    items: [
+      'O tema Noite (azul-tinta e ouro) agora vale também para a Casa, o Início e o menu do celular, que continuavam cor de vinho. É o tema de quem chega ao Papirus.',
+      'As suas cores não mudaram. Para experimentar: Ajustes, Aparência, “Noite”. O ícone do Papirus também ficou azul e dourado.',
+    ],
+  },
+  {
     id: '2027-02-16a',
     when: '23 de dezembro',
     title: 'Estante sem livro repetido',

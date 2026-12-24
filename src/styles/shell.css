@@ -3566,9 +3566,9 @@ body:has(.rail-phone) .live-return {
 
 /* A nova cara da Biblioteca (plano 11, "a Casa"): o "Continuar" é escuro como o alto do Início, com a capa ao fundo. */
 .hub-continue {
-  --ink: #fbeede;
-  --ink-2: #efdfd2;
-  --muted: #d9c6cc;
+  --ink: var(--noite-luz);
+  --ink-2: var(--noite-luz-tinta-2);
+  --muted: var(--noite-luz-apagada);
   --line: rgb(255 255 255 / 18%);
   --accent: #f2c879;
   --accent-faint: rgb(242 200 121 / 10%);
@@ -3580,13 +3580,13 @@ body:has(.rail-phone) .live-return {
   border: 0;
   border-radius: 20px;
   color: var(--ink);
-  background-color: #24162a;
-  background-image: linear-gradient(160deg, #3a2442 0%, #24162a 60%, #170e19 100%);
+  background-color: var(--noite-janela);
+  background-image: linear-gradient(160deg, var(--noite-luz-2) 0%, var(--noite-janela) 60%, var(--noite-fundo-2) 100%);
   box-shadow: 0 16px 36px -18px rgb(23 14 25 / 70%);
 }
 .hub-continue.is-themed {
-  background-color: #24162a;
-  background-image: linear-gradient(160deg, color-mix(in srgb, var(--accent) 26%, #24162a) 0%, #24162a 62%, #170e19 100%);
+  background-color: var(--noite-janela);
+  background-image: linear-gradient(160deg, color-mix(in srgb, var(--accent) 26%, var(--noite-janela)) 0%, var(--noite-janela) 62%, var(--noite-fundo-2) 100%);
 }
 .hub-continue-bg {
   position: absolute;
@@ -3606,7 +3606,7 @@ body:has(.rail-phone) .live-return {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgb(36 22 42 / 30%), rgb(36 22 42 / 85%));
+  background: linear-gradient(90deg, color-mix(in srgb, var(--noite-janela) 30%, transparent), color-mix(in srgb, var(--noite-janela) 85%, transparent));
 }
 .hub-continue .hub-kicker {
   color: var(--accent);
@@ -3668,14 +3668,14 @@ body:has(.rail-phone) .live-return {
   }
   /* A barra de baixo: pílula escura, flutuando acima da borda. */
   .shell .rail.rail-phone {
-    --frame: #2b1b2e;
-    --frame-2: #3a2740;
-    --frame-3: #4a3450;
-    --frame-ink: #fbeede;
-    --frame-muted: #d9c6cc;
+    --frame: var(--noite-pilula);
+    --frame-2: var(--noite-sup-3);
+    --frame-3: var(--noite-sup-4);
+    --frame-ink: var(--noite-luz);
+    --frame-muted: var(--noite-luz-apagada);
     --frame-line: rgb(255 255 255 / 10%);
     --frame-hi: #f2c879;
-    --frame-hi-ink: #2b1b1f;
+    --frame-hi-ink: var(--noite-tinta);
     margin: 0 10px max(10px, env(safe-area-inset-bottom, 0px));
     padding: 0.3rem 0.35rem;
     border: 0;
@@ -3699,36 +3699,36 @@ body:has(.rail-phone) .live-return {
  */
 @media (max-width: 760px) {
   .library.hub {
-    --ink: #fbeede;
-    --ink-2: #efdfd2;
-    --muted: #d9c6cc;
-    --bg: #1d1220;
-    --paper: #2a1a2e;
-    --surface: #2a1a2e;
-    --surface-2: #33223a;
-    --surface-3: #3a2740;
+    --ink: var(--noite-luz);
+    --ink-2: var(--noite-luz-tinta-2);
+    --muted: var(--noite-luz-apagada);
+    --bg: var(--noite-fundo);
+    --paper: var(--noite-cartao);
+    --surface: var(--noite-cartao);
+    --surface-2: var(--noite-sup-2);
+    --surface-3: var(--noite-sup-3);
     --line: rgb(255 255 255 / 14%);
     --line-strong: rgb(255 255 255 / 28%);
     --accent: #f2c879;
     --accent-hover: #f6d79a;
-    --accent-ink: #2b1b1f;
+    --accent-ink: var(--noite-tinta);
     --accent-soft: rgb(242 200 121 / 20%);
     --accent-faint: rgb(242 200 121 / 10%);
     --shadow-page: none;
     color: var(--ink);
-    background-color: #1d1220;
-    background-image: linear-gradient(180deg, #2a1830 0%, #1d1220 340px);
+    background-color: var(--noite-fundo);
+    background-image: linear-gradient(180deg, var(--noite-alto) 0%, var(--noite-fundo) 340px);
   }
   .library.hub .sample-card,
   .library.hub .start-card,
   .library.hub .hub-social,
   .library.hub .treino-card {
     border-color: rgb(255 255 255 / 10%);
-    background: #261829;
+    background: var(--noite-cartao-2);
     box-shadow: none;
   }
   .library.hub .account-btn {
-    background: #2a1a2e;
+    background: var(--noite-cartao);
     color: var(--ink);
   }
   .library.hub .hub-tabs {
@@ -3738,7 +3738,7 @@ body:has(.rail-phone) .live-return {
     width: auto;
     border: 0;
     border-radius: 20px;
-    background: #2b1b2e;
+    background: var(--noite-pilula);
     box-shadow: 0 10px 28px rgb(20 10 22 / 35%);
   }
   .library.hub .hub-tab[aria-current='page'],
@@ -4126,25 +4126,25 @@ body:has(.rail-more) .mobile-save {
   border-bottom: calc(76px + env(safe-area-inset-bottom, 0px)) solid var(--menu-paper);
   background-color: var(--menu-paper);
   color: var(--menu-ink);
-  --menu-paper: #f8efe6;
+  --menu-paper: var(--noite-menu);
   --menu-card: #ffffff;
-  --menu-ink: #24161a;
-  --menu-muted: #6a5458;
-  --menu-line: rgb(36 22 26 / 14%);
+  --menu-ink: var(--noite-menu-tinta);
+  --menu-muted: var(--noite-menu-apagada);
+  --menu-line: color-mix(in srgb, var(--noite-menu-tinta) 14%, transparent);
 }
 :root[data-theme='dark'] .rail-more {
-  --menu-paper: #1d1220;
-  --menu-card: #2a1a2e;
-  --menu-ink: #fbeede;
-  --menu-muted: #d9c6cc;
+  --menu-paper: var(--noite-fundo);
+  --menu-card: var(--noite-cartao);
+  --menu-ink: var(--noite-luz);
+  --menu-muted: var(--noite-luz-apagada);
   --menu-line: rgb(255 255 255 / 16%);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .rail-more {
-    --menu-paper: #1d1220;
-    --menu-card: #2a1a2e;
-    --menu-ink: #fbeede;
-    --menu-muted: #d9c6cc;
+    --menu-paper: var(--noite-fundo);
+    --menu-card: var(--noite-cartao);
+    --menu-ink: var(--noite-luz);
+    --menu-muted: var(--noite-luz-apagada);
     --menu-line: rgb(255 255 255 / 16%);
   }
 }
@@ -4188,9 +4188,9 @@ body:has(.rail-more) .mobile-save {
 }
 /* A cor de cada bloco é a da seção, no primeiro botão da barra. */
 .menu-block {
-  --block: #8a2a4c;
+  --block: var(--noite-secao);
   --block-ink: #fff4e8;
-  --block-soft: #f0d4dc;
+  --block-soft: var(--noite-secao-clara);
   --block-line: rgb(255 255 255 / 16%);
   --block-mark: #f2c14e;
   position: relative;
@@ -4368,7 +4368,7 @@ body:has(.rail-more) .mobile-save {
  */
 .rail-more-btn,
 .rail-more .app-mode {
-  --secao: #8a2a4c;
+  --secao: var(--noite-secao);
 }
 .rail-more-btn[data-modo='mundo'],
 .rail-more .app-mode[data-tour='modo-mundo'] {

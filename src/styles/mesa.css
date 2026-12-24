@@ -2932,7 +2932,7 @@ body[data-sector='mesa'][data-mesa-tema] .rail {
   padding: 1.1rem 1.15rem 1.2rem;
   border: 0;
   border-radius: 20px;
-  color: #fbeede;
+  color: var(--noite-luz);
   background:
     radial-gradient(90% 120% at 100% 0%, rgb(255 230 170 / 18%), transparent 60%),
     linear-gradient(160deg, #7a6038 0%, #5a4327 55%, #3d2c1a 100%);
@@ -3576,7 +3576,7 @@ html:has(.dice-tray) .rpg-view {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  text-shadow: 0 1px 10px rgb(29 18 32 / 80%);
+  text-shadow: 0 1px 10px color-mix(in srgb, var(--noite-fundo) 80%, transparent);
   white-space: nowrap;
 }
 .gm-chevron {
@@ -3614,7 +3614,7 @@ details[open] > summary > .gm-chevron {
 .gm-hero-secrets {
   border: 1px solid rgb(255 255 255 / 14%);
   border-radius: 16px;
-  background-color: #2e1f32;
+  background-color: var(--noite-janela-sup);
 }
 .gm-hero-secrets > summary {
   display: flex;
@@ -3752,7 +3752,7 @@ details[open] > summary > .gm-chevron {
   }
   /* O alto mais escuro: a busca, a ajuda e o “⋯” ficam por cima do mapa. */
   body[data-mesa-tema] .gm-hero-bg::after {
-    background: linear-gradient(180deg, rgb(29 18 32 / 78%) 0%, rgb(29 18 32 / 28%) 36%, rgb(29 18 32 / 62%) 62%, var(--bg) 100%);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--noite-fundo) 78%, transparent) 0%, color-mix(in srgb, var(--noite-fundo) 28%, transparent) 36%, color-mix(in srgb, var(--noite-fundo) 62%, transparent) 62%, var(--bg) 100%);
   }
   /* O grupo já está escolhido logo acima. */
   .gm-hero > .entry-top {

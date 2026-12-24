@@ -55,7 +55,7 @@ export interface Prefs {
   publicUrl: string
   /** Já fez (ou pulou) o tour guiado. */
   tourDone: boolean
-  /** As cores do app (o tema): Vinho e ouro (padrão), Floresta (a cara de antes) ou Noite. */
+  /** As cores do app (o tema): Noite (padrão), Vinho e ouro ou Floresta (a cara de antes). */
   accent: Accent
   /** Modo máquina de escrever: a linha em que se escreve fica no meio da tela. */
   typewriter: boolean
@@ -79,14 +79,15 @@ export type Accent = 'vinho' | 'floresta' | 'noite'
  * As nove cores de destaque de antes (até 03/12/2026) viraram três temas. A viridiana era o padrão de todo
  * mundo (sem escolha), então vai para o padrão novo; as frias vão para a Noite; as quentes, para o Vinho.
  * Valor desconhecido (de outra versão) também cai no padrão. A cara de antes continua em "Floresta".
+ * O padrão é a Noite desde 24/12/2026; quem já usava ficou com o Vinho, que estava guardado.
  */
 export function cleanAccent(v: unknown): Accent {
   if (v === 'floresta' || v === 'noite' || v === 'vinho') return v
-  if (v === 'azul' || v === 'turquesa' || v === 'grafite') return 'noite'
-  return 'vinho'
+  if (v === 'rosa' || v === 'violeta' || v === 'terracota' || v === 'ocre') return 'vinho'
+  return 'noite'
 }
 
-/** O atributo data-accent da página (o Vinho e ouro é o padrão, sem atributo). */
+/** O atributo data-accent da página (o Vinho e ouro é o que não tem atributo; as páginas já chegam com o da Noite). */
 export const accentAttr = (a: Accent) => (a === 'vinho' ? null : a)
 
 export const DEFAULT_PREFS: Prefs = {
@@ -118,7 +119,7 @@ export const DEFAULT_PREFS: Prefs = {
   server: { url: '', anonKey: '' },
   publicUrl: '',
   tourDone: false,
-  accent: 'vinho',
+  accent: 'noite',
   typewriter: false,
   focusParagraph: false,
   keySound: 'nenhum',
