@@ -629,3 +629,27 @@ test('cena nova: tocar no texto logo de cara não manda o que se digita para o t
   await expect(page.getByRole('textbox', { name: 'Título da cena' })).toHaveValue('')
   await expect(campo).toBeFocused()
 })
+
+test('“Este universo nunca usa IA” fecha o Perguntar ao mundo e não manda nada, e dá para voltar', async ({ page }) => {
+  let enviados = 0
+  await page.route('https://api.anthropic.com/**', async (route) => {
+    enviados++
+    await route.abort()
+  })
+  await openSample(page)
+  await irPara(page, /^Ajustes e dados/)
+  await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: /^Universo/ }).click()
+  await page.getByRole('checkbox', { name: 'Este universo nunca usa IA' }).check()
+  await irPara(page, 'Perguntar ao mundo')
+  const fechado = page.getByRole('region', { name: 'Sem IA neste universo' })
+  await expect(fechado).toContainText('Este universo nunca usa IA')
+  await expect(page.locator('#archivist-q')).toHaveCount(0)
+  // Continua assim depois de recarregar: a escolha é do universo.
+  await page.waitForTimeout(1200)
+  await page.reload()
+  await irPara(page, 'Perguntar ao mundo')
+  await expect(fechado).toBeVisible()
+  await fechado.getByRole('button', { name: 'Voltar a permitir IA aqui' }).click()
+  await expect(page.locator('#archivist-q')).toBeVisible()
+  expect(enviados).toBe(0)
+})

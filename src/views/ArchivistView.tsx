@@ -1,4 +1,4 @@
-import { KeyRound, MessageCircleQuestion, ScrollText, Send, X } from 'lucide-react'
+import { KeyRound, MessageCircleQuestion, ScrollText, Send, ShieldCheck, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { ARCHIVIST_MODELS, ArchivistError, askArchivist, type ArchivistConfig } from '../ai/archivist'
 import { buildArchivistContext } from '../logic/archivistContext'
@@ -58,7 +58,7 @@ function Answer({ text }: { text: string }) {
 }
 
 export default function ArchivistView() {
-  const { universe } = useWorkspace()
+  const { universe, update, readOnly } = useWorkspace()
   const [config, setConfig] = useState<ArchivistConfig>(readConfig)
   // A chave fica escondida até a pessoa querer ligar: quem abre a tela vê primeiro o que ela faz.
   const [showKey, setShowKey] = useState(false)
@@ -86,7 +86,7 @@ export default function ArchivistView() {
     setBusy(true)
     setError(null)
     try {
-      const a = await askArchivist(config, context.text, question.trim())
+      const a = await askArchivist(universe.settings, config, context.text, question.trim())
       setHistory((h) => [{ question: question.trim(), answer: a.refused ? '' : a.text, model: a.model, refused: a.refused, tokens: a.inputTokens + a.outputTokens }, ...h])
       setQuestion('')
       setPreview(false)
@@ -96,6 +96,27 @@ export default function ArchivistView() {
       setBusy(false)
     }
   }
+
+  if (universe.settings.noAi)
+    return (
+      <div className="view archivist-view">
+        <ViewTop area="Perguntar ao mundo" tour="archivist" />
+        <section className="archivist-intro archivist-closed" aria-label="Sem IA neste universo">
+          <h2>
+            <ShieldCheck size={18} aria-hidden="true" /> Este universo nunca usa IA
+          </h2>
+          <p>Nada do que está aqui vai para uma inteligência artificial, em nenhum aparelho. Todo o resto do Papirus continua igual: esta era a única parte com IA.</p>
+          {!readOnly && (
+            <>
+              <p className="muted small">A escolha fica em Ajustes e dados, em Universo.</p>
+              <button type="button" className="btn btn-sm" onClick={() => update((u) => ({ ...u, settings: { ...u.settings, noAi: undefined } }))}>
+                Voltar a permitir IA aqui
+              </button>
+            </>
+          )}
+        </section>
+      </div>
+    )
 
   return (
     <div className="view archivist-view">
@@ -127,6 +148,7 @@ export default function ArchivistView() {
           <p className="muted small">
             É opcional: tudo o mais no Papirus funciona sem IA. Para usar, é preciso uma chave da Anthropic (cada pergunta é cobrada na sua conta de lá; a chave fica só neste navegador).
           </p>
+          <p className="muted small">Não quer IA perto deste universo? Em Ajustes e dados, Universo, ligue “Este universo nunca usa IA”.</p>
           <button type="button" className="btn btn-primary btn-sm" onClick={() => setShowKey(true)}>
             <KeyRound size={15} aria-hidden="true" /> Ligar com uma chave
           </button>

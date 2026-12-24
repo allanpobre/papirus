@@ -1,4 +1,5 @@
 import { ARCHIVIST_SYSTEM } from '../logic/archivistContext'
+import type { Universe } from '../model/schema'
 
 export const ARCHIVIST_MODELS = [
   { id: 'claude-opus-5-5', label: 'Claude Opus 5.5 (padrão)' },
@@ -25,8 +26,10 @@ export class ArchivistError extends Error {}
 /**
  * Pergunta ao Claude, direto do navegador, com a chave do próprio autor.
  * Só é chamado por ação explícita. O SDK é carregado sob demanda.
+ * A trava "nunca usa IA" do universo é conferida aqui, antes de qualquer envio, e não só na tela.
  */
-export async function askArchivist(config: ArchivistConfig, context: string, question: string): Promise<ArchivistAnswer> {
+export async function askArchivist(settings: Pick<Universe['settings'], 'noAi'>, config: ArchivistConfig, context: string, question: string): Promise<ArchivistAnswer> {
+  if (settings.noAi) throw new ArchivistError('Este universo nunca usa IA. Nada foi enviado.')
   const { default: Anthropic } = await import('@anthropic-ai/sdk')
   // Sem servidor: a chave é do autor e fica neste navegador.
   const client = new Anthropic({ apiKey: config.apiKey, dangerouslyAllowBrowser: true })

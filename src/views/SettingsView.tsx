@@ -331,6 +331,15 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
             <input type="checkbox" checked={settings.novela !== false} onChange={(e) => setSetting('novela', e.target.checked ? undefined : false)} /> Deixar ler como novela visual
           </label>
           <p className="muted small">No modo leitor, o botão “Novela visual” mostra a cena um trecho por toque, com o rosto de quem fala. Desligado, quem lê só vê o texto.</p>
+          <label className="check">
+            <input type="checkbox" checked={settings.noAi === true} onChange={(e) => setSetting('noAi', e.target.checked || undefined)} /> Este universo nunca usa IA
+          </label>
+          <p className="muted small">
+            Fecha o “Perguntar ao mundo”, a única parte do Papirus com IA, em todos os aparelhos. Mesmo sem marcar, nada vai para uma IA sem você ligar uma chave sua e perguntar.{' '}
+            <a href="../privacidade/" target="_blank" rel="noreferrer">
+              O que sai do aparelho
+            </a>
+          </p>
           <CalendarEditor />
         </section>
         )}

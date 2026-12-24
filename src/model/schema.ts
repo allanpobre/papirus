@@ -821,6 +821,8 @@ export const universeSettingsSchema = z.object({
   worldLevel: z.enum(['simples', 'completo']).optional().catch(undefined),
   /** `false`: o leitor não oferece a novela visual neste universo (o autor desligou). Sem valor, oferece. */
   novela: z.boolean().optional().catch(undefined),
+  /** `true`: nada deste universo vai para uma IA ("Perguntar ao mundo" fecha). Valor estranho conta como ligado, por segurança. */
+  noAi: z.boolean().optional().catch(true),
   /**
    * O que a pessoa disse que está bom assim no Organizar: chaves "ficha:<id>" (a ficha sai do Completar) e
    * "grupo:<chave>" (o aviso some do Para arrumar). Só esconde: nada some do mundo.
