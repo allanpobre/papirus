@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-02-18a',
+    when: '24 de dezembro',
+    title: 'A wiki do mundo, refeita',
+    items: [
+      'A wiki abre numa capa de verdade: quem é quem, com os retratos, o mapa, a linha do tempo e um cartão para cada assunto.',
+      'Em cada ficha, as ligações viraram cartões com o rosto de cada um, e os lugares mostram o pedaço do mapa onde ficam. No celular, os nomes do mapa não se atropelam mais.',
+      'A busca mostra o trecho achado, e “Ao acaso” abre uma ficha qualquer. O link que você já mandou mostra a wiki nova sozinho; o arquivo baixado antes não muda: é só baixar de novo.',
+    ],
+  },
+  {
     id: '2027-02-17a',
     when: '24 de dezembro',
     title: 'A Noite, de ponta a ponta',

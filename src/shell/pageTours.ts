@@ -251,10 +251,10 @@ export const PAGE_TOURS = {
   wiki: {
     title: 'Wiki',
     steps: [
-      { target: '.wiki-view-preview', title: 'Prévia', body: 'A wiki como os leitores vão ver, atualizada a cada mudança. Dá para clicar e navegar nela. O arquivo baixado leva também os retratos e os mapas.', optional: true },
-      { target: '.wiki-styles', title: 'Estilo', body: 'Clássico, Moderno, Pergaminho ou Noturno. Embaixo: título, texto de boas-vindas, o que entra, seções, cor e letra.', optional: true },
+      { target: '.wiki-view-preview', title: 'Prévia', body: 'A wiki como os leitores vão ver, atualizada a cada mudança. Dá para clicar e navegar nela, ou abrir em tela cheia. A capa mostra primeiro quem tem papel na história e quem mais aparece no mundo.', optional: true },
+      { target: '.wiki-styles', title: 'Estilo', body: 'Clássico, Moderno, Pergaminho ou Noturno. Embaixo, a cor e a letra; em “Abertura”, o título e as boas-vindas; em “O que aparece” e “Seções”, o que entra.', optional: true },
       { target: '[data-tour="wiki-link"]', title: 'Link para mandar', body: 'Um endereço para mandar aos jogadores ou leitores: abre a wiki no celular, sem conta e sem segredos, e acompanha as mudanças do mundo. Ele mora em Compartilhar (precisa da conta), onde você também escolhe até que cena a wiki do link vai (para não dar spoiler); dá para trocar ou desligar o link quando quiser.', optional: true },
-      { target: '.wiki-view .settings-card:not(.wiki-link-box)', title: 'Baixar', body: 'O que entra (tudo menos segredos, ou só até uma cena) e o formato: site, texto ou dados.' },
+      { target: '.wiki-view [aria-labelledby="wiki-titulo"]', title: 'Baixar', body: 'O que entra (tudo menos segredos, ou só até uma cena) e o formato: site, texto ou dados.' },
     ],
   },
   livro: {

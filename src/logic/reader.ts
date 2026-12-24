@@ -123,14 +123,17 @@ export function readerBook(universe: Universe): ReaderBook {
     relations[relations.length - 1].text = relationText(universe, r, at, first)
   }
 
-  // Eventos da linha do tempo: entram quando tudo que está ligado a eles já apareceu.
+  // Eventos da linha do tempo: entram quando tudo que está ligado a eles, ou citado no texto deles, já apareceu.
+  const named = new MentionMatcher(universe.entities)
   const suffix = universe.settings.calendarSuffix
   const events: ReaderEvent[] = []
   for (const ev of universe.events) {
     if (isSecret(ev.canon)) continue
     const ids = [...ev.entityIds, ev.placeId].filter((x): x is string => Boolean(x))
     if (ids.some((id) => !entities.has(id))) continue
-    const seen = ids.map((id) => first.get(id))
+    const cited = named.find(`${ev.title}\n${ev.description}`).map((m) => m.entityId)
+    if (cited.some((id) => !entities.has(id))) continue
+    const seen = [...ids, ...cited].map((id) => first.get(id))
     if (seen.some((x) => x === undefined)) continue
     events.push({
       at: Math.max(0, ...(seen as number[])),

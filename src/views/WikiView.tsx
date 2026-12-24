@@ -1,10 +1,11 @@
-import { Link2 } from 'lucide-react'
+import { Link2, Maximize2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { isLocalOnly } from '../model/sample'
 import { manuscriptOrder } from '../model/universe'
 import { useWorkspace } from '../state/workspace'
 import { ViewTop } from '../ui/ViewTop'
-import { WikiCard } from './WikiCard'
+import { WikiCard, WikiCustomize } from './WikiCard'
+import { wikiFonts } from './wikiFonts'
 import { wikiImages } from './wikiImages'
 
 /**
@@ -24,9 +25,9 @@ export default function WikiView() {
     let alive = true
     const t = setTimeout(() => {
       void (async () => {
-        const [{ buildWiki, linkUpTo }, imgs] = await Promise.all([import('../export/wiki'), images.current ? Promise.resolve(images.current) : wikiImages(universe)])
+        const [{ buildWiki, linkUpTo }, imgs, fonts] = await Promise.all([import('../export/wiki'), images.current ? Promise.resolve(images.current) : wikiImages(universe), wikiFonts(universe.settings.wiki)])
         images.current = imgs
-        if (alive) setHtml(buildWiki(universe, { upTo: linkUpTo(universe), images: imgs }).html)
+        if (alive) setHtml(buildWiki(universe, { upTo: linkUpTo(universe), images: imgs, fonts }).html)
       })()
     }, 250)
     return () => {
@@ -34,6 +35,13 @@ export default function WikiView() {
       clearTimeout(t)
     }
   }, [universe])
+
+  /** A wiki sozinha, numa aba: do tamanho que os leitores vão ver. */
+  const openFull = () => {
+    const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }))
+    window.open(url, '_blank', 'noopener')
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  }
 
   return (
     <div className="view wiki-view">
@@ -46,8 +54,14 @@ export default function WikiView() {
             </p>
           )}
           {html ? <iframe className="wiki-view-preview" title="Prévia da wiki" sandbox="allow-scripts" srcDoc={html} /> : <div className="wiki-view-preview wiki-view-loading">Montando a prévia…</div>}
+          <button type="button" className="btn btn-ghost btn-sm wiki-view-full" disabled={!html} onClick={openFull}>
+            <Maximize2 size={14} aria-hidden="true" /> Ver em tela cheia
+          </button>
         </div>
         <div className="wiki-view-options">
+          <section className="settings-card">
+            <WikiCustomize />
+          </section>
           {canLink && (
             <section className="settings-card wiki-link-box" data-tour="wiki-link" aria-labelledby="wiki-link-title">
               <h2 id="wiki-link-title" className="section-title">

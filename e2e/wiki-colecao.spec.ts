@@ -18,6 +18,7 @@ test('a wiki pode ser só dos livros de uma coleção', async ({ page }) => {
   await irPara(page, /^Mundo/)
   await page.getByRole('button', { name: 'Wiki' }).click()
   const personalizar = page.getByRole('group', { name: 'Personalizar' })
+  await personalizar.locator('summary', { hasText: 'O que aparece' }).click()
   await personalizar.getByRole('combobox', { name: 'Só os livros de uma coleção' }).selectOption({ label: 'Contos de Ix' })
   await expect(personalizar.getByText('do seu jeito')).toBeVisible()
   // A prévia da wiki (iframe) já traz o nome da coleção no título.

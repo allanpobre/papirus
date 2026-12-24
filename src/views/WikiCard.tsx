@@ -1,11 +1,12 @@
 import { Download, ExternalLink, Globe, SlidersHorizontal } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { downloadText, fileNameFor } from '../export/download'
 import { kindPlural } from '../model/labels'
 import type { WikiSettings } from '../model/schema'
 import { manuscriptOrder } from '../model/universe'
 import { coverLook, TONES } from '../ui/coverLook'
 import { useWorkspace } from '../state/workspace'
+import { wikiFonts } from './wikiFonts'
 import { wikiImages } from './wikiImages'
 
 const FORMATS = { html: '.html', md: '.md', json: '.json' } as const
@@ -35,7 +36,7 @@ export function WikiCard({ editor = false }: { editor?: boolean }) {
 
   const build = async () => {
     const { buildWiki } = await import('../export/wiki')
-    return buildWiki(universe, { upTo: upTo === 'tudo' ? null : Number(upTo), images: await wikiImages(universe) })
+    return buildWiki(universe, { upTo: upTo === 'tudo' ? null : Number(upTo), images: await wikiImages(universe), fonts: await wikiFonts(universe.settings.wiki) })
   }
 
   return (
@@ -44,7 +45,7 @@ export function WikiCard({ editor = false }: { editor?: boolean }) {
         <Globe size={16} aria-hidden="true" /> Wiki do mundo
       </h2>
       <p className="small">
-        Um site num arquivo só: abre na capa do mundo, cada ficha na sua página, com busca, linha do tempo, mapas e “Citado em”. Abre em qualquer navegador, até no celular. Segredos e as Ideias nunca vão.
+        O seu mundo num site: a capa com quem é quem, uma página para cada ficha, mapas, linha do tempo e busca. É um arquivo só, abre em qualquer celular e sem internet. Segredos e Ideias nunca vão.
       </p>
       {!editor && (
         <button type="button" className="btn wiki-customize-link" onClick={() => go('wiki')}>
@@ -70,12 +71,11 @@ export function WikiCard({ editor = false }: { editor?: boolean }) {
           <option value="json">Dados (.json): para outros programas</option>
         </select>
       </label>
-      {editor && <WikiCustomize />}
       <div className="button-stack">
         <button type="button" className="btn btn-primary" onClick={() => void download()}>
           <Download size={16} /> Baixar a wiki ({FORMATS[format]})
         </button>
-        <button
+        {!editor && <button
           type="button"
           className="btn btn-ghost"
           onClick={() =>
@@ -87,7 +87,7 @@ export function WikiCard({ editor = false }: { editor?: boolean }) {
           }
         >
           <ExternalLink size={16} /> Ver antes
-        </button>
+        </button>}
       </div>
     </section>
   )
@@ -107,8 +107,20 @@ const SECTIONS: [keyof Pick<WikiSettings, 'timeline' | 'maps' | 'cites' | 'portr
   ['portraits', 'Retratos'],
 ]
 
+/** Um grupo do Personalizar que fica fechado, com o resumo do que tem dentro. */
+function Group({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
+  return (
+    <details className="wiki-group">
+      <summary>
+        <span>{title}</span> <span className="small muted">{hint}</span>
+      </summary>
+      <div className="wiki-custom-group">{children}</div>
+    </details>
+  )
+}
+
 /** Personalizar a wiki: guardado no universo, vale para o site, o texto e os dados. */
-function WikiCustomize() {
+export function WikiCustomize() {
   const { universe, update } = useWorkspace()
   const ws: WikiSettings = universe.settings.wiki ?? {}
   const set = (patch: Partial<WikiSettings>) => update((u) => ({ ...u, settings: { ...u.settings, wiki: { ...u.settings.wiki, ...patch } } }))
@@ -151,7 +163,33 @@ function WikiCustomize() {
       </fieldset>
 
       <fieldset className="wiki-custom-group">
-        <legend>Abertura</legend>
+        <legend>Cor e letra</legend>
+        <div className="wiki-swatches" role="radiogroup" aria-label="Cor da wiki">
+          <button type="button" role="radio" aria-checked={color === null} className="wiki-swatch" style={{ background: cover }} title="A cor da capa" onClick={() => set({ color: undefined })}>
+            <span className="sr-only">A cor da capa</span>
+          </button>
+          {TONES.filter((t) => t !== cover).map((t) => (
+            <button key={t} type="button" role="radio" aria-checked={color === t} className="wiki-swatch" style={{ background: t }} onClick={() => set({ color: t })}>
+              <span className="sr-only">Cor {t}</span>
+            </button>
+          ))}
+          <label className="wiki-swatch wiki-swatch-pick" title="Outra cor">
+            <input type="color" value={color ?? cover} onChange={(e) => set({ color: e.target.value })} aria-label="Outra cor" />
+          </label>
+        </div>
+        <label className="field">
+          <span className="field-label">Letra</span>
+          <select className="input" value={ws.font ?? 'serifada'} onChange={(e) => set({ font: e.target.value === 'serifada' ? undefined : (e.target.value as WikiSettings['font']) })}>
+            {Object.entries(FONT_LABELS).map(([v, label]) => (
+              <option key={v} value={v}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </fieldset>
+
+      <Group title="Abertura" hint={[ws.title && 'título', ws.intro && 'boas-vindas', ws.author && 'autor'].filter(Boolean).join(', ') || 'título, boas-vindas e autor'}>
         <label className="field">
           <span className="field-label">Título</span>
           <input className="input" value={ws.title ?? ''} placeholder={universe.name} onChange={(e) => set({ title: e.target.value || undefined })} />
@@ -164,10 +202,9 @@ function WikiCustomize() {
           <span className="field-label">Autor</span>
           <input className="input" value={ws.author ?? ''} placeholder="Seu nome (opcional)" onChange={(e) => set({ author: e.target.value || undefined })} />
         </label>
-      </fieldset>
+      </Group>
 
-      <fieldset className="wiki-custom-group">
-        <legend>O que entra</legend>
+      <Group title="O que aparece" hint="coleção, tipos de ficha e campos">
         {universe.collections.length > 0 && (
           <label className="field">
             <span className="field-label">Só os livros de uma coleção</span>
@@ -218,10 +255,9 @@ function WikiCustomize() {
           Para tirar uma ficha só, desligue “Entra na wiki” na própria ficha (Editar).{' '}
           {outside > 0 && `Agora: ${outside} ${outside === 1 ? 'ficha fora' : 'fichas fora'}.`}
         </p>
-      </fieldset>
+      </Group>
 
-      <fieldset className="wiki-custom-group">
-        <legend>Seções</legend>
+      <Group title="Seções" hint={SECTIONS.filter(([k]) => ws[k] === false).length ? `sem ${SECTIONS.filter(([k]) => ws[k] === false).map(([, l]) => l).join(', ')}` : 'todas'}>
         <div className="wiki-custom-checks">
           {SECTIONS.map(([key, label]) => (
             <label key={key} className="wiki-check">
@@ -230,34 +266,7 @@ function WikiCustomize() {
             </label>
           ))}
         </div>
-      </fieldset>
-
-      <fieldset className="wiki-custom-group">
-        <legend>Aparência</legend>
-        <div className="wiki-swatches" role="radiogroup" aria-label="Cor da wiki">
-          <button type="button" role="radio" aria-checked={color === null} className="wiki-swatch" style={{ background: cover }} title="A cor da capa" onClick={() => set({ color: undefined })}>
-            <span className="sr-only">A cor da capa</span>
-          </button>
-          {TONES.filter((t) => t !== cover).map((t) => (
-            <button key={t} type="button" role="radio" aria-checked={color === t} className="wiki-swatch" style={{ background: t }} onClick={() => set({ color: t })}>
-              <span className="sr-only">Cor {t}</span>
-            </button>
-          ))}
-          <label className="wiki-swatch wiki-swatch-pick" title="Outra cor">
-            <input type="color" value={color ?? cover} onChange={(e) => set({ color: e.target.value })} aria-label="Outra cor" />
-          </label>
-        </div>
-        <label className="field">
-          <span className="field-label">Letra</span>
-          <select className="input" value={ws.font ?? 'serifada'} onChange={(e) => set({ font: e.target.value === 'serifada' ? undefined : (e.target.value as WikiSettings['font']) })}>
-            {Object.entries(FONT_LABELS).map(([v, label]) => (
-              <option key={v} value={v}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-      </fieldset>
+      </Group>
 
       {changed && (
         <button

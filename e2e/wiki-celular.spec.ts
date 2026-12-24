@@ -37,7 +37,8 @@ test('wiki no celular (360 e 390 px), nos quatro estilos: sem rolagem de lado, a
           const w = root.clientWidth
           const passa = [...d.querySelectorAll('body *')].filter((e) => {
             const r = e.getBoundingClientRect()
-            return r.width > 0 && r.right > w + 1
+            // A fila de rostos da capa anda de lado de propósito.
+            return r.width > 0 && r.right > w + 1 && !e.closest('.gente')
           }).length
           return { passa, rola: d.documentElement.scrollWidth > w }
         })
@@ -54,6 +55,7 @@ test('wiki no celular (360 e 390 px), nos quatro estilos: sem rolagem de lado, a
       await wiki.locator('#menu').click()
       await expect(wiki.locator('nav#indice')).toBeVisible()
       expect(await medida(), `índice, ${rotulo}`).toEqual({ passa: 0, rola: false })
+      await wiki.locator('nav#indice summary', { hasText: 'Personagens' }).click()
       const alvo = wiki.locator('nav#indice a', { hasText: /^Kael$/ })
       expect((await alvo.boundingBox())!.height, rotulo).toBeGreaterThanOrEqual(40)
       await alvo.click()
@@ -66,7 +68,7 @@ test('wiki no celular (360 e 390 px), nos quatro estilos: sem rolagem de lado, a
       expect(await medida(), `ficha, ${rotulo}`).toEqual({ passa: 0, rola: false })
 
       // Um link dentro do texto ("Citado em") leva a outra ficha, ainda dentro do iframe.
-      await wiki.locator('.page.on .cites a').first().click()
+      await wiki.locator('.page.on .citam a').first().click()
       await expect(wiki.locator('.page.on h2').first()).not.toHaveText('Kael')
       expect(page.url()).toBe(hostUrl)
 
