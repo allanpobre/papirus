@@ -1,3 +1,4 @@
+import { keepNoAi } from './noAi'
 import type { Universe } from '../model/schema'
 import { newId, now } from '../model/universe'
 import { readerCopy } from '../share/readerCopy'
@@ -195,7 +196,8 @@ export function pullOriginal(au: Universe, fresh: Universe): PullResult {
   // Resumos de coisas que não existem mais em nenhum dos dois lados.
   for (const id of Object.keys(items)) if (!alive.has(id)) delete items[id]
   next.derivedFrom = { ...from, items, ownerEmail: from.ownerEmail, name: fresh.name }
-  return { universe: next, added, updated, kept, removed }
+  // Se o original passou a nunca usar IA, o que veio dele também não vai para uma.
+  return { universe: keepNoAi(next, fresh), added, updated, kept, removed }
 }
 
 /** Uma coisa do AU que o autor original pode canonizar. */

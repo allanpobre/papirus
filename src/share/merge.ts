@@ -1,4 +1,5 @@
 import { trimHistory } from '../logic/history'
+import { mergedNoAi } from '../logic/noAi'
 import type { HistoryEntry, Universe } from '../model/schema'
 import { newId } from '../model/universe'
 
@@ -69,6 +70,9 @@ export function mergeUniverse(base: Universe, mine: Universe, theirs: Universe, 
   }
 
   const universe = out as unknown as Universe
+  // Os ajustes vão em bloco, mas a trava "nunca usa IA" é olhada à parte: um bloco não pode desligá-la sem querer.
+  const noAi = mergedNoAi(base.settings.noAi, mine.settings.noAi, theirs.settings.noAi)
+  if (universe.settings.noAi !== noAi) universe.settings = { ...universe.settings, noAi }
   const mineScenes = new Map(mine.scenes.map((s) => [s.id, s]))
   const changedScenes = universe.scenes.filter((s) => !same(mineScenes.get(s.id)?.doc, s.doc)).map((s) => s.id)
   const content = (u: Universe) => stableJson({ ...u, updatedAt: '' })

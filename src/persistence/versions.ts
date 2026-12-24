@@ -1,3 +1,4 @@
+import { keepNoAi } from '../logic/noAi'
 import type { Universe } from '../model/schema'
 import { newId } from '../model/universe'
 import { cleanName, sharedShare } from './cloudCopy'
@@ -45,7 +46,7 @@ export async function keepVersion(lib: Library, mainId: string, versionId: strin
   const version = await lib.repository(versionId).load()
   if (!main || !version) throw new Error('Não achei o universo ou a versão neste aparelho.')
   // A data nova faz a sincronização enviar o que ficou: mudou aqui desde a última vez.
-  await put(lib, { ...version, id: mainId, name: baseName(version.name), cloudCopyOf: null, versionKind: null, updatedAt: now })
+  await put(lib, { ...keepNoAi(version, main), id: mainId, name: baseName(version.name), cloudCopyOf: null, versionKind: null, updatedAt: now })
   await put(lib, { ...main, id: versionId, cloudCopyOf: mainId, versionKind: 'anterior' })
 }
 
@@ -53,7 +54,7 @@ export async function keepVersion(lib: Library, mainId: string, versionId: strin
 export async function replaceWith(lib: Library, mainId: string, incoming: Universe, now = new Date().toISOString()): Promise<void> {
   const main = await lib.repository(mainId).load()
   if (main) await addVersion(lib, mainId, main, 'anterior')
-  await put(lib, { ...incoming, id: mainId, name: baseName(incoming.name), cloudCopyOf: null, versionKind: null, updatedAt: now })
+  await put(lib, { ...(main ? keepNoAi(incoming, main) : incoming), id: mainId, name: baseName(incoming.name), cloudCopyOf: null, versionKind: null, updatedAt: now })
 }
 
 /** Mantém as versões mais recentes de um universo; devolve as que saíram (para apagar da conta, se subiram, e avisar). */

@@ -194,7 +194,7 @@ export function ForeignImport({ onDone, focoJson = false, page = false }: { onDo
   const downloadWorld = async () => {
     const [{ exportWorldJson }, { downloadText, fileNameFor }] = await Promise.all([import('../import/worldJson'), import('../export/download')])
     downloadText(fileNameFor(`${universe.name} - mundo`, 'json'), JSON.stringify(exportWorldJson(universe), null, 2), 'application/json')
-    toast('O mundo foi baixado em JSON. Edite fora (ou peça a uma IA) e traga de volta aqui: nada se repete.')
+    toast(`O mundo foi baixado em JSON. Edite fora${noAi ? '' : ' (ou peça a uma IA)'} e traga de volta aqui: nada se repete.`)
   }
 
   const downloadModel = async () => {
@@ -203,6 +203,8 @@ export function ForeignImport({ onDone, focoJson = false, page = false }: { onDo
     toast('Modelo baixado. Troque os exemplos pelo seu mundo e traga o arquivo aqui.')
   }
 
+  // Neste universo ninguém quer IA: nem o pedido pronto aparece.
+  const noAi = universe.settings.noAi === true
   const copyPrompt = async () => {
     const { worldJsonPrompt } = await import('../import/worldJson')
     try {
@@ -315,7 +317,7 @@ export function ForeignImport({ onDone, focoJson = false, page = false }: { onDo
         <h3 className="foreign-json-title">
           <Braces size={16} aria-hidden="true" /> Mundo em JSON
         </h3>
-        <p className="small muted">O mundo num arquivo só: para editar fora, pedir a uma IA ou levar para outro universo. Para trazer de volta, “Escolher arquivos” ou “Colar o JSON”.</p>
+        <p className="small muted">O mundo num arquivo só: para editar fora{noAi ? '' : ', pedir a uma IA'} ou levar para outro universo. Para trazer de volta, “Escolher arquivos” ou “Colar o JSON”.</p>
         <div className="button-stack">
           {universe.entities.length > 0 && (
             <button type="button" className="btn btn-sm" onClick={() => void downloadWorld()}>
@@ -325,7 +327,7 @@ export function ForeignImport({ onDone, focoJson = false, page = false }: { onDo
           <button type="button" className="btn btn-sm" onClick={() => void downloadModel()}>
             <FileJson size={15} aria-hidden="true" /> Baixar um modelo para preencher
           </button>
-          {!readOnly && (
+          {!readOnly && !noAi && (
             <button type="button" className="btn btn-sm" onClick={() => void copyPrompt()}>
               <Copy size={15} aria-hidden="true" /> Copiar pedido para uma IA
             </button>
@@ -339,7 +341,7 @@ export function ForeignImport({ onDone, focoJson = false, page = false }: { onDo
         {pasting && (
           <div className="foreign-paste">
             <label className="small" htmlFor="json-colado">
-              Cole aqui a resposta da IA (pode vir com o texto em volta):
+              {noAi ? 'Cole aqui o JSON do mundo:' : 'Cole aqui a resposta da IA (pode vir com o texto em volta):'}
             </label>
             <textarea id="json-colado" rows={6} value={pasted} spellCheck={false} onChange={(e) => setPasted(e.target.value)} />
             <div className="button-stack">

@@ -644,6 +644,10 @@ test('“Este universo nunca usa IA” fecha o Perguntar ao mundo e não manda n
   const fechado = page.getByRole('region', { name: 'Sem IA neste universo' })
   await expect(fechado).toContainText('Este universo nunca usa IA')
   await expect(page.locator('#archivist-q')).toHaveCount(0)
+  // O (?) desta tela não fala de coisas que não estão nela.
+  await page.getByRole('button', { name: 'Como usar: Perguntar ao mundo' }).click()
+  await expect(page.getByText('perguntas de exemplo com os nomes')).toHaveCount(0)
+  await page.keyboard.press('Escape')
   // Continua assim depois de recarregar: a escolha é do universo.
   await page.waitForTimeout(1200)
   await page.reload()

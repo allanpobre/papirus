@@ -105,11 +105,11 @@ export default function ArchivistView() {
           <h2>
             <ShieldCheck size={18} aria-hidden="true" /> Este universo nunca usa IA
           </h2>
-          <p>Nada do que está aqui vai para uma inteligência artificial, em nenhum aparelho. Todo o resto do Papirus continua igual: esta era a única parte com IA.</p>
+          <p>Nada do que está aqui vai para uma inteligência artificial. Todo o resto do Papirus continua igual: esta era a única parte com IA.</p>
           {!readOnly && (
             <>
               <p className="muted small">A escolha fica em Ajustes e dados, em Universo.</p>
-              <button type="button" className="btn btn-sm" onClick={() => update((u) => ({ ...u, settings: { ...u.settings, noAi: undefined } }))}>
+              <button type="button" className="btn btn-sm" onClick={() => update((u) => ({ ...u, settings: { ...u.settings, noAi: false } }))}>
                 Voltar a permitir IA aqui
               </button>
             </>

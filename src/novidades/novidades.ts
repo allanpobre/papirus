@@ -17,7 +17,7 @@ export const NOVIDADES: Novidade[] = [
     when: '24 de dezembro',
     title: 'Este universo nunca usa IA',
     items: [
-      'Uma opção nova em Ajustes e dados, Universo: com ela ligada, nada daquele universo vai para uma IA. O “Perguntar ao mundo”, a única parte do Papirus com IA, fica fechado nele, em todos os seus aparelhos.',
+      'Uma opção nova em Ajustes e dados, Universo: com ela ligada, nada daquele universo vai para uma IA. O “Perguntar ao mundo”, a única parte do Papirus com IA, fica fechado nele, e o Trazer deixa de oferecer o pedido pronto para uma IA. A escolha continua valendo se você voltar a uma versão antiga ou trouxer um backup.',
       'Ela vem desligada, e nada muda para quem não mexer: a IA continua só funcionando com uma chave sua, quando você pergunta.',
     ],
   },

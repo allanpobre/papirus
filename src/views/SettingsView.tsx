@@ -26,6 +26,7 @@ import { ConfirmButton } from '../ui/ConfirmButton'
 import { NAV, TOOLS } from '../shell/nav'
 import { daysInYear } from '../logic/calendar'
 import { modKey } from '../ui/keys'
+import { keepNoAi } from '../logic/noAi'
 import { BookCard } from './BookCard'
 import { playKey, unlockAudio } from '../editor/keySounds'
 import { TrazerShortcut } from './TrazerShortcut'
@@ -102,7 +103,7 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
   const replaceWith = async (next: Universe, label: string) => {
     await ws.flush()
     await repo.createSnapshot(universe, `Antes de ${label}`)
-    onOpenOther({ ...next, id: universe.id, name: universe.name, updatedAt: new Date().toISOString() })
+    onOpenOther({ ...keepNoAi(next, universe), id: universe.id, name: universe.name, updatedAt: new Date().toISOString() })
   }
 
   const importFile = async (file: File, mode: 'novo' | 'substituir') => {
@@ -332,10 +333,10 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
           </label>
           <p className="muted small">No modo leitor, o botão “Novela visual” mostra a cena um trecho por toque, com o rosto de quem fala. Desligado, quem lê só vê o texto.</p>
           <label className="check">
-            <input type="checkbox" checked={settings.noAi === true} onChange={(e) => setSetting('noAi', e.target.checked || undefined)} /> Este universo nunca usa IA
+            <input type="checkbox" checked={settings.noAi === true} onChange={(e) => setSetting('noAi', e.target.checked)} /> Este universo nunca usa IA
           </label>
           <p className="muted small">
-            Fecha o “Perguntar ao mundo”, a única parte do Papirus com IA, em todos os aparelhos. Mesmo sem marcar, nada vai para uma IA sem você ligar uma chave sua e perguntar.{' '}
+            Fecha o “Perguntar ao mundo”, a única parte do Papirus com IA, e tira do Trazer o pedido pronto para uma IA. Vale em todos os aparelhos que estiverem com o Papirus atualizado. Mesmo sem marcar, nada vai para uma IA sem você ligar uma chave sua e perguntar.{' '}
             <a href="../privacidade/" target="_blank" rel="noreferrer">
               O que sai do aparelho
             </a>
@@ -680,7 +681,7 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
                 <button
                   type="button"
                   className="btn btn-ghost btn-sm"
-                  onClick={async () => onOpenOther({ ...(await repo.readSnapshot(s.id)), id: newId(), name: `${universe.name} — ${s.name}` })}
+                  onClick={async () => onOpenOther({ ...keepNoAi(await repo.readSnapshot(s.id), universe), id: newId(), name: `${universe.name} — ${s.name}` })}
                 >
                   Abrir como cópia
                 </button>

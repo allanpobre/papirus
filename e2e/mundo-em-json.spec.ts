@@ -121,3 +121,18 @@ test('colar a resposta da IA (com a cerca e o texto em volta) mostra a prévia; 
   await expect(janela.getByText(/^Mundo em JSON: 4 fichas novas/)).toBeInViewport()
   await expect(caixa).toBeHidden()
 })
+
+test('num universo que nunca usa IA, o Trazer não oferece o pedido para uma IA', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/app/?exemplo=ostria')
+  await irPara(page, /^Ajustes e dados/)
+  await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: /^Universo/ }).click()
+  const trava = page.getByRole('checkbox', { name: 'Este universo nunca usa IA' })
+  await trava.check()
+  await irPara(page, 'Organizar')
+  await irPara(page, /^Trazer/)
+  const json = page.getByRole('group', { name: 'Mundo em JSON' })
+  await expect(json.getByRole('button', { name: 'Baixar o mundo em JSON' })).toBeVisible()
+  await expect(json.getByRole('button', { name: 'Copiar pedido para uma IA' })).toHaveCount(0)
+  await expect(json).not.toContainText('IA')
+})
