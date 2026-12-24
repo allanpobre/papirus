@@ -10,6 +10,7 @@ import type { Library } from '../persistence/repository'
 import type { SaveStatus } from '../persistence/useUniverse'
 import { keepCloudCopy, sameUniverse } from '../persistence/cloudCopy'
 import { arrivalNotice, newEntries } from '../logic/changes'
+import { recall, remember } from '../state/prefs'
 import type { HistoryEntry } from '../model/schema'
 import { clashNotice, mergeUniverse, stableJson } from './merge'
 import { anonClient, type ServerConfig } from './server'
@@ -229,6 +230,14 @@ export function useLiveSync({ lib, universe, status, source, sceneId, entityId =
 
         const mine = latest.current
         if (base.current && sameTime(base.current.updatedAt, mine.updatedAt) && remote) {
+          // Uma vez por aparelho, com a nuvem igual a daqui: refaz a cópia do link e de quem só lê. Até 24/12, um segredo de
+          // vários parágrafos podia deixar o do meio nela, e a cópia só muda quando o universo muda.
+          const redone = `copia-sem-segredo:${universeId}`
+          if (isOwner && share.current && sameTime(remote, mine.updatedAt) && !recall(redone)) {
+            await refreshReaderCopy(sb, share.current, mine)
+              .then(() => remember(redone, 'sim'))
+              .catch(() => undefined)
+          }
           reportCloud({ state: 'ok', at: new Date().toISOString() })
           return
         }

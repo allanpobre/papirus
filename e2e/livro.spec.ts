@@ -223,3 +223,31 @@ test('folhear: o livro diagramado, com duas páginas e páginas que viram', asyn
   await page.getByRole('button', { name: 'Fechar' }).click()
   await expect(page.locator('.book-flip')).toHaveCount(0)
 })
+
+test('copiar para postar: um capítulo por vez, com a formatação, e lembra o que já foi', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/app/?exemplo=alienista')
+  await irPara(page, 'Publicar', { exact: true })
+  await page.locator('[data-tour="livro-acoes"]').getByRole('button', { name: /Baixar/ }).click()
+  await page.getByText('Copiar para postar', { exact: false }).first().click()
+  const janela = page.getByRole('dialog', { name: 'Copiar para postar' })
+  const primeiro = janela.getByRole('listitem').first()
+  await primeiro.getByRole('button', { name: /^Copiar o texto/ }).click()
+  await expect(page.getByText(/copiado\. Agora é colar no site/)).toBeVisible()
+  await expect(primeiro).toContainText('copiado em')
+  const colado = await page.evaluate(async () => {
+    const [item] = await navigator.clipboard.read()
+    const de = async (tipo: string) => (await item.getType(tipo)).text()
+    return { html: await de('text/html'), texto: await de('text/plain') }
+  })
+  expect(colado.html).toContain('<p>')
+  expect(colado.texto.length).toBeGreaterThan(40)
+  expect(colado.html + colado.texto).not.toContain('[segredo')
+  // Fechar e abrir de novo: continua marcado. Cabe no celular.
+  await page.keyboard.press('Escape')
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.locator('[data-tour="livro-acoes"]').getByRole('button', { name: /Baixar/ }).click()
+  await page.getByText('Copiar para postar', { exact: false }).first().click()
+  await expect(primeiro).toContainText('copiado em')
+  expect(await janela.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
+})

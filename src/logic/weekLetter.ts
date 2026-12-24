@@ -1,6 +1,7 @@
 import type { Universe } from '../model/schema'
 import { arrivedAt } from './arrivals'
 import { todayKey, wordsByDay } from './stats'
+import { storyWeek } from './storyWeek'
 
 /*
  * A sua semana (plano 11, fase 13a): no primeiro dia de abertura de um domingo, um cartão com o que nasceu no universo
@@ -45,7 +46,8 @@ export function weekLetter(u: Universe, now = new Date()): WeekLetter | null {
   const newEntities = u.entities.filter((e) => inWeek(e.createdAt)).length
   const newRelations = u.relations.filter((r) => inWeek(r.createdAt)).length
 
-  const lines: string[] = []
+  // Primeiro o que andou na história; depois, as palavras e as fichas.
+  const lines: string[] = storyWeek(u, u.scenes, now).map((s) => s.text)
   if (words > 0) lines.push(`Escreveu ${plural(words, 'palavra', 'palavras')} em ${plural(daysWritten, 'dia', 'dias')}`)
   if (newEntities) lines.push(`Deu vida a ${plural(newEntities, 'ficha', 'fichas')}`)
   if (newRelations) lines.push(`Fez ${plural(newRelations, 'ligação', 'ligações')}`)

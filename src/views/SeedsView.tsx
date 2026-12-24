@@ -37,7 +37,7 @@ export default function SeedsView() {
   const moveWithUndo = (seed: Seed, status: SeedStatus) => {
     const before = seed.status
     move(seed.id, status)
-    toast(`“${seed.title || 'Sem título'}” foi para ${SEED_STATUS_LABEL[status]}`, { action: { label: 'Desfazer', run: () => move(seed.id, before) } })
+    toast(`“${seed.title || 'Sem título'}” foi para ${SEED_STATUS_LABEL[status]}`, { action: { label: 'Desfazer', run: () => update((u) => patch(u, 'seeds', seed.id, { status: before, doneAt: seed.doneAt })) } })
   }
 
   // No celular, uma lista só: a do estado escolhido nos botões do alto (antes, colunas que rolavam de lado).

@@ -141,3 +141,25 @@ test('wiki com link só até uma cena: o dono escolhe no Compartilhar e quem abr
     )
     .toBe(1)
 })
+
+test('a cópia do link antiga, com um segredo que tinha escapado, é refeita ao abrir o universo', async ({ page }) => {
+  test.setTimeout(60_000)
+  const fake = createFakeSupabase()
+  await fake.attach(page.context())
+  await page.goto('/app/?exemplo=ostria')
+  await expect(page.getByRole('heading', { name: /As Cinzas de Ostria/ }).first()).toBeVisible()
+  await signIn(page, 'ana@exemplo.com')
+  await page.getByRole('button', { name: 'Compartilhar', exact: true }).first().click()
+  await page.getByRole('dialog', { name: 'Compartilhar' }).getByRole('button', { name: 'Começar a compartilhar' }).click()
+  await expect.poll(() => fake.tables.papirus_shares.length).toBe(1)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('status').first()).toHaveText('Salvo')
+  await page.waitForTimeout(1500)
+
+  // Como antes do conserto: a cópia no servidor tem o que não devia, e este aparelho ainda não a refez.
+  const copia = fake.tables.papirus_shares[0] as unknown as { data: unknown }
+  copia.data = { vazou: 'o pai de Kaya' }
+  await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes('copia-sem-segredo')).forEach((k) => localStorage.removeItem(k)))
+  await page.reload()
+  await expect.poll(() => JSON.stringify(fake.tables.papirus_shares[0]), { timeout: 20_000 }).not.toContain('o pai de Kaya')
+})

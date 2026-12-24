@@ -127,7 +127,7 @@ const FIELD_NAMES: Record<string, string> = {
   fields: 'Campos',
 }
 /** O que nunca é mostrado como "campo": datas de mexida, o texto (tem o próprio comparador) e o que é guardado à parte. */
-const HIDDEN = new Set(['id', 'createdAt', 'updatedAt', 'order', 'doc', 'text', 'versions', 'comments', 'blocks', 'image'])
+const HIDDEN = new Set(['id', 'createdAt', 'updatedAt', 'doneAt', 'order', 'doc', 'text', 'versions', 'comments', 'blocks', 'image'])
 
 export interface FieldChange {
   name: string

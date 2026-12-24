@@ -35,7 +35,7 @@ const list = (u: Universe, k: CollectionKey) => u[k] as unknown as Item[]
  * (cada cena faz as suas, com id e hora próprios) não contam; as guardadas à mão contam, pelo nome e pelo texto.
  */
 function content(x: Item, key: 'title' | 'name'): string {
-  const { id: _id, order: _o, createdAt: _c, updatedAt: _u, [key]: _n, ...rest } = x
+  const { id: _id, order: _o, createdAt: _c, updatedAt: _u, doneAt: _d, [key]: _n, ...rest } = x
   if (Array.isArray(rest.versions)) {
     rest.versions = (rest.versions as { name?: unknown; text?: unknown }[]).filter((v) => !String(v.name).startsWith(AUTO_VERSION_PREFIX)).map((v) => ({ name: v.name, text: v.text }))
   }

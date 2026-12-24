@@ -209,3 +209,63 @@ test('Início com vários livros: o próximo passo vem antes das capas, e as cap
   const largura = await capas.locator('.book-cover-art').first().evaluate((e) => e.getBoundingClientRect().width)
   expect(largura).toBeLessThanOrEqual(80)
 })
+
+test('esta semana na história: a cena que ficou pronta aparece no Início e leva a ela', async ({ page }) => {
+  await page.goto('/app/')
+  await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Maré Baixa')
+  await page.getByRole('button', { name: 'Criar universo' }).click()
+  // Sem nada para contar, não há cartão.
+  await expect(page.locator('.home-first')).toBeVisible()
+  const semana = page.getByRole('region', { name: 'Esta semana na história' })
+  await expect(semana).toHaveCount(0)
+
+  await next(page).getByRole('button', { name: 'Começar a escrever' }).click()
+  await page.getByRole('textbox', { name: 'Texto da cena' }).click()
+  await page.keyboard.type('Ela abriu a porta e o mar tinha ido embora.')
+  await irPara(page, 'Início')
+  await expect(semana.getByRole('button', { name: /1 cena nova/ })).toBeVisible()
+
+  await semana.getByRole('button', { name: /1 cena nova/ }).click()
+  await page.getByRole('button', { name: /^Detalhes/ }).first().click()
+  await page.getByRole('combobox', { name: 'Estado' }).selectOption('pronta')
+  await irPara(page, 'Início')
+  await expect(semana.getByRole('listitem')).toHaveCount(1)
+  await expect(semana).toContainText('Cena pronta:')
+  // No celular, mora em "Ver tudo", e o Início continua sem rolar.
+  await page.setViewportSize({ width: 360, height: 740 })
+  await expect(semana).toHaveCount(0)
+  await expect.poll(() => page.locator('.stage').evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1)
+  await page.getByRole('button', { name: /^Ver tudo/ }).click()
+  await expect(semana).toContainText('Cena pronta:')
+})
+
+test('semana só de mundo: o Início chama alguém para uma cena, e dá para esconder', async ({ page }) => {
+  await page.goto('/app/')
+  await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Maré Baixa')
+  await page.getByRole('button', { name: 'Criar universo' }).click()
+  const criar = async (nomes: string[]) => {
+    await irPara(page, 'Fichas')
+    await page.getByRole('button', { name: 'Criar várias de uma vez' }).click()
+    const varias = page.getByRole('dialog', { name: 'Criar várias fichas' })
+    await varias.getByRole('textbox', { name: 'Um nome por linha' }).fill(nomes.join('\n'))
+    await varias.getByRole('combobox', { name: 'Tipo' }).selectOption('personagem')
+    await varias.getByRole('button', { name: `Criar ${nomes.length}` }).click()
+    await expect(varias).toHaveCount(0)
+    await irPara(page, 'Início')
+  }
+  const semana = page.getByRole('region', { name: 'Esta semana na história' })
+  // No primeiro dia, quem chama para escrever são os Primeiros passos.
+  await page.clock.setFixedTime(new Date(Date.now() - 2 * 86_400_000))
+  await criar(['Kaya', 'Brenn'])
+  await expect(semana).toHaveCount(0)
+  await page.clock.setFixedTime(new Date())
+  await criar(['Ilsa', 'Doran', 'Vael'])
+  await expect(semana).toContainText('O mundo ganhou 5 fichas. Que tal pôr alguém numa cena?')
+  await semana.getByRole('button', { name: 'Esconder até a semana que vem' }).click()
+  await expect(semana).toHaveCount(0)
+  await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes('puxar-cena')).forEach((k) => localStorage.removeItem(k)))
+  await irPara(page, 'Fichas')
+  await irPara(page, 'Início')
+  await semana.getByRole('button', { name: /^Escrever uma cena com / }).click()
+  await expect(page.getByRole('textbox', { name: 'Texto da cena' })).toBeVisible()
+})

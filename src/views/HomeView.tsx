@@ -9,7 +9,7 @@ import { todayKey } from '../logic/stats'
 import { universeKind } from '../model/kind'
 import { SESSION_STATUS_LABEL } from '../model/labels'
 import { isSample } from '../model/sample'
-import { addScene, bookScenes, sceneTitle } from '../model/universe'
+import { addScene, bookScenes, sceneTitle, storyForNewScene } from '../model/universe'
 import { recall, remember } from '../state/prefs'
 import { useWorkspace, type View } from '../state/workspace'
 import { BookChooser } from '../ui/BookShelf'
@@ -26,6 +26,7 @@ import { DayLine } from './DayCard'
 import { DayStats, HomeEntry } from './HomeEntry'
 import { ProgressSection } from './PlayCards'
 import { SeedDialog } from './SeedDialog'
+import { StoryWeekCard, useStoryWeek } from './StoryWeekCard'
 import { useAtlas } from './useAtlas'
 import { WorldCard } from './WorldCard'
 import { startSprint } from './write/sprintClock'
@@ -69,6 +70,8 @@ export default function HomeView() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const [allOpen, setAllOpen] = useState(false)
+  const week = useStoryWeek()
+  const weekCard = <StoryWeekCard {...week} last={last} />
   useAtlas(prefs.perfil === 'mundo' && !hiddenViews.includes('fichas'))
   const [seeding, setSeeding] = useState(false)
   // Numa campanha, ou para quem cria mundos, sem nenhuma ficha: a semente do mundo é um dos primeiros passos e fica à vista.
@@ -78,16 +81,17 @@ export default function HomeView() {
   const newScene = () => {
     let id = ''
     update((u) => {
-      const [next, s] = addScene(u, last?.storyId ?? bookId)
+      const [next, s] = addScene(u, storyForNewScene(u, bookId, last))
       id = s.id
       return next
     })
     go('escrever', id)
   }
-  const sprint = () => {
-    startSprint(universe, 15, bookId)
-    toast('Sprint de 15 minutos: o relógio fica no rodapé da cena.')
-    go('escrever', last?.id ?? null)
+  const sprint = (minutes = 15) => {
+    startSprint(universe, minutes, bookId)
+    toast(`Sprint de ${minutes} minutos: o relógio fica no rodapé da cena.`)
+    if (last) go('escrever', last.id)
+    else newScene()
   }
 
   // Para quando der: até três coisas que pedem um olhar, sem cobrança.
@@ -213,12 +217,13 @@ export default function HomeView() {
           {seeding && <SeedDialog onClose={() => setSeeding(false)} />}
           <button type="button" className="home-all" aria-haspopup="dialog" onClick={() => setAllOpen(true)}>
             <span className="home-all-title">Ver tudo</span>
-            <span className="home-all-hint">{[stepsLeft && 'primeiros passos', later.length > 0 && `${Math.min(later.length, 3)} para quando der`, 'mundo', shelf.length > 0 && 'estante', books && 'livros', showRhythm && 'ritmo'].filter(Boolean).join(' · ')}</span>
+            <span className="home-all-hint">{[stepsLeft && 'primeiros passos', (week.steps.length > 0 || week.pull) && 'a sua semana', later.length > 0 && `${Math.min(later.length, 3)} para quando der`, 'mundo', shelf.length > 0 && 'estante', books && 'livros', showRhythm && 'ritmo'].filter(Boolean).join(' · ')}</span>
             <ChevronUp size={18} aria-hidden="true" />
           </button>
           {allOpen && (
             <Modal title="Tudo do universo" className="home-all-sheet" onClose={() => setAllOpen(false)}>
               {started && firstSteps}
+              {weekCard}
               {laterCard}
               {worldLine}
               {shown('fichas') && (
@@ -236,6 +241,7 @@ export default function HomeView() {
         <>
           <div className="home-layout">
             <div className="home-side">
+              {weekCard}
               {laterCard}
               {/* O treino da Oficina mora na Oficina: o Início é do universo. */}
               {firstSteps}

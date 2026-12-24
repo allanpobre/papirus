@@ -60,7 +60,7 @@ describe('segredo seguro por padrão (auditoria 23)', () => {
     expect(nearMissSecretMarks('a [segredo]b[/segredo] [capítulo]')).toEqual([])
   })
   it('um segredo aberto num pedaço (negrito) e fechado noutro não vaza o meio', () => {
-    expect(stripSecretsAcross(['Antes [segredo]um ', 'meio', ' fim[/segredo] depois'])).toEqual(['Antes ', '', ' depois'])
+    expect(stripSecretsAcross([{ text: 'Antes [segredo]um ' }, { text: 'meio' }, { text: ' fim[/segredo] depois' }])).toEqual(['Antes ', null, ' depois'])
   })
 })
 

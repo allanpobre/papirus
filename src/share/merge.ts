@@ -128,6 +128,8 @@ function mergeFields(before: Item, mine: Item, theirs: Item): { item: Item; clas
     if (same(m, t) || same(t, b)) item[k] = m
     else if (same(m, b)) item[k] = t
     else if (k === 'updatedAt') item[k] = String(m) >= String(t) ? m : t
+    // Os dois terminaram a mesma cena: vale a data mais nova, sem conflito.
+    else if (k === 'doneAt') item[k] = String(m ?? '') >= String(t ?? '') ? m : t
     else if ((k === 'versions' || k === 'comments') && Array.isArray(m) && Array.isArray(t)) item[k] = unionById(m, t)
     else {
       item[k] = m

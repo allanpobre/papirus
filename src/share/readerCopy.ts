@@ -1,20 +1,52 @@
-import { hasSecretMark, stripSecrets, stripSecretsAcross } from '../logic/secrets'
-import type { Universe } from '../model/schema'
+import { hasSecretMark, stripSecrets, stripSecretsAcross, type SecretPiece } from '../logic/secrets'
+import type { SceneDoc, Universe } from '../model/schema'
+import { docText } from '../model/sceneText'
 
+type DocNode = { type?: unknown; text?: unknown; content?: unknown }
+const childrenOf = (n: DocNode): DocNode[] | null => (Array.isArray(n.content) ? (n.content as DocNode[]) : null)
+
+/**
+ * Um texto formatado sem os segredos. Lê o documento inteiro em ordem, para um segredo que começa num parágrafo e acaba
+ * noutro (ou passa por um negrito, uma quebra de linha ou uma imagem) levar junto tudo o que está no meio.
+ */
+function stripDoc(doc: DocNode): DocNode {
+  const pieces: SecretPiece[] = []
+  const read = (n: DocNode) => {
+    const kids = childrenOf(n)
+    if (typeof n.text === 'string') pieces.push({ text: n.text })
+    else if (!kids) pieces.push('solto')
+    else {
+      kids.forEach(read)
+      pieces.push('fim')
+    }
+  }
+  childrenOf(doc)?.forEach(read)
+  const kept = stripSecretsAcross(pieces)
+  if (!kept) return doc
+  let at = 0
+  // Um parágrafo (ou imagem) que era só segredo fica vazio, no mesmo lugar: a correção de quem fala usa a posição do parágrafo.
+  const build = (n: DocNode): DocNode | null => {
+    const kids = childrenOf(n)
+    if (typeof n.text === 'string') {
+      const text = kept[at++]
+      return text ? { ...n, text } : null
+    }
+    if (!kids) return kept[at++] === null ? null : n
+    const content = kids.map(build).filter((x): x is DocNode => x !== null)
+    at++
+    return { ...n, content }
+  }
+  return { ...doc, content: (childrenOf(doc) ?? []).map((n) => build(n) ?? { type: 'paragraph' }) }
+}
 
 /** Tira os trechos [segredo] de todo texto livre, em qualquer profundidade. */
 function stripDeep<T>(value: T): T {
   if (typeof value === 'string') return (hasSecretMark(value) ? stripSecrets(value) : value) as T
-  if (Array.isArray(value)) {
-    // Os pedaços de texto de um parágrafo (negrito, itálico) são lidos juntos: uma marca aberta num e fechada noutro.
-    const texts = value.every((n) => n && typeof n === 'object' && (n as { type?: unknown }).type === 'text' && typeof (n as { text?: unknown }).text === 'string')
-    if (texts && value.length > 1) {
-      const cleaned = stripSecretsAcross(value.map((n) => (n as { text: string }).text))
-      return value.map((n, i) => ({ ...(n as object), text: cleaned[i] })).filter((n) => (n as { text: string }).text) as T
-    }
-    return value.map(stripDeep) as T
+  if (Array.isArray(value)) return value.map(stripDeep) as T
+  if (value && typeof value === 'object') {
+    const node = (value as DocNode).type === 'doc' && childrenOf(value as DocNode) ? stripDoc(value as DocNode) : value
+    return Object.fromEntries(Object.entries(node).map(([k, v]) => [k, stripDeep(v)])) as T
   }
-  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, stripDeep(v)])) as T
   return value
 }
 
@@ -66,7 +98,7 @@ export function readerCopy(universe: Universe, showSecrets: boolean): Universe {
     maps: base.maps.map((m) => ({ ...m, pins: m.pins.filter((p) => !gone(p.entityId)) })),
     facts,
     knowledge: base.knowledge.filter((k) => factIds.has(k.factId) && !gone(k.holderId)),
-    scenes: base.scenes.map((s) => ({
+    scenes: base.scenes.map(sceneWithoutSecrets).map((s) => ({
       ...s,
       // Quem fala (a correção do autor na novela) não pode apontar para uma ficha secreta.
       doc: semFalaDe(s.doc, hidden),
@@ -81,7 +113,10 @@ export function readerCopy(universe: Universe, showSecrets: boolean): Universe {
 /** Uma cena sem os trechos [segredo] (para o livro que sai: EPUB, Word, PDF, Markdown). */
 export function sceneWithoutSecrets<T extends { text: string; doc: unknown }>(scene: T): T {
   if (!hasSecretMark(scene.text)) return scene
-  return { ...scene, text: stripSecrets(scene.text), doc: stripDeep(scene.doc) }
+  const doc = stripDeep(scene.doc)
+  // O texto puro sai do documento já limpo, para os dois esconderem a mesma coisa.
+  const fromDoc = docText(scene.doc as SceneDoc)
+  return { ...scene, text: fromDoc ? docText(doc as SceneDoc).replace(/\n{3,}/g, '\n\n').trim() : stripSecrets(scene.text), doc }
 }
 
 /** O texto da cena sem as marcas de quem fala que apontam para fichas escondidas. */

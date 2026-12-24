@@ -18,6 +18,39 @@ export interface TextPart {
 /** O texto tem alguma marca de segredo (de qualquer jeito que foi escrita)? */
 export const hasSecretMark = (text: string): boolean => /\[\s*\/?\s*segredos?\s*\]/i.test(text)
 
+/**
+ * Onde fecha o segredo aberto em `tags[k]`: contando os que estão dentro dele (marcar um trecho que já tinha um segredo);
+ * se as marcas não casam, nos primeiros fechamentos seguidos (melhor esconder de mais que de menos). `tags.length` = não fecha.
+ */
+function closingOf(tags: RegExpMatchArray[], k: number): number {
+  let depth = 0
+  let first = tags.length
+  for (let j = k; j < tags.length; j++) {
+    if (!tags[j][1]) depth++
+    else {
+      if (first === tags.length) first = j
+      if (--depth === 0) return j
+    }
+  }
+  while (first + 1 < tags.length && tags[first + 1][1]) first++
+  return first
+}
+
+/** Cada segredo fechado do texto, com as posições das marcas, inclusive os que estão dentro de outro. */
+export function secretRanges(text: string): { start: number; innerStart: number; innerEnd: number; end: number }[] {
+  const open: { start: number; innerStart: number }[] = []
+  const out: { start: number; innerStart: number; innerEnd: number; end: number }[] = []
+  for (const t of text.matchAll(TAG)) {
+    const end = t.index + t[0].length
+    if (!t[1]) open.push({ start: t.index, innerStart: end })
+    else {
+      const from = open.pop()
+      if (from) out.push({ ...from, innerEnd: t.index, end })
+    }
+  }
+  return out
+}
+
 /** Divide o texto em partes públicas e secretas, para exibir com destaque. */
 export function splitSecrets(text: string): TextPart[] {
   const parts: TextPart[] = []
@@ -38,8 +71,7 @@ export function splitSecrets(text: string): TextPart[] {
       continue
     }
     const start = t.index + t[0].length
-    let j = k + 1
-    while (j < tags.length && !tags[j][1]) j++
+    const j = closingOf(tags, k)
     if (j < tags.length) {
       // Fechada: tudo até o fechamento (aberturas repetidas no meio também somem).
       push(true, text.slice(start, tags[j].index).replace(TAG, ''))
@@ -58,17 +90,11 @@ export function splitSecrets(text: string): TextPart[] {
   return parts
 }
 
-/** Marcas de segredo abertas e não fechadas (escondem só até o fim do parágrafo). */
+/** Marcas de segredo abertas e não fechadas (escondem até o próximo fechamento ou, sem outro, até o fim do parágrafo). */
 export function unclosedSecrets(text: string): number {
   let open = 0
-  let count = 0
-  for (const t of text.matchAll(TAG)) {
-    if (!t[1]) {
-      if (open) count++
-      open = 1
-    } else open = 0
-  }
-  return count + open
+  for (const t of text.matchAll(TAG)) open = t[1] ? Math.max(0, open - 1) : open + 1
+  return open
 }
 
 /** Marcas que parecem de segredo mas não são ("[segrdo]", "[sergedo]"): o texto delas sai para o leitor. */
@@ -115,26 +141,27 @@ export function wrapSecret(text: string, start: number, end: number): { text: st
   return { text: text.slice(0, start) + wrapped + text.slice(end), cursor: start + wrapped.length }
 }
 
+/** Um pedaço de um documento, na ordem de leitura: um texto, algo sem texto (imagem, quebra de linha) ou o fim de um parágrafo. */
+export type SecretPiece = { text: string } | 'solto' | 'fim'
+
 /**
- * Os pedaços de texto de um mesmo parágrafo (o negrito e o itálico partem o texto em vários): tira os segredos
- * levando junto o "estou dentro de um segredo" de um pedaço para o outro, para uma marca aberta num pedaço e
- * fechada noutro não vazar o meio.
+ * O documento inteiro lido de uma vez: uma marca aberta num pedaço (ou num parágrafo) e fechada noutro esconde tudo o
+ * que está no meio, inclusive imagens. Devolve, para cada pedaço, o que fica (`null` = era segredo), ou `null` sem marcas.
  */
-export function stripSecretsAcross(pieces: string[]): string[] {
-  const joined = pieces.join('\u0000')
-  if (!hasSecretMark(joined)) return pieces
-  // Marca cada caractere como secreto ou não, no texto inteiro do parágrafo, e devolve cada pedaço sem os secretos.
+export function stripSecretsAcross(pieces: SecretPiece[]): (string | null)[] | null {
+  const chars = pieces.map((p) => (p === 'fim' ? '\n' : p === 'solto' ? '\u0000' : p.text))
+  const joined = chars.join('')
+  if (!hasSecretMark(joined)) return null
+  // Marca cada caractere como secreto ou não, no texto inteiro, e devolve cada pedaço sem os secretos.
   const keep: boolean[] = []
   for (const p of splitSecretsKeepingLength(joined)) for (let i = 0; i < p.length; i++) keep.push(p.keep)
-  const out: string[] = []
   let at = 0
-  for (const piece of pieces) {
+  return chars.map((piece) => {
     let t = ''
     for (let i = 0; i < piece.length; i++) if (keep[at + i]) t += piece[i]
-    out.push(t)
-    at += piece.length + 1
-  }
-  return out
+    at += piece.length
+    return t === piece ? t : t.replace(/ {2,}/g, ' ') || null
+  })
 }
 
 /** Como `splitSecrets`, mas guardando o tamanho de cada parte (marcas contam como "não guardar"). */
@@ -153,8 +180,7 @@ function splitSecretsKeepingLength(text: string): { keep: boolean; length: numbe
       add(false, t.index + t[0].length)
       continue
     }
-    let j = k + 1
-    while (j < tags.length && !tags[j][1]) j++
+    const j = closingOf(tags, k)
     if (j < tags.length) {
       add(false, tags[j].index + tags[j][0].length)
       k = j

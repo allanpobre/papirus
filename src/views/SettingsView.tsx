@@ -32,6 +32,7 @@ import { playKey, unlockAudio } from '../editor/keySounds'
 import { TrazerShortcut } from './TrazerShortcut'
 import { ObsidianExport } from './ObsidianExport'
 import { WikiCard } from './WikiCard'
+import { WritePlanSettings } from './WritePlan'
 import { ImagesCard } from './ImagesCard'
 import { ServerCard } from './ServerCard'
 import { AccentPicker, AccountCard, EntityTemplatesCard, FieldTemplatesCard, ListTemplatesCard } from './SettingsParts'
@@ -539,6 +540,8 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
           <p className="muted tiny">Tudo é opcional. Desligado, o Papirus vira um editor silencioso.</p>
         </section>
         )}
+
+        {show('escrita') && <WritePlanSettings />}
 
 {show('escrita') && (
         <section className="settings-card">

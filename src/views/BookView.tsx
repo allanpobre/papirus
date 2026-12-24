@@ -1,4 +1,4 @@
-import { BookOpen, BookOpenText, Check, ChevronRight, Copy, FileDown, FileText, FileType, Globe, Palette, Plus, Printer, Ruler, Trash2, Upload } from 'lucide-react'
+import { BookOpen, BookOpenText, Check, ChevronRight, ClipboardCopy, Copy, FileDown, FileText, FileType, Globe, Palette, Plus, Printer, Ruler, Trash2, Upload } from 'lucide-react'
 import { ReviewDialog } from '../book/ReviewDialog'
 import { lazy, Suspense, useEffect, useId, useMemo, useReducer, useRef, useState } from 'react'
 import { BOOK_FONTS } from '../export/bookFonts'
@@ -18,6 +18,7 @@ import { useShelfStatus } from '../social/useShelfSync'
 import { BookImport } from './BookImport'
 import { BookDone } from './BookDone'
 import { BookReadersDialog } from './BookReaders'
+import { PostDialog } from './PostDialog'
 import { readersSummary, useBookReaders } from './readersData'
 import { ViewTop } from '../ui/ViewTop'
 import { Modal } from '../ui/Modal'
@@ -301,6 +302,8 @@ function BookHero({ book, books, hasText, onImport, onReview, onReaders, onNextV
   const readers = useBookReaders(book)
   // A wiki do mundo também sai daqui: quem procura "extrair" olha em Publicar.
   const [wiki, setWiki] = useState(false)
+  // Copiar para postar em sites de histórias, um capítulo por vez.
+  const [posting, setPosting] = useState(false)
   // Folhear: o livro diagramado, com as páginas virando.
   const [flipping, setFlipping] = useState(false)
   const said = readersSummary(readers)
@@ -382,6 +385,20 @@ function BookHero({ book, books, hasText, onImport, onReview, onReaders, onNextV
               Texto (.md)<small className="more-menu-hint">só o texto, em Markdown</small>
             </span>
           </button>
+          <button
+            type="button"
+            className="more-menu-item"
+            disabled={!chapters}
+            onClick={() => {
+              close()
+              setPosting(true)
+            }}
+          >
+            <ClipboardCopy size={16} />{' '}
+            <span>
+              Copiar para postar<small className="more-menu-hint">capítulo a capítulo, no Spirit, Wattpad…</small>
+            </span>
+          </button>
           {!readOnly && (
             <button
               type="button"
@@ -435,6 +452,7 @@ function BookHero({ book, books, hasText, onImport, onReview, onReaders, onNextV
   const todayStep = today.kind === 'passo' ? steps.find((st) => st.id === today.id) : undefined
   return (
     <section className="book-hero" aria-label={`Livro ${title}`}>
+      {posting && <PostDialog book={book} onClose={() => setPosting(false)} />}
       {wiki && (
         <Modal about="O mundo como um site para leitores ou jogadores, sem os segredos. Baixe o arquivo ou mande um link." title="Wiki do mundo" onClose={() => setWiki(false)} size="sm">
           <WikiCard />

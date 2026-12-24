@@ -31,6 +31,7 @@ import { openDayClose } from './dayCloseEvents'
 import { NextNote } from './NextNote'
 import { FreshStartCard, YearReviewCard } from './SeasonCards'
 import { WeekLetterCard } from './WeekLetterCard'
+import { WritePlanDialog, WritePlanOffer, WritePlanToday } from './WritePlan'
 
 interface Tile {
   label: string
@@ -116,18 +117,24 @@ export function DayStats({ brief = false }: { brief?: boolean }) {
 }
 
 /** A sugestão do dia: a primeira que tiver o que dizer. */
-function DayCards() {
+function DayCards({ onSprint }: { onSprint: (minutes: number) => void }) {
   const { universe, prefs } = useWorkspace()
+  const [planning, setPlanning] = useState(false)
   const careToday = isCareDay(prefs.cuidar)
   return (
-    <div className="entry-one">
-      {careToday && <CareCard />}
-      <FreshStartCard lastSeen={visitOf(universe.id).lastSeen} />
-      <YearReviewCard />
-      <WeekLetterCard />
-      <DailyQuestionCard />
-      {!careToday && <CareCard />}
-    </div>
+    <>
+      <div className="entry-one">
+        {careToday && <CareCard />}
+        <WritePlanToday onSprint={onSprint} onChange={() => setPlanning(true)} />
+        <FreshStartCard lastSeen={visitOf(universe.id).lastSeen} />
+        <YearReviewCard />
+        <WeekLetterCard />
+        <WritePlanOffer onChange={() => setPlanning(true)} />
+        <DailyQuestionCard />
+        {!careToday && <CareCard />}
+      </div>
+      {planning && <WritePlanDialog onClose={() => setPlanning(false)} />}
+    </>
   )
 }
 
@@ -136,7 +143,7 @@ function DayCards() {
  * ao fundo, "Bom te ver", onde a pessoa parou, o bilhete e o "Hoje é dia de…". Quem escreve vê a cena; quem cria mundos,
  * a última ficha; numa campanha, a mesa. O resto (anotar, buscar, fechar o dia, as palavras) é uma linha leve embaixo.
  */
-export function HomeEntry({ onNewScene, onSprint }: { onNewScene: () => void; onSprint: () => void }) {
+export function HomeEntry({ onNewScene, onSprint }: { onNewScene: () => void; onSprint: (minutes?: number) => void }) {
   const { universe, prefs, go, update, openCapture, openSearch, closeUniverse, source, openShare, openReader, readOnly, toast, hiddenViews, bookId } = useWorkspace()
   const narrow = useMediaQuery('(max-width: 760px)')
   const [visit] = useState(() => visitOf(universe.id))
@@ -238,7 +245,7 @@ export function HomeEntry({ onNewScene, onSprint }: { onNewScene: () => void; on
 
   // Os atalhos que no computador ficam à vista e no celular moram no ⋯.
   const extras = [
-    kind === 'escrita' && last && !readOnly && { icon: Timer, label: '15 minutos', title: 'Um sprint de 15 minutos nesta cena: escrever o quanto der, sem parar para corrigir', go: onSprint },
+    kind === 'escrita' && last && !readOnly && { icon: Timer, label: '15 minutos', title: 'Um sprint de 15 minutos nesta cena: escrever o quanto der, sem parar para corrigir', go: () => onSprint() },
     hasText && !readOnly && shown('escrever') && { icon: Plus, label: 'Nova cena', go: onNewScene },
     hasText && !hasReadTile && { icon: BookOpen, label: readName, go: openReader },
     source.kind === 'proprio' && { icon: Users, label: 'Compartilhar', go: () => openShare() },
@@ -382,7 +389,7 @@ export function HomeEntry({ onNewScene, onSprint }: { onNewScene: () => void; on
       </div>
 
       {/* Uma coisa por vez: só o primeiro cartão que tiver o que dizer aparece (o CSS esconde os outros até ele sair). */}
-      <DayCards />
+      <DayCards onSprint={onSprint} />
     </div>
   )
 }

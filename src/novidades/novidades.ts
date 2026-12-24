@@ -13,6 +13,29 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-02-21a',
+    when: '24 de dezembro',
+    title: 'Quando você quer escrever?',
+    items: [
+      'Combine um momento com você, como “Depois do café, escrever 10 minutos”. Nos dias escolhidos, o Início lembra, e “Começar agora” abre a cena com o relógio ligado.',
+      'Quer um aviso na hora? Escolha o horário e ponha o lembrete na agenda do celular: ela avisa mesmo com o Papirus fechado.',
+      'É opcional e não cobra o dia perdido. Para mudar ou tirar: Ajustes e dados, Escrita.',
+      'Conserto: com o Papirus aberto de um dia para o outro, as palavras da manhã contavam no dia anterior.',
+    ],
+  },
+  {
+    id: '2027-02-20a',
+    when: '24 de dezembro',
+    title: 'A história anda, e vai para onde você posta',
+    items: [
+      'O Início agora mostra “Esta semana na história”: as cenas que ficaram prontas, as pistas resolvidas, as cenas novas e as sessões jogadas nos últimos 7 dias. No celular, fica em “Ver tudo”. Para uma cena contar como pronta, mude o Estado dela nos detalhes da cena.',
+      'Se a semana foi só de fichas, ele sugere alguém do seu mundo para uma cena. Dá para esconder, e quem escolheu “Criar um mundo” não vê.',
+      'Em Publicar, Baixar o livro, tem “Copiar para postar”: um capítulo por vez, com negrito e itálico, para colar no Spirit, no Wattpad ou onde você publica. Os trechos marcados como segredo não vão.',
+      'Os Primeiros passos já começam com um feito: você criou o universo.',
+      'Conserto: um trecho marcado como segredo que passava por vários parágrafos podia deixar o do meio aparecer no livro baixado e no link de leitura. Agora some inteiro. Se você já compartilhou um universo com um segredo assim, abra-o com internet: o link se conserta sozinho. Um livro que você baixou antes não muda: baixe de novo.',
+    ],
+  },
+  {
     id: '2027-02-19a',
     when: '24 de dezembro',
     title: 'Este universo nunca usa IA',
