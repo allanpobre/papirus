@@ -97,6 +97,8 @@ test('o arquivo da wiki: capa, assunto, ficha, busca, mapa sem nomes por cima un
 
 for (const [estilo, cor] of [['Clássico', 'light'], ['Clássico', 'dark'], ['Moderno', 'light'], ['Pergaminho', 'light'], ['Noturno', 'light']] as const) {
   test(`wiki sem violações de acessibilidade: ${estilo}, ${cor}`, async ({ page, browser }, info) => {
+    // Doze leituras da página inteira: na máquina do CI passa dos 30 segundos de costume.
+    test.setTimeout(120_000)
     const { url } = await baixar(page, info.outputPath('wiki.html'), estilo)
     const found: string[] = []
     for (const width of [390, 1280]) {
@@ -105,9 +107,13 @@ for (const [estilo, cor] of [['Clássico', 'light'], ['Clássico', 'dark'], ['Mo
       await wiki.goto(url)
       const ficha = async (nome: string) => wiki.evaluate((n) => [...document.querySelectorAll('article.entry')].find((a) => a.querySelector('h2')?.textContent === n)!.id, nome)
       for (const id of ['inicio', 'g-personagem', await ficha('Dorothy'), await ficha('Cidade das Esmeraldas'), 'linha-do-tempo', 'mapas']) {
-        await wiki.goto(`${url}#${id}`)
-        await wiki.waitForTimeout(150)
-        const { violations } = await new AxeBuilder({ page: wiki }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+        // Só troca o "#", sem abrir o arquivo de novo.
+        await wiki.evaluate((h) => (location.hash = h), id)
+        await expect(wiki.locator(`[id="${id}"]`)).toHaveClass(/\bon\b/)
+        const leitura = new AxeBuilder({ page: wiki }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        // A capa é lida com o documento todo; nas outras, só o que está à vista (as dezenas de fichas escondidas só gastam tempo).
+        if (id !== 'inicio') leitura.include('.bar').include('.page.on')
+        const { violations } = await leitura.analyze()
         found.push(...violations.map((v) => `${width} ${id}: ${v.id} — ${v.nodes.slice(0, 3).map((n) => `${n.target.join(' ')} [${n.any[0]?.message ?? ''}]`).join(' | ')}`))
       }
       await context.close()
