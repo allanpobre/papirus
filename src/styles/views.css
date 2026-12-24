@@ -20063,6 +20063,34 @@ body:has(.overlay-is-care) .toasts {
   }
 }
 
+/* Primeiros passos no celular: com o passo já feito, o Início de quem chega ainda cabe em 360 × 740 sem rolar. */
+@media (max-width: 760px) {
+  .view.home .entry:has(+ .home-first) {
+    padding-bottom: 0;
+  }
+  .view.home > .home-first {
+    gap: 0.15rem;
+    margin-top: 0;
+  }
+  /* Os botões seguem com o tamanho de toque; só a folga em volta deles encolhe. */
+  .view.home > .home-first > .home-first-head {
+    margin-bottom: -8px;
+  }
+  .view.home > .home-first > .btn {
+    /* A área de toque do botão passa 4 px dele: em cima, não pode cobrir o "Mostrar tudo". */
+    margin-block: 2px -6px;
+  }
+  .view.home .first-steps li.is-done .first-step-label {
+    display: flex;
+    align-items: center;
+    min-height: 24px;
+  }
+  .view.home .first-steps li.is-done .first-step-icon {
+    align-self: center;
+    margin-top: 0;
+  }
+}
+
 /* O Início do Mundo (celular): as peças do Início, na cor do Mundo, para não se confundir com o da Escrita. */
 .view.home.world-home .entry {
   --paper: #1b3029;
@@ -20357,31 +20385,4 @@ body:has(.overlay-is-care) .toasts {
 }
 .wiki-style {
   font-size: 0.85rem;
-}
-
-/* Primeiros passos no celular: com o passo já feito, o Início de quem chega ainda cabe em 360 × 740 sem rolar. */
-@media (max-width: 760px) {
-  .view.home .entry:has(+ .home-first) {
-    padding-bottom: 0;
-  }
-  .view.home > .home-first {
-    gap: 0.15rem;
-    margin-top: 0;
-  }
-  /* Os botões seguem com o tamanho de toque; só a folga em volta deles encolhe. */
-  .view.home > .home-first > .home-first-head {
-    margin-bottom: -8px;
-  }
-  .view.home > .home-first > .btn {
-    margin-block: -4px;
-  }
-  .view.home .first-steps li.is-done .first-step-label {
-    display: flex;
-    align-items: center;
-    min-height: 24px;
-  }
-  .view.home .first-steps li.is-done .first-step-icon {
-    align-self: center;
-    margin-top: 0;
-  }
 }
