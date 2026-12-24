@@ -26,6 +26,11 @@ describe('a trava “nunca usa IA” não some calada', () => {
     expect(mergeUniverse(travado, mexi, com(travado, { noAi: undefined, dailyWordGoal: 200 }), 'Bia').universe.settings.noAi).toBe(true)
   })
 
+  it('marcar e desmarcar de um lado não vence quem travou do outro', () => {
+    expect(mergeUniverse(u, com(u, { noAi: false }), com(u, { noAi: true }), 'Ana').universe.settings.noAi).toBe(true)
+    expect(mergeUniverse(u, com(u, { noAi: true }), com(u, { noAi: false }), 'Bia').universe.settings.noAi).toBe(true)
+  })
+
   it('voltar a uma versão de antes, ou trazer um backup, mantém a trava', async () => {
     const lib = new Library(memoryStore())
     const travado = com(u, { noAi: true })
@@ -45,5 +50,7 @@ describe('a trava “nunca usa IA” não some calada', () => {
     const au = createAU(mundo, dono)
     expect(au.settings.noAi).toBeUndefined()
     expect(pullOriginal(au, com(mundo, { noAi: true })).universe.settings.noAi).toBe(true)
+    // Quem reabriu a IA no AU, de propósito, não é travado de novo a cada puxada.
+    expect(pullOriginal(com(au, { noAi: false }), com(mundo, { noAi: true })).universe.settings.noAi).toBe(false)
   })
 })

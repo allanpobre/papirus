@@ -16,5 +16,6 @@ export function keepNoAi(next: Universe, from: Universe): Universe {
  */
 export function mergedNoAi(base: boolean | undefined, mine: boolean | undefined, theirs: boolean | undefined): boolean | undefined {
   if (mine === undefined || theirs === undefined) return mine ?? theirs
-  return mine === base ? theirs : mine
+  // Base sem valor é o mesmo que desligada: marcar e desmarcar de um lado não vence quem travou do outro.
+  return mine === (base ?? false) ? theirs : mine
 }
