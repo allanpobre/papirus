@@ -9,7 +9,7 @@ import { todayKey } from '../logic/stats'
 import { universeKind } from '../model/kind'
 import { SESSION_STATUS_LABEL } from '../model/labels'
 import { isSample } from '../model/sample'
-import { addScene, bookScenes, sceneTitle } from '../model/universe'
+import { addScene, bookScenes, sceneTitle, storyForNewScene } from '../model/universe'
 import { recall, remember } from '../state/prefs'
 import { useWorkspace, type View } from '../state/workspace'
 import { BookChooser } from '../ui/BookShelf'
@@ -71,7 +71,7 @@ export default function HomeView() {
   }, [])
   const [allOpen, setAllOpen] = useState(false)
   const week = useStoryWeek()
-  const weekCard = <StoryWeekCard {...week} />
+  const weekCard = <StoryWeekCard {...week} last={last} />
   useAtlas(prefs.perfil === 'mundo' && !hiddenViews.includes('fichas'))
   const [seeding, setSeeding] = useState(false)
   // Numa campanha, ou para quem cria mundos, sem nenhuma ficha: a semente do mundo é um dos primeiros passos e fica à vista.
@@ -81,7 +81,7 @@ export default function HomeView() {
   const newScene = () => {
     let id = ''
     update((u) => {
-      const [next, s] = addScene(u, last?.storyId ?? bookId)
+      const [next, s] = addScene(u, storyForNewScene(u, bookId, last))
       id = s.id
       return next
     })

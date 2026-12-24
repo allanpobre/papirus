@@ -89,11 +89,12 @@ export function insert<K extends CollectionKey>(
 }
 
 /** Uma cena que fica pronta (ou uma pista resolvida) ganha a data; se deixar de estar, a data sai. */
-function stampDone(key: CollectionKey, before: object, after: object, t: string): object {
+function stampDone(key: CollectionKey, before: object, changes: object, after: object, t: string): object {
   const end = key === 'scenes' ? 'pronta' : key === 'seeds' ? 'resolvida' : null
   const statusOf = (x: object) => ('status' in x ? x.status : undefined)
   const status = statusOf(after)
-  if (!end || status === statusOf(before)) return after
+  // Quem desfaz devolve a data de antes: vale a que veio.
+  if (!end || 'doneAt' in changes || status === statusOf(before)) return after
   return { ...after, doneAt: status === end ? t : undefined }
 }
 
@@ -107,7 +108,7 @@ export function patch<K extends CollectionKey>(
   const list = universe[key] as RecordOf<K>[]
   return {
     ...universe,
-    [key]: list.map((r) => (r.id === id ? stampDone(key, r, { ...r, ...changes, updatedAt: t }, t) : r)),
+    [key]: list.map((r) => (r.id === id ? stampDone(key, r, changes, { ...r, ...changes, updatedAt: t }, t) : r)),
     updatedAt: t,
   }
 }
@@ -297,6 +298,9 @@ export function manuscriptOrder(universe: Universe): Scene[] {
 
 /** Os livros da escolha (null: todos). */
 export const bookIdsOf = (bookId: string | null): string[] | null => (bookId ? bookId.split(',').filter(Boolean) : null)
+/** Em que história nasce uma cena nova: a da última cena, a do livro escolhido (numa série, o primeiro) ou a única que existe. */
+export const storyForNewScene = (universe: Universe, bookId: string | null, last?: Scene | null): string | null =>
+  last?.storyId ?? bookIdsOf(bookId)?.[0] ?? (universe.stories.length === 1 ? universe.stories[0].id : null)
 /** A escolha é uma série (mais de um livro)? */
 export const isSeries = (bookId: string | null): boolean => (bookIdsOf(bookId)?.length ?? 0) > 1
 /** A história faz parte da escolha? (sem escolha, todas fazem) */

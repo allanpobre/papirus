@@ -36,6 +36,25 @@ describe('a semana na história', () => {
     expect(storyWeek(u)).toEqual([{ id: 'pistas', text: '1 pista resolvida', itemId: s1.id }])
   })
 
+  it('desfazer uma troca de estado devolve a data de antes', () => {
+    const [a, s] = insert(createUniverse('Maré'), 'seeds', { ...seed, status: 'resolvida' })
+    const errou = patch(a, 'seeds', s.id, { status: 'aberta' })
+    expect(storyWeek(patch(errou, 'seeds', s.id, { status: 'resolvida', doneAt: s.doneAt }))).toEqual([])
+  })
+
+  it('num universo alternativo, o que veio do original não é trabalho de quem abriu', () => {
+    const { u, id } = comCena()
+    const pronta = updateScene(u, id, { status: 'pronta' })
+    expect(storyWeek({ ...pronta, derivedFrom: { items: { [id]: 'x' } } as unknown as Universe['derivedFrom'] })).toEqual([])
+  })
+
+  it('a sessão conta no dia em que se jogou, não no dia marcado', () => {
+    const sessao = { id: 's', title: '', status: 'encerrada', playedOn: '2020-01-01', endedAt: new Date().toISOString(), createdAt: later(-30).toISOString() }
+    const u = { ...createUniverse('X'), sessions: [sessao] } as unknown as Universe
+    expect(storyWeek(u).map((x) => x.text)).toEqual(['1 sessão jogada'])
+    expect(storyWeek({ ...u, sessions: [{ ...sessao, endedAt: undefined }] } as unknown as Universe)).toEqual([])
+  })
+
   it('duas pessoas terminam a mesma cena: fica pronta, sem cópia e com a data mais nova', () => {
     const { u, id } = comCena()
     const pronto = (at: string): Universe => ({ ...u, scenes: u.scenes.map((s) => (s.id === id ? { ...s, status: 'pronta' as const, doneAt: at, updatedAt: at } : s)) })
@@ -55,12 +74,15 @@ describe('o mundo puxado para a cena', () => {
   }
 
   it('com muitas fichas e nenhuma palavra na semana, chama quem ainda não apareceu', () => {
-    const { u } = comCena('Kaya abriu a porta.')
+    const cena = comCena('Kaya abriu a porta.').u
+    const u = { ...cena, scenes: cena.scenes.map((s) => ({ ...s, createdAt: later(-20).toISOString(), updatedAt: later(-20).toISOString() })) }
     const cheio = comFichas(u, ['Kaya', 'Brenn', 'Ilsa', 'Doran'])
     expect(worldPull(cheio)).toBeNull()
     const cinco = comFichas(cheio, ['Vael'])
     expect(worldPull(cinco)?.fichas).toBe(5)
     expect(worldPull(cinco)?.entity.name).not.toBe('Kaya')
+    // Mexeu numa cena hoje, mesmo cortando: nada a lembrar.
+    expect(worldPull(updateScene(cinco, cinco.scenes[0].id, { text: 'Kaya.' }))).toBeNull()
     // Escreveu hoje: nada a lembrar.
     const dia = new Date()
     const hoje = `${dia.getFullYear()}-${String(dia.getMonth() + 1).padStart(2, '0')}-${String(dia.getDate()).padStart(2, '0')}`

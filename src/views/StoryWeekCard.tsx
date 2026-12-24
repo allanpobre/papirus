@@ -4,7 +4,8 @@ import { storyWeek, worldPull, type StoryStep } from '../logic/storyWeek'
 import { letterSeen } from '../logic/weekLetter'
 import { todayKey } from '../logic/stats'
 import { universeKind } from '../model/kind'
-import { addScene, bookScenes, updateScene } from '../model/universe'
+import type { Scene } from '../model/schema'
+import { addScene, bookScenes, storyForNewScene, updateScene } from '../model/universe'
 import { recall, remember } from '../state/prefs'
 import { useWorkspace, type View } from '../state/workspace'
 
@@ -32,13 +33,13 @@ export function useStoryWeek() {
 }
 
 /** "Esta semana na história", no Início (no celular, em "Ver tudo"): a obra andou, não só as palavras. */
-export function StoryWeekCard({ steps, pull, hide }: ReturnType<typeof useStoryWeek>) {
+export function StoryWeekCard({ steps, pull, hide, last }: ReturnType<typeof useStoryWeek> & { last?: Scene | null }) {
   const { go, update, bookId } = useWorkspace()
   if (!steps.length && !pull) return null
   const writeWith = (entityId: string) => {
     let id = ''
     update((u) => {
-      const [next, scene] = addScene(u, bookId)
+      const [next, scene] = addScene(u, storyForNewScene(u, bookId, last))
       id = scene.id
       return updateScene(next, id, { presentIds: [entityId] })
     })

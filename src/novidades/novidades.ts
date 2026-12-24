@@ -21,6 +21,7 @@ export const NOVIDADES: Novidade[] = [
       'Se a semana foi só de fichas, ele sugere alguém do seu mundo para uma cena. Dá para esconder, e quem escolheu “Criar um mundo” não vê.',
       'Em Publicar, Baixar o livro, tem “Copiar para postar”: um capítulo por vez, com negrito e itálico, para colar no Spirit, no Wattpad ou onde você publica. Os trechos marcados como segredo não vão.',
       'Os Primeiros passos já começam com um feito: você criou o universo.',
+      'Conserto: um trecho marcado como segredo que passava por vários parágrafos podia deixar o do meio aparecer no livro baixado e no link de leitura. Agora some inteiro. Se você já compartilhou um universo com um segredo assim, abra-o com internet: o link se conserta sozinho. Um livro que você baixou antes não muda: baixe de novo.',
     ],
   },
   {

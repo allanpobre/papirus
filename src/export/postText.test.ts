@@ -29,6 +29,16 @@ describe('copiar para postar', () => {
     expect(dois.plain).toBe('Fim.')
   })
 
+  it('listas dentro de listas ficam uma por linha, e a cena sem nome não vira título', () => {
+    const [u, s] = addScene(createUniverse('Maré'), null)
+    const li = (...content: object[]) => ({ type: 'listItem', content })
+    const lista = { type: 'bulletList', content: [li(p(t('Armas')), { type: 'bulletList', content: [li(p(t('Espada'))), li(p(t('Arco')))] })] }
+    const [um] = postChapters(updateScene(u, s.id, { doc: doc(lista), text: 'Armas Espada Arco' }), defaultDesign())
+    expect(um.plain).toBe('• Armas\n\n• Espada\n\n• Arco')
+    expect(um.title).not.toContain('Nova cena')
+    expect(postChapters(livro(), { ...defaultDesign(), chapterTitles: false })[0].title).not.toContain('A porta')
+  })
+
   it('quando o capítulo é a história inteira, as cenas se separam', () => {
     const [um, ...resto] = postChapters(livro(), { ...defaultDesign(), chapterUnit: 'historia' })
     expect(resto).toHaveLength(0)

@@ -115,26 +115,27 @@ export function wrapSecret(text: string, start: number, end: number): { text: st
   return { text: text.slice(0, start) + wrapped + text.slice(end), cursor: start + wrapped.length }
 }
 
+/** Um pedaço de um documento, na ordem de leitura: um texto, algo sem texto (imagem, quebra de linha) ou o fim de um parágrafo. */
+export type SecretPiece = { text: string } | 'solto' | 'fim'
+
 /**
- * Os pedaços de texto de um mesmo parágrafo (o negrito e o itálico partem o texto em vários): tira os segredos
- * levando junto o "estou dentro de um segredo" de um pedaço para o outro, para uma marca aberta num pedaço e
- * fechada noutro não vazar o meio.
+ * O documento inteiro lido de uma vez: uma marca aberta num pedaço (ou num parágrafo) e fechada noutro esconde tudo o
+ * que está no meio, inclusive imagens. Devolve, para cada pedaço, o que fica (`null` = era segredo), ou `null` sem marcas.
  */
-export function stripSecretsAcross(pieces: string[]): string[] {
-  const joined = pieces.join('\u0000')
-  if (!hasSecretMark(joined)) return pieces
-  // Marca cada caractere como secreto ou não, no texto inteiro do parágrafo, e devolve cada pedaço sem os secretos.
+export function stripSecretsAcross(pieces: SecretPiece[]): (string | null)[] | null {
+  const chars = pieces.map((p) => (p === 'fim' ? '\n' : p === 'solto' ? '\u0000' : p.text))
+  const joined = chars.join('')
+  if (!hasSecretMark(joined)) return null
+  // Marca cada caractere como secreto ou não, no texto inteiro, e devolve cada pedaço sem os secretos.
   const keep: boolean[] = []
   for (const p of splitSecretsKeepingLength(joined)) for (let i = 0; i < p.length; i++) keep.push(p.keep)
-  const out: string[] = []
   let at = 0
-  for (const piece of pieces) {
+  return chars.map((piece) => {
     let t = ''
     for (let i = 0; i < piece.length; i++) if (keep[at + i]) t += piece[i]
-    out.push(t)
-    at += piece.length + 1
-  }
-  return out
+    at += piece.length
+    return t === piece ? t : t.replace(/ {2,}/g, ' ') || null
+  })
 }
 
 /** Como `splitSecrets`, mas guardando o tamanho de cada parte (marcas contam como "não guardar"). */
