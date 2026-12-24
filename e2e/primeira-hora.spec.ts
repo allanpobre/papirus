@@ -49,6 +49,13 @@ test('quem chega começa no Simples: o essencial à vista, e "Mostrar tudo" traz
 
   const passos = page.getByRole('region', { name: 'Primeiros passos' })
   await expect(passos).toContainText('No Simples: só o essencial à vista.')
+  // Num celular pequeno, com a linha do Simples e o passo já feito, o Início ainda cabe sem rolar.
+  await page.setViewportSize({ width: 360, height: 740 })
+  await expect.poll(() => page.locator('.stage').evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1)
+  // E o toque na beirada de baixo de cada link cai nele, não no botão do tour.
+  for (const alvo of [passos.getByRole('button', { name: 'Mostrar tudo' }), passos.getByRole('button', { name: 'Deixe um bilhete para amanhã' })])
+    expect(await alvo.evaluate((el) => { const r = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.left + r.width / 2, r.bottom - 1)) })).toBe(true)
+  await page.setViewportSize({ width: 390, height: 844 })
   await expect(barra(page).getByRole('button', { name: 'História' })).toHaveCount(0)
 
   // Escrever e transformar um nome em ficha: a seleção mostra só o essencial.

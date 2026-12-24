@@ -8977,6 +8977,10 @@ h3.cork-act {
   width: 100%;
 }
 
+.first-steps-count {
+  margin: 0 auto 0 0.6rem;
+}
+
 .first-steps {
   display: flex;
   flex-direction: column;
@@ -20056,6 +20060,34 @@ body:has(.overlay-is-care) .toasts {
     order: -1;
     color: var(--muted);
     font-size: 0.86rem;
+  }
+}
+
+/* Primeiros passos no celular: com o passo já feito, o Início de quem chega ainda cabe em 360 × 740 sem rolar. */
+@media (max-width: 760px) {
+  .view.home .entry:has(+ .home-first) {
+    padding-bottom: 0;
+  }
+  .view.home > .home-first {
+    gap: 0.15rem;
+    margin-top: 0;
+  }
+  /* Os botões seguem com o tamanho de toque; só a folga em volta deles encolhe. */
+  .view.home > .home-first > .home-first-head {
+    margin-bottom: -8px;
+  }
+  .view.home > .home-first > .btn {
+    /* A área de toque do botão passa 4 px dele: em cima, não pode cobrir o "Mostrar tudo". */
+    margin-block: 2px -6px;
+  }
+  .view.home .first-steps li.is-done .first-step-label {
+    display: flex;
+    align-items: center;
+    min-height: 24px;
+  }
+  .view.home .first-steps li.is-done .first-step-icon {
+    align-self: center;
+    margin-top: 0;
   }
 }
 
