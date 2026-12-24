@@ -224,14 +224,16 @@ export function buildWiki(universe: Universe, { upTo, images, fonts = '' }: Wiki
   }
   const sortedEvents = show.timeline ? [...events].sort((a, b) => a.year - b.year) : []
   // Ligado ao evento ou citado no texto dele.
-  const eventsOf = (id: string) => sortedEvents.filter((ev) => ev.ids.includes(id) || matcher.find(`${ev.title}\n${ev.description}`).some((m) => m.entityId === id))
+  // Lido uma vez só: com centenas de fichas, procurar os nomes de novo para cada uma travava a prévia.
+  const inEvent = new Map(sortedEvents.map((ev) => [ev, new Set([...ev.ids, ...matcher.find(`${ev.title}\n${ev.description}`).map((m) => m.entityId)])]))
+  const eventsOf = (id: string) => sortedEvents.filter((ev) => inEvent.get(ev)!.has(id))
   const maps = (show.maps ? safe.maps : [])
     .filter((m) => img(m.image))
     .map((m) => ({ ...m, pins: m.pins.filter((p) => visible.has(p.entityId)), regions: (m.regions ?? []).filter((r) => visible.has(r.entityId)) }))
   const mapsOf = (id: string) => maps.filter((m) => m.pins.some((p) => p.entityId === id) || m.regions.some((r) => r.entityId === id))
-  const nameOf = (id: string) => entries.find((x) => x.entity.id === id)?.entity.name ?? ''
-  const link = (id: string, name = nameOf(id)) => `<a href="#${anchor(id)}">${esc(name)}</a>`
   const entityOf = new Map(entries.map((x) => [x.entity.id, x.entity]))
+  const nameOf = (id: string) => entityOf.get(id)?.name ?? ''
+  const link = (id: string, name = nameOf(id)) => `<a href="#${anchor(id)}">${esc(name)}</a>`
   const initial = (t: string) => esc((t.trim()[0] ?? '?').toLocaleUpperCase('pt-BR'))
   const hasPortrait = (e: Entity) => show.portraits && Boolean(img(e.image))
   /** O rosto pequeno de uma ficha: a inicial na cor dela; com retrato, a imagem entra pelo script (uma cópia só no arquivo). */
