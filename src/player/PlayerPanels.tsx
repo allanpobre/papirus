@@ -1,8 +1,10 @@
 import { Check, Crosshair, Dices, Swords, X } from 'lucide-react'
 import { Picture } from '../images/Picture'
+import { chatRoll } from '../rpg/chatRoll'
 import { bonusLabel } from '../rpg/rolls'
 import type { CodexRoll, CodexSnapshot } from '../share/snapshot'
 import { ClockFace } from '../ui/ClockFace'
+import { CopyRoll } from '../ui/CopyRoll'
 import { RollingDie } from '../ui/RollingDie'
 import { PartyCard } from '../views/rpg/CodexDoc'
 import type { FeedRoll } from './PlayerTable'
@@ -213,6 +215,7 @@ export function Feed({ feed }: { feed: FeedRoll[] }) {
               {r.expression} [{r.faces.join(', ')}]{r.physical ? ' · dado físico' : ''}
             </span>
           </span>
+          {r.mine && <CopyRoll text={chatRoll({ ...r, label: rollLabel(r) })} what={rollLabel(r)} />}
         </li>
       ))}
     </ol>

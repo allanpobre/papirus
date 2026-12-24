@@ -4,10 +4,12 @@ import { DiceError, roll, type DiceRoll } from '../../logic/dice'
 import { rollTable } from '../../logic/worldRolls'
 import type { RandomTable } from '../../model/schema'
 import { insert, patch, remove } from '../../model/universe'
+import { chatRoll } from '../../rpg/chatRoll'
 import { resolveRoll } from '../../rpg/rolls'
 import { makeSystem } from '../../rpg/systems'
 import { useWorkspace } from '../../state/workspace'
 import { ConfirmButton } from '../../ui/ConfirmButton'
+import { CopyRoll } from '../../ui/CopyRoll'
 import { Bestiary } from './Bestiary'
 import { RpgContext } from './rpgContext'
 
@@ -20,6 +22,8 @@ export function DiceTab() {
   const [expr, setExpr] = useState('1d20')
   const [history, setHistory] = useState<DiceRoll[]>([])
   const [error, setError] = useState<string | null>(null)
+  // Conta as rolagens: a nova começa com o botão de copiar zerado.
+  const [rolls, setRolls] = useState(0)
 
   const run = (e: string) => {
     try {
@@ -31,6 +35,7 @@ export function DiceTab() {
       } else {
         setHistory((h) => [roll(e), ...h].slice(0, 30))
       }
+      setRolls((n) => n + 1)
       setError(null)
     } catch (err) {
       setError(err instanceof DiceError ? err.message : 'Rolagem inválida.')
@@ -103,6 +108,8 @@ export function DiceTab() {
                   </span>
                 ))}
               </span>
+              {/* Com a mesa aberta, quem copia é a bandeja: ela sabe o que saiu no dado de verdade. */}
+              {!rpg && <CopyRoll key={rolls} text={chatRoll({ label: 'Rolagem', total: last.total, verdict: null, expression: last.expression, faces: last.parts.flatMap((p) => p.rolls) })} what={last.expression} />}
             </>
           ) : (
             <span className="muted">Role algo.</span>

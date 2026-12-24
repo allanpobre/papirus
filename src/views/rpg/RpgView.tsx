@@ -25,10 +25,12 @@ import { createPortal } from 'react-dom'
 import { draftGroup, insert, newId, patch } from '../../model/universe'
 import { applyDamage, lifeBefore, lifeOf, restoreLife, type LifeBefore } from '../../rpg/combat'
 import { critDamage, damageAfter, describeOutcome, landed, type RollOutcome } from '../../rpg/rolls'
+import { chatOutcome } from '../../rpg/chatRoll'
 import { onIncomingRoll } from '../../share/useTableRolls'
 import { MESA_REOPEN } from './openInMesa'
 import { recall, remember } from '../../state/prefs'
 import { useWorkspace } from '../../state/workspace'
+import { CopyRoll } from '../../ui/CopyRoll'
 import { RollingDie } from '../../ui/RollingDie'
 import { Empty } from '../../ui/bits'
 import { Modal } from '../../ui/Modal'
@@ -398,6 +400,7 @@ function MesaView() {
                     </span>
                   )}
                 </span>
+                <CopyRoll text={chatOutcome(r.outcome, r.who)} what={r.outcome.label} />
               </div>
             )
           })}

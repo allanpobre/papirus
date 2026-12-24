@@ -14,9 +14,11 @@ it('a apresentação se escreve em HTML, sem navegador: é o que os buscadores l
 
 it('o link mandado numa conversa tem imagem, com endereço inteiro; o app e os links de leitura não vão para buscadores', () => {
   for (const pagina of ['apresentacao', 'app', 'privacidade'] as const) expect(conteudo(headTags(pagina), 'og:image')).toBe(`${publicUrl()}imagem-do-link.jpg`)
+  expect(conteudo(headTags('mesa'), 'og:image')).toBe(`${publicUrl()}imagem-da-mesa.jpg`)
   expect(publicUrl()).toMatch(/^https:\/\/.+\/$/)
-  expect(existsSync('public/imagem-do-link.jpg')).toBe(true)
+  for (const imagem of ['do-link', 'da-mesa']) expect(existsSync(`public/imagem-${imagem}.jpg`)).toBe(true)
   const oficial = (p: Parameters<typeof headTags>[0]) => headTags(p).find((t) => t.attrs?.rel === 'canonical')?.attrs?.href
   expect(oficial('privacidade')).toBe(`${publicUrl()}privacidade/`)
   expect(oficial('app')).toBeUndefined()
+  expect(oficial('mesa')).toBeUndefined()
 })

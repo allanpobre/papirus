@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-02-23a',
+    when: '24 de dezembro',
+    title: 'A mesa no chat do grupo',
+    items: [
+      'O link para os jogadores agora chega no Discord e no WhatsApp com imagem e convite: “A mesa está te chamando”. Os links que você já mandou continuam valendo.',
+      'Cada rolagem tem um botão de copiar, na mesa do mestre e no celular do jogador. Cole no chat: quem rolou, o que saiu em cada dado e o total. A Defesa do inimigo não vai junto.',
+    ],
+  },
+  {
     id: '2027-02-22a',
     when: '24 de dezembro',
     title: 'Medalhas são surpresa',

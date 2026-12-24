@@ -1,9 +1,9 @@
-// Desenha public/imagem-do-link.jpg (1200×630): o que aparece quando alguém manda o link do Papirus numa conversa.
+// Desenha public/imagem-do-link.jpg e public/imagem-da-mesa.jpg (1200×630): o que aparece quando alguém manda o link do
+// Papirus, ou o convite para a mesa, numa conversa.
 // Uso: node scripts/imagem-do-link.mjs   (servidor de pé em localhost:5179; PW_CHROMIUM_PATH aponta para um Chromium instalado)
 import { statSync } from 'node:fs'
 import { chromium } from '@playwright/test'
 
-const saida = 'public/imagem-do-link.jpg'
 const navegador = await chromium.launch(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {})
 const page = await navegador.newPage({ viewport: { width: 1200, height: 630 }, colorScheme: 'light', reducedMotion: 'reduce' })
 await page.goto('http://localhost:5179/')
@@ -34,7 +34,25 @@ await page.evaluate(async () => {
   await document.querySelector('.map').decode()
 })
 await page.waitForTimeout(400)
-await page.screenshot({ path: saida, type: 'jpeg', quality: 86 })
+await page.screenshot({ path: 'public/imagem-do-link.jpg', type: 'jpeg', quality: 86 })
+
+await page.evaluate(() => {
+  document.querySelector('h1').innerHTML = 'A mesa está<br>te chamando.'
+  document.querySelector('p').innerHTML = 'Escolha o seu personagem<br>e jogue pelo celular.'
+  // O d20 de frente: seis pontas, a face do 20 no meio e as vizinhas em volta.
+  const v = ['300,20 542,160 542,440 300,580 58,440 58,160', '300,150 438,390 162,390']
+  const linhas = ['300,20 300,150', '58,160 300,150', '542,160 300,150', '58,160 162,390', '542,160 438,390', '58,440 162,390', '542,440 438,390', '300,580 162,390', '300,580 438,390']
+  document.querySelector('.map').outerHTML = `<svg style="position:absolute;right:40px;top:35px;transform:rotate(8deg);filter:drop-shadow(0 26px 40px rgb(0 0 0 / .5))" width="540" height="560" viewBox="40 0 520 600">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffdc85"/><stop offset="1" stop-color="#d99a2b"/></linearGradient></defs>
+    <polygon points="${v[0]}" fill="url(#g)" stroke="#fbe7b2" stroke-width="8" stroke-linejoin="round"/>
+    <polygon points="${v[1]}" fill="#ffe7a8"/>
+    ${linhas.map((l) => `<polyline points="${l}" fill="none" stroke="#8a5c12" stroke-width="5"/>`).join('')}
+    <polygon points="${v[1]}" fill="none" stroke="#8a5c12" stroke-width="5" stroke-linejoin="round"/>
+    <text x="300" y="352" text-anchor="middle" font-family="Young Serif" font-size="104" fill="#172036">20</text></svg>`
+  document.querySelector('.fade').remove()
+})
+await page.waitForTimeout(200)
+await page.screenshot({ path: 'public/imagem-da-mesa.jpg', type: 'jpeg', quality: 86 })
 await navegador.close()
 // Acima de uns 300 KB, algumas conversas mostram o link sem a imagem.
-console.log(`${saida}: ${Math.round(statSync(saida).size / 1024)} KB`)
+for (const f of ['public/imagem-do-link.jpg', 'public/imagem-da-mesa.jpg']) console.log(`${f}: ${Math.round(statSync(f).size / 1024)} KB`)
