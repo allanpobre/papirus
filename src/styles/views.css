@@ -3835,6 +3835,53 @@ code {
   min-width: 0;
 }
 
+.home-story-week {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.home-story-week .home-list {
+  align-self: stretch;
+}
+.home-story-week p {
+  margin: 0;
+}
+/* O nome da cena pode ser comprido: quebra a linha em vez de cortar. */
+.home-story-week .home-row-title {
+  white-space: normal;
+}
+.home-story-week > .btn {
+  align-self: flex-start;
+  max-width: 100%;
+}
+
+/* Copiar para postar: os capítulos em linhas, com o título e o texto para copiar. */
+.post-list {
+  margin: 0.8rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.post-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.8rem;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--line);
+}
+.post-text {
+  display: flex;
+  flex: 1 1 12rem;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.post-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
 /* O mundo numa linha: os números levam ao lugar. */
 .home-world {
   grid-area: world;
@@ -4067,6 +4114,7 @@ code {
   .home-side {
     display: contents;
   }
+  .home-story-week,
   .home-later {
     order: 1;
   }
@@ -20010,6 +20058,10 @@ body:has(.overlay-is-care) .toasts {
   }
   .home-all-sheet .modal-body > * {
     flex: none;
+  }
+  /* O fundo do Início não vai para a folha (ficava um retângulo mais escuro atrás dos passos). */
+  .view.home .home-all-sheet .first-steps {
+    background: none;
   }
   .view.home .home-first {
     gap: 0.25rem;

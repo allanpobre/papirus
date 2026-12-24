@@ -76,6 +76,8 @@ export const sceneSchema = z.object({
   text: z.string(),
   synopsis: z.string(),
   status: z.enum(SCENE_STATUSES),
+  /** Quando ficou pronta (o app anota ao mudar o estado; sai se deixar de estar pronta). */
+  doneAt: z.string().optional().catch(undefined),
   povId: ref,
   placeId: ref,
   date: narrativeDateSchema.nullable(),
@@ -405,6 +407,8 @@ export const seedSchema = z.object({
   title: z.string(),
   description: z.string(),
   status: z.enum(SEED_STATUSES),
+  /** Quando foi resolvida (o app anota ao mudar o estado; sai se voltar a ficar aberta). */
+  doneAt: z.string().optional().catch(undefined),
   setupSceneId: ref,
   payoffSceneId: ref,
   entityIds: z.array(id),

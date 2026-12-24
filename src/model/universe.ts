@@ -88,6 +88,15 @@ export function insert<K extends CollectionKey>(
   return [{ ...universe, [key]: [...list, record], updatedAt: t }, record]
 }
 
+/** Uma cena que fica pronta (ou uma pista resolvida) ganha a data; se deixar de estar, a data sai. */
+function stampDone(key: CollectionKey, before: object, after: object, t: string): object {
+  const end = key === 'scenes' ? 'pronta' : key === 'seeds' ? 'resolvida' : null
+  const statusOf = (x: object) => ('status' in x ? x.status : undefined)
+  const status = statusOf(after)
+  if (!end || status === statusOf(before)) return after
+  return { ...after, doneAt: status === end ? t : undefined }
+}
+
 export function patch<K extends CollectionKey>(
   universe: Universe,
   key: K,
@@ -98,7 +107,7 @@ export function patch<K extends CollectionKey>(
   const list = universe[key] as RecordOf<K>[]
   return {
     ...universe,
-    [key]: list.map((r) => (r.id === id ? { ...r, ...changes, updatedAt: t } : r)),
+    [key]: list.map((r) => (r.id === id ? stampDone(key, r, { ...r, ...changes, updatedAt: t }, t) : r)),
     updatedAt: t,
   }
 }

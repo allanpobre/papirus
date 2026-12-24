@@ -65,6 +65,7 @@ export const PAGE_TOURS = {
         optional: true,
       },
       { target: '.home-all', title: 'Ver tudo', body: 'O resto do universo numa folha: o que pede um olhar, o mundo em números, os livros, a estante e o seu ritmo (prazo, calendário e medalhas).', optional: true },
+      { target: '.home-story-week', title: 'Esta semana na história', body: 'O que andou nos últimos 7 dias: cenas prontas, pistas resolvidas, cenas novas e sessões jogadas. Para uma cena contar como pronta, mude o Estado dela nos detalhes.', optional: true },
       { target: '.home-later', title: 'Para quando der', body: 'Até três coisas que pedem um olhar: perguntas da Revisão, ideias esperando e a próxima sessão. Nada aqui é urgente.', optional: true },
       { target: '.home-first', title: 'Primeiros passos', body: 'Num universo novo, o primeiro já vem feito: você criou o universo. Os outros três levam ao lugar certo e ficam riscados quando estão feitos. Dá para esconder; o treino de escrita fica na Oficina.', optional: true },
       { target: '.home-world', title: 'O seu mundo', body: 'Quanto já tem em cada parte do universo, numa linha. Toque num número para ir até lá.', optional: true },

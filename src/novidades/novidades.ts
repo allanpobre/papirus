@@ -13,6 +13,17 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-02-20a',
+    when: '24 de dezembro',
+    title: 'A história anda, e vai para onde você posta',
+    items: [
+      'O Início agora mostra “Esta semana na história”: as cenas que ficaram prontas, as pistas resolvidas, as cenas novas e as sessões jogadas nos últimos 7 dias. No celular, fica em “Ver tudo”. Para uma cena contar como pronta, mude o Estado dela nos detalhes da cena.',
+      'Se a semana foi só de fichas, ele sugere alguém do seu mundo para uma cena. Dá para esconder, e quem escolheu “Criar um mundo” não vê.',
+      'Em Publicar, Baixar o livro, tem “Copiar para postar”: um capítulo por vez, com negrito e itálico, para colar no Spirit, no Wattpad ou onde você publica. Os trechos marcados como segredo não vão.',
+      'Os Primeiros passos já começam com um feito: você criou o universo.',
+    ],
+  },
+  {
     id: '2027-02-19a',
     when: '24 de dezembro',
     title: 'Este universo nunca usa IA',
