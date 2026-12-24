@@ -230,6 +230,14 @@ export function useLiveSync({ lib, universe, status, source, sceneId, entityId =
 
         const mine = latest.current
         if (base.current && sameTime(base.current.updatedAt, mine.updatedAt) && remote) {
+          // Uma vez por aparelho, com a nuvem igual a daqui: refaz a cópia do link e de quem só lê. Até 24/12, um segredo de
+          // vários parágrafos podia deixar o do meio nela, e a cópia só muda quando o universo muda.
+          const redone = `copia-sem-segredo:${universeId}`
+          if (isOwner && share.current && sameTime(remote, mine.updatedAt) && !recall(redone)) {
+            await refreshReaderCopy(sb, share.current, mine)
+              .then(() => remember(redone, 'sim'))
+              .catch(() => undefined)
+          }
           reportCloud({ state: 'ok', at: new Date().toISOString() })
           return
         }
@@ -314,14 +322,6 @@ export function useLiveSync({ lib, universe, status, source, sceneId, entityId =
         }
       }
       await tick()
-      // Uma vez por aparelho: refaz a cópia do link e de quem só lê. Até 24/12, um segredo de vários parágrafos podia
-      // deixar o do meio nela, e a cópia só muda quando o universo muda. Só com os dois lados iguais.
-      const redone = `copia-sem-segredo:${universeId}`
-      if (!stopped && initialSource.kind === 'proprio' && share.current && !recall(redone) && base.current && sameTime(base.current.updatedAt, latest.current.updatedAt)) {
-        await refreshReaderCopy(await client(), share.current, latest.current)
-          .then(() => remember(redone, 'sim'))
-          .catch(() => undefined)
-      }
       if (!stopped) loop()
     })()
     const offShare = onShareChanged(() => {

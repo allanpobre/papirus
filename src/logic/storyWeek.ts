@@ -31,7 +31,7 @@ export function storyWeek(u: Universe, scenes: Scene[] = u.scenes, now = new Dat
   const first = weekStart(now)
   const today = todayKey(now)
   const arrived = arrivedAt(u)
-  // Num universo alternativo, o que veio do original é trabalho de quem o escreveu.
+  // Num universo alternativo, o que veio do original é trabalho de quem o escreveu (as pistas não têm registro: vale a data).
   const mine = (x: { id: string }) => u.derivedFrom?.items[x.id] === undefined
   const inWeek = (iso: string | undefined): iso is string => {
     if (!iso || arrived(iso)) return false
@@ -43,9 +43,9 @@ export function storyWeek(u: Universe, scenes: Scene[] = u.scenes, now = new Dat
   const done = latest(scenes.filter((s) => s.status === 'pronta' && inWeek(s.doneAt) && mine(s)))
   // Uma cena que nasceu e ficou pronta na mesma semana conta uma vez só.
   const fresh = latest(scenes.filter((s) => s.text.trim() && inWeek(s.createdAt) && mine(s) && !done.includes(s)))
-  const clues = latest(u.seeds.filter((s) => s.status === 'resolvida' && inWeek(s.doneAt) && mine(s)))
-  // O dia em que se jogou de verdade; sem ele (sessão anotada depois), a data da ficha da sessão.
-  const dayOf = (s: Session) => (s.endedAt ? todayKey(new Date(s.endedAt)) : s.playedOn)
+  const clues = latest(u.seeds.filter((s) => s.status === 'resolvida' && inWeek(s.doneAt) && (!u.derivedFrom || s.doneAt > u.derivedFrom.at)))
+  // O dia em que se começou a jogar (encerrar pode ficar para depois); sem ele (sessão anotada à mão), a data da sessão.
+  const dayOf = (s: Session) => (s.startedAt ? todayKey(new Date(s.startedAt)) : s.playedOn)
   const played = u.sessions.filter((s) => s.status === 'encerrada' && dayOf(s) >= first && dayOf(s) <= today && !arrived(s.createdAt) && mine(s)).sort((a, b) => dayOf(b).localeCompare(dayOf(a)))
 
   const steps: StoryStep[] = []
@@ -72,7 +72,7 @@ export function worldPull(u: Universe, now = new Date()): { fichas: number; enti
   if (new Set(fresh.map((e) => todayKey(new Date(e.createdAt)))).size < 2) return null
   if (fresh.length < MUCH_WORLD || wordsByDay(u, 7, now).some((d) => d.words > 0)) return null
   // Mexer numa cena (revisar, cortar) também é trabalhar na história, mesmo sem palavras a mais.
-  if (u.scenes.some((s) => s.text.trim() && !arrived(s.updatedAt) && todayKey(new Date(s.updatedAt)) >= first)) return null
+  if (u.scenes.some((s) => s.text.trim() && u.derivedFrom?.items[s.id] === undefined && !arrived(s.updatedAt) && todayKey(new Date(s.updatedAt)) >= first)) return null
   const counts = sceneCounts(u)
   const people = u.entities.filter((e) => e.kind === 'personagem' && e.canon !== 'secreto' && e.name.trim())
   const entity = people.sort((a, b) => Number((counts.get(a.id) ?? 0) > 0) - Number((counts.get(b.id) ?? 0) > 0) || b.updatedAt.localeCompare(a.updatedAt))[0]

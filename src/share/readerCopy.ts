@@ -1,5 +1,6 @@
 import { hasSecretMark, stripSecrets, stripSecretsAcross, type SecretPiece } from '../logic/secrets'
-import type { Universe } from '../model/schema'
+import type { SceneDoc, Universe } from '../model/schema'
+import { docText } from '../model/sceneText'
 
 type DocNode = { type?: unknown; text?: unknown; content?: unknown }
 const childrenOf = (n: DocNode): DocNode[] | null => (Array.isArray(n.content) ? (n.content as DocNode[]) : null)
@@ -97,7 +98,7 @@ export function readerCopy(universe: Universe, showSecrets: boolean): Universe {
     maps: base.maps.map((m) => ({ ...m, pins: m.pins.filter((p) => !gone(p.entityId)) })),
     facts,
     knowledge: base.knowledge.filter((k) => factIds.has(k.factId) && !gone(k.holderId)),
-    scenes: base.scenes.map((s) => ({
+    scenes: base.scenes.map(sceneWithoutSecrets).map((s) => ({
       ...s,
       // Quem fala (a correção do autor na novela) não pode apontar para uma ficha secreta.
       doc: semFalaDe(s.doc, hidden),
@@ -112,7 +113,10 @@ export function readerCopy(universe: Universe, showSecrets: boolean): Universe {
 /** Uma cena sem os trechos [segredo] (para o livro que sai: EPUB, Word, PDF, Markdown). */
 export function sceneWithoutSecrets<T extends { text: string; doc: unknown }>(scene: T): T {
   if (!hasSecretMark(scene.text)) return scene
-  return { ...scene, text: stripSecrets(scene.text), doc: stripDeep(scene.doc) }
+  const doc = stripDeep(scene.doc)
+  // O texto puro sai do documento já limpo, para os dois esconderem a mesma coisa.
+  const fromDoc = docText(scene.doc as SceneDoc)
+  return { ...scene, text: fromDoc ? docText(doc as SceneDoc).replace(/\n{3,}/g, '\n\n').trim() : stripSecrets(scene.text), doc }
 }
 
 /** O texto da cena sem as marcas de quem fala que apontam para fichas escondidas. */

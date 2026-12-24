@@ -18,6 +18,23 @@ export interface TextPart {
 /** O texto tem alguma marca de segredo (de qualquer jeito que foi escrita)? */
 export const hasSecretMark = (text: string): boolean => /\[\s*\/?\s*segredos?\s*\]/i.test(text)
 
+/**
+ * Onde fecha o segredo aberto em `tags[k]`: contando os que estão dentro dele (marcar um trecho que já tinha um segredo);
+ * se as marcas não casam, no primeiro fechamento. `tags.length` = não fecha.
+ */
+function closingOf(tags: RegExpMatchArray[], k: number): number {
+  let depth = 0
+  let first = tags.length
+  for (let j = k; j < tags.length; j++) {
+    if (!tags[j][1]) depth++
+    else {
+      if (first === tags.length) first = j
+      if (--depth === 0) return j
+    }
+  }
+  return first
+}
+
 /** Divide o texto em partes públicas e secretas, para exibir com destaque. */
 export function splitSecrets(text: string): TextPart[] {
   const parts: TextPart[] = []
@@ -38,8 +55,7 @@ export function splitSecrets(text: string): TextPart[] {
       continue
     }
     const start = t.index + t[0].length
-    let j = k + 1
-    while (j < tags.length && !tags[j][1]) j++
+    const j = closingOf(tags, k)
     if (j < tags.length) {
       // Fechada: tudo até o fechamento (aberturas repetidas no meio também somem).
       push(true, text.slice(start, tags[j].index).replace(TAG, ''))
@@ -58,17 +74,11 @@ export function splitSecrets(text: string): TextPart[] {
   return parts
 }
 
-/** Marcas de segredo abertas e não fechadas (escondem só até o fim do parágrafo). */
+/** Marcas de segredo abertas e não fechadas (escondem até o próximo fechamento ou, sem outro, até o fim do parágrafo). */
 export function unclosedSecrets(text: string): number {
   let open = 0
-  let count = 0
-  for (const t of text.matchAll(TAG)) {
-    if (!t[1]) {
-      if (open) count++
-      open = 1
-    } else open = 0
-  }
-  return count + open
+  for (const t of text.matchAll(TAG)) open = t[1] ? Math.max(0, open - 1) : open + 1
+  return open
 }
 
 /** Marcas que parecem de segredo mas não são ("[segrdo]", "[sergedo]"): o texto delas sai para o leitor. */
@@ -154,8 +164,7 @@ function splitSecretsKeepingLength(text: string): { keep: boolean; length: numbe
       add(false, t.index + t[0].length)
       continue
     }
-    let j = k + 1
-    while (j < tags.length && !tags[j][1]) j++
+    const j = closingOf(tags, k)
     if (j < tags.length) {
       add(false, tags[j].index + tags[j][0].length)
       k = j

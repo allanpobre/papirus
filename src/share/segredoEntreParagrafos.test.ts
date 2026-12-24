@@ -28,6 +28,17 @@ describe('segredo que atravessa o documento', () => {
     expect(json).toMatch(/Outro/)
   })
 
+  it('um segredo dentro de outro esconde até o fim do de fora', () => {
+    const { json } = limpa(p(t('A [segredo]um [segredo]dois[/segredo] três')), p(t('quatro[/segredo] B')))
+    expect(json).not.toMatch(/um|dois|três|quatro/)
+    expect(json).toMatch(/B/)
+  })
+
+  it('o texto puro esconde o mesmo que o documento', () => {
+    const doc = { type: 'doc', content: [p(t('[segredo]um'), { type: 'hardBreak' }, t('dois'))] }
+    expect(sceneWithoutSecrets({ text: '[segredo]um\ndois', doc }).text).toBe('')
+  })
+
   it('tudo secreto: sobram parágrafos vazios, sem texto nenhum', () => {
     expect(limpa(p(t('[segredo]a')), p(t('b[/segredo]'))).doc.content).toEqual([p(), p()])
     expect(limpa({ type: 'paragraph' }, p(t('Oi [segredo]a[/segredo]'))).doc.content).toHaveLength(2)

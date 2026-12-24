@@ -49,10 +49,10 @@ describe('a semana na história', () => {
   })
 
   it('a sessão conta no dia em que se jogou, não no dia marcado', () => {
-    const sessao = { id: 's', title: '', status: 'encerrada', playedOn: '2020-01-01', endedAt: new Date().toISOString(), createdAt: later(-30).toISOString() }
+    const sessao = { id: 's', title: '', status: 'encerrada', playedOn: '2020-01-01', startedAt: new Date().toISOString(), createdAt: later(-30).toISOString() }
     const u = { ...createUniverse('X'), sessions: [sessao] } as unknown as Universe
     expect(storyWeek(u).map((x) => x.text)).toEqual(['1 sessão jogada'])
-    expect(storyWeek({ ...u, sessions: [{ ...sessao, endedAt: undefined }] } as unknown as Universe)).toEqual([])
+    expect(storyWeek({ ...u, sessions: [{ ...sessao, startedAt: null }] } as unknown as Universe)).toEqual([])
   })
 
   it('duas pessoas terminam a mesma cena: fica pronta, sem cópia e com a data mais nova', () => {

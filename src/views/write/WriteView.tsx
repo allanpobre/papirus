@@ -892,7 +892,7 @@ export default function WriteView() {
               <p className="notice small secret-warn" role="status">
                 <Lock size={13} aria-hidden="true" />{' '}
                 {unclosedSecrets(scene.text) > 0
-                  ? 'Um [segredo] está sem [/segredo]: por segurança, ele esconde até o fim do parágrafo. Feche a marca onde o segredo acaba.'
+                  ? 'Um [segredo] está sem [/segredo]: por segurança, ele esconde até o próximo [/segredo] da cena ou, se não houver outro, até o fim do parágrafo. Feche a marca onde o segredo acaba.'
                   : `“${nearMissSecretMarks(scene.text)[0]}” parece uma marca de segredo, mas não vale: o leitor vai ver esse trecho. Escreva [segredo] … [/segredo], ou selecione o trecho e toque em “Segredo”.`}
               </p>
             )}
