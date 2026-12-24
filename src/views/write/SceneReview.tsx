@@ -19,8 +19,8 @@ export function SceneReview({ scene, questions, onPrev, onNext }: { scene: Scene
     return roles.length ? [{ seed: s, role: roles.join(' e ') }] : []
   })
 
-  const row = (ok: boolean | null, children: ReactNode) => (
-    <li className={ok === true ? 'is-ok' : ok === false ? 'is-todo' : undefined}>
+  const row = (ok: boolean | null, children: ReactNode, key?: string) => (
+    <li key={key} className={ok === true ? 'is-ok' : ok === false ? 'is-todo' : undefined}>
       {ok ? <Check size={13} aria-hidden="true" /> : <CircleDashed size={13} aria-hidden="true" />}
       <span>{children}</span>
     </li>
@@ -57,6 +57,7 @@ export function SceneReview({ scene, questions, onPrev, onNext }: { scene: Scene
                     {seed.title}
                   </button>
                 </>,
+                seed.id,
               ),
             )
           : row(null, 'Nenhuma pista ou mistério ligado a esta cena')}
