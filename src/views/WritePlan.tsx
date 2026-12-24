@@ -1,5 +1,5 @@
 import { CalendarPlus, Feather } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { downloadText } from '../export/download'
 import { DAY_NAMES } from '../logic/care'
 import { todayKey, wordsToday } from '../logic/stats'
@@ -164,67 +164,77 @@ export function WritePlanDialog({ onClose }: { onClose: () => void }) {
   )
 }
 
-/**
- * No Início: em dia de combinado, antes de escrever, o convite para começar; para quem já escreveu alguma coisa e ainda
- * não combinou nada, a oferta, uma vez só. Dia perdido não aparece em lugar nenhum.
- */
-export function WritePlanCard({ onSprint, onChange }: { onSprint: (minutes: number) => void; /** Abre a janela, que mora fora do cartão (ela continua quando ele muda). */ onChange: () => void }) {
-  const { universe, prefs, readOnly, hiddenViews } = useWorkspace()
-  const [offered, setOffered] = useState(() => recall(OFFER_KEY) !== null)
-  const [notToday, setNotToday] = useState(() => recall(TODAY_KEY) === todayKey())
-  const plan = prefs.combinado
-  if (readOnly || isSample(universe) || hiddenViews.includes('escrever')) return null
+/** Redesenha quando o app volta a ficar à vista: aberto de um dia para o outro, "hoje" já é outro dia. */
+function useBackInView() {
+  const [, redraw] = useState(0)
+  useEffect(() => {
+    const onVisible = () => {
+      if (!document.hidden) redraw((n) => n + 1)
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [])
+}
 
+/** No Início, em dia de combinado e antes de escrever: o convite para começar. Dia perdido não aparece em lugar nenhum. */
+export function WritePlanToday({ onSprint, onChange }: { onSprint: (minutes: number) => void; /** Abre a janela, que mora fora do cartão (ela continua quando ele muda). */ onChange: () => void }) {
+  const { universe, prefs, readOnly } = useWorkspace()
+  // O dia pulado em "Hoje não" (o aparelho também guarda, para depois de recarregar).
+  const [skipped, setSkipped] = useState(() => recall(TODAY_KEY))
+  useBackInView()
+  const plan = prefs.combinado
   // O combinado é da pessoa, não do universo: escrever em outro também vale.
-  const due = !notToday && planIsDue(plan, Math.max(wordsToday(universe), wordsHistory()[todayKey()] ?? 0)) ? plan : null
-  const writer = prefs.perfil !== 'mundo' && universeKind(universe) !== 'campanha' && universe.scenes.some((s) => s.text.trim())
-  const offer = !plan && !offered && writer
+  if (readOnly || isSample(universe) || skipped === todayKey() || !planIsDue(plan, Math.max(wordsToday(universe), wordsHistory()[todayKey()] ?? 0))) return null
   return (
-    <>
-      {due && (
-        <DayCard title="Combinado de hoje" hint={`${planText(due)}.`} className="arrival-season arrival-plan">
-          <h3 className="arrival-h">Combinado de hoje</h3>
-          <p>{planText(due)}.</p>
-          <button type="button" className="btn btn-primary" onClick={() => onSprint(due.minutes)}>
-            <Feather size={16} aria-hidden="true" /> Começar agora
-          </button>
-          <div className="plan-links">
-            <button
-              type="button"
-              className="arrival-look"
-              onClick={() => {
-                remember(TODAY_KEY, todayKey())
-                setNotToday(true)
-              }}
-            >
-              Hoje não
-            </button>
-            <button type="button" className="arrival-look" onClick={onChange}>
-              Mudar
-            </button>
-          </div>
-        </DayCard>
-      )}
-      {offer && (
-        <DayCard title="Quando você quer escrever?" hint="Escolha um momento do dia, se quiser." className="arrival-season arrival-plan">
-          <h3 className="arrival-h">Quando você quer escrever?</h3>
-          <p>“Depois do café, escrever 10 minutos.” Escolha o seu momento e, se quiser, um aviso na hora.</p>
-          <button type="button" className="btn btn-primary" onClick={onChange}>
-            Escolher o momento
-          </button>
-          <button
-            type="button"
-            className="arrival-look"
-            onClick={() => {
-              remember(OFFER_KEY, 'visto')
-              setOffered(true)
-            }}
-          >
-            Não, obrigado
-          </button>
-        </DayCard>
-      )}
-    </>
+    <DayCard title="Combinado de hoje" hint={`${planText(plan)}.`} className="arrival-season arrival-plan">
+      <h3 className="arrival-h">Combinado de hoje</h3>
+      <p>{planText(plan)}.</p>
+      <button type="button" className="btn btn-primary" onClick={() => onSprint(plan.minutes)}>
+        <Feather size={16} aria-hidden="true" /> Começar agora
+      </button>
+      <div className="plan-links">
+        <button
+          type="button"
+          className="arrival-look"
+          onClick={() => {
+            remember(TODAY_KEY, todayKey())
+            setSkipped(todayKey())
+          }}
+        >
+          Hoje não
+        </button>
+        <button type="button" className="arrival-look" onClick={onChange}>
+          Mudar
+        </button>
+      </div>
+    </DayCard>
+  )
+}
+
+/** Para quem já escreveu alguma coisa e ainda não combinou nada: a oferta, uma vez só. */
+export function WritePlanOffer({ onChange }: { onChange: () => void }) {
+  const { universe, prefs, readOnly, hiddenViews } = useWorkspace()
+  const [refused, setRefused] = useState(false)
+  const writer = prefs.perfil !== 'mundo' && universeKind(universe) !== 'campanha' && !hiddenViews.includes('escrever') && universe.scenes.some((s) => s.text.trim())
+  if (readOnly || isSample(universe) || prefs.combinado || refused || !writer || recall(OFFER_KEY) !== null) return null
+  return (
+    <DayCard title="Quando você quer escrever?" hint="Escolha um momento do dia, se quiser." className="arrival-season arrival-plan">
+      <h3 className="arrival-h">Quando você quer escrever?</h3>
+      <p>“Depois do café, escrever 10 minutos.” Escolha o seu momento e, se quiser, um aviso na hora.</p>
+      <button type="button" className="btn btn-primary" onClick={onChange}>
+        Escolher o momento
+      </button>
+      <button
+        type="button"
+        className="arrival-look"
+        onClick={() => {
+          remember(OFFER_KEY, 'visto')
+          setRefused(true)
+        }}
+      >
+        Não, obrigado
+      </button>
+    </DayCard>
   )
 }
 

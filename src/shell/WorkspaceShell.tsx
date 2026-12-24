@@ -357,7 +357,15 @@ export function WorkspaceShell({ library, initial, askedView, recovered, prefsAp
   useEffect(() => {
     me.current = account.user?.email ? shortName(account.user.email) : null
   }, [account.user?.email])
-  const tracked = useCallback((change: (u: Universe) => Universe) => write((u) => track(u, change(u), me.current, undefined, deviceKind())), [write])
+  const tracked = useCallback(
+    (change: (u: Universe) => Universe) =>
+      write((before) => {
+        // Aberto de um dia para o outro: a primeira mudança do dia marca de onde ele começou.
+        const u = withDailyStart(before)
+        return track(u, change(u), me.current, undefined, deviceKind())
+      }),
+    [write],
+  )
   const update = useMemo(() => {
     if (!readOnly) return tracked
     return () => {

@@ -19938,11 +19938,12 @@ body:has(.overlay-is-care) .toasts {
     flex: none;
   }
 }
+/* Uma janela aberta de dentro do alto do Início fica por cima dos avisos do app. */
+.entry:has(.overlay) {
+  z-index: 60;
+}
 /* A sugestão do dia no celular: uma linha que abre o cartão numa folha. */
 @media (max-width: 760px) {
-  .entry:has(.overlay) {
-    z-index: 60;
-  }
   .view.home .entry-one > .day-line {
     display: block;
     padding: 0;

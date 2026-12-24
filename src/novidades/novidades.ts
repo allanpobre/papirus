@@ -20,6 +20,7 @@ export const NOVIDADES: Novidade[] = [
       'Combine um momento com você, como “Depois do café, escrever 10 minutos”. Nos dias escolhidos, o Início lembra, e “Começar agora” abre a cena com o relógio ligado.',
       'Quer um aviso na hora? Escolha o horário e ponha o lembrete na agenda do celular: ela avisa mesmo com o Papirus fechado.',
       'É opcional e não cobra o dia perdido. Para mudar ou tirar: Ajustes e dados, Escrita.',
+      'Conserto: com o Papirus aberto de um dia para o outro, as palavras da manhã contavam no dia anterior.',
     ],
   },
   {

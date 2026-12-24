@@ -31,7 +31,7 @@ import { openDayClose } from './dayCloseEvents'
 import { NextNote } from './NextNote'
 import { FreshStartCard, YearReviewCard } from './SeasonCards'
 import { WeekLetterCard } from './WeekLetterCard'
-import { WritePlanCard, WritePlanDialog } from './WritePlan'
+import { WritePlanDialog, WritePlanOffer, WritePlanToday } from './WritePlan'
 
 interface Tile {
   label: string
@@ -124,11 +124,12 @@ function DayCards({ onSprint }: { onSprint: (minutes: number) => void }) {
   return (
     <>
       <div className="entry-one">
-        <WritePlanCard onSprint={onSprint} onChange={() => setPlanning(true)} />
         {careToday && <CareCard />}
+        <WritePlanToday onSprint={onSprint} onChange={() => setPlanning(true)} />
         <FreshStartCard lastSeen={visitOf(universe.id).lastSeen} />
         <YearReviewCard />
         <WeekLetterCard />
+        <WritePlanOffer onChange={() => setPlanning(true)} />
         <DailyQuestionCard />
         {!careToday && <CareCard />}
       </div>

@@ -59,7 +59,35 @@ test('o combinado: a oferta, a hora na agenda, o lembrete do dia e o relógio', 
   await irPara(page, 'Início')
   await expect(hoje).toHaveCount(0)
 
-  // Sábado não é dia: nada aparece, nem cobrança.
+  // Aberto de um dia para o outro, sem recarregar: quinta lembra de novo, e as palavras contam na quinta.
+  await page.clock.setFixedTime(new Date(2026, 9, 8, 7, 0))
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await hoje.getByRole('button', { name: 'Começar agora' }).click()
+  await page.getByRole('textbox', { name: 'Texto da cena' }).click()
+  await page.keyboard.press('ControlOrMeta+End')
+  await page.keyboard.type(' Ninguém perguntou.')
+  await irPara(page, 'Início')
+  await expect(page.getByRole('region', { name: 'O próximo passo' })).toBeVisible()
+  await expect(hoje).toHaveCount(0)
+
+  // Sexta: tirar pelo próprio Início não traz a oferta de volta.
+  await page.clock.setFixedTime(new Date(2026, 9, 9, 7, 0))
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await hoje.getByRole('button', { name: 'Mudar' }).click()
+  await expect(janela.getByRole('button', { name: 'Tirar' })).toBeVisible()
+  await janela.getByRole('button', { name: 'Tirar' }).click()
+  await expect(hoje).toHaveCount(0)
+  await expect(oferta).toHaveCount(0)
+})
+
+test('dia fora do combinado: nada aparece, nem cobrança', async ({ page }) => {
+  await page.addInitScript(() => {
+    const prefs = JSON.parse(localStorage.getItem('papirus:prefs') ?? '{}')
+    if (!prefs.combinado) localStorage.setItem('papirus:prefs', JSON.stringify({ ...prefs, combinado: { cue: 'Depois do café', minutes: 5, days: [1, 2, 3, 4, 5] } }))
+  })
+  await escreveuOntem(page)
+  const hoje = page.getByRole('region', { name: 'Combinado de hoje' })
+  await expect(hoje).toBeVisible()
   await page.clock.setFixedTime(new Date(2026, 9, 10, 9, 0))
   await page.reload()
   await irPara(page, 'Início')
@@ -102,4 +130,6 @@ test('sem querer combinar: não pergunta de novo; e dá para combinar, pular hoj
   await page.getByRole('button', { name: 'Mudar ou tirar' }).click()
   await janela.getByRole('button', { name: 'Tirar' }).click()
   await expect(page.getByRole('button', { name: 'Escolher o momento' })).toBeVisible()
+  await irPara(page, 'Início')
+  await expect(oferta).toHaveCount(0)
 })
