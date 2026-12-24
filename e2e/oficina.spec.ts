@@ -177,13 +177,15 @@ test('desafio do dia é o treino de hoje: bater o mínimo conta para a medalha',
   await expect(medalhas).not.toContainText('Hábito de escritor')
   await expect(medalhas).toContainText('As outras vêm como surpresa.')
   // Desligar some com o nível junto; os Ajustes trazem de volta.
+  // O foco começa na lista: um Enter a mais não desliga nada.
+  await expect(medalhas.getByRole('list')).toBeFocused()
   await medalhas.getByRole('button', { name: 'Desligar medalhas e nível' }).click()
   const progresso = page.getByRole('group', { name: 'Seu progresso' })
   await expect(progresso).toHaveCount(0)
   await expect(page.getByText('calendário e prazo', { exact: true })).toBeVisible()
   await irPara(page, 'Ajustes e dados', { exact: true })
   await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: /^Escrita/ }).click()
-  await page.getByLabel(/^Medalhas e nível de escritor/).click()
+  await page.getByText(/^Medalhas e nível de escritor/).click()
   await irPara(page, /^Início/)
   await expect(progresso.getByRole('button', { name: /^Suas medalhas:/ })).toBeVisible()
 })

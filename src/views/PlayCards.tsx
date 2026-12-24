@@ -71,7 +71,7 @@ export function ProgressSection() {
             </button>
           }
         >
-          <ul className="play-medal-list">
+          <ul className="play-medal-list" data-autofocus="" tabIndex={-1}>
             {got.map((m) => (
               <li key={m.id}>
                 <span className="play-medal-emoji" aria-hidden="true">
