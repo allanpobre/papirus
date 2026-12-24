@@ -197,7 +197,8 @@ export interface Medal {
   id: string
   emoji: string
   name: string
-  how: string
+  /** O que a pessoa fez, no passado: só aparece depois de conquistada. */
+  did: string
   got: (s: PlayStats) => boolean
 }
 
@@ -220,18 +221,19 @@ export function bestStreak(history: Record<string, number>, min = 1): number {
 
 const maxDay = (h: Record<string, number>) => Math.max(0, ...Object.values(h))
 
+/* As medalhas são surpresa, nunca meta (pesquisa, P9; Deci, Koestner e Ryan, 1999): as que faltam não aparecem em lugar nenhum. */
 export const MEDALS: Medal[] = [
-  { id: 'primeira-pagina', emoji: '✍️', name: 'Primeira página', how: 'Escrever 100 palavras.', got: (s) => s.totalWords >= 100 },
-  { id: 'meta-batida', emoji: '🎯', name: 'Na mosca', how: 'Bater a meta do dia pela primeira vez.', got: (s) => s.goal > 0 && maxDay(s.history) >= s.goal },
-  { id: 'mil-num-dia', emoji: '⚡', name: 'Mil num dia', how: 'Escrever 1.000 palavras num mesmo dia.', got: (s) => maxDay(s.history) >= 1000 },
-  { id: 'tres-dias', emoji: '🔥', name: 'Pegando fogo', how: 'Escrever 3 dias seguidos.', got: (s) => bestStreak(s.history) >= 3 },
-  { id: 'sete-dias', emoji: '📅', name: 'Uma semana inteira', how: 'Escrever 7 dias seguidos.', got: (s) => bestStreak(s.history) >= 7 },
-  { id: 'trinta-dias', emoji: '🏆', name: 'Hábito de escritor', how: 'Escrever 30 dias seguidos.', got: (s) => bestStreak(s.history) >= 30 },
-  { id: 'dez-mil', emoji: '📜', name: 'Dez mil palavras', how: 'Somar 10.000 palavras.', got: (s) => s.totalWords >= 10_000 },
-  { id: 'romance', emoji: '📚', name: 'Tamanho de romance', how: 'Somar 50.000 palavras (o tamanho de um romance curto).', got: (s) => s.totalWords >= 50_000 },
-  { id: 'desafio', emoji: '🎲', name: 'Topei o desafio', how: 'Completar um desafio do dia.', got: (s) => s.challengesDone >= 1 },
-  { id: 'dez-desafios', emoji: '🧩', name: 'Dez desafios', how: 'Completar 10 desafios do dia.', got: (s) => s.challengesDone >= 10 },
-  { id: 'mundo-vivo', emoji: '🌍', name: 'Mundo vivo', how: 'Ter 20 fichas num universo.', got: (s) => s.entities >= 20 },
+  { id: 'primeira-pagina', emoji: '✍️', name: 'Primeira página', did: 'Você escreveu as primeiras 100 palavras.', got: (s) => s.totalWords >= 100 },
+  { id: 'meta-batida', emoji: '🎯', name: 'Na mosca', did: 'Você bateu a meta do dia pela primeira vez.', got: (s) => s.goal > 0 && maxDay(s.history) >= s.goal },
+  { id: 'mil-num-dia', emoji: '⚡', name: 'Mil num dia', did: 'Você escreveu 1.000 palavras num dia só.', got: (s) => maxDay(s.history) >= 1000 },
+  { id: 'tres-dias', emoji: '🔥', name: 'Pegando fogo', did: 'Você escreveu 3 dias seguidos.', got: (s) => bestStreak(s.history) >= 3 },
+  { id: 'sete-dias', emoji: '📅', name: 'Uma semana inteira', did: 'Você escreveu 7 dias seguidos.', got: (s) => bestStreak(s.history) >= 7 },
+  { id: 'trinta-dias', emoji: '🏆', name: 'Hábito de escritor', did: 'Você escreveu 30 dias seguidos.', got: (s) => bestStreak(s.history) >= 30 },
+  { id: 'dez-mil', emoji: '📜', name: 'Dez mil palavras', did: 'Você já escreveu 10.000 palavras.', got: (s) => s.totalWords >= 10_000 },
+  { id: 'romance', emoji: '📚', name: 'Tamanho de romance', did: 'Você já escreveu 50.000 palavras, o tamanho de um romance curto.', got: (s) => s.totalWords >= 50_000 },
+  { id: 'desafio', emoji: '🎲', name: 'Topei o desafio', did: 'Você completou um desafio do dia.', got: (s) => s.challengesDone >= 1 },
+  { id: 'dez-desafios', emoji: '🧩', name: 'Dez desafios', did: 'Você completou 10 desafios do dia.', got: (s) => s.challengesDone >= 10 },
+  { id: 'mundo-vivo', emoji: '🌍', name: 'Mundo vivo', did: 'O seu universo chegou a 20 fichas.', got: (s) => s.entities >= 20 },
 ]
 
 // Medalhas já comemoradas (para comemorar só as novas).
@@ -245,6 +247,11 @@ export function seenMedals(): string[] | null {
   } catch {
     return []
   }
+}
+
+/** As conquistadas: as que valem agora e as já ganhas (apagar uma ficha ou mudar a meta não tira medalha de ninguém). */
+export function earnedMedals(stats: PlayStats, seen: string[] | null = seenMedals()): Medal[] {
+  return MEDALS.filter((m) => m.got(stats) || seen?.includes(m.id))
 }
 
 export function markMedalsSeen(ids: string[]) {

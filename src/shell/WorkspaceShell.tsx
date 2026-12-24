@@ -328,7 +328,7 @@ export function WorkspaceShell({ library, initial, askedView, recovered, prefsAp
     // eslint-disable-next-line react-hooks/exhaustive-deps -- só a lista de autorizados importa
   }, [source.kind, auKey, myEmail])
   // Desafio do dia, meta e medalhas: comemora o que for novo.
-  usePlay(universe, library, readOnly, prefs.celebrate, toast)
+  usePlay(universe, library, readOnly, prefs.celebrate, prefs.medalhas !== false, toast)
   // Meta do dia batida: os amigos ficam sabendo (uma vez por dia; dá para desligar no perfil).
   const goal = universe.settings.dailyWordGoal
   const userId = account.user?.id

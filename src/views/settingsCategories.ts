@@ -61,7 +61,7 @@ export const SETTINGS_CATEGORIES: { id: SettingsCategory; label: string; icon: L
     icon: Feather,
     group: 'aparelho',
     scope: 'Vale para este aparelho, em todos os universos.',
-    words: 'destacar nomes detecção margem barra formatação continuidade perguntas editor máquina de escrever parágrafo som combinado lembrete aviso hora agenda quando escrever',
+    words: 'destacar nomes detecção margem barra formatação continuidade perguntas editor máquina de escrever parágrafo som medalhas nível prêmio comemorar combinado lembrete aviso hora agenda quando escrever',
   },
   {
     id: 'menu',

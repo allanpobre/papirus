@@ -176,7 +176,7 @@ test('as janelas que funcionam como tela também têm o (?)', async ({ page }) =
   await irPara(page, /^Início/)
   // O nível e as medalhas ficam no "Seu ritmo", dobrado.
   await page.getByText('Seu ritmo', { exact: true }).click()
-  await page.getByRole('button', { name: /^Medalhas:/ }).click()
+  await page.getByRole('button', { name: /^Suas medalhas:/ }).click()
   await runPageTour(page, 'Medalhas')
   await page.getByRole('dialog', { name: 'Medalhas' }).getByRole('button', { name: 'Fechar' }).click()
 
