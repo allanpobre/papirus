@@ -14,7 +14,7 @@ Sem este serviço, o link de leitura já tem uma prévia própria (`/ler/` e `/m
 
 1. Criar uma conta grátis em <https://dash.cloudflare.com/sign-up>. Não precisa de cartão nem de domínio.
 2. Em **Workers & Pages**, **Create application**, escolher importar um repositório do GitHub e autorizar só o `papirus`.
-3. No projeto, conferir: nome **`papirus`**, raiz (*Root directory*) **`previa`**, *Build command* vazio, *Deploy command* `npx wrangler deploy`. Publicar.
+3. No projeto, conferir: nome **`papirus`**, *Root directory* e *Build command* vazios (o `wrangler.toml` da raiz diz o que publicar), *Deploy command* `npx wrangler deploy`. Publicar.
 4. Abrir o endereço que aparece no fim, parecido com `https://papirus.SEU-NOME.workers.dev`. Ele deve levar ao site do Papirus.
 5. No GitHub, em **Settings → Secrets and variables → Actions → Variables**, criar `PAPIRUS_LINK_URL` com esse endereço. Não é segredo.
 6. Em **Actions → Publicar no GitHub Pages → Run workflow**.

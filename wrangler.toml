@@ -1,6 +1,7 @@
 # O serviço que mostra título e capa na prévia do link de leitura. Passo a passo em docs/12-previa-do-link.md.
+# Fica na raiz: sem ele aqui, o Cloudflare acha que o repositório é um site e publica uma cópia do app no lugar do serviço.
 name = "papirus"
-main = "worker.ts"
+main = "previa/worker.ts"
 compatibility_date = "2026-12-01"
 workers_dev = true
 preview_urls = false
