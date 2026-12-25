@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createUniverse } from '../model/universe'
 import { bookDesignSchema } from '../model/schema'
-import { readLinkMessage } from './linkMessage'
+import { readLinkMessage } from './linkCard'
 import { parseReadLink, readLink } from './sharing'
 
 const server = { url: 'https://abc.supabase.co', anonKey: 'eyJ.chave-publica' }

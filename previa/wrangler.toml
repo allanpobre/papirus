@@ -1,0 +1,14 @@
+# O serviço que mostra título e capa na prévia do link de leitura. Passo a passo em docs/12-previa-do-link.md.
+name = "papirus"
+main = "worker.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+# O site do Papirus. O servidor (Supabase) o serviço lê de lá (servidor.json): nenhuma chave fica guardada aqui.
+SITE = "https://allanpobre.github.io/papirus/"
+
+# Sem registro de acessos: os endereços trazem o código de cada link.
+[observability]
+enabled = false

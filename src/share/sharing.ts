@@ -189,16 +189,29 @@ export async function saveShared(sb: SupabaseClient, ownerId: string, universe: 
   return rows.length > 0
 }
 
-/** Atualiza a cópia de leitura (quem só vê e o link recebem esta). */
-export async function refreshReaderCopy(sb: SupabaseClient, share: Pick<Share, 'owner_id' | 'universe_id' | 'show_secrets'>, universe: Universe) {
+// O último pedido de cada universo: preparar a capa leva um tempo, e uma cópia antiga não pode chegar depois da nova.
+const lastCopy = new Map<string, number>()
+
+/**
+ * Atualiza a cópia de leitura (quem só vê e o link recebem esta). Devolve `false` quando ela foi sem a capa da prévia,
+ * que existe mas não abriu agora: vale tentar de novo depois.
+ */
+export async function refreshReaderCopy(sb: SupabaseClient, share: Pick<Share, 'owner_id' | 'universe_id' | 'show_secrets'>, universe: Universe): Promise<boolean> {
+  const key = `${share.owner_id}:${share.universe_id}`
+  const turn = (lastCopy.get(key) ?? 0) + 1
+  lastCopy.set(key, turn)
+  // Carregado só aqui: traz o código do livro, que a abertura do app não precisa. Sem ele, a cópia vai sem a prévia.
+  const previa = await import('./linkCard').then((m) => m.linkCard(universe)).catch(() => null)
+  if (lastCopy.get(key) !== turn) return true
   check(
     await sb.rpc('papirus_share_data', {
       o: share.owner_id,
       u: share.universe_id,
-      d: storedFile(readerCopy(universe, share.show_secrets)),
+      d: { ...storedFile(readerCopy(universe, share.show_secrets)), previa: previa?.card },
       n: universe.name,
     }),
   )
+  return !!previa && !previa.faltouCapa
 }
 
 /**
@@ -235,6 +248,20 @@ export function readLink(publicUrl: string, cfg: ServerConfig, token: string, mo
   const same = BUILD_SERVER && BUILD_SERVER.url === cfg.url && BUILD_SERVER.anonKey === cfg.anonKey
   if (!same) url.searchParams.set('srv', toB64Url(JSON.stringify([cfg.url.trim(), cfg.anonKey.trim()])))
   return url.toString()
+}
+
+/** O serviço que mostra título e capa na prévia (previa/worker.ts; ver docs/12-previa-do-link.md). Vazio = desligado. */
+const PREVIEW_URL: string = import.meta.env.VITE_PAPIRUS_LINK_URL || ''
+
+/**
+ * O link para mandar numa conversa: passa pelo serviço da prévia, quando ele está ligado. Um link com servidor ou
+ * endereço próprios (`srv`, outra publicação) segue direto: o serviço só conhece o servidor desta.
+ */
+export function chatLink(link: string, preview = PREVIEW_URL, site = DEFAULT_PUBLIC_URL): string {
+  const url = new URL(link)
+  const home = new URL(site.replace(/\/?$/, '/'))
+  if (!preview || url.searchParams.has('srv') || !link.startsWith(home.toString())) return link
+  return new URL(url.pathname.slice(home.pathname.length) + url.search, preview.replace(/\/?$/, '/')).toString()
 }
 
 export function parseReadLink(search: string): { token: string; server: ServerConfig | null; mode: LinkMode } | null {

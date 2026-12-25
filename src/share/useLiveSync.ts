@@ -102,6 +102,9 @@ export function useLiveSync({ lib, universe, status, source, sceneId, entityId =
     if (!active || !server) return
     let stopped = false
     let busy = false
+    // A cópia de leitura foi sem a capa da prévia (não abriu a tempo): tenta de novo nas próximas checagens, poucas vezes.
+    let semCapa = false
+    let capaTries = 0
     let again = false
     const universeId = latest.current.id
     let baseSavedAt = 0
@@ -231,11 +234,16 @@ export function useLiveSync({ lib, universe, status, source, sceneId, entityId =
         const mine = latest.current
         if (base.current && sameTime(base.current.updatedAt, mine.updatedAt) && remote) {
           // Uma vez por aparelho, com a nuvem igual a daqui: refaz a cópia do link e de quem só lê. Até 24/12, um segredo de
-          // vários parágrafos podia deixar o do meio nela, e a cópia só muda quando o universo muda.
-          const redone = `copia-sem-segredo:${universeId}`
-          if (isOwner && share.current && sameTime(remote, mine.updatedAt) && !recall(redone)) {
+          // vários parágrafos podia deixar o do meio nela; e até 25/12 ela ia sem o título e a capa da prévia do link. A cópia só
+          // muda quando o universo muda.
+          const redone = `copia-com-previa:${universeId}`
+          if (share.current && sameTime(remote, mine.updatedAt) && ((isOwner && !recall(redone)) || semCapa) && capaTries < 3) {
+            capaTries++
             await refreshReaderCopy(sb, share.current, mine)
-              .then(() => remember(redone, 'sim'))
+              .then((inteira) => {
+                semCapa = !inteira
+                if (isOwner && inteira) remember(redone, 'sim')
+              })
               .catch(() => undefined)
           }
           reportCloud({ state: 'ok', at: new Date().toISOString() })
@@ -267,7 +275,7 @@ export function useLiveSync({ lib, universe, status, source, sceneId, entityId =
           }
         }
         if (share.current === undefined) share.current = await getShare(sb, owner, universeId).catch(() => null)
-        if (share.current) await refreshReaderCopy(sb, share.current, mine).catch(() => undefined)
+        if (share.current) semCapa = !(await refreshReaderCopy(sb, share.current, mine).catch(() => true))
         ping()
         reportCloud({ state: 'ok', at: new Date().toISOString() })
       } catch (err) {

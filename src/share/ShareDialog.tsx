@@ -8,7 +8,7 @@ import { manuscriptOrder } from '../model/universe'
 import { Modal } from '../ui/Modal'
 import { emailHash, withAU } from '../logic/au'
 import { AUsOfMyWorld } from './AUsOfMyWorld'
-import { readLinkMessage } from './linkMessage'
+import { readLinkMessage } from './linkCard'
 import { ShareSection } from './ShareSection'
 import { AURequests } from './AURequests'
 import { answerAU } from '../social/community'
@@ -17,6 +17,7 @@ import {
   invite,
   isEmail,
   listMembers,
+  chatLink,
   newLinkToken,
   normalizeEmail,
   readLink,
@@ -144,7 +145,7 @@ export function ShareDialog({ onClose, onAccount, linkFocus }: { onClose: () => 
   const sb = () => authClient(server)
   const publicUrl = prefs.publicUrl || DEFAULT_PUBLIC_URL
   const appUrl = new URL('app/', new URL(publicUrl.replace(/\/app\/?$/, '/').replace(/\/?$/, '/'))).toString()
-  const link = share?.link_token ? readLink(publicUrl, server, share.link_token, linkMode) : null
+  const link = share?.link_token ? chatLink(readLink(publicUrl, server, share.link_token, linkMode)) : null
   const message = readLinkMessage(universe, linkMode)
   const canShare = typeof navigator !== 'undefined' && 'share' in navigator
 
@@ -356,7 +357,7 @@ export function ShareDialog({ onClose, onAccount, linkFocus }: { onClose: () => 
                           update((u) => ({ ...u, settings: { ...u.settings, wiki: { ...u.settings.wiki, upToScene } } }))
                           // O link muda já: não espera o próximo envio da nuvem.
                           const next = { ...universe, settings: { ...universe.settings, wiki: { ...universe.settings.wiki, upToScene } } }
-                          void act(async () => refreshReaderCopy(await sb(), share, next))
+                          void act(async () => void (await refreshReaderCopy(await sb(), share, next)))
                         }}
                       >
                         <option value="">A história toda (menos os segredos)</option>
