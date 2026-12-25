@@ -8,7 +8,7 @@ import { manuscriptOrder } from '../model/universe'
 import { Modal } from '../ui/Modal'
 import { emailHash, withAU } from '../logic/au'
 import { AUsOfMyWorld } from './AUsOfMyWorld'
-import { readLinkMessage } from './linkCard'
+import { missingInPreview, readLinkMessage } from './linkCard'
 import { ShareSection } from './ShareSection'
 import { AURequests } from './AURequests'
 import { answerAU } from '../social/community'
@@ -43,7 +43,7 @@ const CHOICES: Choice[] = ['ver', 'au', 'editar']
 
 /** Compartilhar o universo aberto: convites por e-mail (ver, criar um AU ou editar) e o link de leitura. */
 export function ShareDialog({ onClose, onAccount, linkFocus }: { onClose: () => void; onAccount: () => void; linkFocus?: LinkMode }) {
-  const { universe, flush, prefs, update } = useWorkspace()
+  const { universe, flush, prefs, update, openBookDesigner } = useWorkspace()
   const { user, server } = useAccount()
   const [share, setShare] = useState<Share | null | undefined>(undefined)
   const [members, setMembers] = useState<Member[]>([])
@@ -147,6 +147,7 @@ export function ShareDialog({ onClose, onAccount, linkFocus }: { onClose: () => 
   const appUrl = new URL('app/', new URL(publicUrl.replace(/\/app\/?$/, '/').replace(/\/?$/, '/'))).toString()
   const link = share?.link_token ? chatLink(readLink(publicUrl, server, share.link_token, linkMode)) : null
   const message = readLinkMessage(universe, linkMode)
+  const missing = linkMode === 'livro' ? missingInPreview(universe) : null
   const canShare = typeof navigator !== 'undefined' && 'share' in navigator
 
   const begin = () =>
@@ -386,6 +387,21 @@ export function ShareDialog({ onClose, onAccount, linkFocus }: { onClose: () => 
                       </button>
                     )}
                   </div>
+                  {!!missing?.what.length && (
+                    <p className="muted tiny">
+                      Na prévia do link, falta {new Intl.ListFormat('pt-BR').format(missing.what)}.{' '}
+                      <button
+                        type="button"
+                        className="link-btn"
+                        onClick={() => {
+                          onClose()
+                          openBookDesigner(missing.bookId)
+                        }}
+                      >
+                        Completar no livro
+                      </button>
+                    </p>
+                  )}
                   <div className="inline-fields">
                     <button
                       type="button"

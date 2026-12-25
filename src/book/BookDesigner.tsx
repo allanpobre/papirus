@@ -211,11 +211,11 @@ export default function BookDesigner({ bookId, focus, onClose }: { bookId: strin
     }
   }
 
-  const text = (k: Key, label: string, opts: { area?: boolean; placeholder?: string; hint?: string } = {}) => (
+  const text = (k: Key, label: string, opts: { area?: boolean; placeholder?: string; hint?: string; maxLength?: number } = {}) => (
     <Field label={label} hint={opts.hint} wide={opts.area}>
       {(id) =>
         opts.area ? (
-          <textarea id={id} className="input textarea" rows={3} value={design[k] as string} placeholder={opts.placeholder} onChange={(e) => set({ [k]: e.target.value })} />
+          <textarea id={id} className="input textarea" rows={3} maxLength={opts.maxLength} value={design[k] as string} placeholder={opts.placeholder} onChange={(e) => set({ [k]: e.target.value })} />
         ) : (
           <input id={id} className="input" value={design[k] as string} placeholder={opts.placeholder} onChange={(e) => set({ [k]: e.target.value })} />
         )
@@ -334,6 +334,7 @@ export default function BookDesigner({ bookId, focus, onClose }: { bookId: strin
             {text('title', 'Título', { placeholder: book.title })}
             {text('subtitle', 'Subtítulo')}
             {text('author', 'Autoria', { placeholder: 'Seu nome ou pseudônimo' })}
+            {text('blurb', 'Sinopse', { area: true, maxLength: 2000, placeholder: 'Duas ou três frases que dão vontade de ler.', hint: 'Não sai no livro: aparece na prévia do link de leitura e na estante do seu perfil.' })}
             {text('publisher', 'Editora ou selo', { placeholder: 'Opcional' })}
             {text('year', 'Ano', { placeholder: thisYear })}
             {text('copyright', 'Direitos autorais', { area: true, placeholder: '© ano Autoria. Todos os direitos reservados.', hint: 'Vazio = texto padrão com o seu nome.' })}

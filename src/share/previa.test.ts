@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import worker from '../../previa/worker.ts'
 import { bookDesignSchema } from '../model/schema'
 import { createUniverse } from '../model/universe'
-import { linkCard } from './linkCard'
+import { linkCard, missingInPreview } from './linkCard'
 import { chatLink, refreshReaderCopy } from './sharing'
 
 const SITE = 'https://exemplo.github.io/papirus/'
@@ -74,6 +74,13 @@ describe('o que o app manda para a prévia', () => {
   it('leva os nomes sem os segredos', async () => {
     const u = { ...createUniverse('Ostria'), book: bookDesignSchema.parse({ title: 'A Queda [segredo]de Kael[/segredo]', author: 'Ana', blurb: 'Fim.\n[segredo]Kael trai.[/segredo]' }) }
     expect((await linkCard(u)).card).toMatchObject({ livro: 'A Queda', autor: 'Ana', sinopse: 'Fim.', universo: 'Ostria', wiki: 'Ostria', temCapaLivro: false })
+  })
+
+  it('diz o que falta no livro para a prévia ficar completa', () => {
+    const u = createUniverse('Ostria')
+    expect(missingInPreview(u)).toBeNull()
+    expect(missingInPreview({ ...u, book: bookDesignSchema.parse({ title: 'O Farol' }) })?.what).toEqual(['a capa', 'a autoria', 'a sinopse'])
+    expect(missingInPreview({ ...u, settings: { ...u.settings, cover: 'img:x' }, book: bookDesignSchema.parse({ author: 'Ana', blurb: 'Fim.' }) })?.what).toEqual([])
   })
 
   it('corta sem partir um emoji, e avisa quando a capa não abriu', async () => {

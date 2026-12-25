@@ -1,5 +1,5 @@
 import type { Browser } from '@playwright/test'
-import { abrirMenu } from './areas.ts'
+import { abrirMenu, irPara } from './areas.ts'
 import { createFakeSupabase, PASSWORD, SERVER } from './fakeSupabase.ts'
 import { runPageTour } from './pageTour.ts'
 import { expect, test, type Page } from './fixtures.ts'
@@ -236,4 +236,43 @@ test.describe('Compartilhar no celular', () => {
     expect(ajuda.map((a) => a.title)).toContain('Partes que abrem e fecham')
     await context.close()
   })
+})
+
+test('a prévia do link: Compartilhar diz o que falta no livro e leva até lá', async ({ page }) => {
+  const fake = createFakeSupabase()
+  await fake.attach(page.context())
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/app/')
+  await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Ostria')
+  await page.getByRole('button', { name: 'Criar universo' }).click()
+  await page.getByRole('button', { name: 'Começar a escrever' }).click()
+  await page.getByRole('textbox', { name: 'Texto da cena' }).click()
+  await page.keyboard.type('Era noite em Ostria.')
+  await page.waitForTimeout(900)
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await irPara(page, 'Publicar')
+  await page.getByRole('button', { name: 'Criar o livro' }).click()
+  const livro = page.getByRole('dialog', { name: /Diagramar/ })
+  await livro.getByRole('button', { name: /^Fechar|^Voltar/ }).first().click()
+  await abrirMenu(page)
+  await page.getByRole('button', { name: /^Seus universos \(sair de/ }).click()
+  await signIn(page, 'ana@exemplo.com')
+  await page.getByRole('button', { name: /^Continuar escrevendo Ostria/ }).click()
+  await abrirMenu(page)
+  await page.getByRole('button', { name: 'Compartilhar', exact: true }).click()
+  const share = page.getByRole('dialog', { name: 'Compartilhar' })
+  await share.getByRole('button', { name: 'Começar a compartilhar' }).click()
+  await share.getByRole('region', { name: 'Link de leitura' }).locator('summary').click()
+  await share.getByRole('button', { name: 'Criar link de leitura' }).click()
+  await expect(share.getByText('Na prévia do link, falta a capa, a autoria e a sinopse.')).toBeVisible()
+  await share.getByRole('button', { name: 'Completar no livro' }).click()
+  // A sinopse se escreve ali, sem precisar pôr o livro no perfil, e vai para a prévia.
+  await livro.getByText('Folha de rosto', { exact: true }).click()
+  await livro.getByRole('textbox', { name: 'Autoria' }).fill('Ana')
+  // Mais que isso o arquivo recusa ao abrir.
+  await expect(livro.getByRole('textbox', { name: 'Sinopse' })).toHaveAttribute('maxlength', '2000')
+  await livro.getByRole('textbox', { name: 'Sinopse' }).fill('Uma luz que não apaga.')
+  await expect
+    .poll(() => (fake.tables.papirus_shares[0].data as { previa?: { autor: string; sinopse: string } })?.previa, { timeout: 20_000 })
+    .toMatchObject({ autor: 'Ana', sinopse: 'Uma luz que não apaga.' })
 })

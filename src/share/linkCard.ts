@@ -20,6 +20,14 @@ const namesOf = (u: Universe) => {
   return { book, universo, livro: (book && clean(bookTitle(u, book))) || universo, wiki: clean(u.settings.wiki?.title) || universo, autor: clean(book?.author), sinopse: clean(book?.blurb) }
 }
 
+/** O que o livro do link ainda não tem para a prévia do chat ficar completa. `null` = a prévia não sai de um livro só. */
+export function missingInPreview(u: Universe): { bookId: string; what: string[] } | null {
+  const book = wholeBook(u)
+  if (!book) return null
+  const what = [!book.cover && !u.settings.cover && 'a capa', !clean(book.author) && 'a autoria', !clean(book.blurb) && 'a sinopse'].filter((x): x is string => !!x)
+  return { bookId: book.id, what }
+}
+
 /** O recado que vai com o link: nem todo chat mostra a prévia, então o nome da obra vai escrito também. */
 export function readLinkMessage(universe: Universe, mode: LinkMode): string {
   const n = namesOf(universe)

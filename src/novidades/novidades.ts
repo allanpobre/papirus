@@ -18,6 +18,7 @@ export const NOVIDADES: Novidade[] = [
     title: 'O link de leitura mostra o título e a capa',
     items: [
       'Numa conversa, o link de leitura agora mostra o título, o nome de quem escreveu, a sinopse e a capa da obra. Os trechos secretos nunca aparecem. Copie o link de novo em Compartilhar para mandar com a prévia nova; os antigos continuam abrindo.',
+      'Falta algo na prévia? Compartilhar avisa e leva ao livro. A sinopse agora se escreve ali, na “Folha de rosto”, mesmo sem pôr o livro no perfil.',
     ],
   },
   {
