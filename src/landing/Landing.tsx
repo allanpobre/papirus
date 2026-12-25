@@ -478,7 +478,7 @@ export function Landing() {
         <span className="lp-brand">
           <BrandMark size={20} /> Papirus
         </span>
-        <span className="muted small">Feito para escritores e mestres. Código aberto. Versão {__APP_VERSION__}.</span>
+        <span className="muted small">Feito para escritores e mestres. Versão {__APP_VERSION__}.</span>
         <a className="lp-footer-link" href="privacidade/">
           <ShieldCheck size={16} aria-hidden="true" /> Privacidade e combinados
         </a>
