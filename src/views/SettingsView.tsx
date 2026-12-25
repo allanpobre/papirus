@@ -430,6 +430,10 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
             ·{' '}
             <a href="../privacidade/" target="_blank" rel="noreferrer">
               privacidade e combinados
+            </a>{' '}
+            ·{' '}
+            <a href="../creditos.txt" target="_blank" rel="noreferrer">
+              créditos
             </a>
           </p>
         </section>
