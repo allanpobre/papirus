@@ -13,6 +13,14 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-02-26a',
+    when: '25 de dezembro',
+    title: 'O link de leitura mostra o título e a capa',
+    items: [
+      'Numa conversa, o link de leitura agora mostra o título, o nome de quem escreveu, a sinopse e a capa da obra. Os trechos secretos nunca aparecem. Copie o link de novo em Compartilhar para mandar com a prévia nova; os antigos continuam abrindo.',
+    ],
+  },
+  {
     id: '2027-02-25a',
     when: '25 de dezembro',
     title: 'O link de leitura com cara de convite',
