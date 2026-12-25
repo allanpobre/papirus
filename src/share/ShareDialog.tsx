@@ -8,7 +8,7 @@ import { manuscriptOrder } from '../model/universe'
 import { Modal } from '../ui/Modal'
 import { emailHash, withAU } from '../logic/au'
 import { AUsOfMyWorld } from './AUsOfMyWorld'
-import { missingInPreview, readLinkMessage } from './linkCard'
+import { linkBooks, missingInPreview, readLinkMessage } from './linkCard'
 import { ShareSection } from './ShareSection'
 import { AURequests } from './AURequests'
 import { answerAU } from '../social/community'
@@ -43,7 +43,7 @@ const CHOICES: Choice[] = ['ver', 'au', 'editar']
 
 /** Compartilhar o universo aberto: convites por e-mail (ver, criar um AU ou editar) e o link de leitura. */
 export function ShareDialog({ onClose, onAccount, linkFocus }: { onClose: () => void; onAccount: () => void; linkFocus?: LinkMode }) {
-  const { universe, flush, prefs, update, openBookDesigner } = useWorkspace()
+  const { universe, flush, prefs, update, openBookDesigner, bookId } = useWorkspace()
   const { user, server } = useAccount()
   const [share, setShare] = useState<Share | null | undefined>(undefined)
   const [members, setMembers] = useState<Member[]>([])
@@ -74,6 +74,10 @@ export function ShareDialog({ onClose, onAccount, linkFocus }: { onClose: () => 
   const [confirmStop, setConfirmStop] = useState(false)
   // Vindo da página Wiki, o link já abre no jeito "Wiki do mundo".
   const [linkMode, setLinkMode] = useState<LinkMode>(linkFocus ?? 'livro')
+  // Com vários livros na estante, o link abre um só (o que está aberto no app já vem escolhido) ou todos ('').
+  const { books: linkable, first } = linkBooks(universe, bookId)
+  const [pickedBook, setPickedBook] = useState<string | null>(null)
+  const linkBook = linkable.some((b) => b.id === pickedBook) || pickedBook === '' ? pickedBook : first
 
   const act = useCallback(async (fn: () => Promise<void>) => {
     setBusy(true)
@@ -145,9 +149,9 @@ export function ShareDialog({ onClose, onAccount, linkFocus }: { onClose: () => 
   const sb = () => authClient(server)
   const publicUrl = prefs.publicUrl || DEFAULT_PUBLIC_URL
   const appUrl = new URL('app/', new URL(publicUrl.replace(/\/app\/?$/, '/').replace(/\/?$/, '/'))).toString()
-  const link = share?.link_token ? chatLink(readLink(publicUrl, server, share.link_token, linkMode)) : null
-  const message = readLinkMessage(universe, linkMode)
-  const missing = linkMode === 'livro' ? missingInPreview(universe) : null
+  const link = share?.link_token ? chatLink(readLink(publicUrl, server, share.link_token, linkMode, linkBook)) : null
+  const message = readLinkMessage(universe, linkMode, linkBook)
+  const missing = linkMode === 'livro' ? missingInPreview(universe, linkBook) : null
   const canShare = typeof navigator !== 'undefined' && 'share' in navigator
 
   const begin = () =>
@@ -346,6 +350,20 @@ export function ShareDialog({ onClose, onAccount, linkFocus }: { onClose: () => 
                         ? 'Abre a wiki do mundo, com o visual da página Wiki: fichas, ligações, linha do tempo e mapas, sem nada secreto. Bom para mandar aos jogadores.'
                         : 'Abre todas as fichas, ligações e a linha do tempo de uma vez (cuidado com spoilers).'}
                   </p>
+                  {linkMode === 'livro' && linkable.length > 0 && (
+                    <label className="field share-wiki-upto">
+                      <span className="field-label">Qual livro o link abre</span>
+                      <select className="input input-sm" value={linkBook ?? ''} onChange={(e) => setPickedBook(e.target.value)}>
+                        {linkable.map((b) => (
+                          <option key={b.id} value={b.id}>
+                            {b.title}
+                          </option>
+                        ))}
+                        <option value="">Todos os livros</option>
+                      </select>
+                      <span className="muted tiny">A prévia na conversa mostra o título e a capa dele. É o mesmo link para todos: quem mexer no endereço consegue chegar aos outros livros.</span>
+                    </label>
+                  )}
                   {linkMode === 'wiki' && (
                     <label className="field share-wiki-upto">
                       <span className="field-label">Até onde vai a wiki do link</span>

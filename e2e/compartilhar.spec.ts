@@ -276,3 +276,55 @@ test('a prévia do link: Compartilhar diz o que falta no livro e leva até lá',
     .poll(() => (fake.tables.papirus_shares[0].data as { previa?: { autor: string; sinopse: string } })?.previa, { timeout: 20_000 })
     .toMatchObject({ autor: 'Ana', sinopse: 'Uma luz que não apaga.' })
 })
+
+test('com vários livros, o link abre só o escolhido, com o nome e a capa dele na prévia', async ({ page, browser }) => {
+  test.setTimeout(90_000)
+  const fake = createFakeSupabase()
+  await fake.attach(page.context())
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/app/?exemplo=ostria')
+  await abrirMenu(page)
+  await page.getByRole('button', { name: /^Seus universos \(sair de/ }).click()
+  await signIn(page, 'ana@exemplo.com')
+  await page.goto('/app/?exemplo=ostria')
+  await irPara(page, 'Publicar')
+  for (const titulo of ['A Maré', 'O Farol']) {
+    await page.getByRole('button', { name: 'Novo livro' }).click()
+    await page.getByRole('textbox', { name: 'Título' }).fill(titulo)
+    await page.getByRole('button', { name: 'Criar livro' }).click()
+  }
+  // O Farol acabou de nascer e está aberto: ganha a capa.
+  await page.getByRole('list', { name: 'Antes de publicar' }).getByRole('button', { name: 'Diagramar', exact: true }).click()
+  const livro = page.getByRole('dialog', { name: /Diagramar/ })
+  await livro.getByLabel('Imagem da capa').setInputFiles({
+    name: 'capa.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAAEklEQVR4nGNgYGD4z8DAwMAAAA8AAf8k0R0AAAAASUVORK5CYII=', 'base64'),
+  })
+  await expect(livro.getByRole('img', { name: 'Capa escolhida' })).toBeVisible()
+  await livro.getByRole('button', { name: 'Fechar' }).click()
+
+  await abrirMenu(page)
+  await page.getByRole('button', { name: 'Compartilhar', exact: true }).click()
+  const share = page.getByRole('dialog', { name: 'Compartilhar' })
+  await share.getByRole('button', { name: 'Começar a compartilhar' }).click()
+  await share.getByRole('region', { name: 'Link de leitura' }).locator('summary').click()
+  await share.getByRole('button', { name: 'Criar link de leitura' }).click()
+  const qual = share.getByRole('combobox', { name: /Qual livro o link abre/ })
+  await expect(qual.locator('option')).toContainText(['A Maré', 'O Farol', 'Todos os livros'])
+  await qual.selectOption({ label: 'O Farol' })
+  const campo = share.getByRole('textbox', { name: 'Link de leitura' })
+  const link = await campo.inputValue()
+  const id = new URL(link).searchParams.get('livro')!
+  type Previa = { livros: Record<string, { titulo: string; capa: string | null }> }
+  const cartao = () => (fake.tables.papirus_shares[0].data as { previa?: Previa })?.previa?.livros[`l${id.replace(/-/g, '')}`]
+  await expect.poll(() => cartao()?.titulo, { timeout: 20_000 }).toBe('O Farol')
+  expect(cartao()!.capa).toMatch(/^data:image\/jpeg;base64,/)
+  await qual.selectOption({ label: 'Todos os livros' })
+  await expect(campo).not.toHaveValue(/livro=(?!&)[0-9a-f]{8}/)
+
+  // Quem recebe vê o livro escolhido, sem conta.
+  const leitor = await newPerson(browser, fake)
+  await leitor.goto(`/ler/${new URL(link).search}`)
+  await expect(leitor.locator('.leitor-app')).toContainText('O Farol')
+})

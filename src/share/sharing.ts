@@ -240,11 +240,12 @@ export type LinkMode = 'livro' | 'universo' | 'wiki'
  * /ler/ e /mundo/ são páginas de entrada: mostram uma prévia própria no chat e levam ao app com o mesmo código
  * (os links antigos, em /app/, continuam valendo).
  */
-export function readLink(publicUrl: string, cfg: ServerConfig, token: string, mode: LinkMode = 'livro'): string {
+export function readLink(publicUrl: string, cfg: ServerConfig, token: string, mode: LinkMode = 'livro', bookId?: string | null): string {
   const base = new URL(publicUrl || DEFAULT_PUBLIC_URL)
   const url = new URL(base.pathname.replace(/\/app\/?$/, '/').replace(/\/?$/, '/') + (mode === 'livro' ? 'ler/' : 'mundo/'), base)
   url.searchParams.set('ler', token)
   if (mode !== 'universo') url.searchParams.set('modo', mode)
+  if (mode === 'livro' && bookId) url.searchParams.set('livro', bookId)
   const same = BUILD_SERVER && BUILD_SERVER.url === cfg.url && BUILD_SERVER.anonKey === cfg.anonKey
   if (!same) url.searchParams.set('srv', toB64Url(JSON.stringify([cfg.url.trim(), cfg.anonKey.trim()])))
   return url.toString()
@@ -264,20 +265,22 @@ export function chatLink(link: string, preview = PREVIEW_URL, site = DEFAULT_PUB
   return new URL(url.pathname.slice(home.pathname.length) + url.search, preview.replace(/\/?$/, '/')).toString()
 }
 
-export function parseReadLink(search: string): { token: string; server: ServerConfig | null; mode: LinkMode } | null {
+export function parseReadLink(search: string): { token: string; server: ServerConfig | null; mode: LinkMode; bookId?: string } | null {
   const params = new URLSearchParams(search)
   const token = params.get('ler')
   if (!token || !/^[0-9a-f]{32,}$/i.test(token)) return null
   const modo = params.get('modo')
   const mode: LinkMode = modo === 'livro' || modo === 'wiki' ? modo : 'universo'
+  // Um livro só da estante; sem ele, o link abre todos.
+  const bookId = (mode === 'livro' && params.get('livro')) || undefined
   const srv = params.get('srv')
   if (srv) {
     try {
       const [url, anonKey] = JSON.parse(fromB64Url(srv)) as [string, string]
-      if (typeof url === 'string' && typeof anonKey === 'string') return { token, server: { url, anonKey }, mode }
+      if (typeof url === 'string' && typeof anonKey === 'string') return { token, server: { url, anonKey }, mode, bookId }
     } catch {
-      return { token, server: null, mode }
+      return { token, server: null, mode, bookId }
     }
   }
-  return { token, server: BUILD_SERVER, mode }
+  return { token, server: BUILD_SERVER, mode, bookId }
 }

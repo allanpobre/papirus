@@ -234,9 +234,9 @@ export function useLiveSync({ lib, universe, status, source, sceneId, entityId =
         const mine = latest.current
         if (base.current && sameTime(base.current.updatedAt, mine.updatedAt) && remote) {
           // Uma vez por aparelho, com a nuvem igual a daqui: refaz a cópia do link e de quem só lê. Até 24/12, um segredo de
-          // vários parágrafos podia deixar o do meio nela; e até 25/12 ela ia sem o título e a capa da prévia do link. A cópia só
+          // vários parágrafos podia deixar o do meio nela; e até 25/12 ela ia sem o título e a capa de cada livro para a prévia do link. A cópia só
           // muda quando o universo muda.
-          const redone = `copia-com-previa:${universeId}`
+          const redone = `copia-com-livros:${universeId}`
           if (share.current && sameTime(remote, mine.updatedAt) && ((isOwner && !recall(redone)) || semCapa) && capaTries < 3) {
             capaTries++
             await refreshReaderCopy(sb, share.current, mine)
