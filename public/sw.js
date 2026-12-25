@@ -70,8 +70,8 @@ self.addEventListener('fetch', (event) => {
           return res
         } catch {
           // Sem internet: a última página guardada. "/app" sem a barra e subpáginas do app caem no app.
-          // O convite da mesa é só uma página de entrada: sem ela, vai direto para o app, com o mesmo código.
-          if (url.pathname === ROOT + 'mesa/' && (await find(ROOT + 'app/'))) return Response.redirect(ROOT + 'app/' + url.search)
+          // O convite da mesa e os links de leitura passam por uma página só de entrada: sem ela, vai direto para o app, com o mesmo código.
+          if (['mesa/', 'ler/', 'mundo/'].some((p) => url.pathname === ROOT + p) && (await find(ROOT + 'app/'))) return Response.redirect(ROOT + 'app/' + url.search)
           const inApp = url.pathname === ROOT + 'app' || url.pathname.startsWith(ROOT + 'app/')
           return (
             (await find(url.pathname)) ||

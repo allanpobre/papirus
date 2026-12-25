@@ -1,5 +1,5 @@
-// Desenha public/imagem-do-link.jpg e public/imagem-da-mesa.jpg (1200×630): o que aparece quando alguém manda o link do
-// Papirus, ou o convite para a mesa, numa conversa.
+// Desenha as imagens de public/ (1200×630) que aparecem quando alguém manda numa conversa o link do Papirus
+// (imagem-do-link), de um mundo (imagem-do-mundo), de um livro (imagem-de-leitura) ou o convite para a mesa (imagem-da-mesa).
 // Uso: node scripts/imagem-do-link.mjs   (servidor de pé em localhost:5179; PW_CHROMIUM_PATH aponta para um Chromium instalado)
 import { statSync } from 'node:fs'
 import { chromium } from '@playwright/test'
@@ -37,6 +37,29 @@ await page.waitForTimeout(400)
 await page.screenshot({ path: 'public/imagem-do-link.jpg', type: 'jpeg', quality: 86 })
 
 await page.evaluate(() => {
+  document.querySelector('h1').innerHTML = 'Tem um mundo<br>te esperando.'
+  document.querySelector('p').innerHTML = 'Abra e explore agora.<br>Sem cadastro.'
+})
+await page.screenshot({ path: 'public/imagem-do-mundo.jpg', type: 'jpeg', quality: 86 })
+
+await page.evaluate(() => {
+  document.querySelector('h1').innerHTML = 'Tem uma<br>história te<br>esperando.'
+  document.querySelector('p').innerHTML = 'Abra e comece a ler.<br>Sem cadastro.'
+  // Um livro aberto, com linhas no lugar do texto e uma fita marcando a página.
+  const linhas = (x, dy) => Array.from({ length: 9 }, (_, i) => `<path d="M${x} ${118 + i * 30}q95 ${dy} 190 0" stroke="#b9a67f" stroke-width="6" stroke-linecap="round" fill="none" ${i === 8 ? 'stroke-dasharray="110 400"' : ''}/>`).join('')
+  document.querySelector('.map').outerHTML = `<svg class="map" style="border:0;box-shadow:none;border-radius:0;right:20px;top:110px;width:540px;transform:rotate(5deg);filter:drop-shadow(0 26px 40px rgb(0 0 0 / .5))" viewBox="0 0 560 440">
+    <path d="M10 62q0-14 14-14h512q14 0 14 14v346q0 14-14 14H24q-14 0-14-14z" fill="#d99a2b"/>
+    <path d="M280 62C220 26 110 24 30 44v350c80-20 190-18 250 18z" fill="#f7ead2"/>
+    <path d="M280 62c60-36 170-38 250-18v350c-80-20-190-18-250 18z" fill="#fff6e3"/>
+    <path d="M280 62v350" stroke="#cdb98f" stroke-width="5"/>
+    ${linhas(58, -14)}${linhas(312, -14)}
+    <path d="M430 30h40v150l-20-20-20 20z" fill="#b8433f"/></svg>`
+  document.querySelector('.fade').remove()
+})
+await page.waitForTimeout(200)
+await page.screenshot({ path: 'public/imagem-de-leitura.jpg', type: 'jpeg', quality: 86 })
+
+await page.evaluate(() => {
   document.querySelector('h1').innerHTML = 'A mesa está<br>te chamando.'
   document.querySelector('p').innerHTML = 'Escolha o seu personagem<br>e jogue pelo celular.'
   // O d20 de frente: seis pontas, a face do 20 no meio e as vizinhas em volta.
@@ -49,10 +72,9 @@ await page.evaluate(() => {
     ${linhas.map((l) => `<polyline points="${l}" fill="none" stroke="#8a5c12" stroke-width="5"/>`).join('')}
     <polygon points="${v[1]}" fill="none" stroke="#8a5c12" stroke-width="5" stroke-linejoin="round"/>
     <text x="300" y="352" text-anchor="middle" font-family="Young Serif" font-size="104" fill="#172036">20</text></svg>`
-  document.querySelector('.fade').remove()
 })
 await page.waitForTimeout(200)
 await page.screenshot({ path: 'public/imagem-da-mesa.jpg', type: 'jpeg', quality: 86 })
 await navegador.close()
 // Acima de uns 300 KB, algumas conversas mostram o link sem a imagem.
-for (const f of ['public/imagem-do-link.jpg', 'public/imagem-da-mesa.jpg']) console.log(`${f}: ${Math.round(statSync(f).size / 1024)} KB`)
+for (const f of ['do-link', 'do-mundo', 'de-leitura', 'da-mesa'].map((n) => `public/imagem-${n}.jpg`)) console.log(`${f}: ${Math.round(statSync(f).size / 1024)} KB`)

@@ -30,9 +30,9 @@ export default defineConfig({
     // O editor (TipTap) e o SDK da IA ficam em blocos próprios, carregados só quando usados;
     // o bloco do editor passa um pouco de 500 kB e isso é esperado.
     chunkSizeWarningLimit: 600,
-    // Quatro páginas: a apresentação (/), o app (/app/), a de privacidade (/privacidade/, só texto) e a entrada da mesa (/mesa/, só a prévia do link).
+    // A apresentação (/), o app (/app/), a privacidade (/privacidade/, só texto) e as entradas que só existem pela prévia do link: a mesa (/mesa/), o livro (/ler/) e o mundo (/mundo/).
     rollupOptions: {
-      input: { apresentacao: 'index.html', app: 'app/index.html', privacidade: 'privacidade/index.html', mesa: 'mesa/index.html' },
+      input: { apresentacao: 'index.html', app: 'app/index.html', privacidade: 'privacidade/index.html', mesa: 'mesa/index.html', ler: 'ler/index.html', mundo: 'mundo/index.html' },
     },
   },
 })

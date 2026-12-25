@@ -222,10 +222,14 @@ const fromB64Url = (s: string) => decodeURIComponent(escape(atob(s.replace(/-/g,
 /** Como o link abre: o livro com o caderno sem spoiler, a wiki do mundo, ou o universo inteiro (só leitura). */
 export type LinkMode = 'livro' | 'universo' | 'wiki'
 
-/** Link de leitura. Só leva o servidor quando ele não é o da publicação. */
+/**
+ * Link de leitura. Só leva o servidor quando ele não é o da publicação.
+ * /ler/ e /mundo/ são páginas de entrada: mostram uma prévia própria no chat e levam ao app com o mesmo código
+ * (os links antigos, em /app/, continuam valendo).
+ */
 export function readLink(publicUrl: string, cfg: ServerConfig, token: string, mode: LinkMode = 'livro'): string {
   const base = new URL(publicUrl || DEFAULT_PUBLIC_URL)
-  const url = new URL(base.pathname.replace(/\/app\/?$/, '/').replace(/\/?$/, '/') + 'app/', base)
+  const url = new URL(base.pathname.replace(/\/app\/?$/, '/').replace(/\/?$/, '/') + (mode === 'livro' ? 'ler/' : 'mundo/'), base)
   url.searchParams.set('ler', token)
   if (mode !== 'universo') url.searchParams.set('modo', mode)
   const same = BUILD_SERVER && BUILD_SERVER.url === cfg.url && BUILD_SERVER.anonKey === cfg.anonKey

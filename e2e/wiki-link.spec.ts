@@ -72,7 +72,7 @@ test('wiki com link: o dono pega o link na página Wiki, e quem abre vê a wiki 
   await share.getByRole('button', { name: 'Desligar o link' }).click()
   await expect(share.getByRole('button', { name: 'Criar link de leitura' })).toBeVisible()
   const late = await newPerson(browser, fake, true)
-  await late.goto(`/app/${new URL(link).search}`)
+  await late.goto(`/mundo/${new URL(link).search}`)
   await expect(late.getByText('Este link de leitura foi desligado ou trocado.', { exact: false })).toBeVisible()
 })
 

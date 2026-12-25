@@ -1,5 +1,5 @@
 import { isLocalOnly } from '../model/sample'
-import { BookOpen, Copy, Download, Eye, Link2, LogIn, Pencil, Sparkles, Trash2, Users } from 'lucide-react'
+import { BookOpen, Copy, Download, Eye, Link2, LogIn, Pencil, Send, Sparkles, Trash2, Users } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { authClient, useAccount } from '../account/auth'
 import { upload } from '../account/cloud'
@@ -8,6 +8,7 @@ import { manuscriptOrder } from '../model/universe'
 import { Modal } from '../ui/Modal'
 import { emailHash, withAU } from '../logic/au'
 import { AUsOfMyWorld } from './AUsOfMyWorld'
+import { readLinkMessage } from './linkMessage'
 import { ShareSection } from './ShareSection'
 import { AURequests } from './AURequests'
 import { answerAU } from '../social/community'
@@ -67,7 +68,8 @@ export function ShareDialog({ onClose, onAccount, linkFocus }: { onClose: () => 
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
-  const [copied, setCopied] = useState(false)
+  // Qual dos botões de copiar acabou de ser usado.
+  const [copied, setCopied] = useState<string | null>(null)
   const [confirmStop, setConfirmStop] = useState(false)
   // Vindo da página Wiki, o link já abre no jeito "Wiki do mundo".
   const [linkMode, setLinkMode] = useState<LinkMode>(linkFocus ?? 'livro')
@@ -143,6 +145,8 @@ export function ShareDialog({ onClose, onAccount, linkFocus }: { onClose: () => 
   const publicUrl = prefs.publicUrl || DEFAULT_PUBLIC_URL
   const appUrl = new URL('app/', new URL(publicUrl.replace(/\/app\/?$/, '/').replace(/\/?$/, '/'))).toString()
   const link = share?.link_token ? readLink(publicUrl, server, share.link_token, linkMode) : null
+  const message = readLinkMessage(universe, linkMode)
+  const canShare = typeof navigator !== 'undefined' && 'share' in navigator
 
   const begin = () =>
     act(async () => {
@@ -178,8 +182,8 @@ export function ShareDialog({ onClose, onAccount, linkFocus }: { onClose: () => 
   const copy = async (text: string) => {
     try {
       await navigator.clipboard.writeText(text)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
+      setCopied(text)
+      setTimeout(() => setCopied(null), 2000)
     } catch {
       setError('Não deu para copiar. Selecione o link e copie à mão.')
     }
@@ -368,8 +372,18 @@ export function ShareDialog({ onClose, onAccount, linkFocus }: { onClose: () => 
                   <div className="share-link-row">
                     <input className="input input-sm" readOnly aria-label="Link de leitura" value={link} onFocus={(e) => e.target.select()} />
                     <button type="button" className="btn btn-sm" onClick={() => void copy(link)}>
-                      <Copy size={14} /> {copied ? 'Copiado' : 'Copiar'}
+                      <Copy size={14} /> {copied === link ? 'Copiado' : 'Copiar'}
                     </button>
+                  </div>
+                  <div className="inline-fields">
+                    <button type="button" className="btn btn-sm" onClick={() => void copy(`${message}\n${link}`)}>
+                      <Copy size={14} /> {copied === `${message}\n${link}` ? 'Copiado' : 'Copiar com o título'}
+                    </button>
+                    {canShare && (
+                      <button type="button" className="btn btn-sm" onClick={() => void navigator.share({ title: universe.name, text: message, url: link }).catch(() => undefined)}>
+                        <Send size={14} /> Enviar
+                      </button>
+                    )}
                   </div>
                   <div className="inline-fields">
                     <button
