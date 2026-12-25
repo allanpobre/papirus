@@ -4,12 +4,12 @@ import type { Library } from '../persistence/repository'
 import type { Prefs } from '../state/prefs'
 import { BrandMark } from '../shell/Brand'
 import { BUILD_SERVER } from '../share/server'
-import { saveProfile, suggestHandle } from '../social/social'
+import { suggestHandle } from '../social/social'
 import { SocialDialog } from '../social/SocialDialog'
 import { Field } from '../ui/bits'
 import { Modal } from '../ui/Modal'
 import { ServerFields } from '../views/ServerCard'
-import { accountServer, authClient, googleEnabled, resendConfirmation, sendMagicLink, sendPasswordReset, signIn, signInWithGoogle, signUp, useAccount, verifyCode, type CodeKind } from './auth'
+import { accountServer, googleEnabled, resendConfirmation, sendMagicLink, sendPasswordReset, signIn, signInWithGoogle, signUp, useAccount, verifyCode, type CodeKind } from './auth'
 import type { ServerConfig } from '../share/server'
 import { installedAdvice } from './linkAdvice'
 
@@ -203,9 +203,7 @@ export function AccountDialog({
           setCheckEmail(typed)
           return
         }
-        // Entrou direto: o perfil já nasce agora (sem o script social, fica para depois).
-        const { data } = await (await authClient(server)).auth.getUser()
-        if (data.user) await saveProfile(await authClient(server), data.user.id, { ...profile, avatar: null }).catch(() => undefined)
+        // O perfil só nasce quando a pessoa entra na Comunidade, que tem idade mínima (SocialDialog).
       }
     })
 

@@ -34,6 +34,7 @@ import { isLocalOnly, isSample } from '../model/sample'
 import { wordsToday } from '../logic/stats'
 import { recordToday } from '../social/dailyWords'
 import { progressToShare, shareProgress } from '../social/activity'
+import { useCommunityAge } from '../social/useCommunityAge'
 import { ShelfSync } from '../social/useShelfSync'
 import { AccountButton } from '../account/AccountButton'
 import { Tour } from './Tour'
@@ -329,17 +330,18 @@ export function WorkspaceShell({ library, initial, askedView, recovered, prefsAp
   }, [source.kind, auKey, myEmail])
   // Desafio do dia, meta e medalhas: comemora o que for novo.
   usePlay(universe, library, readOnly, prefs.celebrate, prefs.medalhas !== false, toast)
+  const community = useCommunityAge().answer
   // Meta do dia batida: os amigos ficam sabendo (uma vez por dia; dá para desligar no perfil).
   const goal = universe.settings.dailyWordGoal
   const userId = account.user?.id
   const accountServer = account.server
   useEffect(() => {
-    if (!userId || !accountServer || !prefs.shareProgress || readOnly || isLocalOnly(universe)) return
+    if (!userId || !accountServer || !prefs.shareProgress || community === 'nao' || readOnly || isLocalOnly(universe)) return
     const t = setTimeout(() => {
       if (progressToShare(userId, goal)) void authClient(accountServer).then((sb) => shareProgress(sb, userId, goal)).catch(() => undefined)
     }, 3000)
     return () => clearTimeout(t)
-  }, [universe, userId, accountServer, goal, prefs.shareProgress, readOnly])
+  }, [universe, userId, accountServer, goal, prefs.shareProgress, readOnly, community])
   // Imagens: vêm do servidor da conta (ou do link de leitura) e, com conta, sobem sozinhas.
   useImageSync({
     universe,

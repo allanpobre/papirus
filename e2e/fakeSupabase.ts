@@ -21,7 +21,9 @@ export const PEOPLE = {
 }
 export const PASSWORD = 'segredo123'
 
-export function createFakeSupabase() {
+/** `semIdade`: ninguém respondeu ainda se pode entrar na Comunidade (nos outros testes, todo mundo já respondeu que sim). */
+export function createFakeSupabase({ semIdade = false } = {}) {
+  const respondeu: Record<string, unknown> = semIdade ? {} : { comunidade: 'pode' }
   const tables: Record<string, Row[]> = { papirus_universes: [], papirus_shares: [], papirus_members: [], papirus_profiles: [], papirus_friendships: [], papirus_shelf: [], papirus_shelf_reactions: [], papirus_shelf_comments: [], papirus_challenges: [], papirus_challenge_members: [], papirus_challenge_days: [], papirus_feedback: [], papirus_shelf_text: [], papirus_chapter_reactions: [], papirus_activity: [], papirus_treinos: [], papirus_follows: [], papirus_blocks: [], papirus_reading: [], papirus_reports: [], papirus_open_worlds: [], papirus_au_requests: [] }
   const images = new Map<string, { owner: string; body: Buffer; type: string; at: string }>()
   const QUOTA = 100 * 1024 * 1024
@@ -36,7 +38,7 @@ export function createFakeSupabase() {
   /** Coluna do dono de cada linha (quem pode escrever). */
   const OWNER: Record<string, string> = { papirus_universes: 'user_id', papirus_profiles: 'user_id', papirus_friendships: 'requester', papirus_shelf: 'owner', papirus_shelf_reactions: 'user_id', papirus_shelf_comments: 'author', papirus_challenges: 'owner', papirus_challenge_members: 'user_id', papirus_challenge_days: 'user_id', papirus_shelf_text: 'owner', papirus_chapter_reactions: 'user_id', papirus_activity: 'actor', papirus_treinos: 'user_id', papirus_follows: 'follower', papirus_blocks: 'blocker', papirus_reading: 'user_id', papirus_reports: 'reporter', papirus_open_worlds: 'owner', papirus_au_requests: 'requester' }
   // Contas: as de sempre e as criadas no teste (com o que foi preenchido ao criar).
-  const accounts: { id: string; email: string; password: string; meta: Record<string, unknown> }[] = Object.values(PEOPLE).map((p) => ({ ...p, password: PASSWORD, meta: {} }))
+  const accounts: { id: string; email: string; password: string; meta: Record<string, unknown> }[] = Object.values(PEOPLE).map((p) => ({ ...p, password: PASSWORD, meta: { ...respondeu } }))
   const mail: { kind: 'magiclink' | 'recovery' | 'signup'; email: string; redirectTo: string; /** Os números que vêm no e-mail (vale uma vez). */ code: string; used?: boolean }[] = []
   const newCode = () => String(100000 + Math.floor(Math.random() * 900000))
   /** O link que chegaria no e-mail (como o Supabase devolve: as chaves no #). */
@@ -145,6 +147,7 @@ export function createFakeSupabase() {
   let semComunidade = false
 
   async function attach(context: BrowserContext) {
+    if (!semIdade) await context.addInitScript(() => localStorage.setItem('papirus:comunidade-idade', 'pode'))
     // Storage: a pasta pública de imagens (supabase/imagens.sql), com o limite por conta.
     await context.route(`${SERVER}/storage/v1/**`, async (route) => {
       const req = route.request()
@@ -205,7 +208,7 @@ export function createFakeSupabase() {
         if (!google) return route.fulfill({ status: 400, headers: cors, json: { msg: 'Unsupported provider: provider is not enabled' } })
         let a = accounts.find((x) => x.email === google!.email)
         if (!a) {
-          a = { id: crypto.randomUUID(), email: google.email, password: '', meta: { iss: 'https://accounts.google.com', email: google.email, full_name: google.name, name: google.name, avatar_url: 'https://lh3.googleusercontent.com/a/x' } }
+          a = { id: crypto.randomUUID(), email: google.email, password: '', meta: { ...respondeu, iss: 'https://accounts.google.com', email: google.email, full_name: google.name, name: google.name, avatar_url: 'https://lh3.googleusercontent.com/a/x' } }
           accounts.push(a)
         }
         const s = session(a)
@@ -214,7 +217,7 @@ export function createFakeSupabase() {
       if (url.includes('/signup')) {
         const body = route.request().postDataJSON() as { email: string; password: string; data?: Record<string, unknown> }
         if (accounts.some((a) => a.email === body.email)) return route.fulfill({ status: 422, headers: cors, json: { code: 422, error_code: 'user_already_exists', msg: 'User already registered' } })
-        const a = { id: crypto.randomUUID(), email: body.email, password: body.password, meta: body.data ?? {} }
+        const a = { id: crypto.randomUUID(), email: body.email, password: body.password, meta: { ...respondeu, ...body.data } }
         accounts.push(a)
         // Servidor que pede para confirmar o e-mail: cria a conta, manda o link e não entra ainda.
         if (confirmarEmail) {
@@ -259,8 +262,9 @@ export function createFakeSupabase() {
         const me = userOf(route)
         const a = me && accounts.find((x) => x.id === me.id)
         if (!a) return route.fulfill({ status: 401, headers: cors, json: {} })
-        const body = route.request().postDataJSON() as { password?: string }
+        const body = route.request().postDataJSON() as { password?: string; data?: Record<string, unknown> }
         if (body.password) a.password = body.password
+        Object.assign(a.meta, body.data)
         return route.fulfill({ headers: cors, json: session(a).user })
       }
       if (url.includes('/user')) {
@@ -531,5 +535,5 @@ export function createFakeSupabase() {
     })
   }
 
-  return { tables, images, attach, mail, linkFor, setOffline: (v: boolean) => (offline = v), setSemComunidade: (v: boolean) => (semComunidade = v), setSemApagarConta: (v: boolean) => (semApagarConta = v), setConfirmarEmail: (v: boolean) => (confirmarEmail = v), setGoogle: (who: { email: string; name: string } | null) => (google = who) }
+  return { accounts, tables, images, attach, mail, linkFor, setOffline: (v: boolean) => (offline = v), setSemComunidade: (v: boolean) => (semComunidade = v), setSemApagarConta: (v: boolean) => (semApagarConta = v), setConfirmarEmail: (v: boolean) => (confirmarEmail = v), setGoogle: (who: { email: string; name: string } | null) => (google = who) }
 }

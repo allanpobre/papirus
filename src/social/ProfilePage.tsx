@@ -1,11 +1,13 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { ArrowRight, Check, Copy, UserPlus, Users, X } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
-import { authClient, useAccount } from '../account/auth'
+import { authClient, refreshAccount, useAccount } from '../account/auth'
 import { anonClient } from '../share/server'
 import { Brand } from '../shell/Brand'
 import { OwnerShelf } from './ShelfBook'
+import { AgeGate } from './AgeGate'
 import { Avatar } from './Avatar'
+import { useCommunityAge } from './useCommunityAge'
 import { acceptFriend, cleanHandle, myFriends, profileByHandle, profileLink, removeFriend, requestFriend, type FriendEntry, type Profile } from './social'
 
 /**
@@ -13,7 +15,8 @@ import { acceptFriend, cleanHandle, myFriends, profileByHandle, profileLink, rem
  * Sem conta, mostra só o que é de todo mundo; com conta, também o que é para amigos.
  */
 export function ProfilePage({ handle, publicUrl, onAccount, onLeave, accountButton }: { handle: string; publicUrl: string; onAccount: () => void; onLeave: () => void; accountButton: React.ReactNode }) {
-  const { user, server } = useAccount()
+  const { user, server, loading } = useAccount()
+  const allowed = useCommunityAge().answer === 'pode'
   const [person, setPerson] = useState<Profile | null | undefined>(undefined)
   const [relation, setRelation] = useState<FriendEntry | undefined>()
   const [error, setError] = useState<string | null>(null)
@@ -28,7 +31,13 @@ export function ProfilePage({ handle, publicUrl, onAccount, onLeave, accountButt
   }, [server, user])
 
   useEffect(() => {
-    if (!server) return
+    if (server && userId && !allowed) void refreshAccount(server)
+    // Só ao abrir ou ao trocar de conta.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [server, userId])
+
+  useEffect(() => {
+    if (!server || !allowed) return
     let off = false
     void (async () => {
       try {
@@ -45,7 +54,7 @@ export function ProfilePage({ handle, publicUrl, onAccount, onLeave, accountButt
     return () => {
       off = true
     }
-  }, [server, client, handle, userId, nonce])
+  }, [server, client, handle, userId, nonce, allowed])
 
   const act = async (fn: (sb: SupabaseClient) => Promise<void>) => {
     setBusy(true)
@@ -79,6 +88,8 @@ export function ProfilePage({ handle, publicUrl, onAccount, onLeave, accountButt
         )}
         {!server ? (
           <p className="small">Este link precisa de um servidor configurado.</p>
+        ) : !allowed && !loading ? (
+          <AgeGate />
         ) : person === undefined ? (
           <p className="muted small">Carregando…</p>
         ) : person === null ? (

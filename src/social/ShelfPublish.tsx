@@ -6,6 +6,8 @@ import { CHAPTER_EMOJIS, chapterReactions, tally, type ChapterReaction } from '.
 import { updateBook } from '../export/shelf'
 import type { BookRecord } from '../model/schema'
 import { useWorkspace } from '../state/workspace'
+import { AgeGate } from './AgeGate'
+import { useCommunityAge } from './useCommunityAge'
 import { shelfId, VISIBILITY_LABEL, type ShelfVisibility } from './social'
 import type { ShelfSyncState } from './useShelfSync'
 
@@ -20,6 +22,8 @@ const HINT: Record<ShelfVisibility, string> = {
 export function ShelfPublish({ book, title, status, onSocial }: { book: BookRecord; title: string; status: ShelfSyncState; onSocial?: () => void }) {
   const { update, universe } = useWorkspace()
   const { user } = useAccount()
+  const { answer } = useCommunityAge()
+  const [asking, setAsking] = useState(false)
   const set = (changes: Partial<BookRecord>) => update((u) => updateBook(u, book.id, changes))
 
   return (
@@ -31,13 +35,25 @@ export function ShelfPublish({ book, title, status, onSocial }: { book: BookReco
         <p className="muted small">No exemplo, não: ele fica só neste aparelho. Nos seus universos, “{title}” pode aparecer no seu perfil, para amigos ou para todo mundo.</p>
       ) : !user ? (
         <p className="muted small">Com uma conta, você pode mostrar “{title}” no seu perfil, para amigos ou para todo mundo. O texto do livro não vai junto.</p>
+      ) : answer !== 'pode' && book.shelfVisibility === 'privado' ? (
+        // A estante é da Comunidade, que tem idade mínima. Um livro que já está nela continua com os controles, para poder sair.
+        asking || answer === 'nao' ? (
+          <AgeGate />
+        ) : (
+          <>
+            <p className="muted small">Você pode mostrar “{title}” no seu perfil, para amigos ou para todo mundo.</p>
+            <button type="button" className="btn btn-sm" onClick={() => setAsking(true)}>
+              <Users size={14} aria-hidden="true" /> Pôr na estante
+            </button>
+          </>
+        )
       ) : (
         <>
           <div className="segmented" role="radiogroup" aria-label={`Quem vê “${title}” no seu perfil`}>
             {(['privado', 'amigos', 'publico'] as const).map((v) => {
               const Icon = ICON[v]
               return (
-                <button key={v} type="button" role="radio" aria-checked={book.shelfVisibility === v} className="segmented-option" onClick={() => set({ shelfVisibility: v })}>
+                <button key={v} type="button" role="radio" aria-checked={book.shelfVisibility === v} className="segmented-option" disabled={answer === 'nao' && v !== 'privado'} onClick={() => set({ shelfVisibility: v })}>
                   <Icon size={14} aria-hidden="true" /> {VISIBILITY_LABEL[v]}
                 </button>
               )

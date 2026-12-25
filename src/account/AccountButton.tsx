@@ -1,6 +1,7 @@
 import { CloudOff, LogIn } from 'lucide-react'
 import { useEffect, useSyncExternalStore } from 'react'
 import { Avatar } from '../social/Avatar'
+import { useCommunityAge } from '../social/useCommunityAge'
 import { getMyProfileCache, getNoticeCount, loadMyProfile, loadNotices, noticesSeenAt, pushChallengeWords, setNoticeCount, subscribeMyProfile, subscribeNoticeCount, unseenCount } from '../social/social'
 import { todayTotal } from '../social/dailyWords'
 import { todayKey } from '../logic/stats'
@@ -15,7 +16,9 @@ export function AccountButton({ onClick, compact = false }: { onClick: () => voi
   const profile = user && cache?.userId === user.id ? cache.profile : null
   const userId = user?.id
   const notices = useSyncExternalStore(subscribeNoticeCount, getNoticeCount)
-  const hasProfile = !!profile
+  // Quem não pode entrar na Comunidade também não recebe os avisos dela.
+  const blocked = useCommunityAge().answer === 'nao'
+  const hasProfile = !!profile && !blocked
   useEffect(() => {
     if (!userId || !server) return
     void authClient(server).then((sb) => loadMyProfile(sb, userId))
