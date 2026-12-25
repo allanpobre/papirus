@@ -5,7 +5,8 @@ import type { BrowserContext, Route } from '@playwright/test'
  * regras de supabase/contas.sql e supabase/compartilhar.sql: cada um vê o que é seu,
  * quem pode editar altera o universo do dono, quem só vê lê a cópia de leitura.
  * Também supabase/social.sql: perfis, amizades e a estante (privado/amigos/público),
- * e supabase/treinos.sql: cada um vê e apaga só os próprios treinos.
+ * supabase/treinos.sql: cada um vê e apaga só os próprios treinos,
+ * e supabase/idade.sql: quem respondeu ter menos de 16 some para os outros.
  */
 export const SERVER = 'https://papirus-teste.supabase.co'
 
@@ -33,6 +34,8 @@ export function createFakeSupabase({ semIdade = false } = {}) {
   // Comunidade (supabase/comunidade.sql): bloqueio nos dois sentidos e quem segue quem.
   const blocked = (a: unknown, b: unknown) => tables.papirus_blocks.some((x) => (x.blocker === a && x.blocked === b) || (x.blocker === b && x.blocked === a))
   const follows = (a: unknown, b: unknown) => tables.papirus_follows.some((x) => x.follower === a && x.followee === b)
+  /** Respondeu ter menos de 16 (supabase/idade.sql): os outros não veem nada da pessoa. */
+  const menor = (u: unknown) => String(accounts.find((a) => a.id === u)?.meta.comunidade ?? '').startsWith('nao:')
   /** Tabelas que quem não tem conta também lê (o que é público). */
   const PUBLIC_READ = new Set(['papirus_profiles', 'papirus_shelf', 'papirus_shelf_reactions', 'papirus_shelf_comments', 'papirus_shelf_text', 'papirus_chapter_reactions'])
   /** Coluna do dono de cada linha (quem pode escrever). */
@@ -67,7 +70,7 @@ export function createFakeSupabase({ semIdade = false } = {}) {
   /** O RLS: o que cada pessoa enxerga em cada tabela. */
   const bookVisible = (me: { id: string } | null, owner: unknown, bookId: unknown) => {
     const b = tables.papirus_shelf.find((x) => x.owner === owner && x.id === bookId)
-    return !!b && (b.owner === me?.id || b.visibility === 'publico' || (!!me && b.visibility === 'amigos' && friends(b.owner, me.id)))
+    return !!b && (b.owner === me?.id || !menor(b.owner)) && (b.owner === me?.id || b.visibility === 'publico' || (!!me && b.visibility === 'amigos' && friends(b.owner, me.id)))
   }
   const inChallenge = (c: unknown, u: unknown) => tables.papirus_challenge_members.some((m) => m.challenge_id === c && m.user_id === u)
   const challengeVisible = (me: { id: string } | null, id: unknown) => {
@@ -75,6 +78,11 @@ export function createFakeSupabase({ semIdade = false } = {}) {
     return !!c && !!me && (c.owner === me.id || friends(c.owner, me.id) || inChallenge(c.id, me.id))
   }
   const visible = (table: string, me: (typeof PEOPLE)['ana'] | null, r: Row, write = false) => {
+    if (!write) {
+      const quem = { papirus_profiles: r.user_id, papirus_shelf: r.owner, papirus_shelf_comments: r.author, papirus_activity: r.actor, papirus_open_worlds: r.owner, papirus_au_requests: r.requester, papirus_challenge_members: r.user_id, papirus_challenge_days: r.user_id, papirus_shelf_reactions: r.user_id, papirus_chapter_reactions: r.user_id, papirus_feedback: r.via === 'estante' ? r.author_id : undefined }[table]
+      if (quem !== undefined && quem !== me?.id && menor(quem)) return false
+      if (table === 'papirus_challenges' && menor(r.owner) && r.owner !== me?.id && !inChallenge(r.id, me?.id)) return false
+    }
     if (table === 'papirus_challenges') return write ? r.owner === me?.id : challengeVisible(me, r.id)
     if (table === 'papirus_challenge_members') return write ? r.user_id === me?.id : challengeVisible(me, r.challenge_id)
     if (table === 'papirus_challenge_days') return write ? r.user_id === me?.id : !!me && inChallenge(r.challenge_id, me.id)
@@ -301,6 +309,7 @@ export function createFakeSupabase({ semIdade = false } = {}) {
         accounts.splice(accounts.findIndex((x) => x.id === me.id), 1)
         return route.fulfill({ status: 204, headers: cors, body: '' })
       }
+      if (path === 'rpc/papirus_esconde_menores') return route.fulfill({ headers: cors, json: true })
       if (path === 'rpc/papirus_image_usage') {
         if (!me) return route.fulfill({ status: 401, headers: cors, json: { message: 'permission denied for function papirus_image_usage' } })
         return route.fulfill({ headers: cors, json: usage(me.id) })
@@ -328,6 +337,7 @@ export function createFakeSupabase({ semIdade = false } = {}) {
             return p && { user_id: u, handle: p.handle, name: p.name ?? '', placar: p.placar ?? 'amigos', pontos: v.reduce((a, x) => a + x.pts, 0), dias: v.length, treinos: v.reduce((a, x) => a + x.n, 0), palavras: v.reduce((a, x) => a + x.words, 0) }
           })
           .filter((r): r is NonNullable<typeof r> => !!r)
+          .filter((r) => r.user_id === me.id || !menor(r.user_id))
           .filter((r) => r.user_id === me.id || (escopo === 'amigos' && r.placar !== 'ninguem' && friends(r.user_id, me.id)) || (escopo === 'todos' && r.placar === 'todos'))
           .sort((a, b) => b.pontos - a.pontos || b.dias - a.dias)
         const out = rows.map((r) => ({ posicao: 1 + rows.filter((x) => x.pontos > r.pontos || (x.pontos === r.pontos && x.dias > r.dias)).length, user_id: r.user_id, handle: r.handle, name: r.name, pontos: r.pontos, dias: r.dias, treinos: r.treinos, palavras: r.palavras }))
@@ -373,9 +383,9 @@ export function createFakeSupabase({ semIdade = false } = {}) {
       }
       if (path === 'rpc/papirus_feedback_from_shelf') {
         const { o, book, scene, q, b } = req.postDataJSON() as Record<string, string>
-        if (!me || !bookVisible(me, o, book)) return route.fulfill({ status: 400, headers: cors, json: { message: 'sem permissão para comentar' } })
+        if (!me || !bookVisible(me, o, book) || (o !== me.id && menor(me.id))) return route.fulfill({ status: 400, headers: cors, json: { message: 'sem permissão para comentar' } })
         const p = tables.papirus_profiles.find((x) => x.user_id === me.id)
-        tables.papirus_feedback.push({ id: crypto.randomUUID(), owner_id: o, universe_id: book.split(':')[0], scene_id: scene, quote: q ?? '', body: b, author_name: p ? p.name || `@${p.handle}` : '', resolved: false, via: 'estante', created_at: new Date().toISOString() })
+        tables.papirus_feedback.push({ id: crypto.randomUUID(), owner_id: o, universe_id: book.split(':')[0], scene_id: scene, quote: q ?? '', body: b, author_name: p ? p.name || `@${p.handle}` : '', resolved: false, via: 'estante', author_id: me.id, created_at: new Date().toISOString() })
         return route.fulfill({ status: 204, headers: cors, body: '' })
       }
       if (path === 'rpc/papirus_share_data') {
@@ -442,6 +452,7 @@ export function createFakeSupabase({ semIdade = false } = {}) {
           const deny = () => route.fulfill({ status: 403, headers: cors, json: { message: 'new row violates row-level security policy' } })
           // Quem foi bloqueado não comenta, não reage, não pede amizade, não segue e não pede AU.
           if (['papirus_shelf_reactions', 'papirus_shelf_comments', 'papirus_chapter_reactions'].includes(path) && blocked(r.owner, me.id)) return deny()
+          if ((path === 'papirus_friendships' && menor(r.addressee)) || (path === 'papirus_follows' && menor(r.followee)) || (path === 'papirus_au_requests' && menor(r.owner))) return deny()
           if (path === 'papirus_friendships' && blocked(r.addressee, me.id)) return deny()
           if (path === 'papirus_follows' && (blocked(r.followee, me.id) || r.followee === me.id)) return deny()
           if (path === 'papirus_follows') r.created_at ??= new Date().toISOString()

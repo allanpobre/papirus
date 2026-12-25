@@ -29,6 +29,9 @@ export function askAgainOn(stored: unknown): Date | null {
   return day ? new Date(Number(day[1]), Number(day[2]) - 1, Number(day[3]) + ASK_AGAIN_DAYS) : null
 }
 
+/** A última resposta foi "não" (mesmo já dando para responder de novo): o servidor esconde a pessoa dos outros (supabase/idade.sql). */
+export const hiddenByAge = (stored: unknown) => typeof stored === 'string' && stored.startsWith('nao:')
+
 export function readAge(stored: unknown, now = new Date()): AgeAnswer {
   if (stored === 'pode') return 'pode'
   const again = askAgainOn(stored)

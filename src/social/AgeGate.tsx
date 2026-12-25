@@ -1,7 +1,7 @@
 import { Users } from 'lucide-react'
 import { useId, useState } from 'react'
 import { ageFrom, MIN_AGE } from './age'
-import { useCommunityAge } from './useCommunityAge'
+import { useCommunityAge, useHiddenNow } from './useCommunityAge'
 
 const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
 const dayFmt = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -9,12 +9,17 @@ const dayFmt = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long',
 /** No lugar da Comunidade, enquanto a pessoa não pode entrar: a pergunta (uma vez só) ou o recado de que ainda não dá. */
 export function AgeGate() {
   const { answer, again } = useCommunityAge()
+  const hidden = useHiddenNow()
   if (answer !== 'nao') return <AgeQuestion />
   return (
     <section className="age-gate" aria-label="Comunidade">
       <h3 className="age-gate-title">A Comunidade é para quem tem {MIN_AGE} anos ou mais</h3>
       <p className="small">Todo o resto do Papirus continua seu: escrever, criar mundos, jogar na mesa e guardar na nuvem.</p>
-      <p className="small muted">Se você já pôs algum livro na estante, ele continua lá. Para tirar, abra Publicar e escolha “Só eu”.</p>
+      <p className="small muted">
+        {hidden
+          ? 'Se você já tinha perfil ou livros na estante, eles estão guardados e só você vê. Quando você puder entrar, tudo volta como estava.'
+          : 'Se você já pôs algum livro na estante, ele continua lá. Para tirar, abra Publicar e escolha “Só eu”.'}
+      </p>
       {again && <p className="small muted">Perguntamos de novo a partir de {dayFmt.format(again)}.</p>}
     </section>
   )

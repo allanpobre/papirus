@@ -18,7 +18,7 @@ export const NOVIDADES: Novidade[] = [
     title: 'A Comunidade agora é para 16 anos ou mais',
     items: [
       'Ao entrar na Comunidade, o Papirus pergunta uma vez quando você nasceu. Guardamos só se você pode entrar ou não, nunca a data.',
-      'Quem tem menos de 16 continua com todo o resto: escrever, criar mundos, jogar na mesa e a nuvem. Nada do que já existe é apagado.',
+      'Quem tem menos de 16 continua com todo o resto: escrever, criar mundos, jogar na mesa e a nuvem. O perfil e os livros que já estavam na Comunidade ficam guardados, sem ninguém ver, e voltam quando a pessoa puder entrar.',
     ],
   },
   {
