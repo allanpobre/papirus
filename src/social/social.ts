@@ -112,6 +112,20 @@ export async function saveProfile(sb: SupabaseClient, myId: string, p: Pick<Prof
   return rows[0]
 }
 
+/** O perfil da conta; se ainda não há, cria com o que a pessoa preencheu ao criar a conta. `draft`: não deu (o @ já é de outra pessoa). */
+export async function ensureProfile(sb: SupabaseClient, myId: string): Promise<{ profile: Profile | null; draft: ProfileDraft | null }> {
+  const profile = await myProfile(sb, myId)
+  if (profile) return { profile, draft: null }
+  const { data } = await sb.auth.getUser()
+  const draft = draftFromMetadata(data.user?.user_metadata)
+  if (!draft) return { profile: null, draft: null }
+  try {
+    return { profile: await saveProfile(sb, myId, { ...draft, avatar: null }), draft: null }
+  } catch {
+    return { profile: null, draft }
+  }
+}
+
 export async function profileByHandle(sb: SupabaseClient, raw: string): Promise<Profile | null> {
   const handle = cleanHandle(raw)
   if (!isHandle(handle)) return null

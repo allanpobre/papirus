@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-02-24a',
+    when: '25 de dezembro',
+    title: 'A Comunidade agora é para 16 anos ou mais',
+    items: [
+      'Ao entrar na Comunidade, o Papirus pergunta uma vez quando você nasceu. Guardamos só se você pode entrar ou não, nunca a data.',
+      'Quem tem menos de 16 continua com todo o resto: escrever, criar mundos, jogar na mesa e a nuvem. Nada do que já existe é apagado.',
+    ],
+  },
+  {
     id: '2027-02-23a',
     when: '24 de dezembro',
     title: 'A mesa no chat do grupo',

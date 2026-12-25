@@ -1,7 +1,9 @@
 import { Lock, Trophy } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { authClient, useAccount } from '../account/auth'
+import { AgeGate } from '../social/AgeGate'
 import { Avatar } from '../social/Avatar'
+import { useCommunityAge } from '../social/useCommunityAge'
 import { recall, remember } from '../state/prefs'
 import { Modal } from '../ui/Modal'
 import { loadPlacar, localPoints, myPlacarSetting, periodStart, setPlacarSetting, type PlacarEscopo, type PlacarPeriodo, type PlacarRow, type PlacarVisibilidade } from './placar'
@@ -18,7 +20,20 @@ const VIS: [PlacarVisibilidade, string][] = [
  * O placar dos treinos: entre amigos ou de todo mundo, na semana ou no mês. Pontos são
  * minutos de treino com o mínimo batido (até 60 por dia); os textos nunca aparecem.
  */
-export function TreinoPlacar({ onClose, onAccount }: { onClose: () => void; onAccount?: () => void }) {
+export function TreinoPlacar(props: { onClose: () => void; onAccount?: () => void }) {
+  const { user } = useAccount()
+  const { answer } = useCommunityAge()
+  // Com conta, o placar mostra outras pessoas: é da Comunidade, que tem idade mínima.
+  if (user && answer !== 'pode')
+    return (
+      <Modal title="Placar dos treinos" size="sm" onClose={props.onClose}>
+        <AgeGate />
+      </Modal>
+    )
+  return <Placar {...props} />
+}
+
+function Placar({ onClose, onAccount }: { onClose: () => void; onAccount?: () => void }) {
   const account = useAccount()
   const list = useTreinos()
   const [escopo, setEscopo] = useState<PlacarEscopo>(() => (recall('placar-escopo') === 'todos' ? 'todos' : 'amigos'))

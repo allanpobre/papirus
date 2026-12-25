@@ -7,10 +7,15 @@ import type { Prefs } from '../state/prefs'
  * Conta opcional. Sem conta, tudo funciona neste navegador como sempre. Com conta,
  * os universos também ficam no servidor (Supabase) e aparecem nos outros aparelhos.
  */
+export interface AccountUser extends Pick<User, 'id' | 'email'> {
+  /** Se pode entrar na Comunidade, como se guarda na conta (`social/age.ts`). */
+  community?: unknown
+}
+
 export interface AccountState {
   /** Ainda verificando se há uma sessão salva. */
   loading: boolean
-  user: Pick<User, 'id' | 'email'> | null
+  user: AccountUser | null
   server: ServerConfig | null
   /** Veio do link "Esqueci a senha": falta escolher a senha nova. */
   recovering?: boolean
@@ -19,6 +24,8 @@ export interface AccountState {
   /** Aviso curto depois de um link do e-mail ("Você entrou como…", "Senha nova salva"). */
   welcome?: string | null
 }
+
+const toUser = (u: User): AccountUser => ({ id: u.id, email: u.email, community: (u.user_metadata as Record<string, unknown> | undefined)?.comunidade })
 
 let state: AccountState = { loading: false, user: null, server: null }
 const listeners = new Set<() => void>()
@@ -51,7 +58,7 @@ export function authClient(server: ServerConfig): Promise<SupabaseClient> {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'papirus-conta' },
     })
     sb.auth.onAuthStateChange((_event, session) => {
-      emit({ user: session?.user ? { id: session.user.id, email: session.user.email } : null, loading: false })
+      emit({ user: session?.user ? toUser(session.user) : null, loading: false })
     })
     return sb
   })
@@ -143,7 +150,7 @@ async function applyLink(sb: SupabaseClient): Promise<boolean> {
     return false
   }
   const recovering = link.type === 'recovery'
-  emit({ user: { id: u.id, email: u.email }, loading: false, recovering, welcome: recovering ? null : `Você entrou${u.email ? ` como ${u.email}` : ''}.` })
+  emit({ user: toUser(u), loading: false, recovering, welcome: recovering ? null : `Você entrou${u.email ? ` como ${u.email}` : ''}.` })
   return true
 }
 
@@ -163,7 +170,7 @@ export async function startAccount(server: ServerConfig | null) {
     if (await applyLink(sb)) return
     const { data } = await sb.auth.getSession()
     const u = data.session?.user
-    emit({ user: u ? { id: u.id, email: u.email } : null, loading: false })
+    emit({ user: u ? toUser(u) : null, loading: false })
   } catch {
     emit({ user: null, loading: false })
   }
@@ -229,7 +236,7 @@ export async function verifyCode(server: ServerConfig, email: string, code: stri
   const u = data.session?.user ?? data.user
   if (!data.session || !u) throw new AuthError('Código errado ou vencido. Confira os números ou peça outro e-mail.')
   // Trocar a senha: a conta fica aberta e o app pede a senha nova (como no link "Esqueci a senha").
-  emit({ user: { id: u.id, email: u.email }, loading: false, recovering: kind === 'recovery', welcome: null })
+  emit({ user: toUser(u), loading: false, recovering: kind === 'recovery', welcome: null })
 }
 
 const googleCache = new Map<string, Promise<boolean>>()
@@ -268,6 +275,20 @@ export async function updatePassword(server: ServerConfig, password: string) {
   if (password.length < 6) throw new AuthError('A senha precisa ter pelo menos 6 caracteres.')
   await run(server, (sb) => sb.auth.updateUser({ password }))
   emit({ recovering: false, welcome: 'Senha nova salva. Da próxima vez, entre com ela.' })
+}
+
+/** Guarda na conta se a pessoa pode entrar na Comunidade (nunca a data de nascimento). */
+export async function saveCommunityAge(server: ServerConfig, value: string) {
+  const data = await run(server, (sb) => sb.auth.updateUser({ data: { comunidade: value } }))
+  if (data.user) emit({ user: toUser(data.user) })
+}
+
+/** A conta como está no servidor: a resposta pode ter sido dada em outro aparelho. Sem conexão, fica a daqui. */
+export async function refreshAccount(server: ServerConfig) {
+  const before = state.user?.community
+  const { data } = await (await authClient(server)).auth.getUser().catch(() => ({ data: { user: null } }))
+  // Respondeu enquanto o servidor pensava: o que chegou agora é de antes da resposta.
+  if (data.user && state.user?.id === data.user.id && state.user.community === before) emit({ user: toUser(data.user) })
 }
 
 /** "Agora não" na senha nova: segue com a conta aberta. */

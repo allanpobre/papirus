@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { authClient, useAccount } from '../account/auth'
 import { auRequests, isMissing, openWorldsOf, setWorldOpen, type AURequest } from '../social/community'
 import { profilesByIds, type Profile } from '../social/social'
+import { useCommunityAge } from '../social/useCommunityAge'
 import { useWorkspace } from '../state/workspace'
 import { ShareSection } from './ShareSection'
 
@@ -19,6 +20,7 @@ export function AURequests({ busy, onAccept, onDecline }: { busy: boolean; onAcc
   const [missing, setMissing] = useState(false)
   const [nonce, setNonce] = useState(0)
   const userId = user?.id
+  const allowed = useCommunityAge().answer === 'pode'
 
   useEffect(() => {
     if (!userId || !server) return
@@ -42,7 +44,8 @@ export function AURequests({ busy, onAccept, onDecline }: { busy: boolean; onAcc
     }
   }, [userId, server, universe.id, nonce, busy])
 
-  if (missing || open === null || !userId || !server) return null
+  // Pelo perfil é pela Comunidade, que tem idade mínima; o que já estava aberto continua à mão, para poder fechar.
+  if (missing || open === null || !userId || !server || (!allowed && !open && !pending.length)) return null
   return (
     <ShareSection
       id="share-au-pedidos"

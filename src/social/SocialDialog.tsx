@@ -1,9 +1,10 @@
+import { AgeGate } from './AgeGate'
 import { Avatar } from './Avatar'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { leavePage } from '../shell/backStack'
 import { ArrowLeft, BookOpen, Camera, Check, Cloud, Copy, LogIn, LogOut, Pencil, RefreshCw, Search, Trash2, Trophy, UserMinus, UserPlus, Users, X } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
-import { authClient, signOut, useAccount } from '../account/auth'
+import { authClient, refreshAccount, signOut, useAccount } from '../account/auth'
 import { DeleteAccount } from '../account/DeleteAccount'
 import { syncLibrary, useCloudStatus } from '../account/useCloud'
 import type { Library } from '../persistence/repository'
@@ -14,12 +15,14 @@ import { MovedHint } from '../ui/MovedHint'
 import { ChallengesTab } from './ChallengesTab'
 import { Discover, MyBooksTab, PeopleLists, PersonExtras, ReadingTab } from './CommunityParts'
 import { myBlocks } from './community'
+import { useCommunityAge } from './useCommunityAge'
 import type { PageTourId } from '../shell/pageTours'
 import { OwnerShelf } from './ShelfBook'
 import {
   acceptFriend,
   cleanHandle,
-  draftFromMetadata,
+  ensureProfile,
+  getMyProfileCache,
   getNoticeCount,
   loadNotices,
   markNoticesSeen,
@@ -28,7 +31,6 @@ import {
   type Notice,
   isHandle,
   myFriends,
-  myProfile,
   profileLink,
   profileByHandle,
   removeFriend,
@@ -71,7 +73,7 @@ interface Props {
  * Tudo opcional: cada livro só vai para a estante se o autor escolher.
  */
 export function SocialDialog({ onClose, onAccount, initialHandle, publicUrl = '', initialTab, library = null, onSynced, shareProgress, inline = false, atHome = false, onOpenUniverse }: Props) {
-  const { user, server } = useAccount()
+  const { user, server, loading } = useAccount()
   // Com avisos novos, abre neles.
   const [tab, setTabState] = useState<SocialTab>(() => initialTab ?? (inline || getNoticeCount() > 0 ? 'avisos' : 'perfil'))
   const [notices, setNotices] = useState<Notice[] | null>(null)
@@ -99,6 +101,16 @@ export function SocialDialog({ onClose, onAccount, initialHandle, publicUrl = ''
   const [busy, setBusy] = useState(false)
   const [nonce, setNonce] = useState(0)
   const userId = user?.id
+  // A Comunidade tem idade mínima: antes da resposta, nada dela é pedido ao servidor nem o perfil é criado.
+  const { answer } = useCommunityAge()
+  const allowed = answer === 'pode'
+  /** Em "Sua conta", quem ainda não tem perfil só vê a pergunta se quiser entrar na Comunidade. */
+  const [asking, setAsking] = useState(() => (initialTab !== undefined && initialTab !== 'conta') || !!getMyProfileCache()?.profile)
+  useEffect(() => {
+    if (server && userId && !allowed) void refreshAccount(server)
+    // Só ao abrir ou ao trocar de conta: depois, quem muda a resposta é a própria pergunta.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [server, userId])
 
   const client = useCallback((): Promise<SupabaseClient> => {
     if (!server) throw new Error('Sem servidor configurado.')
@@ -106,28 +118,18 @@ export function SocialDialog({ onClose, onAccount, initialHandle, publicUrl = ''
   }, [server, user])
 
   useEffect(() => {
-    if (!server) return
+    if (!server || !allowed) return
     let off = false
     void (async () => {
       try {
         const sb = await client()
-        let [p, list, start] = await Promise.all([
-          userId ? myProfile(sb, userId) : null,
+        // Perfil preenchido ao criar a conta (antes de confirmar o e-mail): vira perfil agora.
+        const [{ profile: p, draft: d }, list, start] = await Promise.all([
+          userId ? ensureProfile(sb, userId) : { profile: null, draft: null },
           userId ? myFriends(sb, userId) : [],
           initialHandle && nonce === 0 ? profileByHandle(sb, initialHandle) : null,
         ])
-        // Perfil preenchido ao criar a conta (antes de confirmar o e-mail): vira perfil agora.
-        if (userId && !p) {
-          const { data } = await sb.auth.getUser()
-          const d = draftFromMetadata(data.user?.user_metadata)
-          if (d) {
-            try {
-              p = await saveProfile(sb, userId, { ...d, avatar: null })
-            } catch {
-              if (!off) setDraft(d)
-            }
-          }
-        }
+        if (d && !off) setDraft(d)
         const ns = userId && p ? await loadNotices(sb, userId).catch(() => []) : []
         if (off) return
         setMe(p)
@@ -145,7 +147,7 @@ export function SocialDialog({ onClose, onAccount, initialHandle, publicUrl = ''
     return () => {
       off = true
     }
-  }, [server, userId, client, initialHandle, nonce])
+  }, [server, userId, client, initialHandle, nonce, allowed])
 
   const act = async (fn: (sb: SupabaseClient) => Promise<void>) => {
     setBusy(true)
@@ -181,6 +183,47 @@ export function SocialDialog({ onClose, onAccount, initialHandle, publicUrl = ''
         ) : (
           <p className="small">Perfis e amigos precisam de um servidor. Configure em Ajustes → Servidor.</p>
         )}
+      </Frame>
+    )
+  }
+
+  // Sem conta e em janela, o que aparece é só o convite para entrar.
+  if (!allowed && (user || inline)) {
+    // A conta ainda está chegando: a resposta pode vir com ela.
+    if (loading)
+      return (
+        <Frame inline={inline} title="Comunidade" size="sm" onClose={onClose}>
+          <p className="muted small">Carregando…</p>
+        </Frame>
+      )
+    if (inline || !user)
+      return (
+        <Frame inline={inline} title="Comunidade" size="sm" onClose={onClose}>
+          <AgeGate />
+        </Frame>
+      )
+    // A conta (nuvem, sair, apagar) é de todo mundo.
+    return (
+      <Frame inline={false} title="Sua conta" size="lg" onClose={onClose}>
+        <div className="social">
+          <header className="social-me">
+            <Avatar p={{ avatar: null, name: '', handle: user.email ?? '?' }} size={48} />
+            <div className="social-me-text">
+              <strong>{user.email}</strong>
+            </div>
+          </header>
+          {asking || answer === 'nao' ? (
+            <AgeGate />
+          ) : (
+            <div className="community-invite">
+              <p className="small">Na Comunidade, você tem um perfil, segue quem escreve, põe livros na estante e entra em desafios. É opcional.</p>
+              <button type="button" className="btn" onClick={() => setAsking(true)}>
+                <Users size={15} aria-hidden="true" /> Entrar na Comunidade
+              </button>
+            </div>
+          )}
+          <AccountPanel library={library} onSynced={onSynced} onClose={onClose} atHome={atHome} />
+        </div>
       </Frame>
     )
   }
