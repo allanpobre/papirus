@@ -105,6 +105,9 @@ export function apresentacao(): Plugin {
       },
     },
     generateBundle() {
+      // O serviço da prévia do link lê daqui qual é o servidor (os dois valores já são públicos: vão no código do app).
+      const { VITE_PAPIRUS_SUPABASE_URL: url = '', VITE_PAPIRUS_SUPABASE_KEY: anonKey = '' } = process.env
+      this.emitFile({ type: 'asset', fileName: 'servidor.json', source: JSON.stringify({ url, anonKey }) })
       const pages = ['', 'privacidade/'].map((p) => `  <url><loc>${publicUrl()}${p}</loc></url>`).join('\n')
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages}\n</urlset>\n` })
     },

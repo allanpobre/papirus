@@ -71,6 +71,8 @@ test('compartilhar: convidar para editar, as mudanças chegam, o link só lê e 
   expect(ajuda.filter((s) => s.spot).map((s) => s.title)).toEqual(['Partes que abrem e fecham', 'Convidar', 'Quem tem acesso', 'Link de leitura', 'Segredos'])
   await share.getByRole('button', { name: 'Fechar' }).click()
   expect(fake.tables.papirus_members).toHaveLength(1)
+  // Ao lado da cópia de leitura vai o que a prévia do link mostra no chat.
+  await expect.poll(() => (fake.tables.papirus_shares[0].data as { previa?: { livro: string } })?.previa?.livro).toBe('Ostria')
 
   // Bia entra e acha o universo em "Compartilhados com você".
   const bia = await newPerson(browser, fake)
