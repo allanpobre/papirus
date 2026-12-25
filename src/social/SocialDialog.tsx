@@ -21,7 +21,7 @@ import { OwnerShelf } from './ShelfBook'
 import {
   acceptFriend,
   cleanHandle,
-  draftFromMetadata,
+  ensureProfile,
   getMyProfileCache,
   getNoticeCount,
   loadNotices,
@@ -31,7 +31,6 @@ import {
   type Notice,
   isHandle,
   myFriends,
-  myProfile,
   profileLink,
   profileByHandle,
   removeFriend,
@@ -124,23 +123,13 @@ export function SocialDialog({ onClose, onAccount, initialHandle, publicUrl = ''
     void (async () => {
       try {
         const sb = await client()
-        let [p, list, start] = await Promise.all([
-          userId ? myProfile(sb, userId) : null,
+        // Perfil preenchido ao criar a conta (antes de confirmar o e-mail): vira perfil agora.
+        const [{ profile: p, draft: d }, list, start] = await Promise.all([
+          userId ? ensureProfile(sb, userId) : { profile: null, draft: null },
           userId ? myFriends(sb, userId) : [],
           initialHandle && nonce === 0 ? profileByHandle(sb, initialHandle) : null,
         ])
-        // Perfil preenchido ao criar a conta (antes de confirmar o e-mail): vira perfil agora.
-        if (userId && !p) {
-          const { data } = await sb.auth.getUser()
-          const d = draftFromMetadata(data.user?.user_metadata)
-          if (d) {
-            try {
-              p = await saveProfile(sb, userId, { ...d, avatar: null })
-            } catch {
-              if (!off) setDraft(d)
-            }
-          }
-        }
+        if (d && !off) setDraft(d)
         const ns = userId && p ? await loadNotices(sb, userId).catch(() => []) : []
         if (off) return
         setMe(p)

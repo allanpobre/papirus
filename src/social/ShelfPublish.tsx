@@ -65,7 +65,7 @@ export function ShelfPublish({ book, title, status, onSocial }: { book: BookReco
           </p>
           {book.shelfVisibility !== 'privado' && (
             <label className="toggle small">
-              <input type="checkbox" role="switch" checked={book.shelfReadable} onChange={(e) => set({ shelfReadable: e.target.checked })} />
+              <input type="checkbox" role="switch" checked={book.shelfReadable} disabled={answer === 'nao' && !book.shelfReadable} onChange={(e) => set({ shelfReadable: e.target.checked })} />
               <span className="toggle-track" aria-hidden="true" />
               <span>Deixar ler o livro ali mesmo: quem vê lê, reage a cada capítulo e continua de onde parou</span>
             </label>

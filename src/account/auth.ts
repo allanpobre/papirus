@@ -285,8 +285,10 @@ export async function saveCommunityAge(server: ServerConfig, value: string) {
 
 /** A conta como está no servidor: a resposta pode ter sido dada em outro aparelho. Sem conexão, fica a daqui. */
 export async function refreshAccount(server: ServerConfig) {
+  const before = state.user?.community
   const { data } = await (await authClient(server)).auth.getUser().catch(() => ({ data: { user: null } }))
-  if (data.user && state.user?.id === data.user.id) emit({ user: toUser(data.user) })
+  // Respondeu enquanto o servidor pensava: o que chegou agora é de antes da resposta.
+  if (data.user && state.user?.id === data.user.id && state.user.community === before) emit({ user: toUser(data.user) })
 }
 
 /** "Agora não" na senha nova: segue com a conta aberta. */

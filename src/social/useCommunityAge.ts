@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react'
-import { saveCommunityAge, useAccount } from '../account/auth'
+import { authClient, saveCommunityAge, useAccount } from '../account/auth'
 import { recall, remember } from '../state/prefs'
 import { ageToStore, askAgainOn, readAge, type AgeAnswer } from './age'
+import { ensureProfile } from './social'
 
 // Sem conta, a resposta fica no aparelho; com conta, vai com ela (e vale nos outros aparelhos).
 const KEY = 'comunidade-idade'
@@ -21,7 +22,12 @@ export function useCommunityAge(): { answer: AgeAnswer; again: Date | null; save
     again: askAgainOn(stored),
     save: async (ok) => {
       const value = ageToStore(ok)
-      if (user && server) return saveCommunityAge(server, value)
+      if (user && server) {
+        await saveCommunityAge(server, value)
+        // Entrou na Comunidade: o perfil nasce agora, em qualquer tela (sem o script social no servidor, fica sem).
+        if (ok) await ensureProfile(await authClient(server), user.id).catch(() => undefined)
+        return
+      }
       remember(KEY, value)
       listeners.forEach((l) => l())
     },
