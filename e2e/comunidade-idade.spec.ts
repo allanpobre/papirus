@@ -109,3 +109,47 @@ test('sem conta: a Comunidade e o link de um perfil perguntam uma vez neste apar
   await expect(page.getByRole('button', { name: 'Entrar ou criar conta' })).toBeVisible()
   await expect(page.getByText('Quando você nasceu?')).toHaveCount(0)
 })
+
+test('quem já tinha perfil e livro e responde menos de 16 some para os outros, e volta quando pode', async ({ page, browser }) => {
+  const fake = await abrir(page)
+  fake.tables.papirus_profiles.push({ user_id: PEOPLE.bia.id, handle: 'bia', name: 'Bia Lima', bio: '', avatar: null })
+  fake.tables.papirus_shelf.push({ owner: PEOPLE.bia.id, id: 'u1:l1', title: 'O Farol', author: 'Bia', blurb: '', visibility: 'publico', cover: null, words: 10, chapters: 1, universe_name: '', read_link: null, updated_at: new Date().toISOString() })
+  const antes = JSON.stringify([fake.tables.papirus_profiles, fake.tables.papirus_shelf])
+
+  const outra = await browser.newContext()
+  await outra.addInitScript((p) => {
+    localStorage.setItem('papirus:prefs', JSON.stringify(p))
+    localStorage.setItem('papirus:comunidade-idade', 'pode')
+  }, prefs)
+  await fake.attach(outra)
+  const visita = await outra.newPage()
+  await visita.goto('/app/?perfil=bia')
+  await expect(visita.getByRole('heading', { name: 'Bia Lima' })).toBeVisible()
+  await expect(visita.locator('.social-book-title')).toHaveText('O Farol')
+
+  await page.goto('/app/')
+  const conta = await entrar(page, PEOPLE.bia.email)
+  await conta.getByRole('button', { name: 'Entrar na Comunidade' }).click()
+  await nasci(conta, '1', 'janeiro', String(new Date().getFullYear() - 12))
+  await conta.getByRole('button', { name: 'Está certo' }).click()
+  await expect(conta).toContainText('estão guardados e só você vê')
+  await visita.reload()
+  await expect(visita.getByText('Não achamos esse perfil')).toBeVisible()
+  await expect(visita.getByText('O Farol')).toHaveCount(0)
+  expect(JSON.stringify([fake.tables.papirus_profiles, fake.tables.papirus_shelf])).toBe(antes)
+
+  // Seis meses depois a pergunta volta; só a resposta nova faz tudo reaparecer.
+  fake.accounts[1].meta.comunidade = 'nao:2020-01-01'
+  await visita.reload()
+  await expect(visita.getByText('Não achamos esse perfil')).toBeVisible()
+  await page.evaluate(() => localStorage.clear())
+  await page.goto('/app/')
+  await entrar(page, PEOPLE.bia.email)
+  await conta.getByRole('button', { name: 'Entrar na Comunidade' }).click()
+  await nasci(conta, '3', 'março', '1990')
+  await expect(conta.getByRole('tab', { name: 'Perfil' })).toBeVisible()
+  await visita.reload()
+  await expect(visita.getByRole('heading', { name: 'Bia Lima' })).toBeVisible()
+  await expect(visita.locator('.social-book-title')).toHaveText('O Farol')
+  await outra.close()
+})

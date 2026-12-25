@@ -7,7 +7,7 @@ import { updateBook } from '../export/shelf'
 import type { BookRecord } from '../model/schema'
 import { useWorkspace } from '../state/workspace'
 import { AgeGate } from './AgeGate'
-import { useCommunityAge } from './useCommunityAge'
+import { useCommunityAge, useHiddenNow } from './useCommunityAge'
 import { shelfId, VISIBILITY_LABEL, type ShelfVisibility } from './social'
 import type { ShelfSyncState } from './useShelfSync'
 
@@ -23,6 +23,7 @@ export function ShelfPublish({ book, title, status, onSocial }: { book: BookReco
   const { update, universe } = useWorkspace()
   const { user } = useAccount()
   const { answer } = useCommunityAge()
+  const hidden = useHiddenNow()
   const [asking, setAsking] = useState(false)
   const set = (changes: Partial<BookRecord>) => update((u) => updateBook(u, book.id, changes))
 
@@ -60,7 +61,7 @@ export function ShelfPublish({ book, title, status, onSocial }: { book: BookReco
             })}
           </div>
           <p className="muted tiny">
-            {HINT[book.shelfVisibility]} {book.shelfReadable && book.shelfVisibility !== 'privado' ? 'Vão a vitrine e o texto (sem o que é secreto).' : 'Vai só a vitrine: capa, título, sinopse e números.'}
+            {hidden && book.shelfVisibility !== 'privado' ? 'Por enquanto, só você vê: a Comunidade é para quem tem 16 anos ou mais. Quando você puder entrar, ele volta a aparecer.' : HINT[book.shelfVisibility]} {book.shelfReadable && book.shelfVisibility !== 'privado' ? 'Vão a vitrine e o texto (sem o que é secreto).' : 'Vai só a vitrine: capa, título, sinopse e números.'}
             {book.shelfVisibility !== 'privado' && ' Voltar para “Só eu” apaga os comentários, os “quero ler” e as reações deste livro.'}
           </p>
           {book.shelfVisibility !== 'privado' && (

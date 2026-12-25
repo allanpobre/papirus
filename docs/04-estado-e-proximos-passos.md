@@ -159,6 +159,7 @@ Vieram do quiz de opinião e das conversas, mais ou menos em ordem de valor:
 - As figuras das Referências vindas de sites de verdade (o e2e responde no lugar do site): links do Pinterest que não terminam em imagem não viram figura; Safari e Firefox não abertos.
 - **O link de leitura sem o e-mail do dono:** o dono rodou o `supabase/compartilhar.sql` novo em 25/12. Falta conferir, com um link de verdade, que o servidor manda o e-mail vazio.
 - **Apagar a conta** no Supabase de verdade: o dono rodou o `supabase/apagar-conta.sql` em 25/12, e o servidor já responde pela função (e recusa quem não entrou). Falta apagar uma conta de teste pelo app.
+- **Esconder quem respondeu ter menos de 16:** o `supabase/idade.sql` foi testado num Postgres daqui, com contas de mentira. Falta rodar no Supabase de verdade e conferir com uma conta de teste.
 - A Comunidade **sem conta** no servidor de verdade: o servidor de mentira não aplica as regras de quem pode ler; a regra que deixa ler a estante pública e o perfil de quem tem livro nela está em `supabase/social.sql`, mas não foi conferida com um servidor real.
 - **Toda mudança sobe para a nuvem** (nome, ajustes, Mesa, Ideias…): só testado com o servidor de mentira e o nome e a descrição na tela (`nuvem-tudo-sobe.spec.ts`); não num computador e num celular de verdade, nem com a Mesa ao vivo.
 

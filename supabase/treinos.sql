@@ -95,8 +95,11 @@ language sql stable security definer set search_path = '' as $$
     from soma s
     join public.papirus_profiles p on p.user_id = s.user_id
     where s.user_id = auth.uid()
-      or (escopo = 'amigos' and p.placar in ('amigos', 'todos') and public.papirus_are_friends(s.user_id, auth.uid()))
-      or (escopo = 'todos' and p.placar = 'todos')
+      or (
+        ((escopo = 'amigos' and p.placar in ('amigos', 'todos') and public.papirus_are_friends(s.user_id, auth.uid())) or (escopo = 'todos' and p.placar = 'todos'))
+        -- Quem respondeu ter menos de 16 não aparece para os outros (ver idade.sql, que repete esta função).
+        and not exists (select 1 from auth.users a where a.id = s.user_id and a.raw_user_meta_data ->> 'comunidade' like 'nao:%')
+      )
   ),
   ordem as (
     select (rank() over (order by v.pontos desc, v.dias desc))::int as posicao, v.*

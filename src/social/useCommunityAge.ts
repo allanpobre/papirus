@@ -1,7 +1,7 @@
-import { useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { authClient, saveCommunityAge, useAccount } from '../account/auth'
 import { recall, remember } from '../state/prefs'
-import { ageToStore, askAgainOn, readAge, type AgeAnswer } from './age'
+import { ageToStore, askAgainOn, hiddenByAge, readAge, type AgeAnswer } from './age'
 import { ensureProfile } from './social'
 
 // Sem conta, a resposta fica no aparelho; com conta, vai com ela (e vale nos outros aparelhos).
@@ -32,4 +32,24 @@ export function useCommunityAge(): { answer: AgeAnswer; again: Date | null; save
       listeners.forEach((l) => l())
     },
   }
+}
+
+/** A pessoa está escondida dos outros de verdade? Só se respondeu "não" e o servidor tem o script supabase/idade.sql. */
+export function useHiddenNow(): boolean {
+  const { user, server } = useAccount()
+  const hidden = !!user && hiddenByAge(user.community)
+  const [server16, setServer16] = useState(false)
+  useEffect(() => {
+    if (!hidden || !server) return
+    let off = false
+    void authClient(server)
+      .then((sb) => sb.rpc('papirus_esconde_menores'))
+      .then(({ data, error }) => !off && setServer16(!error && data === true))
+      // Na dúvida, não prometer.
+      .catch(() => !off && setServer16(false))
+    return () => {
+      off = true
+    }
+  }, [hidden, server])
+  return hidden && server16
 }
