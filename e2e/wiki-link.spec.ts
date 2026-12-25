@@ -159,7 +159,7 @@ test('a cópia do link antiga, com um segredo que tinha escapado, é refeita ao 
   // Como antes do conserto: a cópia no servidor tem o que não devia, e este aparelho ainda não a refez.
   const copia = fake.tables.papirus_shares[0] as unknown as { data: unknown }
   copia.data = { vazou: 'o pai de Kaya' }
-  await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes('copia-com-previa')).forEach((k) => localStorage.removeItem(k)))
+  await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes('copia-com-livros')).forEach((k) => localStorage.removeItem(k)))
   await page.reload()
   await expect.poll(() => JSON.stringify(fake.tables.papirus_shares[0]), { timeout: 20_000 }).not.toContain('o pai de Kaya')
 })

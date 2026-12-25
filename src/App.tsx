@@ -33,7 +33,7 @@ interface Opened {
   source?: LiveSource
   memory?: Library
   /** Link "como livro": só o modo leitor, sem a área de trabalho. */
-  book?: { key: string }
+  book?: { key: string; id?: string; reading?: { universe: Universe; only: { from: number; to: number } } }
   /** Link de leitura no modo wiki: só a wiki do mundo, sem a área de trabalho. */
   wiki?: { server: ServerConfig }
 }
@@ -140,7 +140,9 @@ export default function App() {
           const got = await fetchByLink(link.server, link.token)
           if (cancelled) return
           if (!got) throw new Error('Este link de leitura foi desligado ou trocado. Peça um novo a quem compartilhou.')
+          const reading = link.bookId ? ((await import('./share/linkCard')).linkedReading(got.universe, link.bookId) ?? undefined) : undefined
           const memory = await inMemory(got.universe)
+          if (cancelled) return
           setLibrary(memory)
           setEntries([])
           setOpened({
@@ -149,7 +151,7 @@ export default function App() {
             nonce: Date.now(),
             memory,
             source: { kind: 'link', token: link.token, stamp: got.stamp, server: link.server },
-            book: link.mode === 'livro' ? { key: `leitor:link:${link.token.slice(0, 16)}` } : undefined,
+            book: link.mode === 'livro' ? { key: `leitor:link:${link.token.slice(0, 16)}${reading ? `:${link.bookId}` : ''}`, id: reading && link.bookId, reading } : undefined,
             wiki: link.mode === 'wiki' ? { server: link.server } : undefined,
           })
         } catch (err) {
@@ -269,10 +271,11 @@ export default function App() {
       <main className="leitor-app">
         <Suspense fallback={null}>
         <ReaderView
-          universe={opened.universe}
+          universe={opened.book.reading?.universe ?? opened.universe}
+          only={opened.book.reading?.only}
           storageKey={opened.book.key}
           onComment={commentSender(opened.source ?? { kind: 'proprio' }, opened.universe.id, null)}
-          actions={<BookLooks universe={opened.universe} />}
+          actions={<BookLooks universe={opened.universe} bookId={opened.book.id} />}
           footer={
             <p className="leitor-made muted tiny">
               Compartilhado com o <a href="../">Papirus</a>. O caderno guarda só o que você já leu.

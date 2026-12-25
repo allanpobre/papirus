@@ -103,6 +103,7 @@ export function ReaderView({
   footer,
   startAt,
   endAt,
+  only,
   onProgress,
   onComment,
   commenterName,
@@ -119,6 +120,8 @@ export function ReaderView({
   startAt?: number
   /** Com um livro escolhido: a última cena dele (o "Ouvir" para no fim do livro, sem entrar no próximo). */
   endAt?: number
+  /** O link de um livro só: a leitura não sai destas cenas. O caderno sabe das de antes (quem lê o volume 2 já leu o 1) e nunca das de depois. */
+  only?: { from: number; to: number }
   /** Avisa onde a pessoa está (para "continuar lendo" e "quem leu até onde"). */
   onProgress?: (current: number, furthest: number, total: number) => void
   /** Leitor beta: mandar comentários para quem escreveu. */
@@ -134,19 +137,21 @@ export function ReaderView({
 }) {
   const book = useMemo(() => readerBook(universe), [universe])
   const total = book.scenes.length
+  const from = only?.from ?? 0
+  const last = only ? Math.min(only.to, total - 1) : total - 1
   const [progress, setProgress] = useState<Progress>(() => {
     try {
       const saved = JSON.parse(recall(storageKey) ?? 'null') as Progress | null
       if (saved && Number.isInteger(saved.current) && Number.isInteger(saved.furthest)) {
-        const last = Math.max(0, total - 1)
-        const current = Math.min(saved.current, last)
+        const end = Math.max(0, last)
+        const current = Math.max(from, Math.min(saved.current, end))
         const mesma = current === saved.current
-        return { current, furthest: Math.min(Math.max(saved.furthest, current), last), top: mesma ? Math.max(0, Number(saved.top) || 0) : 0, par: mesma && Number.isInteger(saved.par) ? saved.par : undefined }
+        return { current, furthest: Math.min(Math.max(saved.furthest, current), end), top: mesma ? Math.max(0, Number(saved.top) || 0) : 0, par: mesma && Number.isInteger(saved.par) ? saved.par : undefined }
       }
     } catch {
       // Progresso ilegível: começa do início.
     }
-    const start = Math.min(Math.max(0, startAt ?? 0), Math.max(0, total - 1))
+    const start = Math.min(Math.max(from, startAt ?? from), Math.max(0, last))
     return { current: start, furthest: start }
   })
   const { current, furthest } = progress
@@ -273,7 +278,7 @@ export function ReaderView({
   }, [novela])
 
   const go = (i: number) => {
-    if (i < 0 || i >= total) return
+    if (i < from || i > last) return
     setProgress((p) => {
       if (i > p.furthest) {
         const d = discoveries(book, i)
@@ -290,7 +295,7 @@ export function ReaderView({
     pageRef,
     String(current),
     () => {
-      if (current >= total - 1 || (endAt !== undefined && current >= endAt)) return false
+      if (current >= last || (endAt !== undefined && current >= endAt)) return false
       go(current + 1)
       return true
     },
@@ -341,7 +346,7 @@ export function ReaderView({
 
   const scene = book.scenes[current]
   const story = scene.storyId ? byId(universe, 'stories', scene.storyId) : null
-  const pct = Math.round(((furthest + 1) / total) * 100)
+  const pct = Math.round(((furthest - from + 1) / (last - from + 1)) * 100)
 
   return (
     <div
@@ -362,9 +367,9 @@ export function ReaderView({
             Ir para a cena
           </label>
           <select id="leitor-cena" className="input input-sm leitor-jump" value={current} onChange={(e) => go(Number(e.target.value))}>
-            {book.scenes.map((s, i) => (
-              <option key={s.id} value={i} disabled={i > furthest + 1}>
-                {i + 1}. {i > furthest + 1 ? 'Ainda não lida' : s.title || 'Sem título'}
+            {book.scenes.slice(from, last + 1).map((s, k) => (
+              <option key={s.id} value={from + k} disabled={from + k > furthest + 1}>
+                {k + 1}. {from + k > furthest + 1 ? 'Ainda não lida' : s.title || 'Sem título'}
               </option>
             ))}
           </select>
@@ -424,7 +429,7 @@ export function ReaderView({
             autor={autorStage}
             sozinho={sozinho}
             onSozinho={setSozinho}
-            onFimSozinho={current < total - 1 && !(endAt !== undefined && current >= endAt) ? () => go(current + 1) : undefined}
+            onFimSozinho={current < last && !(endAt !== undefined && current >= endAt) ? () => go(current + 1) : undefined}
             inteiro={!!look.inteiro}
             onPosicao={(par) => setProgress((p) => (p.par === par ? p : { ...p, par }))}
             fim={
@@ -435,7 +440,7 @@ export function ReaderView({
                     <NotebookPen size={13} aria-hidden="true" /> {found.entities.length + found.items.length} {found.entities.length + found.items.length === 1 ? 'anotação nova' : 'anotações novas'} no caderno
                   </button>
                 )}
-                {current < total - 1 ? (
+                {current < last ? (
                   <button type="button" className="btn btn-primary" onClick={() => go(current + 1)}>
                     Próxima cena <ArrowRight size={16} />
                   </button>
@@ -499,13 +504,13 @@ export function ReaderView({
 
             {reactions && <ChapterReactions sceneId={scene.id} api={reactions} />}
             <nav className="leitor-nav" aria-label="Cenas">
-              <button type="button" className="btn btn-ghost" disabled={current === 0} onClick={() => go(current - 1)}>
+              <button type="button" className="btn btn-ghost" disabled={current === from} onClick={() => go(current - 1)}>
                 <ArrowLeft size={16} /> Anterior
               </button>
               <span className="muted small tabular">
-                {current + 1} de {total}
+                {current - from + 1} de {last - from + 1}
               </span>
-              {current < total - 1 ? (
+              {current < last ? (
                 <button type="button" className="btn btn-primary" onClick={() => go(current + 1)}>
                   Próxima cena <ArrowRight size={16} />
                 </button>
@@ -526,6 +531,7 @@ export function ReaderView({
           <Notebook
             known={known}
             book={book}
+            from={from}
             furthest={furthest}
             current={current}
             tab={tab}
@@ -534,7 +540,7 @@ export function ReaderView({
             setSelected={setSelected}
             onClose={() => setNotebookOpen(false)}
             onRestart={() => {
-              setProgress({ current: 0, furthest: 0 })
+              setProgress({ current: from, furthest: from })
               setSelected(null)
               pageRef.current?.scrollTo({ top: 0 })
             }}
@@ -606,6 +612,7 @@ function SceneText({ doc, matcher, onName }: { doc: DocNode; matcher: MentionMat
 function Notebook({
   known,
   book,
+  from,
   furthest,
   current,
   tab,
@@ -617,6 +624,8 @@ function Notebook({
 }: {
   known: ReaderEntity[]
   book: ReturnType<typeof readerBook>
+  /** Onde o livro do link começa: a conta das cenas parte daí. */
+  from: number
   furthest: number
   current: number
   tab: Tab
@@ -683,7 +692,7 @@ function Notebook({
                         <button type="button" className="leitor-card-head" aria-expanded={open} onClick={() => setSelected(open ? null : e.entity.id)}>
                           <strong>{e.entity.name}</strong>
                           {e.first === current && <span className="leitor-badge">novo</span>}
-                          <span className="muted tiny">cena {e.first + 1}</span>
+                          <span className="muted tiny">{e.first < from ? 'antes deste livro' : `cena ${e.first - from + 1}`}</span>
                         </button>
                         {e.summary && <p className="small">{e.summary}</p>}
                         {open && (
@@ -726,7 +735,7 @@ function Notebook({
               {timeline.map((x, i) => (
                 <li key={i}>
                   <span className="muted tiny">
-                    Cena {x.at + 1}
+                    {x.at < from ? 'Antes deste livro' : `Cena ${x.at - from + 1}`}
                     {x.kind === 'trecho' && ` · sobre ${x.tag}`}
                   </span>
                   <span className="small">
@@ -778,7 +787,7 @@ function Notebook({
             <ul className="leitor-timeline">
               {relations.map((r, i) => (
                 <li key={i}>
-                  <span className="muted tiny">desde a cena {r.at + 1}</span>
+                  <span className="muted tiny">{r.at < from ? 'desde antes deste livro' : `desde a cena ${r.at - from + 1}`}</span>
                   <span className="small">{r.text}</span>
                 </li>
               ))}

@@ -37,6 +37,14 @@ export interface Cartao {
 // Só estes campos saem do servidor: nem o texto da obra, nem (aqui) as capas.
 const CARTAO = `name,${['livro', 'autor', 'sinopse', 'wiki', 'universo', 'temCapaLivro', 'temCapaMundo'].map((c) => `${c}:data->previa->>${c}`).join(',')}`
 
+/** Os mesmos campos, do cartão de um livro só da estante. */
+const doLivro = (chave: string) => {
+  const c = `data->previa->livros->${chave}`
+  return `name,livro:${c}->>titulo,autor:${c}->>autor,sinopse:${c}->>sinopse,temCapaLivro:${c}->>temCapa`
+}
+/** O id do livro como o app o guarda (`cardKey`, em src/share/linkCard.ts). */
+const chaveDe = (livro: string | null) => (livro && /^[\w-]{1,64}$/.test(livro) ? `l${livro.replace(/[^a-z0-9]/gi, '')}` : null)
+
 const CODIGO = /^[0-9a-f]{32,128}$/i
 const clean = (t: string | null | undefined) => stripSecrets(typeof t === 'string' ? t : '').replace(/\s+/g, ' ').trim()
 const cut = (t: string, max: number) => (t.length <= max ? t : `${t.slice(0, max - 1).replace(/\s+\S*$/, '')}…`)
@@ -115,12 +123,16 @@ function bytesDe(base64: string): Uint8Array<ArrayBuffer> {
   return out
 }
 
-async function capa(site: string, livro: boolean, codigo: string): Promise<Response> {
+async function capa(site: string, livro: boolean, codigo: string, chave: string | null): Promise<Response> {
   try {
     const s = await servidorDe(site)
-    const l = s && (await pedir<{ capa: string | null }>(s, codigo, `capa:data->previa->>${livro ? 'capaLivro' : 'capaMundo'}`))
-    const m = /^data:(image\/(?:png|jpeg|webp));base64,/.exec(l?.capa ?? '')
-    if (l?.capa && m) return new Response(bytesDe(l.capa.slice(m[0].length)), { headers: { 'content-type': m[1], 'cache-control': 'public, max-age=300', 'x-content-type-options': 'nosniff' } })
+    const doUniverso = 'data->previa->>capaMundo'
+    // O livro sem capa própria mostra a do universo.
+    const campos = livro && chave ? `capa:data->previa->livros->${chave}->>capa,reserva:${doUniverso}` : `capa:${livro ? 'data->previa->>capaLivro' : doUniverso}`
+    const l = s && (await pedir<{ capa: string | null; reserva?: string | null }>(s, codigo, campos))
+    const dados = l?.capa || l?.reserva || ''
+    const m = /^data:(image\/(?:png|jpeg|webp));base64,/.exec(dados)
+    if (m) return new Response(bytesDe(dados.slice(m[0].length)), { headers: { 'content-type': m[1], 'cache-control': 'public, max-age=300', 'x-content-type-options': 'nosniff' } })
   } catch {
     // Cai na imagem geral.
   }
@@ -133,7 +145,7 @@ export default {
     const url = new URL(req.url)
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response(null, { status: 405 })
     const daCapa = /^\/capa\/(livro|mundo)\/([0-9a-f]{32,128})\.jpg$/i.exec(url.pathname)
-    if (daCapa) return capa(site, daCapa[1] === 'livro', daCapa[2])
+    if (daCapa) return capa(site, daCapa[1] === 'livro', daCapa[2], chaveDe(url.searchParams.get('livro')))
     const codigo = url.searchParams.get('ler') ?? ''
     if (!CODIGO.test(codigo)) return Response.redirect(site, 302)
 
@@ -141,11 +153,20 @@ export default {
     // Só o que o app conhece segue adiante.
     const q = new URLSearchParams({ ler: codigo })
     if (modo === 'livro' || modo === 'wiki') q.set('modo', modo)
+    const chave = modo === 'livro' ? chaveDe(url.searchParams.get('livro')) : null
+    const doId = chave ? `livro=${url.searchParams.get('livro')}` : ''
+    if (chave) q.set('livro', url.searchParams.get('livro')!)
     let cartao = geral(site, modo === 'livro')
     try {
       const s = await servidorDe(site)
-      const linha = s && (await pedir<Linha>(s, codigo, CARTAO))
-      if (s && linha) cartao = cartaoDe(linha, modo, site, `${url.origin}/capa/${modo === 'livro' ? 'livro' : 'mundo'}/${codigo}.jpg`)
+      let linha = s && (await pedir<Linha>(s, codigo, chave ? doLivro(chave) : CARTAO))
+      let id = doId
+      // O livro saiu da estante: o link abre tudo, e a prévia também.
+      if (s && linha && chave && !linha.livro) {
+        linha = await pedir<Linha>(s, codigo, CARTAO)
+        id = ''
+      }
+      if (s && linha) cartao = cartaoDe(linha, modo, site, `${url.origin}/capa/${modo === 'livro' ? 'livro' : 'mundo'}/${codigo}.jpg${id && `?${id}`}`)
     } catch {
       // Servidor fora do ar: fica a prévia geral, e o link abre do mesmo jeito.
     }
