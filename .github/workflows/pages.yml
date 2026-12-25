@@ -3,7 +3,8 @@
 # Opcional: em Settings → Secrets and variables → Actions → Variables, crie
 #   PAPIRUS_SUPABASE_URL e PAPIRUS_SUPABASE_KEY (anon key) para o Codex ao vivo
 #   já vir configurado e os links dos jogadores ficarem curtos;
-#   PAPIRUS_LINK_URL (opcional): o serviço que mostra título e capa na prévia do link (docs/12-previa-do-link.md).
+#   PAPIRUS_LINK_URL (opcional): outro endereço para o serviço que mostra título e capa na prévia do link
+#   (docs/12-previa-do-link.md). Sem ela, este repositório usa o endereço escrito abaixo; uma cópia (fork) fica sem.
 name: Publicar no GitHub Pages
 
 on:
@@ -35,7 +36,7 @@ jobs:
         env:
           VITE_PAPIRUS_SUPABASE_URL: ${{ vars.PAPIRUS_SUPABASE_URL }}
           VITE_PAPIRUS_SUPABASE_KEY: ${{ vars.PAPIRUS_SUPABASE_KEY }}
-          VITE_PAPIRUS_LINK_URL: ${{ vars.PAPIRUS_LINK_URL }}
+          VITE_PAPIRUS_LINK_URL: ${{ vars.PAPIRUS_LINK_URL || (github.repository == 'allanpobre/papirus' && 'https://papirus.allannobre-email.workers.dev/') || '' }}
           VITE_PAPIRUS_PUBLIC_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
       - uses: actions/upload-pages-artifact@v3
         with:
