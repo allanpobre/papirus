@@ -13,3 +13,10 @@ SITE = "https://allanpobre.github.io/papirus/"
 # Sem registro de acessos: os endereços trazem o código de cada link.
 [observability]
 enabled = false
+
+# A versão de teste que o Cloudflare publica em cada PR: sem este bloco, a publicação dela falha.
+[previews.vars]
+SITE = "https://allanpobre.github.io/papirus/"
+
+[previews.observability]
+enabled = false
