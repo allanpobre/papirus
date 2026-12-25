@@ -59,6 +59,12 @@ test('Ajustes em três grupos, cada painel dizendo para quem vale', async ({ pag
   const listas = page.locator('section', { has: page.getByRole('heading', { name: 'Listas sugeridas nas fichas' }) })
   await expect(listas.locator('.field-template-row').filter({ hasText: 'Reino' }).getByRole('textbox')).toHaveValue('Raças, Criaturas, Habitantes')
 
+  // Os créditos das fontes e das bibliotecas abrem numa aba.
+  await cats.getByRole('button', { name: /^Menu e ajuda/ }).click()
+  const [creditos] = await Promise.all([page.waitForEvent('popup'), page.getByRole('link', { name: 'créditos' }).click()])
+  await expect(creditos.getByText('CRÉDITOS DO PAPIRUS')).toBeVisible()
+  await creditos.close()
+
   await cats.getByRole('button', { name: 'Aparência' }).click()
   await expect(page.locator('.settings-scope')).toHaveText('Vale para este aparelho, em todos os universos.')
 

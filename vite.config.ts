@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 import { apresentacao } from './vite.apresentacao.ts'
+import { creditos } from './vite.creditos.ts'
 import pkg from './package.json' with { type: 'json' }
 
 /**
@@ -22,7 +23,7 @@ function precacheList(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), apresentacao(), precacheList()],
+  plugins: [react(), apresentacao(), precacheList(), creditos()],
   // A versão do package.json, mostrada em Ajustes e na apresentação.
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   build: {
