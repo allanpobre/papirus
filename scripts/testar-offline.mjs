@@ -72,6 +72,9 @@ try {
   await page.goto(`${base}/mesa/?mesa=6f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f`, { waitUntil: 'load' }).catch(() => undefined)
   confere(/\/app\/\?mesa=6f1c2d3e/.test(page.url()), 'sem internet, o convite da mesa leva ao app')
 
+  await page.goto(`${base}/ler/?ler=${'a1'.repeat(24)}&modo=livro`, { waitUntil: 'load' }).catch(() => undefined)
+  confere(/\/app\/\?ler=a1/.test(page.url()), 'sem internet, o link de leitura leva ao app')
+
   // 3) Telas carregadas sob demanda (nunca abertas com internet) também aparecem.
   for (const tela of ['Mundo', 'História', 'Publicar', 'Mesa']) {
     await page.goto(`${base}/app/?exemplo`, { waitUntil: 'load' })

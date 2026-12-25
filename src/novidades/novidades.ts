@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-02-25a',
+    when: '25 de dezembro',
+    title: 'O link de leitura com cara de convite',
+    items: [
+      'O link de leitura agora chega no WhatsApp e no Discord com imagem e convite próprios: “Tem uma história te esperando” para o livro, “Tem um mundo te esperando” para a wiki e o universo. Os links que você já mandou continuam abrindo; para ter a prévia nova, copie o link de novo em Compartilhar.',
+      'Em Compartilhar, “Copiar com o título” leva junto o nome da obra, pronto para colar na conversa.',
+    ],
+  },
+  {
     id: '2027-02-24a',
     when: '25 de dezembro',
     title: 'A Comunidade agora é para 16 anos ou mais',

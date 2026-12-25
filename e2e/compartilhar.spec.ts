@@ -55,10 +55,16 @@ test('compartilhar: convidar para editar, as mudanças chegam, o link só lê e 
   await expect(share.getByRole('combobox', { name: 'O que bia@exemplo.com pode fazer' })).toHaveValue('editar')
   await share.getByRole('button', { name: 'Criar link de leitura' }).click()
   const bookLink = await share.getByRole('textbox', { name: 'Link de leitura' }).inputValue()
+  expect(bookLink).toContain('/ler/?ler=')
   expect(bookLink).toContain('modo=livro')
+  // O nome da obra vai no recado, junto com o link.
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+  await share.getByRole('button', { name: 'Copiar com o título' }).click()
+  await expect(share.getByRole('button', { name: 'Copiado' })).toHaveCount(1)
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`Leia “Ostria”:\n${bookLink}`)
   await share.getByRole('radio', { name: 'Universo inteiro' }).click()
   const link = await share.getByRole('textbox', { name: 'Link de leitura' }).inputValue()
-  expect(link).toContain('?ler=')
+  expect(link).toContain('/mundo/?ler=')
   expect(link).not.toContain('modo=livro')
   // O (?) da janela explica cada parte.
   const ajuda = await runPageTour(page, 'Compartilhar')
@@ -112,7 +118,9 @@ test('compartilhar: convidar para editar, as mudanças chegam, o link só lê e 
 
   // Como livro: o modo leitor, sem a área de trabalho.
   const bookReader = await newPerson(browser, fake)
-  await bookReader.goto(`/app/${new URL(bookLink).search}`)
+  // Passa pela página de entrada (a da prévia no chat) e cai no app, com o mesmo código.
+  await bookReader.goto(`/ler/${new URL(bookLink).search}`)
+  await expect(bookReader).toHaveURL(/\/app\/\?ler=.+modo=livro/)
   await expect(bookReader.getByRole('heading', { name: 'Nova cena' })).toBeVisible()
   await expect(bookReader.getByText('Bia chegou.')).toBeVisible()
   await expect(bookReader.getByRole('navigation', { name: 'Áreas' })).toHaveCount(0)

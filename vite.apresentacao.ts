@@ -10,27 +10,35 @@ import pkg from './package.json' with { type: 'json' }
 /** O endereço do site publicado: buscadores e apps de conversa só aceitam endereço inteiro. */
 export const publicUrl = () => `${(process.env.VITE_PAPIRUS_PUBLIC_URL || 'https://allanpobre.github.io/papirus/').replace(/\/+$/, '')}/`
 
-const IMAGEM_ALT = 'Papirus: escreva o livro, crie o mundo e jogue na mesa, no mesmo caderno. Ao lado, o mapa da Terra de Oz.'
-const IMAGEM_MESA_ALT = 'Papirus: a mesa está te chamando. Ao lado, um dado de vinte lados.'
+type Pagina = 'apresentacao' | 'app' | 'privacidade' | 'mesa' | 'ler' | 'mundo'
+
+const IMAGEM_GERAL = { arquivo: 'imagem-do-link', alt: 'Papirus: escreva o livro, crie o mundo e jogue na mesa, no mesmo caderno. Ao lado, o mapa da Terra de Oz.' }
+/** As páginas de entrada: só existem para o link ter prévia própria no chat, e levam ao app. */
+const ENTRADAS: Partial<Record<Pagina, { arquivo: string; alt: string }>> = {
+  mesa: { arquivo: 'imagem-da-mesa', alt: 'Papirus: a mesa está te chamando. Ao lado, um dado de vinte lados.' },
+  ler: { arquivo: 'imagem-de-leitura', alt: 'Papirus: tem uma história te esperando. Ao lado, um livro aberto.' },
+  mundo: { arquivo: 'imagem-do-mundo', alt: 'Papirus: tem um mundo te esperando. Ao lado, um mapa.' },
+}
 
 /** O que se vê quando alguém manda o link numa conversa, e o endereço oficial de cada página. */
-export function headTags(page: 'apresentacao' | 'app' | 'privacidade' | 'mesa'): HtmlTagDescriptor[] {
+export function headTags(page: Pagina): HtmlTagDescriptor[] {
   const base = publicUrl()
+  const imagem = ENTRADAS[page] ?? IMAGEM_GERAL
   const url = page === 'apresentacao' ? base : `${base}${page}/`
   const meta = (attrs: Record<string, string>): HtmlTagDescriptor => ({ tag: 'meta', attrs, injectTo: 'head' })
   const tags = [
     meta({ property: 'og:site_name', content: 'Papirus' }),
     meta({ property: 'og:locale', content: 'pt_BR' }),
     meta({ property: 'og:type', content: 'website' }),
-    meta({ property: 'og:image', content: `${base}${page === 'mesa' ? 'imagem-da-mesa' : 'imagem-do-link'}.jpg` }),
+    meta({ property: 'og:image', content: `${base}${imagem.arquivo}.jpg` }),
     meta({ property: 'og:image:type', content: 'image/jpeg' }),
     meta({ property: 'og:image:width', content: '1200' }),
     meta({ property: 'og:image:height', content: '630' }),
-    meta({ property: 'og:image:alt', content: page === 'mesa' ? IMAGEM_MESA_ALT : IMAGEM_ALT }),
+    meta({ property: 'og:image:alt', content: imagem.alt }),
     meta({ name: 'twitter:card', content: 'summary_large_image' }),
   ]
   // O app fica fora dos buscadores (e os links de leitura, que moram nele, têm cada um o seu endereço).
-  if (page === 'app' || page === 'mesa') return tags
+  if (page === 'app' || ENTRADAS[page]) return tags
   tags.push(meta({ property: 'og:url', content: url }), { tag: 'link', attrs: { rel: 'canonical', href: url }, injectTo: 'head' })
   if (page === 'apresentacao')
     tags.push({
@@ -90,7 +98,7 @@ export function apresentacao(): Plugin {
     transformIndexHtml: {
       order: 'pre',
       async handler(html, { filename }) {
-        const page = /app\/index\.html$/.test(filename) ? 'app' : /privacidade\/index\.html$/.test(filename) ? 'privacidade' : /mesa\/index\.html$/.test(filename) ? 'mesa' : 'apresentacao'
+        const page = (/\/(app|privacidade|mesa|ler|mundo)\/index\.html$/.exec(filename)?.[1] ?? 'apresentacao') as Pagina
         // No servidor de desenvolvimento a página continua vazia: o React a monta, como sempre.
         const body = building && page === 'apresentacao' ? html.replace('<div id="root"></div>', `<div id="root">${(await renderLanding()).replaceAll('$', '$$$$')}</div>`) : html
         return { html: body, tags: headTags(page) }
