@@ -315,14 +315,23 @@ test('duplas: mudou dos dois lados; junta sozinho quando não se cruzam e pergun
     await page.getByTitle('Trocar de universo').first().click()
     await expect(page.getByRole('button', { name: /^Continuar escrevendo Ostria/ })).toBeVisible()
   }
+  /**
+   * Fecha o app ainda sem conexão e só abre de novo com ela. Com a conexão de volta antes de fechar, o envio que o
+   * universo recém-fechado ainda tentava passava às vezes, e juntava os dois lados antes da pergunta.
+   */
+  const reopenOnline = async () => {
+    const url = page.url()
+    await page.goto('about:blank')
+    net.down = false
+    await page.goto(url)
+  }
   await page.getByTitle('Trocar de universo').first().click()
   await expect(page.getByText(/na nuvem: igual/)).toBeVisible({ timeout: 15_000 })
 
   // 1. Aqui, a cena; no outro aparelho, uma cena nova. Não se cruzam: o app junta sozinho.
   await writeOffline(' Kael esperava.')
   otherDevice((u) => ({ ...u, scenes: [...u.scenes, { ...u.scenes[0], id: '77777777-7777-4777-8777-777777777777', title: 'Cena do outro aparelho', order: 1 }] }))
-  net.down = false
-  await page.reload()
+  await reopenOnline()
   await expect(page.getByText('Juntei o que mudou aqui e em outro aparelho em 1 universo.')).toBeVisible({ timeout: 15_000 })
   await expect(page.getByText(/na nuvem: igual/)).toBeVisible()
   expect(JSON.stringify(inCloud())).toContain('Kael esperava')
@@ -332,8 +341,7 @@ test('duplas: mudou dos dois lados; junta sozinho quando não se cruzam e pergun
   // 1b. A mesma cena, mas campos diferentes (aqui o texto, lá o nome): junta sozinho, sem perguntar nem criar cópia.
   await writeOffline(' A lua subiu.')
   otherDevice((u) => ({ ...u, scenes: u.scenes.map((s, i) => (i === 0 ? { ...s, title: 'A chegada (nome novo)' } : s)) }))
-  net.down = false
-  await page.reload()
+  await reopenOnline()
   await expect(page.getByText('Juntei o que mudou aqui e em outro aparelho em 1 universo.')).toBeVisible({ timeout: 15_000 })
   await expect(page.getByRole('group', { name: 'Duas versões de Ostria' })).toHaveCount(0)
   expect(JSON.stringify(inCloud())).toContain('A lua subiu')
@@ -343,8 +351,7 @@ test('duplas: mudou dos dois lados; junta sozinho quando não se cruzam e pergun
   // 2. O mesmo texto mudou dos dois lados: nada é enviado nem recebido, e a dupla pergunta.
   await writeOffline(' Mira também.')
   otherDevice((u) => ({ ...u, scenes: u.scenes.map((s, i) => (i === 0 ? { ...s, ...cenaComTexto('A chegada, pelo outro aparelho', 'Era noite em Ostria. Ela.') } : s)) }))
-  net.down = false
-  await page.reload()
+  await reopenOnline()
   const ask = page.getByRole('group', { name: 'Duas versões de Ostria' })
   await expect(ask).toContainText('Este universo mudou aqui e em outro aparelho', { timeout: 15_000 })
   await expect(ask).toContainText('Mudou dos dois lados: “A chegada, pelo outro aparelho”.')
@@ -366,8 +373,7 @@ test('duplas: mudou dos dois lados; junta sozinho quando não se cruzam e pergun
   // (em Versões), não uma cena nova ao lado.
   await writeOffline(' Soou um sino.')
   otherDevice((u) => ({ ...u, scenes: u.scenes.map((s, i) => (i === 0 ? { ...s, ...cenaComTexto(String(s.title), 'Era noite em Ostria. Tocou o sino.') } : s)) }))
-  net.down = false
-  await page.reload()
+  await reopenOnline()
   const ask3 = page.getByRole('group', { name: 'Duas versões de Ostria' })
   await expect(ask3).toBeVisible({ timeout: 15_000 })
   await ask3.getByRole('button', { name: /^Juntar as duas/ }).click()

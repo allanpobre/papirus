@@ -1,5 +1,5 @@
 import { isLocalOnly } from '../model/sample'
-import { BookOpen, Copy, Download, Eye, Link2, LogIn, Pencil, Send, Sparkles, Trash2, Users } from 'lucide-react'
+import { BookOpen, Copy, Download, Globe, Layers, Link2, LogIn, Send, Trash2, UserPlus } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { authClient, useAccount } from '../account/auth'
 import { upload } from '../account/cloud'
@@ -11,7 +11,7 @@ import { AUsOfMyWorld } from './AUsOfMyWorld'
 import { linkBooks, missingInPreview, readLinkMessage } from './linkCard'
 import { ShareSection } from './ShareSection'
 import { AURequests } from './AURequests'
-import { answerAU } from '../social/community'
+import { answerAU, setWorldOpen } from '../social/community'
 import { DEFAULT_PUBLIC_URL } from './server'
 import {
   invite,
@@ -40,8 +40,27 @@ import {
 type Choice = Role | 'au'
 const CHOICE_LABEL: Record<Choice, string> = { ...ROLE_LABEL, au: 'Pode ver e criar um AU' }
 const CHOICES: Choice[] = ['ver', 'au', 'editar']
+const CHOICE_HINT: Record<Choice, string> = {
+  ver: 'Lê tudo e não muda nada.',
+  au: 'Lê e pode fazer um universo alternativo (AU) a partir do seu mundo, sem os segredos. Você escolhe o que dele vira canon.',
+  editar: 'Escreve junto com você, ao vivo, e vê tudo, até os segredos.',
+}
 
-/** Compartilhar o universo aberto: convites por e-mail (ver, criar um AU ou editar) e o link de leitura. */
+/** O que o link abre. */
+const MODES: { id: LinkMode; icon: typeof BookOpen; label: string; hint: string }[] = [
+  { id: 'livro', icon: BookOpen, label: 'Livro', hint: 'Cena por cena, sem spoiler' },
+  { id: 'wiki', icon: Globe, label: 'Wiki do mundo', hint: 'Fichas, mapas e datas, sem segredos' },
+  { id: 'universo', icon: Layers, label: 'Universo inteiro', hint: 'Textos e fichas de uma vez, com spoilers' },
+]
+
+const ABOUT = 'Mande um link só de leitura, ou convide alguém para ver ou editar junto, ao vivo.'
+
+type Tab = 'link' | 'pessoas'
+
+/**
+ * Compartilhar o universo aberto, em duas abas: mandar um link de leitura, ou convidar pessoas por e-mail (ver, criar
+ * um AU ou editar). O compartilhamento liga sozinho no primeiro link ou convite; não há um passo só para isso.
+ */
 export function ShareDialog({ onClose, onAccount, linkFocus }: { onClose: () => void; onAccount: () => void; linkFocus?: LinkMode }) {
   const { universe, flush, prefs, update, openBookDesigner, bookId } = useWorkspace()
   const { user, server } = useAccount()
@@ -73,7 +92,16 @@ export function ShareDialog({ onClose, onAccount, linkFocus }: { onClose: () => 
   const [copied, setCopied] = useState<string | null>(null)
   const [confirmStop, setConfirmStop] = useState(false)
   // Vindo da página Wiki, o link já abre no jeito "Wiki do mundo".
-  const [linkMode, setLinkMode] = useState<LinkMode>(linkFocus ?? 'livro')
+  const [linkMode, setLinkMode] = useState<LinkMode>(() => linkFocus ?? (universe.scenes.some((s) => s.text.trim()) ? 'livro' : 'wiki'))
+  // `null` = ninguém escolheu ainda: um pedido de AU esperando resposta abre a aba das pessoas.
+  const [pickedTab, setTab] = useState<Tab | null>(linkFocus ? 'link' : null)
+  const tab = pickedTab ?? 'link'
+  const [pending, setPending] = useState(0)
+  const onPending = useCallback((n: number) => {
+    setPending(n)
+    if (n) setTab((t) => t ?? 'pessoas')
+  }, [])
+  const stayOnLink = () => setTab((t) => t ?? 'link')
   // Com vários livros na estante, o link abre um só (o que está aberto no app já vem escolhido) ou todos ('').
   const { books: linkable, first } = linkBooks(universe, bookId)
   const [pickedBook, setPickedBook] = useState<string | null>(null)
@@ -115,22 +143,19 @@ export function ShareDialog({ onClose, onAccount, linkFocus }: { onClose: () => 
 
   if (isLocalOnly(universe)) {
     return (
-      <Modal about="Convide alguém para ver ou editar junto, ao vivo, ou crie um link só de leitura. Os segredos nunca saem." title="Compartilhar" size="sm" onClose={onClose}>
+      <Modal about={ABOUT} title="Compartilhar" size="sm" onClose={onClose}>
         <div className="share">
-          <ShareWays onClose={onClose} />
           <p className="small">O exemplo é só para conhecer o Papirus: fica neste aparelho e não pode ser compartilhado. Crie um universo seu para mandar a outras pessoas.</p>
+          <ShareWays title="O que dá para fazer aqui" onClose={onClose} />
         </div>
       </Modal>
     )
   }
   if (!user || !server) {
     return (
-      <Modal about="Convide alguém para ver ou editar junto, ao vivo, ou crie um link só de leitura. Os segredos nunca saem." title="Compartilhar" size="sm" onClose={onClose}>
+      <Modal about={ABOUT} title="Compartilhar" size="sm" onClose={onClose}>
         <div className="share">
-          <ShareWays onClose={onClose} />
-          <p className="small">
-            Para compartilhar “{universe.name}”, entre na sua conta. O universo vai para a nuvem e você escolhe quem pode ver e quem pode editar.
-          </p>
+          <p className="small">Para mandar um link de “{universe.name}” ou convidar alguém, entre na sua conta. O universo vai para a nuvem, e só abre para quem você escolher.</p>
           <button
             type="button"
             className="btn btn-primary"
@@ -141,6 +166,7 @@ export function ShareDialog({ onClose, onAccount, linkFocus }: { onClose: () => 
           >
             <LogIn size={15} /> Entrar ou criar conta
           </button>
+          <ShareWays title="Sem conta" onClose={onClose} />
         </div>
       </Modal>
     )
@@ -154,17 +180,22 @@ export function ShareDialog({ onClose, onAccount, linkFocus }: { onClose: () => 
   const missing = linkMode === 'livro' ? missingInPreview(universe, linkBook) : null
   const canShare = typeof navigator !== 'undefined' && 'share' in navigator
 
-  const begin = () =>
-    act(async () => {
-      await flush()
-      const client = await sb()
-      await upload(client, user.id, universe)
-      setShare(await startSharing(client, user.id, user.email ?? '', universe))
-    })
+  /** O primeiro link ou convite liga o compartilhamento: o universo vai para a nuvem, e a cópia de leitura também. */
+  const ensureShare = async (): Promise<Share> => {
+    if (share) return share
+    await flush()
+    const client = await sb()
+    await upload(client, user.id, universe)
+    const started = await startSharing(client, user.id, user.email ?? '', universe)
+    setShare(started)
+    return started
+  }
+
+  const newLink = () => act(async () => setShare(await updateShare(await sb(), await ensureShare(), { link_token: newLinkToken() })))
 
   const add = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!share) return
+    if (share === undefined) return
     const who = normalizeEmail(email)
     setNotice(null)
     if (!isEmail(who)) {
@@ -177,11 +208,11 @@ export function ShareDialog({ onClose, onAccount, linkFocus }: { onClose: () => 
     }
     void act(async () => {
       const client = await sb()
-      await invite(client, share, who, role === 'au' ? 'ver' : role)
+      await invite(client, await ensureShare(), who, role === 'au' ? 'ver' : role)
       if (role === 'au') await allowAU(who, true)
       setMembers(await listMembers(client, user.id, universe.id))
       setEmail('')
-      setNotice(`Pronto. Avise ${who}: é só entrar no Papirus com esse e-mail, e “${universe.name}” aparece em “Compartilhados com você”.`)
+      setNotice(`Pronto. Avise ${who}: é só entrar no Papirus com esse e-mail.`)
     })
   }
 
@@ -198,36 +229,143 @@ export function ShareDialog({ onClose, onAccount, linkFocus }: { onClose: () => 
   return (
     <Modal title="Compartilhar" size="md" onClose={onClose} help="compartilhar">
       <div className="share">
-          <ShareWays onClose={onClose} />
+        <div className="segmented share-tabs" role="tablist" aria-label="Como compartilhar">
+          <button type="button" role="tab" id="share-tab-link" aria-controls="share-painel-link" aria-selected={tab === 'link'} onClick={() => setTab('link')}>
+            <Link2 size={15} aria-hidden="true" /> Mandar um link
+          </button>
+          <button type="button" role="tab" id="share-tab-pessoas" aria-controls="share-painel-pessoas" aria-selected={tab === 'pessoas'} onClick={() => setTab('pessoas')}>
+            <UserPlus size={15} aria-hidden="true" /> Convidar pessoas
+            {pending > 0 && (
+              <span className="social-badge" aria-label={`${pending} ${pending === 1 ? 'pedido esperando' : 'pedidos esperando'}`}>
+                {pending}
+              </span>
+            )}
+          </button>
+        </div>
         {share === undefined ? (
-          <p className="muted small" aria-busy="true">
-            Carregando…
-          </p>
-        ) : share === null ? (
-          <>
-            <p className="small">Mostre “{universe.name}” para outras pessoas, com você decidindo o que cada uma pode fazer:</p>
-            <ul className="share-intro small">
-              <li>
-                <Eye size={14} aria-hidden="true" /> <strong>Pode ver</strong>: lê tudo, não muda nada.
-              </li>
-              <li>
-                <Sparkles size={14} aria-hidden="true" /> <strong>Pode ver e criar um AU</strong>: faz um universo alternativo a partir do seu mundo, sem os segredos. Você escolhe o que dele vira canon.
-              </li>
-              <li>
-                <Pencil size={14} aria-hidden="true" /> <strong>Pode editar</strong>: escreve junto com você; as mudanças se juntam em segundos.
-              </li>
-              <li>
-                <Link2 size={14} aria-hidden="true" /> <strong>Link de leitura</strong>: quem tiver o link lê sem conta. Desliga quando quiser.
-              </li>
-            </ul>
-            <p className="muted tiny">Quem pode o quê é o servidor que garante, não só a tela. Você troca ou tira o acesso a qualquer hora.</p>
-            <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void begin()}>
-              <Users size={15} /> Começar a compartilhar
-            </button>
-          </>
+          !error && (
+            <p className="muted small" aria-busy="true">
+              Carregando…
+            </p>
+          )
         ) : (
           <>
-            <ShareSection id="share-pessoas" title="Pessoas" summary={members.length ? `${members.length} ${members.length === 1 ? 'pessoa' : 'pessoas'}` : 'Ninguém convidado'} openOnPhone>
+            <div id="share-painel-link" className="share-panel-tab" role="tabpanel" aria-labelledby="share-tab-link" hidden={tab !== 'link'} onPointerDownCapture={stayOnLink} onFocusCapture={stayOnLink}>
+              <p className="small">Quem tiver o link lê sem conta e não muda nada.</p>
+              <fieldset className="share-what">
+                <legend className="field-label">O que o link abre</legend>
+                {MODES.map(({ id, icon: Icon, label, hint }) => (
+                  <label key={id} className="share-mode">
+                    <input type="radio" name="share-mode" checked={linkMode === id} onChange={() => setLinkMode(id)} />
+                    <Icon size={18} aria-hidden="true" />
+                    <span>
+                      <strong>{label}</strong> <span className="muted tiny">{hint}</span>
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+              {linkMode === 'livro' && linkable.length > 0 && (
+                <label className="field share-wiki-upto">
+                  <span className="field-label">Qual livro</span>
+                  <select className="input input-sm" value={linkBook ?? ''} onChange={(e) => setPickedBook(e.target.value)}>
+                    {linkable.map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {b.title}
+                      </option>
+                    ))}
+                    <option value="">Todos os livros</option>
+                  </select>
+                  {linkBook && <span className="muted tiny">Quem mexer no endereço consegue chegar aos outros livros.</span>}
+                </label>
+              )}
+              {linkMode === 'wiki' && (
+                <label className="field share-wiki-upto">
+                  <span className="field-label">Até onde vai a wiki do link</span>
+                  <select
+                    className="input input-sm"
+                    value={manuscriptOrder(universe).some((sc) => sc.id === universe.settings.wiki?.upToScene) ? universe.settings.wiki!.upToScene! : ''}
+                    disabled={busy}
+                    onChange={(e) => {
+                      const upToScene = e.target.value || null
+                      update((u) => ({ ...u, settings: { ...u.settings, wiki: { ...u.settings.wiki, upToScene } } }))
+                      // O link muda já: não espera o próximo envio da nuvem.
+                      const next = { ...universe, settings: { ...universe.settings, wiki: { ...universe.settings.wiki, upToScene } } }
+                      if (share) void act(async () => void (await refreshReaderCopy(await sb(), share, next)))
+                    }}
+                  >
+                    <option value="">A história toda (menos os segredos)</option>
+                    {manuscriptOrder(universe).map((sc, i) => (
+                      <option key={sc.id} value={sc.id}>
+                        Só o que o leitor sabe até “{sc.title || 'Sem título'}” ({i + 1})
+                      </option>
+                    ))}
+                  </select>
+                  <span className="muted tiny">Escolha uma cena para não dar spoiler do que vem depois.</span>
+                </label>
+              )}
+              {link ? (
+                <>
+                  <div className="share-send">
+                    {canShare && (
+                      <button type="button" className="btn btn-primary" onClick={() => void navigator.share({ title: universe.name, text: message, url: link }).catch(() => undefined)}>
+                        <Send size={15} /> Enviar
+                      </button>
+                    )}
+                    <div className="share-link-row">
+                      <input className="input" readOnly aria-label="Link de leitura" value={link} onFocus={(e) => e.target.select()} />
+                      <button type="button" className={canShare ? 'btn' : 'btn btn-primary'} onClick={() => void copy(link)}>
+                        <Copy size={14} /> {copied === link ? 'Copiado' : 'Copiar'}
+                      </button>
+                    </div>
+                  </div>
+                  {!!missing?.what.length && (
+                    <p className="muted tiny">
+                      Na prévia do link, falta {new Intl.ListFormat('pt-BR').format(missing.what)}.{' '}
+                      <button
+                        type="button"
+                        className="link-btn"
+                        onClick={() => {
+                          onClose()
+                          openBookDesigner(missing.bookId)
+                        }}
+                      >
+                        Completar no livro
+                      </button>
+                    </p>
+                  )}
+                  <ShareSection id="share-link" title="Opções do link" summary="Ligado" closed>
+                    <div className="inline-fields">
+                      <button type="button" className="btn btn-sm" onClick={() => void copy(`${message}\n${link}`)}>
+                        <Copy size={14} /> {copied === `${message}\n${link}` ? 'Copiado' : 'Copiar com o título'}
+                      </button>
+                      <button type="button" className="btn btn-sm" disabled={busy} onClick={() => void newLink()}>
+                        Trocar o link
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        disabled={busy}
+                        onClick={() => void act(async () => setShare(await updateShare(await sb(), await ensureShare(), { link_token: null })))}
+                      >
+                        Desligar o link
+                      </button>
+                    </div>
+                    <p className="muted tiny">Trocar ou desligar faz o link que você já mandou parar de funcionar.</p>
+                  </ShareSection>
+                </>
+              ) : (
+                <>
+                  <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void newLink()}>
+                    <Link2 size={15} /> Criar link de leitura
+                  </button>
+                  <p className="muted tiny">{share ? '' : 'O universo vai para a sua conta na nuvem. '}Dá para desligar o link quando quiser.</p>
+                </>
+              )}
+              <ShareWays title="Sem mandar link" onClose={onClose} />
+            </div>
+
+            <div id="share-painel-pessoas" className="share-panel-tab" role="tabpanel" aria-labelledby="share-tab-pessoas" hidden={tab !== 'pessoas'}>
+              <p className="small">A pessoa entra no Papirus com o e-mail dela e acha “{universe.name}” em “Compartilhados com você”.</p>
               <form className="share-invite" onSubmit={add}>
                 <input
                   className="input"
@@ -249,6 +387,7 @@ export function ShareDialog({ onClose, onAccount, linkFocus }: { onClose: () => 
                   Convidar
                 </button>
               </form>
+              <p className="muted tiny">{CHOICE_HINT[role]}</p>
               {notice && (
                 <p className="notice small" role="status">
                   {notice}{' '}
@@ -274,7 +413,7 @@ export function ShareDialog({ onClose, onAccount, linkFocus }: { onClose: () => 
                           void act(async () => {
                             const next = e.target.value as Choice
                             const serverRole: Role = next === 'au' ? 'ver' : next
-                            await setRole(await sb(), share, m.email, serverRole)
+                            await setRole(await sb(), await ensureShare(), m.email, serverRole)
                             await allowAU(m.email, next === 'au')
                             setMembers((all) => all.map((x) => (x.email === m.email ? { ...x, role: serverRole } : x)))
                           })
@@ -308,207 +447,92 @@ export function ShareDialog({ onClose, onAccount, linkFocus }: { onClose: () => 
               ) : (
                 <p className="muted small">Ninguém convidado ainda.</p>
               )}
-            </ShareSection>
 
-            <AUsOfMyWorld />
+              <AUsOfMyWorld />
 
-            <AURequests
-              busy={busy}
-              onAccept={(r) =>
-                void act(async () => {
-                  const client = await sb()
-                  const already = members.some((m) => m.email === normalizeEmail(r.requester_email))
-                  if (!already) await invite(client, share, r.requester_email, 'ver')
-                  await allowAU(r.requester_email, true)
-                  await answerAU(client, r, 'aceito')
-                  setMembers(await listMembers(client, user.id, universe.id))
-                  setNotice(`Pronto: ${r.requester_email} pode ver “${universe.name}” e criar um AU. Ela recebe o aviso na Atividade, na Comunidade.`)
-                })
-              }
-              onDecline={(r) => void act(async () => answerAU(await sb(), r, 'recusado'))}
-            />
+              <AURequests
+                busy={busy}
+                onPending={onPending}
+                onToggle={(on) =>
+                  void act(async () => {
+                    // Aberto a pedidos, o mundo já fica compartilhado: aceitar um pedido é só convidar.
+                    if (on) await ensureShare()
+                    await setWorldOpen(await sb(), user.id, universe, on)
+                  })
+                }
+                onAccept={(r) =>
+                  void act(async () => {
+                    const client = await sb()
+                    const already = members.some((m) => m.email === normalizeEmail(r.requester_email))
+                    if (!already) await invite(client, await ensureShare(), r.requester_email, 'ver')
+                    await allowAU(r.requester_email, true)
+                    await answerAU(client, r, 'aceito')
+                    setMembers(await listMembers(client, user.id, universe.id))
+                    setNotice(`Pronto: ${r.requester_email} pode ver “${universe.name}” e criar um AU. Ela recebe o aviso na Atividade, na Comunidade.`)
+                  })
+                }
+                onDecline={(r) => void act(async () => answerAU(await sb(), r, 'recusado'))}
+              />
+            </div>
 
-            <ShareSection id="share-link" title="Link de leitura" summary={link ? `Ligado · ${linkMode === 'livro' ? 'livro, sem spoiler' : linkMode === 'wiki' ? 'wiki do mundo' : 'universo inteiro'}` : 'Desligado'}>
-              {link ? (
-                <>
-                  <p className="small">Quem tiver este link lê “{universe.name}” sem conta, mas não muda nada.</p>
-                  <div className="segmented" role="radiogroup" aria-label="O link abre como">
-                    <button type="button" role="radio" aria-checked={linkMode === 'livro'} onClick={() => setLinkMode('livro')}>
-                      Livro, sem spoiler
-                    </button>
-                    <button type="button" role="radio" aria-checked={linkMode === 'wiki'} onClick={() => setLinkMode('wiki')}>
-                      Wiki do mundo
-                    </button>
-                    <button type="button" role="radio" aria-checked={linkMode === 'universo'} onClick={() => setLinkMode('universo')}>
-                      Universo inteiro
-                    </button>
-                  </div>
+            {share && (
+              <>
+                <ShareSection id="share-segredos" title="Segredos" closed summary={share.show_secrets ? 'Quem lê também vê' : 'Escondidos de quem só lê'}>
+                  <label className="check">
+                    <input
+                      type="checkbox"
+                      checked={share.show_secrets}
+                      disabled={busy}
+                      onChange={(e) => {
+                        // Lê o marcador já: depois do primeiro `await`, a caixa (controlada) já voltou ao valor de antes.
+                        const show = e.target.checked
+                        void act(async () => {
+                          const client = await sb()
+                          const next = await updateShare(client, share, { show_secrets: show })
+                          await flush()
+                          await refreshReaderCopy(client, next, universe)
+                          setShare(next)
+                        })
+                      }}
+                    />{' '}
+                    Quem só pode ver (e o link) também vê o que é secreto
+                  </label>
                   <p className="muted tiny">
-                    {linkMode === 'livro'
-                      ? 'Abre o modo leitor: cena por cena, com um caderno que só mostra o que já foi lido.'
-                      : linkMode === 'wiki'
-                        ? 'Abre a wiki do mundo, com o visual da página Wiki: fichas, ligações, linha do tempo e mapas, sem nada secreto. Bom para mandar aos jogadores.'
-                        : 'Abre todas as fichas, ligações e a linha do tempo de uma vez (cuidado com spoilers).'}
+                    Desmarcado, fichas, fatos e ligações secretas e os trechos [segredo] não saem do seu Papirus para quem só lê. Quem pode editar vê tudo.
                   </p>
-                  {linkMode === 'livro' && linkable.length > 0 && (
-                    <label className="field share-wiki-upto">
-                      <span className="field-label">Qual livro o link abre</span>
-                      <select className="input input-sm" value={linkBook ?? ''} onChange={(e) => setPickedBook(e.target.value)}>
-                        {linkable.map((b) => (
-                          <option key={b.id} value={b.id}>
-                            {b.title}
-                          </option>
-                        ))}
-                        <option value="">Todos os livros</option>
-                      </select>
-                      <span className="muted tiny">A prévia na conversa mostra o título e a capa dele. É o mesmo link para todos: quem mexer no endereço consegue chegar aos outros livros.</span>
-                    </label>
-                  )}
-                  {linkMode === 'wiki' && (
-                    <label className="field share-wiki-upto">
-                      <span className="field-label">Até onde vai a wiki do link</span>
-                      <select
-                        className="input input-sm"
-                        value={manuscriptOrder(universe).some((sc) => sc.id === universe.settings.wiki?.upToScene) ? universe.settings.wiki!.upToScene! : ''}
-                        disabled={busy}
-                        onChange={(e) => {
-                          const upToScene = e.target.value || null
-                          update((u) => ({ ...u, settings: { ...u.settings, wiki: { ...u.settings.wiki, upToScene } } }))
-                          // O link muda já: não espera o próximo envio da nuvem.
-                          const next = { ...universe, settings: { ...universe.settings, wiki: { ...universe.settings.wiki, upToScene } } }
-                          void act(async () => void (await refreshReaderCopy(await sb(), share, next)))
-                        }}
-                      >
-                        <option value="">A história toda (menos os segredos)</option>
-                        {manuscriptOrder(universe).map((sc, i) => (
-                          <option key={sc.id} value={sc.id}>
-                            Só o que o leitor sabe até “{sc.title || 'Sem título'}” ({i + 1})
-                          </option>
-                        ))}
-                      </select>
-                      <span className="muted tiny">Quem abre o link vê a wiki só até essa cena, sem os spoilers do resto. Os segredos nunca saem.</span>
-                    </label>
-                  )}
-                  <div className="share-link-row">
-                    <input className="input input-sm" readOnly aria-label="Link de leitura" value={link} onFocus={(e) => e.target.select()} />
-                    <button type="button" className="btn btn-sm" onClick={() => void copy(link)}>
-                      <Copy size={14} /> {copied === link ? 'Copiado' : 'Copiar'}
-                    </button>
-                  </div>
-                  <div className="inline-fields">
-                    <button type="button" className="btn btn-sm" onClick={() => void copy(`${message}\n${link}`)}>
-                      <Copy size={14} /> {copied === `${message}\n${link}` ? 'Copiado' : 'Copiar com o título'}
-                    </button>
-                    {canShare && (
-                      <button type="button" className="btn btn-sm" onClick={() => void navigator.share({ title: universe.name, text: message, url: link }).catch(() => undefined)}>
-                        <Send size={14} /> Enviar
-                      </button>
-                    )}
-                  </div>
-                  {!!missing?.what.length && (
-                    <p className="muted tiny">
-                      Na prévia do link, falta {new Intl.ListFormat('pt-BR').format(missing.what)}.{' '}
+                </ShareSection>
+
+                <div className="share-stop">
+                  {confirmStop ? (
+                    <>
+                      <span className="small">Tirar o acesso de todo mundo e desligar o link?</span>
                       <button
                         type="button"
-                        className="link-btn"
-                        onClick={() => {
-                          onClose()
-                          openBookDesigner(missing.bookId)
-                        }}
+                        className="btn btn-sm btn-danger"
+                        disabled={busy}
+                        onClick={() =>
+                          void act(async () => {
+                            await stopSharing(await sb(), user.id, universe.id)
+                            setShare(null)
+                            setMembers([])
+                            setConfirmStop(false)
+                          })
+                        }
                       >
-                        Completar no livro
+                        Parar de compartilhar
                       </button>
-                    </p>
+                      <button type="button" className="btn btn-sm btn-ghost" onClick={() => setConfirmStop(false)}>
+                        Cancelar
+                      </button>
+                    </>
+                  ) : (
+                    <button type="button" className="link-btn small" onClick={() => setConfirmStop(true)}>
+                      Parar de compartilhar
+                    </button>
                   )}
-                  <div className="inline-fields">
-                    <button
-                      type="button"
-                      className="btn btn-ghost btn-sm"
-                      disabled={busy}
-                      onClick={() => void act(async () => setShare(await updateShare(await sb(), share, { link_token: newLinkToken() })))}
-                    >
-                      Trocar o link
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-ghost btn-sm"
-                      disabled={busy}
-                      onClick={() => void act(async () => setShare(await updateShare(await sb(), share, { link_token: null })))}
-                    >
-                      Desligar o link
-                    </button>
-                  </div>
-                  <p className="muted tiny">Trocar o link faz o antigo parar de funcionar.</p>
-                </>
-              ) : (
-                <>
-                  <p className="small muted">Desligado. Ligue para mandar a quem não tem conta (leitores beta, jogadores…).</p>
-                  <button
-                    type="button"
-                    className="btn btn-sm"
-                    disabled={busy}
-                    onClick={() => void act(async () => setShare(await updateShare(await sb(), share, { link_token: newLinkToken() })))}
-                  >
-                    <Link2 size={14} /> Criar link de leitura
-                  </button>
-                </>
-              )}
-            </ShareSection>
-
-            <ShareSection id="share-segredos" title="Segredos" summary={share.show_secrets ? 'Quem lê também vê' : 'Escondidos de quem só lê'}>
-              <label className="check">
-                <input
-                  type="checkbox"
-                  checked={share.show_secrets}
-                  disabled={busy}
-                  onChange={(e) => {
-                    // Lê o marcador já: depois do primeiro `await`, a caixa (controlada) já voltou ao valor de antes.
-                    const show = e.target.checked
-                    void act(async () => {
-                      const client = await sb()
-                      const next = await updateShare(client, share, { show_secrets: show })
-                      await flush()
-                      await refreshReaderCopy(client, next, universe)
-                      setShare(next)
-                    })
-                  }}
-                />{' '}
-                Quem só pode ver (e o link) também vê o que é secreto
-              </label>
-              <p className="muted tiny">
-                Desmarcado, fichas, fatos e ligações secretas e os trechos [segredo] não saem do seu Papirus para quem só lê. Quem pode editar vê tudo.
-              </p>
-            </ShareSection>
-
-            <div className="share-stop">
-              {confirmStop ? (
-                <>
-                  <span className="small">Tirar o acesso de todo mundo e desligar o link?</span>
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-danger"
-                    disabled={busy}
-                    onClick={() =>
-                      void act(async () => {
-                        await stopSharing(await sb(), user.id, universe.id)
-                        setShare(null)
-                        setMembers([])
-                        setConfirmStop(false)
-                      })
-                    }
-                  >
-                    Parar de compartilhar
-                  </button>
-                  <button type="button" className="btn btn-sm btn-ghost" onClick={() => setConfirmStop(false)}>
-                    Cancelar
-                  </button>
-                </>
-              ) : (
-                <button type="button" className="link-btn small" onClick={() => setConfirmStop(true)}>
-                  Parar de compartilhar
-                </button>
-              )}
-            </div>
+                </div>
+              </>
+            )}
           </>
         )}
         {error && (
@@ -523,14 +547,14 @@ export function ShareDialog({ onClose, onAccount, linkFocus }: { onClose: () => 
 
 /**
  * Compartilhar é a porta única para mostrar o texto: ler aqui como leitor e baixar o livro não
- * precisam de conta; o link e o convite (logo abaixo) precisam.
+ * precisam de conta; o link e o convite precisam.
  */
-function ShareWays({ onClose }: { onClose: () => void }) {
+function ShareWays({ title, onClose }: { title: string; onClose: () => void }) {
   const { universe, openReader, go, hiddenViews } = useWorkspace()
   if (!universe.scenes.some((s) => s.text.trim())) return null
   return (
-    <section className="share-ways" aria-label="Sem conta">
-      <p className="small muted">Sem conta, dá para ler aqui como leitor ou baixar o livro. Para mandar um link ou convidar alguém, veja abaixo.</p>
+    <section className="share-ways" aria-label={title}>
+      <p className="small muted">{title}</p>
       <div className="inline-fields">
         <button
           type="button"

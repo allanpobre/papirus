@@ -576,12 +576,13 @@ export const PAGE_TOURS = {
   compartilhar: {
     title: 'Compartilhar',
     steps: [
-      { target: '.share-intro', title: 'Três jeitos', body: 'Pode ver (lê tudo, não muda nada), Pode editar (escreve junto, ao vivo) e Link de leitura (quem tiver o link lê sem conta).', optional: true },
-      { target: '.share-collapse > summary', title: 'Partes que abrem e fecham', body: 'Cada parte (Pessoas, Link de leitura, Segredos…) tem um resumo ao lado do título, para saber como está sem abrir. Toque para abrir ou fechar. No celular, só a de Pessoas já vem aberta.', optional: true },
+      { target: '.share-tabs', title: 'Dois jeitos', body: 'Mandar um link: quem tiver o link lê, sem conta. Convidar pessoas: cada uma entra com o e-mail dela, para ver ou para escrever junto com você. Este passeio mostra a aba aberta.' },
+      { target: '.share-what', title: 'O que o link abre', body: 'O livro, cena por cena; a wiki do mundo, com o visual da página Wiki e só até a cena que você escolher; ou o universo inteiro. Com vários livros, você escolhe qual.', optional: true },
+      { target: '.share-send', title: 'Mandar', body: 'Enviar abre os seus aplicativos, com o nome da obra no recado. Copiar leva só o endereço.', optional: true },
+      { target: '[aria-labelledby="share-link"]', title: 'Opções do link', body: 'Copiar com o título, trocar ou desligar o link. Trocar ou desligar faz o que você já mandou parar de funcionar.', optional: true },
       { target: '.share-invite', title: 'Convidar', body: 'O e-mail da pessoa e o que ela pode fazer. Ela entra no Papirus com esse e-mail e o universo aparece em “Compartilhados com você”.', optional: true },
       { target: '.share-members', title: 'Quem tem acesso', body: 'Troque o que cada pessoa pode fazer, ou tire o acesso, quando quiser.', optional: true },
-      { target: '[aria-labelledby="share-link"]', title: 'Link de leitura', body: 'Para quem não tem conta: leitores beta, jogadores. Abre como livro, como a wiki do mundo (sem segredos, com o visual da página Wiki, e só até a cena que você escolher) ou como o universo inteiro. Trocar o link faz o antigo parar de funcionar.', optional: true },
-      { target: '[aria-labelledby="share-segredos"]', title: 'Segredos', body: 'Desmarcado, fichas, fatos e ligações secretas e os trechos de segredo não saem do seu Papirus para quem só lê. Quem pode editar vê tudo.', optional: true },
+      { target: '[aria-labelledby="share-segredos"]', title: 'Segredos', body: 'Vale para o link e para quem só pode ver. Desmarcado, fichas, fatos e ligações secretas e os trechos de segredo não saem do seu Papirus. Quem pode editar vê tudo.', optional: true },
       { title: 'Quem garante', body: 'Quem pode o quê é o servidor que garante, não só a tela.' },
     ],
   },

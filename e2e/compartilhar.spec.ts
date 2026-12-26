@@ -47,18 +47,20 @@ test('compartilhar: convidar para editar, as mudanças chegam, o link só lê e 
   // Compartilha: Bia pode editar, e um link de leitura.
   await page.getByRole('button', { name: 'Compartilhar', exact: true }).first().click()
   const share = page.getByRole('dialog', { name: 'Compartilhar' })
-  await share.getByRole('button', { name: 'Começar a compartilhar' }).click()
+  await share.getByRole('tab', { name: /^Convidar pessoas/ }).click()
   await share.getByRole('textbox', { name: 'E-mail de quem convidar' }).fill('Bia@Exemplo.com')
   await share.getByRole('combobox', { name: 'O que pode fazer' }).selectOption('editar')
   await share.getByRole('button', { name: 'Convidar' }).click()
   await expect(share.getByRole('status')).toContainText('Avise bia@exemplo.com')
   await expect(share.getByRole('combobox', { name: 'O que bia@exemplo.com pode fazer' })).toHaveValue('editar')
+  await share.getByRole('tab', { name: 'Mandar um link' }).click()
   await share.getByRole('button', { name: 'Criar link de leitura' }).click()
   const bookLink = await share.getByRole('textbox', { name: 'Link de leitura' }).inputValue()
   expect(bookLink).toContain('/ler/?ler=')
   expect(bookLink).toContain('modo=livro')
   // O nome da obra vai no recado, junto com o link.
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+  await share.getByRole('region', { name: 'Opções do link' }).locator('summary').click()
   await share.getByRole('button', { name: 'Copiar com o título' }).click()
   await expect(share.getByRole('button', { name: 'Copiado' })).toHaveCount(1)
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`Leia “Ostria”:\n${bookLink}`)
@@ -68,7 +70,7 @@ test('compartilhar: convidar para editar, as mudanças chegam, o link só lê e 
   expect(link).not.toContain('modo=livro')
   // O (?) da janela explica cada parte.
   const ajuda = await runPageTour(page, 'Compartilhar')
-  expect(ajuda.filter((s) => s.spot).map((s) => s.title)).toEqual(['Partes que abrem e fecham', 'Convidar', 'Quem tem acesso', 'Link de leitura', 'Segredos'])
+  expect(ajuda.filter((s) => s.spot).map((s) => s.title)).toEqual(['Dois jeitos', 'O que o link abre', 'Mandar', 'Opções do link', 'Segredos'])
   await share.getByRole('button', { name: 'Fechar' }).click()
   expect(fake.tables.papirus_members).toHaveLength(1)
   // Ao lado da cópia de leitura vai o que a prévia do link mostra no chat.
@@ -129,11 +131,14 @@ test('compartilhar: convidar para editar, as mudanças chegam, o link só lê e 
 
   // Ana tira o acesso de edição: a Bia fica sabendo.
   await page.getByRole('button', { name: 'Compartilhar', exact: true }).first().click()
+  await share.getByRole('tab', { name: /^Convidar pessoas/ }).click()
   await share.getByRole('button', { name: 'Tirar o acesso de bia@exemplo.com' }).click()
   await expect(share.getByText('Ninguém convidado ainda.')).toBeVisible()
   await expect(bia.getByText('Seu acesso a este universo foi tirado.')).toBeVisible({ timeout: 20_000 })
 
   // Desligar o link: quem abrir depois não lê mais.
+  await share.getByRole('tab', { name: 'Mandar um link' }).click()
+  await share.getByRole('region', { name: 'Opções do link' }).locator('summary').click()
   await share.getByRole('button', { name: 'Desligar o link' }).click()
   await expect(share.getByRole('button', { name: 'Criar link de leitura' })).toBeVisible()
   const late = await newPerson(browser, fake)
@@ -142,13 +147,13 @@ test('compartilhar: convidar para editar, as mudanças chegam, o link só lê e 
 })
 
 /*
- * Compartilhar no celular (390 px): a janela era longa. As partes abrem e fecham, cada uma com um resumo à vista,
- * a de Pessoas (a mais usada) já vem aberta, e a que pede uma resposta (pedidos de AU) também.
+ * Compartilhar no celular (390 px): a janela era longa e misturava tudo. São duas abas (o link e as pessoas),
+ * o que se usa pouco vem fechado, e um pedido de AU esperando resposta abre a aba das pessoas.
  */
 test.describe('Compartilhar no celular', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 
-  test('partes recolhíveis: Pessoas aberta, o resto fechado com resumo; pedidos de AU abrem sozinhos; cada parte faz o que fazia', async ({ browser }) => {
+  test('duas abas: o link sem passo antes, convidar na outra; pedidos de AU abrem sozinhos', async ({ browser }) => {
     test.setTimeout(150_000)
     const fake = createFakeSupabase()
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
@@ -175,44 +180,42 @@ test.describe('Compartilhar no celular', () => {
     }
     await abrirCompartilhar()
     const share = page.getByRole('dialog', { name: 'Compartilhar' })
-    await share.getByRole('button', { name: 'Começar a compartilhar' }).click()
     const parte = (nome: string) => share.getByRole('region', { name: nome })
     const aberta = (nome: string) => parte(nome).locator('details').evaluate((d) => (d as HTMLDetailsElement).open)
 
-    // Só Pessoas está aberta; o resto mostra o resumo e fecha o conteúdo.
-    await expect(parte('Pessoas')).toContainText('Ninguém convidado')
-    expect(await aberta('Pessoas')).toBe(true)
-    await expect(share.getByRole('textbox', { name: 'E-mail de quem convidar' })).toBeVisible()
-    expect(await aberta('Link de leitura')).toBe(false)
+    // Abre em "Mandar um link", sem um passo antes: o que o link abre, e o botão de criar. O resto fica na outra aba.
+    await expect(share.getByRole('tab', { name: 'Mandar um link' })).toHaveAttribute('aria-selected', 'true')
+    await expect(share.getByRole('radio', { name: 'Livro' })).toBeChecked()
+    await expect(share.getByRole('button', { name: 'Criar link de leitura' })).toBeVisible()
+    await expect(share.getByRole('textbox', { name: 'E-mail de quem convidar' })).toBeHidden()
+    // Só olhar não manda nada para a nuvem.
+    expect(fake.tables.papirus_shares).toHaveLength(0)
+    await expect(share.getByRole('button', { name: 'Parar de compartilhar' })).toHaveCount(0)
+
+    // Criar o link: Copiar à vista, e o que se usa de vez em quando fechado.
+    await share.getByRole('radio', { name: 'Wiki do mundo' }).click()
+    await share.getByRole('button', { name: 'Criar link de leitura' }).click()
+    await expect(share.getByRole('textbox', { name: 'Link de leitura' })).toHaveValue(/modo=wiki/)
+    await expect(share.getByRole('button', { name: 'Copiar', exact: true })).toBeVisible()
+    expect(await aberta('Opções do link')).toBe(false)
     expect(await aberta('Segredos')).toBe(false)
-    await expect(parte('Link de leitura')).toContainText('Desligado')
     await expect(parte('Segredos')).toContainText('Escondidos de quem só lê')
-    await expect(share.getByRole('button', { name: 'Criar link de leitura' })).toBeHidden()
-    await expect(share.getByRole('checkbox', { name: /também vê o que é secreto/ })).toBeHidden()
-    // Cada título é um alvo de toque inteiro, e nada passa da tela.
-    for (const nome of ['Pessoas', 'Link de leitura', 'Segredos']) {
-      const alvo = await parte(nome).locator('summary').boundingBox()
-      expect(alvo!.height, nome).toBeGreaterThanOrEqual(43)
+    // Cada alvo de toque tem altura de dedo, e nada passa da tela.
+    for (const alvo of [share.getByRole('tab').first(), parte('Opções do link').locator('summary'), parte('Segredos').locator('summary'), share.locator('.share-mode').first()]) {
+      expect((await alvo.boundingBox())!.height).toBeGreaterThanOrEqual(43)
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 
-    // Convidar continua igual, e o resumo de Pessoas acompanha.
+    // Convidar fica na outra aba, com a explicação do que a pessoa pode fazer.
+    await share.getByRole('tab', { name: /^Convidar pessoas/ }).click()
+    await expect(share.getByRole('textbox', { name: 'Link de leitura' })).toBeHidden()
+    await share.getByRole('combobox', { name: 'O que pode fazer' }).selectOption('editar')
+    await expect(share.getByText(/^Escreve junto com você/)).toBeVisible()
     await share.getByRole('textbox', { name: 'E-mail de quem convidar' }).fill('bia@exemplo.com')
-    await share.getByRole('button', { name: 'Convidar' }).click()
-    await expect(parte('Pessoas')).toContainText('1 pessoa')
+    await share.getByRole('button', { name: 'Convidar', exact: true }).click()
     await expect(share.getByRole('list').filter({ hasText: 'bia@exemplo.com' })).toBeVisible()
 
-    // Link de leitura: abrir, ligar; o resumo muda, e a parte fica aberta mesmo com a janela se atualizando.
-    await parte('Link de leitura').locator('summary').click()
-    await share.getByRole('button', { name: 'Criar link de leitura' }).click()
-    await expect(share.getByRole('textbox', { name: 'Link de leitura' })).toBeVisible()
-    await expect(parte('Link de leitura')).toContainText('Ligado · livro, sem spoiler')
-    await share.getByRole('radio', { name: 'Wiki do mundo' }).click()
-    await expect(parte('Link de leitura')).toContainText('Ligado · wiki do mundo')
-    expect(await aberta('Link de leitura')).toBe(true)
-    expect(await aberta('Pessoas')).toBe(true)
-
-    // Segredos: abrir e trocar.
+    // Segredos: vale para as duas abas. Abrir e trocar.
     await parte('Segredos').locator('summary').click()
     await share.getByRole('checkbox', { name: /também vê o que é secreto/ }).click()
     await expect(parte('Segredos')).toContainText('Quem lê também vê')
@@ -220,7 +223,7 @@ test.describe('Compartilhar no celular', () => {
     expect(await aberta('Segredos')).toBe(false)
     expect(fake.tables.papirus_shares.map((x) => x.show_secrets)).toEqual([true])
 
-    // Um pedido de AU esperando resposta: ao abrir a janela de novo, essa parte já vem aberta, com o número.
+    // Um pedido de AU esperando resposta: a janela já abre na aba das pessoas, com o número.
     const share0 = fake.tables.papirus_shares[0]
     fake.tables.papirus_open_worlds.push({ owner: share0.owner_id, universe_id: share0.universe_id, name: 'Ostria', blurb: '', created_at: new Date().toISOString() })
     fake.tables.papirus_au_requests.push({ owner: share0.owner_id, universe_id: share0.universe_id, requester: '99999999-9999-4999-8999-999999999999', requester_email: 'caio@exemplo.com', message: 'Posso?', status: 'pendente', created_at: new Date().toISOString() })
@@ -229,11 +232,12 @@ test.describe('Compartilhar no celular', () => {
     await expect(parte('Pedidos de AU pelo perfil')).toContainText('1 pedido esperando')
     expect(await aberta('Pedidos de AU pelo perfil')).toBe(true)
     await expect(share.getByRole('list', { name: 'Pedidos esperando resposta' })).toContainText('caio@exemplo.com')
-    expect(await aberta('Link de leitura')).toBe(false)
+    await expect(share.getByRole('tab', { name: /^Convidar pessoas/ })).toContainText('1')
+    await expect(share.getByRole('tab', { name: /^Convidar pessoas/ })).toHaveAttribute('aria-selected', 'true')
 
-    // O passeio mostra as partes recolhíveis e o balão cabe na tela.
+    // O passeio explica as abas, e o balão cabe na tela.
     const ajuda = await runPageTour(page, 'Compartilhar')
-    expect(ajuda.map((a) => a.title)).toContain('Partes que abrem e fecham')
+    expect(ajuda.map((a) => a.title)).toContain('Dois jeitos')
     await context.close()
   })
 })
@@ -261,8 +265,6 @@ test('a prévia do link: Compartilhar diz o que falta no livro e leva até lá',
   await abrirMenu(page)
   await page.getByRole('button', { name: 'Compartilhar', exact: true }).click()
   const share = page.getByRole('dialog', { name: 'Compartilhar' })
-  await share.getByRole('button', { name: 'Começar a compartilhar' }).click()
-  await share.getByRole('region', { name: 'Link de leitura' }).locator('summary').click()
   await share.getByRole('button', { name: 'Criar link de leitura' }).click()
   await expect(share.getByText('Na prévia do link, falta a capa, a autoria e a sinopse.')).toBeVisible()
   await share.getByRole('button', { name: 'Completar no livro' }).click()
@@ -307,10 +309,8 @@ test('com vários livros, o link abre só o escolhido, com o nome e a capa dele 
   await abrirMenu(page)
   await page.getByRole('button', { name: 'Compartilhar', exact: true }).click()
   const share = page.getByRole('dialog', { name: 'Compartilhar' })
-  await share.getByRole('button', { name: 'Começar a compartilhar' }).click()
-  await share.getByRole('region', { name: 'Link de leitura' }).locator('summary').click()
   await share.getByRole('button', { name: 'Criar link de leitura' }).click()
-  const qual = share.getByRole('combobox', { name: /Qual livro o link abre/ })
+  const qual = share.getByRole('combobox', { name: /^Qual livro/ })
   await expect(qual.locator('option')).toContainText(['A Maré', 'O Farol', 'Todos os livros'])
   await qual.selectOption({ label: 'O Farol' })
   const campo = share.getByRole('textbox', { name: 'Link de leitura' })

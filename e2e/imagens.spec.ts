@@ -199,7 +199,6 @@ test('imagens: quem lê pelo link (sem conta) vê a imagem da cena, vinda do ser
 
   await a.getByRole('button', { name: 'Compartilhar', exact: true }).first().click()
   const share = a.getByRole('dialog', { name: 'Compartilhar' })
-  await share.getByRole('button', { name: 'Começar a compartilhar' }).click()
   await share.getByRole('button', { name: 'Criar link de leitura' }).click()
   await share.getByRole('radio', { name: 'Universo inteiro' }).click()
   const link = await share.getByRole('textbox', { name: 'Link de leitura' }).inputValue()

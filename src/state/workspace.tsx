@@ -91,7 +91,7 @@ export interface Workspace {
   setEditingScene: (sceneId: string | null) => void
   /** Abre a janela de compartilhar este universo. */
   /** Abre a janela de compartilhar; `link` já escolhe o jeito do link (da página Wiki, a wiki). */
-  openShare: (link?: 'wiki') => void
+  openShare: (link?: 'wiki' | 'livro') => void
   /** Abre o modo leitor (o livro com o caderno sem spoiler). */
   openReader: () => void
   /** Abre a janela "O que mudou" (com uma mudança já aberta, se vier o id dela no histórico). */

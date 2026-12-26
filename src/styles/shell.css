@@ -1514,18 +1514,78 @@ body:has(.rail-phone) .toasts {
   gap: 0.9rem;
 }
 
-.share-intro {
+.share-tabs {
   display: grid;
-  gap: 0.45rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  grid-template-columns: 1fr 1fr;
 }
 
-.share-intro li {
-  display: flex;
-  align-items: baseline;
+.share-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding-inline: 0.3rem;
+}
+
+.share-panel-tab {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.share-panel-tab[hidden] {
+  display: none;
+}
+
+.share-panel-tab p {
+  margin: 0;
+}
+
+.share-what {
+  display: grid;
   gap: 0.4rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.share-what legend {
+  margin-bottom: 0.35rem;
+  padding: 0;
+}
+
+.share-mode {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  cursor: pointer;
+}
+
+.share-mode:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-faint);
+}
+
+.share-mode input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.share-mode strong {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.share-send {
+  display: grid;
+  gap: 0.5rem;
 }
 
 .share-section {
@@ -1679,6 +1739,19 @@ body:has(.rail-phone) .toasts {
 
   .share-invite input {
     grid-column: 1 / -1;
+  }
+
+  /* O e-mail inteiro numa linha; o que a pessoa pode fazer, embaixo. */
+  .share-members li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .share-members .share-email {
+    grid-column: 2 / -1;
+  }
+
+  .share-members select {
+    grid-column: 1 / 3;
   }
 }
 

@@ -159,7 +159,6 @@ test('a wiki aberta pelo link (celular): sem violações e com o botão Baixar a
   await page.getByRole('button', { name: 'Wiki', exact: true }).click()
   await page.getByRole('button', { name: 'Pegar o link da wiki' }).click()
   const share = page.getByRole('dialog', { name: 'Compartilhar' })
-  await share.getByRole('button', { name: 'Começar a compartilhar' }).click()
   await share.getByRole('button', { name: 'Criar link de leitura' }).click()
   const link = await share.getByRole('textbox', { name: 'Link de leitura' }).inputValue()
 

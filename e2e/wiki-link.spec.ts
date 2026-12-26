@@ -41,9 +41,8 @@ test('wiki com link: o dono pega o link na página Wiki, e quem abre vê a wiki 
   await page.getByRole('button', { name: 'Wiki', exact: true }).click()
   await page.getByRole('button', { name: 'Pegar o link da wiki' }).click()
   const share = page.getByRole('dialog', { name: 'Compartilhar' })
-  await share.getByRole('button', { name: 'Começar a compartilhar' }).click()
   await share.getByRole('button', { name: 'Criar link de leitura' }).click()
-  await expect(share.getByRole('radio', { name: 'Wiki do mundo' })).toHaveAttribute('aria-checked', 'true')
+  await expect(share.getByRole('radio', { name: 'Wiki do mundo' })).toBeChecked()
   const link = await share.getByRole('textbox', { name: 'Link de leitura' }).inputValue()
   expect(link).toContain('modo=wiki')
   await share.getByRole('button', { name: 'Fechar' }).click()
@@ -69,6 +68,7 @@ test('wiki com link: o dono pega o link na página Wiki, e quem abre vê a wiki 
 
   // Desligado o link, a wiki para de abrir.
   await page.getByRole('button', { name: 'Compartilhar', exact: true }).first().click()
+  await share.getByRole('region', { name: 'Opções do link' }).locator('summary').click()
   await share.getByRole('button', { name: 'Desligar o link' }).click()
   await expect(share.getByRole('button', { name: 'Criar link de leitura' })).toBeVisible()
   const late = await newPerson(browser, fake, true)
@@ -88,7 +88,6 @@ test('wiki com link só até uma cena: o dono escolhe no Compartilhar e quem abr
   await page.getByRole('button', { name: 'Wiki', exact: true }).click()
   await page.getByRole('button', { name: 'Pegar o link da wiki' }).click()
   const share = page.getByRole('dialog', { name: 'Compartilhar' })
-  await share.getByRole('button', { name: 'Começar a compartilhar' }).click()
   await share.getByRole('button', { name: 'Criar link de leitura' }).click()
   const link = await share.getByRole('textbox', { name: 'Link de leitura' }).inputValue()
 
@@ -150,8 +149,8 @@ test('a cópia do link antiga, com um segredo que tinha escapado, é refeita ao 
   await expect(page.getByRole('heading', { name: /As Cinzas de Ostria/ }).first()).toBeVisible()
   await signIn(page, 'ana@exemplo.com')
   await page.getByRole('button', { name: 'Compartilhar', exact: true }).first().click()
-  await page.getByRole('dialog', { name: 'Compartilhar' }).getByRole('button', { name: 'Começar a compartilhar' }).click()
-  await expect.poll(() => fake.tables.papirus_shares.length).toBe(1)
+  await page.getByRole('dialog', { name: 'Compartilhar' }).getByRole('button', { name: 'Criar link de leitura' }).click()
+  await expect.poll(() => fake.tables.papirus_shares.filter((s) => s.link_token).length).toBe(1)
   await page.keyboard.press('Escape')
   await expect(page.getByRole('status').first()).toHaveText('Salvo')
   await page.waitForTimeout(1500)

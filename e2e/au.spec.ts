@@ -54,7 +54,7 @@ test('AU: o autor autoriza, a outra pessoa cria o AU com a lore, e o autor canon
   await signIn(page, 'ana@exemplo.com')
   await page.getByRole('button', { name: 'Compartilhar', exact: true }).first().click()
   const share = page.getByRole('dialog', { name: 'Compartilhar' })
-  await share.getByRole('button', { name: 'Começar a compartilhar' }).click()
+  await share.getByRole('tab', { name: /^Convidar pessoas/ }).click()
   await share.getByRole('textbox', { name: 'E-mail de quem convidar' }).fill('bia@exemplo.com')
   await share.getByRole('combobox', { name: 'O que pode fazer' }).selectOption('au')
   await share.getByRole('button', { name: 'Convidar' }).click()
@@ -96,6 +96,7 @@ test('AU: o autor autoriza, a outra pessoa cria o AU com a lore, e o autor canon
 
   // Ana vê o AU em Compartilhar: a ficha Selma e a história nova. Primeiro, a história.
   await page.getByRole('button', { name: 'Compartilhar', exact: true }).first().click()
+  await share.getByRole('tab', { name: /^Convidar pessoas/ }).click()
   await share.getByRole('button', { name: 'Ver o que nasceu lá (2)' }).click({ timeout: 20_000 })
   const historia = share.getByRole('checkbox', { name: /A Selma em Ostria/ })
   await expect(historia).toBeVisible()
