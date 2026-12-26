@@ -1,7 +1,7 @@
 import { Sparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { authClient, useAccount } from '../account/auth'
-import { auRequests, isMissing, openWorldsOf, setWorldOpen, type AURequest } from '../social/community'
+import { auRequests, isMissing, openWorldsOf, type AURequest } from '../social/community'
 import { profilesByIds, type Profile } from '../social/social'
 import { useCommunityAge } from '../social/useCommunityAge'
 import { useWorkspace } from '../state/workspace'
@@ -14,15 +14,15 @@ import { ShareSection } from './ShareSection'
 export function AURequests({
   busy,
   onPending,
-  beforeOpen,
+  onToggle,
   onAccept,
   onDecline,
 }: {
   busy: boolean
   /** Quantos pedidos esperam resposta (a janela mostra o número na aba). */
   onPending: (n: number) => void
-  /** Antes de abrir o mundo a pedidos: ele precisa estar na nuvem. */
-  beforeOpen: () => Promise<void>
+  /** Abre ou fecha o mundo a pedidos (a janela fica ocupada até terminar, e o estado é relido do servidor). */
+  onToggle: (on: boolean) => void
   onAccept: (r: AURequest) => void
   onDecline: (r: AURequest) => void
 }) {
@@ -32,12 +32,11 @@ export function AURequests({
   const [pending, setPending] = useState<AURequest[]>([])
   const [people, setPeople] = useState<Map<string, Profile>>(new Map())
   const [missing, setMissing] = useState(false)
-  const [nonce, setNonce] = useState(0)
   const userId = user?.id
   const allowed = useCommunityAge().answer === 'pode'
 
   useEffect(() => {
-    if (!userId || !server) return
+    if (!userId || !server || busy) return
     let off = false
     void (async () => {
       try {
@@ -57,7 +56,7 @@ export function AURequests({
     return () => {
       off = true
     }
-  }, [userId, server, universe.id, nonce, busy, onPending])
+  }, [userId, server, universe.id, busy, onPending])
 
   // Pelo perfil é pela Comunidade, que tem idade mínima; o que já estava aberto continua à mão, para poder fechar.
   if (missing || open === null || !userId || !server || (!allowed && !open && !pending.length)) return null
@@ -74,14 +73,10 @@ export function AURequests({
           type="checkbox"
           role="switch"
           checked={open}
+          disabled={busy}
           onChange={(e) => {
-            const on = e.target.checked
-            setOpen(on)
-            void (on ? beforeOpen() : Promise.resolve())
-              .then(() => authClient(server))
-              .then((sb) => setWorldOpen(sb, userId, universe, on))
-              .then(() => setNonce((n) => n + 1))
-              .catch(() => setOpen(!on))
+            setOpen(e.target.checked)
+            onToggle(e.target.checked)
           }}
         />
         <span className="toggle-track" aria-hidden="true" />

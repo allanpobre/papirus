@@ -11,7 +11,7 @@ import { AUsOfMyWorld } from './AUsOfMyWorld'
 import { linkBooks, missingInPreview, readLinkMessage } from './linkCard'
 import { ShareSection } from './ShareSection'
 import { AURequests } from './AURequests'
-import { answerAU } from '../social/community'
+import { answerAU, setWorldOpen } from '../social/community'
 import { DEFAULT_PUBLIC_URL } from './server'
 import {
   invite,
@@ -453,15 +453,13 @@ export function ShareDialog({ onClose, onAccount, linkFocus }: { onClose: () => 
               <AURequests
                 busy={busy}
                 onPending={onPending}
-                beforeOpen={async () => {
-                  try {
-                    await ensureShare()
-                    shareChanged()
-                  } catch (err) {
-                    setError(err instanceof Error ? err.message : String(err))
-                    throw err
-                  }
-                }}
+                onToggle={(on) =>
+                  void act(async () => {
+                    // Aberto a pedidos, o mundo já fica compartilhado: aceitar um pedido é só convidar.
+                    if (on) await ensureShare()
+                    await setWorldOpen(await sb(), user.id, universe, on)
+                  })
+                }
                 onAccept={(r) =>
                   void act(async () => {
                     const client = await sb()
