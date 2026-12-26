@@ -6,7 +6,7 @@ const onPhone = () => typeof matchMedia === 'function' && matchMedia('(max-width
 
 /**
  * Uma parte da janela Compartilhar que abre e fecha. O título e um resumo ficam sempre à vista
- * ("Ligado · Livro, sem spoiler"), para saber como está sem abrir. O conteúdo de cada parte é o mesmo de sempre.
+ * ("Escondidos de quem só lê"), para saber como está sem abrir. O conteúdo de cada parte é o mesmo de sempre.
  */
 export function ShareSection({
   id,
@@ -14,6 +14,7 @@ export function ShareSection({
   icon,
   summary,
   openOnPhone = false,
+  closed = false,
   children,
 }: {
   /** O mesmo id que o passeio e os leitores de tela usam para achar a parte. */
@@ -24,9 +25,11 @@ export function ShareSection({
   summary?: string
   /** No celular, começa aberta (a mais usada, ou a que pede uma resposta). */
   openOnPhone?: boolean
+  /** Começa fechada também no computador (o que se usa de vez em quando). */
+  closed?: boolean
   children: ReactNode
 }) {
-  const [open, setOpen] = useState(() => !onPhone() || openOnPhone)
+  const [open, setOpen] = useState(() => !closed && (!onPhone() || openOnPhone))
   return (
     <section className="share-section" aria-labelledby={id}>
       <details className="share-collapse" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>

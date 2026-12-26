@@ -31,7 +31,6 @@ test('leitores beta: quem lê pelo link comenta um trecho e a cena; a autora vê
 
   await page.getByRole('button', { name: 'Compartilhar', exact: true }).first().click()
   const share = page.getByRole('dialog', { name: 'Compartilhar' })
-  await share.getByRole('button', { name: 'Começar a compartilhar' }).click()
   await share.getByRole('button', { name: 'Criar link de leitura' }).click()
   const bookLink = await share.getByRole('textbox', { name: 'Link de leitura' }).inputValue()
   await share.getByRole('button', { name: 'Fechar' }).click()

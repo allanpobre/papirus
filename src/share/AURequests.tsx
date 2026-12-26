@@ -11,7 +11,21 @@ import { ShareSection } from './ShareSection'
  * Pedidos de AU pelo perfil: o autor abre este mundo a pedidos (aparece em "Mundos abertos a AU"
  * no perfil dele) e responde a quem pediu. Aceitar convida a pessoa com "Pode ver e criar um AU".
  */
-export function AURequests({ busy, onAccept, onDecline }: { busy: boolean; onAccept: (r: AURequest) => void; onDecline: (r: AURequest) => void }) {
+export function AURequests({
+  busy,
+  onPending,
+  beforeOpen,
+  onAccept,
+  onDecline,
+}: {
+  busy: boolean
+  /** Quantos pedidos esperam resposta (a janela mostra o número na aba). */
+  onPending: (n: number) => void
+  /** Antes de abrir o mundo a pedidos: ele precisa estar na nuvem. */
+  beforeOpen: () => Promise<void>
+  onAccept: (r: AURequest) => void
+  onDecline: (r: AURequest) => void
+}) {
   const { universe } = useWorkspace()
   const { user, server } = useAccount()
   const [open, setOpen] = useState<boolean | null>(null)
@@ -34,6 +48,7 @@ export function AURequests({ busy, onAccept, onDecline }: { busy: boolean; onAcc
         if (off) return
         setOpen(worlds.some((w) => w.universe_id === universe.id))
         setPending(list)
+        onPending(list.length)
         setPeople(who)
       } catch (err) {
         if (!off) setMissing(isMissing(err))
@@ -42,7 +57,7 @@ export function AURequests({ busy, onAccept, onDecline }: { busy: boolean; onAcc
     return () => {
       off = true
     }
-  }, [userId, server, universe.id, nonce, busy])
+  }, [userId, server, universe.id, nonce, busy, onPending])
 
   // Pelo perfil é pela Comunidade, que tem idade mínima; o que já estava aberto continua à mão, para poder fechar.
   if (missing || open === null || !userId || !server || (!allowed && !open && !pending.length)) return null
@@ -62,7 +77,8 @@ export function AURequests({ busy, onAccept, onDecline }: { busy: boolean; onAcc
           onChange={(e) => {
             const on = e.target.checked
             setOpen(on)
-            void authClient(server)
+            void (on ? beforeOpen() : Promise.resolve())
+              .then(() => authClient(server))
               .then((sb) => setWorldOpen(sb, userId, universe, on))
               .then(() => setNonce((n) => n + 1))
               .catch(() => setOpen(!on))

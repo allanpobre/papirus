@@ -164,7 +164,7 @@ export function WorkspaceShell({ library, initial, askedView, recovered, prefsAp
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const [shareOpen, setShareOpen] = useState(false)
-  const [shareLink, setShareLink] = useState<'wiki' | undefined>(undefined)
+  const [shareLink, setShareLink] = useState<'wiki' | 'livro' | undefined>(undefined)
   // Lê sem apagar e apaga depois de montar (apagar dentro do useState perdia o pedido numa montagem dupla).
   const [readerOpen, setReaderOpen] = useState(() => Boolean(recall('abrir-leitor')))
   // Quem chegou da apresentação só para ler (“Ou só ler o livro”): fechar o leitor volta para lá, não para a área de
@@ -604,7 +604,7 @@ export function WorkspaceShell({ library, initial, askedView, recovered, prefsAp
       others,
       remoteRev,
       setEditingScene,
-      openShare: (link?: 'wiki') => {
+      openShare: (link?: 'wiki' | 'livro') => {
         setShareLink(link)
         setShareOpen(true)
       },

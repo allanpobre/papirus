@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-02-27a',
+    when: '26 de dezembro',
+    title: 'Compartilhar ficou mais simples',
+    items: [
+      'Agora são duas abas: “Mandar um link”, para quem só vai ler, e “Convidar pessoas”, para ver ou escrever junto. O botão “Começar a compartilhar” saiu: basta criar o link ou convidar alguém.',
+      'Escolha o que o link abre (livro, wiki ou universo inteiro) e toque em Enviar. “Copiar com o título”, trocar e desligar o link ficam em “Opções do link”. Os links que você já mandou continuam abrindo.',
+    ],
+  },
+  {
     id: '2027-02-26a',
     when: '25 de dezembro',
     title: 'O link de leitura mostra o título e a capa',
