@@ -12,7 +12,7 @@ import { useRpg } from './rpgContext'
  * O palco (o painel do meio do escudo): o que está acontecendo e o que os jogadores veem.
  * A cena atual com o clima, os relógios, os testes pedidos e o combate.
  */
-export function Palco({ session, onRoteiro }: { session: Session; onRoteiro?: () => void }) {
+export function Palco({ session }: { session: Session }) {
   const beat = currentBeat(session)
   return (
     <section className="shield-panel shield-palco" aria-label="Palco">
@@ -30,13 +30,7 @@ export function Palco({ session, onRoteiro }: { session: Session; onRoteiro?: ()
         ) : (
           <span className="stage-mood">
             Nenhuma cena escolhida.{' '}
-            {onRoteiro ? (
-              <button type="button" className="link-btn" onClick={onRoteiro}>
-                Escolher no Roteiro
-              </button>
-            ) : (
-              'Toque numa cena do Roteiro para começar.'
-            )}
+            Toque numa cena do Roteiro para começar.
           </span>
         )}
       </div>

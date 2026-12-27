@@ -20,6 +20,12 @@ function note(u: Universe, s: Session, text: string, now: Date): Universe {
 /** A cena que está acontecendo agora. */
 export const currentBeat = (s: Session | undefined): Beat | undefined => (s?.beatId ? s.beats.find((b) => b.id === s.beatId) : undefined)
 
+/** A cena que vem depois da atual (ou a primeira ainda não jogada): a mesma ordem de quando se risca a atual. */
+export function sceneAhead(s: Session): Beat | undefined {
+  const at = s.beats.findIndex((b) => b.id === s.beatId)
+  return s.beats.slice(at + 1).find((b) => !b.done) ?? s.beats.find((b, i) => !b.done && i !== at)
+}
+
 export function addBeat(u: Universe, sessionId: string, title: string, mood = ''): Universe {
   const s = byId(u, 'sessions', sessionId)
   const clean = title.trim()

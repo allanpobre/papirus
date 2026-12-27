@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Universe } from '../model/schema'
 import { byId, createUniverse, draftGroup, insert } from '../model/universe'
 import { beginSession } from './sessionLife'
-import { addBeat, addClock, currentBeat, playBeat, sharedClocks, tickClock, toggleBeat } from './stage'
+import { addBeat, addClock, currentBeat, playBeat, sceneAhead, sharedClocks, tickClock, toggleBeat } from './stage'
 
 function table() {
   let u: Universe = createUniverse('Ostria')
@@ -15,6 +15,18 @@ function table() {
 }
 
 describe('o palco', () => {
+  it('a próxima cena é a mesma que riscar a atual traz, e acaba quando todas foram jogadas', () => {
+    let { u, id } = table()
+    expect(sceneAhead(byId(u, 'sessions', id)!)?.title).toBe('A chave na taverna')
+    u = playBeat(u, id, sceneAhead(byId(u, 'sessions', id)!)!.id)
+    while (sceneAhead(byId(u, 'sessions', id)!)) {
+      const next = sceneAhead(byId(u, 'sessions', id)!)!
+      u = toggleBeat(u, id, currentBeat(byId(u, 'sessions', id))!.id)
+      expect(currentBeat(byId(u, 'sessions', id))?.id).toBe(next.id)
+    }
+    expect(currentBeat(byId(u, 'sessions', id))?.title).toBe('A biblioteca selada')
+  })
+
   it('a cena atual: tocar numa cena começa ela; riscar a atual passa para a próxima não jogada', () => {
     let { u, id } = table()
     const [a, b, c] = byId(u, 'sessions', id)!.beats

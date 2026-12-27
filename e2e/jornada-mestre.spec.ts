@@ -103,10 +103,11 @@ test('o mestre vai da campanha ao fim da primeira sessão', async ({ page }) => 
   await tap(page.getByRole('tab', { name: 'Preparar' }))
   await tap(page.getByRole('button', { name: 'Começar agora' }))
   await tap(page.getByRole('button', { name: 'Começar a jogar' }))
-  await expect(page.getByRole('button', { name: 'Encerrar sessão', exact: true })).toBeVisible()
+  await expect(page.locator('.session-mode-view')).toBeVisible()
   mark('6 sessão aberta')
 
   // 7. Encerra e põe o ano no mundo.
+  await tap(page.getByRole('button', { name: 'Mais da sessão' }))
   await tap(page.getByRole('button', { name: 'Encerrar sessão', exact: true }))
   await tap(page.getByRole('group', { name: 'Encerrar a sessão?' }).getByRole('button', { name: 'Encerrar' }))
   const fim = page.getByRole('dialog', { name: 'Fim da sessão' })

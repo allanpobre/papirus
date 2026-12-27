@@ -139,7 +139,8 @@ export function PartyCards({ onSheet }: { onSheet?: (sheetId: string) => void } 
   )
 }
 
-export function QuickDice() {
+/** Os dados à mão. `onRolled` avisa que saiu uma rolagem (no celular, a folha dos dados se fecha para mostrar o resultado). */
+export function QuickDice({ onRolled }: { onRolled?: () => void } = {}) {
   const { system, report } = useRpg()
   const [expr, setExpr] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -147,6 +148,7 @@ export function QuickDice() {
     try {
       report(resolveRoll(system ?? FALLBACK_SYSTEM, 'Rolagem', e.replace(/\s+/g, '')))
       setError(null)
+      onRolled?.()
     } catch (err) {
       setError(err instanceof DiceError ? err.message : 'Rolagem inválida.')
     }
@@ -215,7 +217,7 @@ export function TableRolls() {
   )
 }
 
-export function LogBox() {
+export function LogBox({ lines = 12 }: { /** Quantas linhas do registro à vista. */ lines?: number } = {}) {
   const { activeSession, logText } = useRpg()
   const [text, setText] = useState('')
   const log = activeSession?.log ?? []
@@ -243,7 +245,7 @@ export function LogBox() {
       <ol className="log table-log" tabIndex={0} aria-label="Registro da sessão">
         {[...log]
           .reverse()
-          .slice(0, 12)
+          .slice(0, lines)
           .map((l) => (
             <li key={l.id} className={l.kind === 'rolagem' ? 'log-roll' : undefined}>
               <span className="log-at tabular">{l.at}</span>

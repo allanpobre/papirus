@@ -76,10 +76,15 @@ test('mestre de primeira viagem no celular: da campanha ao fim da sessão', asyn
   await init.getByRole('textbox', { name: 'Quantos' }).fill('3')
   await tap(init.getByRole('button', { name: 'Pôr no combate' }))
   await expect(init.locator('.fight-row')).toHaveCount(3 + 2)
-  for (const pc of ['Kaya', 'Brenn']) await tap(init.getByRole('button', { name: `Rolar por ${pc}` }))
+  // Um toque rola por todo mundo que falta.
+  await tap(init.getByRole('button', { name: 'Rolar pelos 2 que faltam' }))
   await tap(init.getByRole('button', { name: 'Definir turnos' }))
   await expect(init.getByText('Rodada 1')).toBeVisible()
   await semRolagemDeLado(page, 'combate em andamento')
+  // A fila vem para o alto, e o alto da sessão e os botões de baixo não saem do lugar.
+  await expect(page.locator('.sm-name')).toBeInViewport()
+  expect((await page.locator('.sm-bar').boundingBox())!.y, 'o alto da sessão subiu').toBeGreaterThanOrEqual(0)
+  await expect(init.locator('.fight-row.current, .turn-panel').first()).toBeInViewport()
 
   // A ordem sai dos dados: toca em "Próxima vez" até chegar a vez de um goblin, com o ataque já pronto.
   const vez = page.getByRole('region', { name: /^Vez de Goblin/ })
@@ -104,6 +109,7 @@ test('mestre de primeira viagem no celular: da campanha ao fim da sessão', asyn
 
   // Fim do combate e da sessão.
   await tap(init.getByRole('button', { name: 'Encerrar combate' }))
+  await tap(page.getByRole('button', { name: 'Mais da sessão' }))
   await tap(page.getByRole('button', { name: 'Encerrar sessão', exact: true }))
   await tap(page.getByRole('group', { name: 'Encerrar a sessão?' }).getByRole('button', { name: 'Encerrar' }))
   const fim = page.getByRole('dialog', { name: 'Fim da sessão' })

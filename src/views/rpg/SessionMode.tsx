@@ -1,8 +1,7 @@
-import { Dices, Flag, ListChecks, Maximize2, Megaphone, Minimize2, NotebookPen, Palette, Theater, Users, X, type LucideIcon } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from 'react'
+import { Dices, Flag, ListChecks, Maximize2, Megaphone, Minimize2, Palette, X } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
 import type { Session } from '../../model/schema'
 import { sessionName } from '../../rpg/sessionLife'
-import { recall, remember } from '../../state/prefs'
 import { useWorkspace } from '../../state/workspace'
 import { ConfirmButton } from '../../ui/ConfirmButton'
 import { Modal } from '../../ui/Modal'
@@ -15,6 +14,7 @@ import { useRpg } from './rpgContext'
 import { AskRollDialog } from './Requests'
 import { Palco } from './Palco'
 import { Roteiro } from './Roteiro'
+import { SessionPhone } from './SessionPhone'
 import { SheetPlay } from './SheetPlay'
 import { LogBox, PartyCards, QuickDice, TableRolls } from './TableTab'
 import { Fold } from '../../ui/Fold'
@@ -22,13 +22,6 @@ import { RevealForm } from './CodexTab'
 import { revelationLabel } from '../../logic/codex'
 
 type Part = 'roteiro' | 'palco' | 'mesa'
-
-// O escudo do mestre: três painéis, como o de papelão. No celular, um de cada vez (o Palco primeiro).
-const PARTS: [Part, string, LucideIcon][] = [
-  ['roteiro', 'Roteiro', NotebookPen],
-  ['palco', 'Palco', Theater],
-  ['mesa', 'Grupo', Users],
-]
 
 /** Tempo de jogo desde o começo: "1:25". */
 function SessionClock({ startedAt }: { startedAt: string | null }) {
@@ -53,17 +46,13 @@ function SessionClock({ startedAt }: { startedAt: string | null }) {
 /**
  * O modo sessão: quando a sessão começa, o app vira a mesa. Some o menu da escrita; fica a barra
  * da sessão (o nome, o tempo, quem está, anunciar, dados, encerrar) e só o que se usa no jogo, em
- * colunas que rolam sozinhas. No celular, uma parte por vez, com as abas embaixo.
+ * colunas que rolam sozinhas. No celular, tudo numa tela só (`SessionPhone`).
  */
 export function SessionMode({ session, diceMode, onTheme, onLeave }: { session: Session; diceMode: ReactNode; onTheme: () => void; onLeave: () => void }) {
   const { universe, readOnly } = useWorkspace()
   const { group, endSession, invite } = useRpg()
   const phone = useMediaQuery('(max-width: 760px)')
   const wide = useMediaQuery('(min-width: 1181px)')
-  const [part, setPart] = useState<Part>(() => {
-    const saved = recall('sessao-parte')
-    return saved === 'roteiro' || saved === 'mesa' ? saved : 'palco'
-  })
   const [announcing, setAnnouncing] = useState(false)
   const [asking, setAsking] = useState(false)
   const [sheetId, setSheetId] = useState<string | null>(null)
@@ -88,17 +77,12 @@ export function SessionMode({ session, diceMode, onTheme, onLeave }: { session: 
     else void document.documentElement.requestFullscreen?.().catch(() => undefined)
   }
 
-  const choose = (p: Part) => {
-    setPart(p)
-    remember('sessao-parte', p)
-  }
-
   // O Codex sem trocar de aba: o que já se mostrou hoje e o formulário para mostrar mais.
   const revealedHere = universe.revelations.filter((r) => r.groupId === group.id && r.sessionId === session.id)
 
   const panels: Record<Part, ReactNode> = {
     roteiro: <Roteiro session={session} onSheet={setSheetId} />,
-    palco: <Palco session={session} onRoteiro={phone ? () => choose('roteiro') : undefined} />,
+    palco: <Palco session={session} />,
     mesa: (
       <section className="shield-panel shield-mesa" aria-label="Grupo">
         <header className="shield-head">
@@ -137,29 +121,17 @@ export function SessionMode({ session, diceMode, onTheme, onLeave }: { session: 
     ),
   }
 
-  // Computador: os três lado a lado. Tablet: Palco | Roteiro e Mesa. Celular: um de cada vez.
-  const columns: Part[][] = phone ? [[part]] : wide ? [['roteiro'], ['palco'], ['mesa']] : [['palco'], ['roteiro', 'mesa']]
+  // Computador: os três lado a lado. Tablet: Palco | Roteiro e Mesa. O celular tem a tela dele (SessionPhone).
+  const columns: Part[][] = wide ? [['roteiro'], ['palco'], ['mesa']] : [['palco'], ['roteiro', 'mesa']]
 
-  // No celular, arrastar para o lado troca de painel, como virar o escudo.
-  const swipe = useRef<{ x: number; y: number } | null>(null)
-  const onTouchStart = (e: TouchEvent) => {
-    const t = e.touches[0]
-    swipe.current = (e.target as HTMLElement).closest('input, textarea, select, .clocks, .fight-list') ? null : { x: t.clientX, y: t.clientY }
-  }
-  const onTouchEnd = (e: TouchEvent) => {
-    const start = swipe.current
-    swipe.current = null
-    if (!start || !phone) return
-    const t = e.changedTouches[0]
-    const dx = t.clientX - start.x
-    if (Math.abs(dx) < 70 || Math.abs(t.clientY - start.y) > 50) return
-    const i = PARTS.findIndex(([p]) => p === part)
-    const next = PARTS[i + (dx < 0 ? 1 : -1)]
-    if (next) choose(next[0])
-  }
+  const encerrar = !readOnly && (
+    <ConfirmButton className={phone ? 'more-menu-item sm-end' : 'btn btn-sm sm-end'} question="Encerrar a sessão?" confirmLabel="Encerrar" onConfirm={() => endSession(session.id)}>
+      <Flag size={phone ? 16 : 15} /> Encerrar sessão
+    </ConfirmButton>
+  )
 
   return (
-    <div className="session-mode-view">
+    <div className={`session-mode-view${phone ? ' is-phone' : ''}`}>
       <header className="sm-bar">
         <span className="sm-emblem" aria-hidden="true">
           <Dices size={20} />
@@ -167,30 +139,33 @@ export function SessionMode({ session, diceMode, onTheme, onLeave }: { session: 
         <div className="sm-title">
           <p className="sm-kicker">
             <span className="sm-live" aria-hidden="true" />
-            <span className="sm-kicker-text">
-              {group.name} · Sessão {session.number} · ao vivo
-            </span>
+            {phone ? (
+              <>
+                <span className="sm-kicker-text">Sessão {session.number}</span>
+                <SessionClock startedAt={session.startedAt} />
+              </>
+            ) : (
+              <span className="sm-kicker-text">
+                {group.name} · Sessão {session.number} · ao vivo
+              </span>
+            )}
           </p>
           <h1 className="sm-name">{name ?? `Sessão ${session.number}`}</h1>
         </div>
-        <SessionClock startedAt={session.startedAt} />
+        {!phone && <SessionClock startedAt={session.startedAt} />}
         {!readOnly && <MesaPresence group={group} onInvite={invite} />}
         <div className="sm-acts">
-          {!readOnly && (
+          {!readOnly && !phone && (
             <button type="button" className="btn btn-sm sm-ask" onClick={() => setAsking(true)}>
               <ListChecks size={15} /> Pedir teste
             </button>
           )}
-          {!readOnly && (
+          {!readOnly && !phone && (
             <button type="button" className="btn btn-primary btn-sm sm-announce" onClick={() => setAnnouncing(true)}>
               <Megaphone size={15} /> Anunciar
             </button>
           )}
-          {!readOnly && (
-            <ConfirmButton className="btn btn-sm sm-end" question="Encerrar a sessão?" confirmLabel="Encerrar" onConfirm={() => endSession(session.id)}>
-              <Flag size={15} /> Encerrar<span className="sm-end-more"> sessão</span>
-            </ConfirmButton>
-          )}
+          {!phone && encerrar}
           <PageHelp tour="sessao" />
           <MoreMenu label="Mais da sessão">
             {(close) => (
@@ -229,33 +204,27 @@ export function SessionMode({ session, diceMode, onTheme, onLeave }: { session: 
                 >
                   <X size={16} /> Sair do modo sessão
                 </button>
+                {phone && encerrar}
               </div>
             )}
           </MoreMenu>
         </div>
       </header>
 
-      <div className={`sm-body sm-cols-${columns.length}${wide && !phone ? ' is-shield' : ''}`} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-        {columns.map((col, i) => (
-          <div key={i} className="sm-col">
-            {col.map((p) => (
-              <div key={p} className="sm-slot">
-                {panels[p]}
-              </div>
-            ))}
-          </div>
-        ))}
-      </div>
-
-      {phone && (
-        <nav className="sm-dock" aria-label="Partes da sessão">
-          {PARTS.map(([p, label, Icon]) => (
-            <button key={p} type="button" aria-current={part === p ? 'page' : undefined} onClick={() => choose(p)}>
-              <Icon size={19} aria-hidden="true" />
-              <span>{label}</span>
-            </button>
+      {phone ? (
+        <SessionPhone session={session} onSheet={setSheetId} onAsk={() => setAsking(true)} onAnnounce={() => setAnnouncing(true)} />
+      ) : (
+        <div className={`sm-body sm-cols-${columns.length}${wide ? ' is-shield' : ''}`}>
+          {columns.map((col, i) => (
+            <div key={i} className="sm-col">
+              {col.map((p) => (
+                <div key={p} className="sm-slot">
+                  {panels[p]}
+                </div>
+              ))}
+            </div>
           ))}
-        </nav>
+        </div>
       )}
 
       {announcing && <AnnounceDialog onClose={() => setAnnouncing(false)} />}

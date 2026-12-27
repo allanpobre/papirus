@@ -439,7 +439,7 @@ test('improvisar na mesa: quem não veio, anunciar e revelar na hora, e o celula
   }
 })
 
-test('modo sessão: o app vira a mesa, sai e volta de qualquer lugar, e no celular uma parte por vez', async ({ page }) => {
+test('modo sessão: o app vira a mesa, sai e volta de qualquer lugar, e no celular tudo numa tela só', async ({ page }) => {
   test.setTimeout(90_000)
   await page.goto('/app/?exemplo=ostria')
   await expect(page.getByRole('button', { name: 'Continuar escrevendo' })).toBeVisible()
@@ -467,7 +467,7 @@ test('modo sessão: o app vira a mesa, sai e volta de qualquer lugar, e no celul
   const ajuda = await runPageTour(page, 'Modo sessão')
   // No computador, cada passo destaca a sua parte (as abas de baixo são só do celular).
   expect(ajuda.every((x) => x.spot)).toBe(true)
-  expect(ajuda.map((x) => x.title)).not.toContain('Os painéis')
+  expect(ajuda.map((x) => x.title)).not.toContain('À mão, sem sair do jogo')
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
     await page.waitForTimeout(200)
@@ -485,24 +485,53 @@ test('modo sessão: o app vira a mesa, sai e volta de qualquer lugar, e no celul
   await page.reload()
   await expect(page.locator('.session-mode-view')).toBeVisible()
 
-  // No celular: uma parte por vez, com as abas embaixo.
+  // No celular: a cena, o grupo e a luta na mesma tela, com o nome da sessão livre; o resto abre por cima.
   await page.setViewportSize({ width: 390, height: 800 })
+  await expect(page.locator('.universe-chip')).toBeHidden()
+  await expect(page.locator('.sm-name')).toBeInViewport()
+  await expect(page.getByRole('list', { name: 'Quem joga hoje' }).getByRole('button', { name: /^Ficha de Brisa/ })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Iniciativa' }).getByRole('button', { name: 'Combate!' })).toBeInViewport()
   const partes = page.getByRole('navigation', { name: 'Partes da sessão' })
-  await expect(partes.getByRole('button', { name: 'Palco' })).toHaveAttribute('aria-current', 'page')
-  await partes.getByRole('button', { name: 'Roteiro' }).click()
-  await expect(page.getByRole('region', { name: 'Segredos' })).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Grupo' })).toHaveCount(0)
-  await partes.getByRole('button', { name: 'Grupo' }).click()
-  await expect(page.getByRole('region', { name: 'Grupo' })).toBeVisible()
-  await expect(partes.getByRole('button', { name: 'Grupo' })).toHaveAttribute('aria-current', 'page')
+  const folha = async (nome: string) => {
+    await partes.getByRole('button', { name: nome }).click()
+    return page.getByRole('dialog', { name: nome, exact: true })
+  }
+  await expect((await folha('Rolar')).getByRole('button', { name: 'd20', exact: true })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect((await folha('Revelar')).getByRole('region', { name: 'Segredos' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  // Do grupo para a ficha: uma janela por vez, e fechar volta para o jogo.
+  await (await folha('Grupo')).getByRole('button', { name: 'Ficha de Brisa' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(1)
+  await expect(ficha).toContainText('Rapieira')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  // A cena só começa quando o mestre toca: é aí que os jogadores a veem. Pelo Roteiro, a folha se fecha.
+  const cena = page.getByRole('group', { name: 'Cena atual' })
+  const roteiro = await folha('Roteiro')
+  await expect(roteiro.getByRole('textbox', { name: 'Preparação da sessão' })).toHaveValue(/Luz na janela da Torre/)
+  await roteiro.getByRole('textbox', { name: 'Nova cena' }).fill('A escada quebrada')
+  await page.keyboard.press('Enter')
+  await roteiro.getByRole('textbox', { name: 'Nova cena' }).fill('O sino')
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Escape')
+  await expect(cena).toContainText('só você vê')
+  await cena.getByRole('button', { name: 'Começar a cena' }).click()
+  await expect(cena).toContainText(/Cena 1 de \d/)
+  await cena.getByRole('button', { name: /^Próxima: / }).click()
+  await expect(cena).toContainText(/Cena 2 de \d/)
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
     await page.waitForTimeout(200)
     await expect.poll(() => audit(page)).toEqual([])
+    await folha('Revelar')
+    await expect.poll(() => audit(page)).toEqual([])
+    await page.keyboard.press('Escape')
   }
 
-  // Encerrar: o resumo, e o app volta ao normal, sem a pílula.
-  await page.getByRole('button', { name: 'Encerrar sessão', exact: true }).click()
+  // Encerrar: o resumo, e o app volta ao normal, sem a pílula. No celular, fica no ⋯.
+  await more(page, 'Encerrar sessão')
   await page.getByRole('group', { name: 'Encerrar a sessão?' }).getByRole('button', { name: 'Encerrar' }).click()
   await page.getByRole('dialog', { name: 'Fim da sessão' }).getByRole('button', { name: 'Fechar' }).click()
   await expect(page.locator('.session-mode-view')).toHaveCount(0)

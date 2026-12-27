@@ -3918,3 +3918,316 @@ details[open] > summary > .gm-chevron {
     min-height: 36px;
   }
 }
+
+/* ------------------------------------------------------------ a sessão no celular, numa tela só (desenho "r-jogar")
+   A cena, a luta ou o grupo, o que revelar e a nota; Rolar, Revelar, Grupo e Roteiro abrem por cima. */
+@media (max-width: 760px) {
+  /* A capa do universo cobria o nome da sessão. Sair do universo: "Sair do modo sessão", no ⋯, e a capa volta. */
+  .session-mode .universe-chip,
+  .session-mode .universe-chip-wrap {
+    display: none;
+  }
+}
+.session-mode-view.is-phone .sm-bar {
+  flex-wrap: nowrap;
+}
+.session-mode-view.is-phone .sm-kicker {
+  display: inline-flex;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+}
+.session-mode-view.is-phone .sm-title {
+  flex: 1;
+}
+/* O nome inteiro, em até duas linhas: cortado, não diz qual é a sessão. */
+.session-mode-view.is-phone .sm-name {
+  display: -webkit-box;
+  font-size: 1.05rem;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.is-phone .sm-kicker .sm-clock {
+  gap: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+}
+.is-phone .sm-kicker .sm-clock .mesa-live-dot {
+  display: none;
+}
+.session-mode-view.is-phone .sm-acts {
+  width: auto;
+  flex: none;
+}
+.sm-phone {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 0;
+  padding: 0.75rem max(16px, env(safe-area-inset-right, 0px)) 1.25rem max(16px, env(safe-area-inset-left, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.sm-phone > * {
+  flex: none;
+}
+html:has(.dice-tray) .sm-phone {
+  padding-bottom: calc(var(--tray-h, 0px) + 1.5rem);
+}
+/* A bandeja de rolagens fica acima dos botões de baixo, sem cobri-los. */
+html:has(.session-mode-view.is-phone) .dice-tray {
+  bottom: calc(4.6rem + env(safe-area-inset-bottom, 0px));
+}
+.sm-phone .requests {
+  padding: 0;
+}
+
+.session-mode-view .stage-card.sp-scene {
+  position: relative;
+  justify-content: flex-end;
+  min-height: 7.75rem;
+  overflow: hidden;
+  isolation: isolate;
+}
+.session-mode-view .stage-card.sp-scene.is-empty {
+  min-height: 0;
+}
+.sp-scene-img {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.22;
+  mix-blend-mode: luminosity;
+}
+.session-mode-view .stage-card.sp-scene .stage-title {
+  font-size: clamp(1.35rem, 6vw, 1.7rem);
+  line-height: 1.15;
+}
+.sp-scene-acts {
+  display: flex;
+  margin-top: 0.5rem;
+}
+.sp-scene-acts:empty {
+  display: none;
+}
+.sp-scene-acts .btn {
+  max-width: 100%;
+  min-height: 44px;
+}
+.stage-card:not(.is-empty) .sp-scene-acts .btn:not(.btn-primary) {
+  border-color: rgb(255 255 255 / 28%);
+  background: rgb(20 12 6 / 55%);
+  color: #fff6e6;
+}
+.sp-next {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sp-party {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sp-pc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  width: 100%;
+  min-width: 0;
+  padding: 0.65rem 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.sp-pc-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sp-pc-life {
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+
+/* Sem luta, só o botão que começa uma. */
+.table-panel.sm-combate.is-calm {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.is-calm .fight-start {
+  gap: 0.35rem;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.is-calm .fight-start .fight-go {
+  width: 100%;
+  min-height: 48px;
+}
+.fight-mode-pick {
+  min-height: 32px;
+  color: var(--ink-2);
+}
+.fight-roll-all {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 0.5rem;
+}
+
+.sp-acts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.sp-acts .btn {
+  justify-content: center;
+  min-height: 44px;
+  box-shadow: none;
+}
+
+.sp-reveal {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 16px;
+}
+.sp-reveal-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.sp-reveal .btn {
+  flex: none;
+  min-height: 44px;
+}
+.sp-log .table-log {
+  max-height: none;
+}
+.sp-log .table-log:empty {
+  display: none;
+}
+
+/* A vez de quem luta: a vida e a Defesa ao lado do nome; o toque abre para mudar. */
+.turn-life {
+  min-height: 36px;
+  margin-left: auto;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+.sm-phone .turn-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* Quem ainda não rolou: o nome e o valor numa linha só. */
+.sm-phone .fight-row.is-waiting {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.sm-phone .fight-row.is-waiting .fight-line {
+  flex: 1;
+  min-width: 0;
+}
+.sm-phone .fight-row.is-waiting .fight-line > :first-child {
+  display: none;
+}
+.sm-phone .fight-row.is-waiting .fight-type {
+  flex: none;
+  margin: 0;
+  padding: 0;
+}
+.sm-phone .fight-row.is-waiting .fight-type .input {
+  width: 4.2rem;
+}
+
+/* As folhas do jogo: de baixo para cima, com a sessão ainda à vista. */
+.overlay.overlay-is-mesa-folha {
+  place-items: end stretch;
+  padding: 0;
+}
+.modal.is-mesa-folha {
+  width: 100%;
+  max-width: none;
+  max-height: 82vh;
+  max-height: 82dvh;
+  border-radius: 22px 22px 0 0;
+}
+.is-mesa-folha .modal-body {
+  padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+}
+.mesa-folha-corpo {
+  outline: none;
+}
+.is-mesa-folha .table-panel.table-secrets,
+.is-mesa-folha .shield-panel {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.is-mesa-folha .table-secrets > .section-title {
+  display: none;
+}
+
+.session-mode-view .stage-card.sp-scene.is-small {
+  min-height: 0;
+  padding: 0.65rem 1rem;
+}
+.session-mode-view .stage-card.sp-scene.is-small .stage-title {
+  font-size: 1.05rem;
+}
+/* A linha de cima do combate já diz que falta rolar: a frase inteira em cada um só empurra a luta para baixo. */
+.sm-phone .fight-hint {
+  display: none;
+}
+.dice-tray .tray-close {
+  position: absolute;
+}
+.is-mesa-folha .secret-done .reveal-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 40px;
+}
+.is-mesa-folha .secret-done .reveal-row .btn-icon {
+  flex: none;
+  margin-left: auto;
+}
+/* "Salvo" encosta nos botões de baixo: mais alto, cobria o de mandar a nota. */
+body:has(.session-mode-view.is-phone) .mobile-save {
+  bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+}
+.sm-phone .fight-start,
+.sm-phone .fight-add,
+.sm-phone .fight-add .input {
+  min-width: 0;
+}

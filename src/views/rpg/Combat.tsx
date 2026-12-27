@@ -3,9 +3,10 @@ import { useState } from 'react'
 import type { Session } from '../../model/schema'
 import { byId, insert } from '../../model/universe'
 import { baseName, monsterFromEntry } from '../../rpg/bestiary'
-import { isDown } from '../../rpg/combat'
+import { isDown, lifeOf } from '../../rpg/combat'
 import { currentId } from '../../rpg/fight'
 import { damageExpression } from '../../rpg/rolls'
+import { defenseResource } from '../../rpg/sheets'
 import { makeSystem } from '../../rpg/systems'
 import { useWorkspace } from '../../state/workspace'
 import { useRpg } from './rpgContext'
@@ -18,7 +19,7 @@ const signed = (n: number) => (n >= 0 ? `+${n}` : String(n))
  * A vez de quem joga agora: os ataques da ficha a um toque; para quem não tem ficha
  * (o goblin anotado na hora), um ataque rápido com bônus e dano.
  */
-export function TurnPanel({ session, entryId }: { session: Session; entryId?: string | null }) {
+export function TurnPanel({ session, entryId, onLife }: { session: Session; entryId?: string | null; /** No celular: a vida e a Defesa de quem age à vista; o toque abre para mudar. */ onLife?: () => void }) {
   const { universe, update, toast, readOnly } = useWorkspace()
   const { system } = useRpg()
   const { attack, picker } = useAttack()
@@ -32,6 +33,10 @@ export function TurnPanel({ session, entryId }: { session: Session; entryId?: st
   // Os ataques da ficha, ou os do inimigo pronto (o dano já vem com os números).
   const attacks = (sheet ? sheet.attacks : entry.attacks).filter((a) => usesD20 || a.damage.trim())
   const self = { sheetId: sheet?.id, entryId: entry.id }
+  const life = lifeOf(universe, entry)
+  const def = defenseResource(sheetSystem ?? system)
+  const defense = sheet && def ? (sheet.resources[def.id] ?? { current: def.default }).current : entry.defense
+  const vitals = [life && `${life.abbr} ${life.current}${life.max ? `/${life.max}` : ''}`, defense !== null && defense !== undefined && `${def?.abbr ?? 'DEF'} ${defense}`].filter(Boolean).join(' · ')
   const saved = entry.monsterId ? universe.monsters.some((m) => m.id === entry.monsterId) : false
   const keep = (attack: { bonus: number; damage: string } | null) => {
     update((u) => insert(u, 'monsters', monsterFromEntry(entry, attack))[0])
@@ -43,6 +48,11 @@ export function TurnPanel({ session, entryId }: { session: Session; entryId?: st
       <p className="turn-who">
         <Swords size={15} aria-hidden="true" /> Vez de <strong>{entry.name}</strong>
         {isDown(universe, entry) && <span className="init-down">derrotado</span>}
+        {onLife && (
+          <button type="button" className="turn-life tabular" aria-label={`Vida e condições de ${entry.name}${vitals ? `: ${vitals}` : ''}`} onClick={onLife}>
+            {vitals || 'Vida e condições'}
+          </button>
+        )}
       </p>
       {attacks.length > 0 ? (
         <div className="turn-attacks">
