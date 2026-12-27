@@ -1,8 +1,8 @@
-import { ChevronRight, Dices, Eye, ListChecks, Megaphone, NotebookPen, Play, Users, type LucideIcon } from 'lucide-react'
+import { Check, ChevronRight, Dices, Eye, ListChecks, Megaphone, NotebookPen, Play, Users, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Picture } from '../../images/Picture'
 import { kindLabel } from '../../model/labels'
-import type { Session } from '../../model/schema'
+import type { Entity, Session } from '../../model/schema'
 import { worldFaceImage } from '../../logic/worldFace'
 import { fightPhase } from '../../rpg/fight'
 import { deeper, revealHint, revealNow } from '../../rpg/reveal'
@@ -120,10 +120,25 @@ export function SessionPhone({ session, onSheet, onAsk, onAnnounce }: { session:
   )
 }
 
+/**
+ * Um toque, um passo. O botão que avança a cena já oferece a seguinte no mesmo lugar, e um toque
+ * duplo pularia uma cena no celular dos jogadores.
+ */
+function useOneStep() {
+  const last = useRef(0)
+  return (run: () => void) => {
+    const now = Date.now()
+    if (now - last.current < 900) return
+    last.current = now
+    run()
+  }
+}
+
 /** A cena de agora; antes da primeira, a que vem no roteiro. Começar mostra aos jogadores, por isso é sempre um toque do mestre. */
 function SceneCard({ session, small, onRoteiro }: { session: Session; /** Na luta, a cena encolhe para dar lugar à vez de cada um. */ small: boolean; onRoteiro: () => void }) {
   const { universe, update, readOnly } = useWorkspace()
   const beat = currentBeat(session)
+  const step = useOneStep()
   const next = sceneAhead(session)
   const image = universe.maps.find((m) => m.image)?.image ?? worldFaceImage(universe)
   const shown = beat ?? next
@@ -136,7 +151,7 @@ function SceneCard({ session, small, onRoteiro }: { session: Session; /** Na lut
       {!readOnly && !small && (
         <span className="sp-scene-acts">
           {next ? (
-            <button type="button" className={`btn btn-sm${beat ? '' : ' btn-primary'}`} onClick={() => update((u) => (beat ? toggleBeat(u, session.id, beat.id) : playBeat(u, session.id, next.id)))}>
+            <button type="button" className={`btn btn-sm${beat ? '' : ' btn-primary'}`} onClick={() => step(() => update((u) => (beat ? toggleBeat(u, session.id, beat.id) : playBeat(u, session.id, next.id))))}>
               {beat ? (
                 <>
                   <span className="sp-next">Próxima: {next.title}</span> <ChevronRight size={15} aria-hidden="true" />
@@ -205,8 +220,26 @@ function PartyStrip({ session, onSheet }: { session: Session; onSheet: (id: stri
 /** Alguém desta sessão que o grupo ainda não conhece por inteiro: um toque mostra um pouco mais. */
 function RevealCard({ session }: { session: Session }) {
   const { universe, undoable } = useWorkspace()
+  // Revelou: o cartão fica no lugar por um instante, sem botão. Assim um toque duplo não revela mais nem cai no que está em volta.
+  const [told, setTold] = useState<{ entity: Entity; text: string } | null>(null)
+  useEffect(() => {
+    if (!told) return
+    const t = setTimeout(() => setTold(null), 2500)
+    return () => clearTimeout(t)
+  }, [told])
   const { group } = useRpg()
   const hint = useMemo(() => revealHint(universe, group.id, session.cast ?? []), [universe, group.id, session.cast])
+  if (told)
+    return (
+      <div className="sp-reveal" role="group" aria-label="Para revelar">
+        <Rosto ficha={told.entity} size="m" />
+        <span className="sp-reveal-text">
+          <strong>{told.entity.name}</strong>
+          <span className="muted small">{told.text}</span>
+        </span>
+        <Check size={18} aria-hidden="true" className="sp-reveal-ok" />
+      </div>
+    )
   if (!hint) return null
   const { entity, depth } = hint
   const next = depth ? deeper(depth) : 'nome'
@@ -219,7 +252,10 @@ function RevealCard({ session }: { session: Session }) {
         <strong>{entity.name}</strong>
         <span className="muted small">{depth === 'nome' ? 'O grupo só sabe o nome' : depth === 'resumo' ? 'O grupo sabe o resumo' : `${kindLabel(entity.kind)} que o grupo não conhece`}</span>
       </span>
-      <button type="button" className="btn btn-sm" aria-label={`Mostrar ${what} de ${entity.name}`} onClick={() => undoable(`O grupo agora sabe ${what} de ${entity.name}`, (u) => revealNow(u, group.id, session.id, 'entidade', entity.id, next))}>
+      <button type="button" className="btn btn-sm" aria-label={`Mostrar ${what} de ${entity.name}`} onClick={() => {
+          undoable(`O grupo agora sabe ${what} de ${entity.name}`, (u) => revealNow(u, group.id, session.id, 'entidade', entity.id, next))
+          setTold({ entity, text: `O grupo agora sabe ${what}` })
+        }}>
         <Eye size={14} aria-hidden="true" /> Mostrar {what}
       </button>
     </div>

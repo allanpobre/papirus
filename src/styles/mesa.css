@@ -4117,6 +4117,13 @@ html:has(.session-mode-view.is-phone) .dice-tray {
   flex-direction: column;
   min-width: 0;
 }
+.sp-reveal {
+  min-height: 72px;
+}
+.sp-reveal-ok {
+  flex: none;
+  color: var(--accent);
+}
 .sp-reveal .btn {
   flex: none;
   min-height: 44px;
@@ -4230,4 +4237,12 @@ body:has(.session-mode-view.is-phone) .mobile-save {
 .sm-phone .fight-add,
 .sm-phone .fight-add .input {
   min-width: 0;
+}
+/* Rolou de dentro de uma folha (um teste, no Grupo): o resultado aparece por cima dela. */
+html:has(.modal.is-mesa-folha) .dice-tray {
+  z-index: 51;
+  bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+}
+html:has(.dice-tray) .is-mesa-folha .modal-body {
+  padding-bottom: calc(var(--tray-h, 0px) + 1.5rem);
 }
