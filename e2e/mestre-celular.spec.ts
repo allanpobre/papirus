@@ -71,7 +71,7 @@ test('mestre de primeira viagem no celular: da campanha ao fim da sessão', asyn
 
   // Combate com 3 inimigos do bestiário.
   const init = page.getByRole('region', { name: 'Iniciativa' })
-  await tap(init.getByRole('button', { name: 'Combate!' }))
+  await tap(page.getByRole('button', { name: 'Luta!' }))
   await semRolagemDeLado(page, 'começo do combate')
   // O bestiário de uma campanha nova está vazio: o combate oferece trazer os inimigos comuns.
   const pronto = init.getByRole('combobox', { name: 'Inimigo pronto' })
@@ -112,6 +112,15 @@ test('mestre de primeira viagem no celular: da campanha ao fim da sessão', asyn
   await dano.getByRole('spinbutton').fill('4')
   await tap(dano.getByRole('button', { name: 'Registrar' }))
   await semRolagemDeLado(page, 'depois do dano')
+  // Falta tirar da vida: tocar fora encolhe o dado para a faixa, com o botão ainda à mão, e o jogo segue por baixo.
+  await expect(faixa.getByRole('button', { name: /^Tirar \d+ PV/ })).toBeVisible()
+  await faixa.click({ position: { x: 30, y: 60 } })
+  await expect(page.locator('.dice-tray.is-caiu')).toHaveCount(0)
+  await tap(faixa.getByRole('button', { name: /^Tirar \d+ PV/ }))
+
+  // Tirado o dano, a faixa espera mais que os 5 s do dado: o Desfazer ainda está lá.
+  await page.waitForTimeout(6000)
+  await expect(faixa.getByRole('button', { name: /^Desfazer o dano/ })).toBeVisible()
 
   // Fim do combate e da sessão.
   await tap(init.getByRole('button', { name: 'Encerrar combate' }))
@@ -152,7 +161,7 @@ test('o bestiário vazio oferece inimigos comuns, e eles entram no combate numer
   await page.getByRole('button', { name: 'Começar agora' }).click()
   await page.getByRole('button', { name: 'Começar a jogar' }).click()
   const init = page.getByRole('region', { name: 'Iniciativa' })
-  await init.getByRole('button', { name: 'Combate!' }).click()
+  await page.getByRole('button', { name: 'Luta!' }).click()
   const pronto = init.getByRole('combobox', { name: 'Inimigo pronto' })
   await pronto.selectOption({ label: '+ Trazer inimigos comuns (Goblin, Lobo…)' })
   for (const nome of ['Goblin', 'Lobo', 'Esqueleto', 'Bandido', 'Ogro']) await expect(pronto.locator('option', { hasText: nome })).toBeAttached()
@@ -226,8 +235,7 @@ test('Dados no celular: um toque rola, o que saiu no dado de verdade aparece em 
   await page.getByRole('button', { name: 'Começar agora' }).click()
   await page.getByRole('button', { name: 'Começar a jogar' }).click()
   await page.evaluate(() => dispatchEvent(new CustomEvent('papirus:mesa-aba', { detail: 'dados' })))
-  await page.getByRole('button', { name: 'Rolar', exact: true }).last().click()
-  await page.getByRole('dialog').getByRole('button', { name: 'd20', exact: true }).click()
+  await page.getByRole('button', { name: 'Rolar 1d20' }).click()
   await expect(page.getByRole('complementary', { name: 'Últimas rolagens' })).toBeVisible()
   await page.getByRole('button', { name: 'Mais da sessão' }).click()
   await page.getByRole('button', { name: 'Sair do modo sessão' }).click()

@@ -1,11 +1,15 @@
 import { Check, Crosshair, Dices, Swords, X } from 'lucide-react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Picture } from '../images/Picture'
 import { chatRoll } from '../rpg/chatRoll'
 import { bonusLabel } from '../rpg/rolls'
+import { knownScenery } from '../rpg/scenery'
 import type { CodexRoll, CodexSnapshot } from '../share/snapshot'
+import { Cenario, DadoOuro } from '../ui/Cenario'
 import { ClockFace } from '../ui/ClockFace'
 import { CopyRoll } from '../ui/CopyRoll'
 import { RollingDie } from '../ui/RollingDie'
+import { Rosto } from '../ui/Rosto'
 import { PartyCard } from '../views/rpg/CodexDoc'
 import type { FeedRoll } from './PlayerTable'
 import { rollLabel } from './rollLabel'
@@ -128,35 +132,91 @@ function Pool({ pool: [abbr, cur, max], big = false }: { pool: [string, number, 
   )
 }
 
-/** A cena que o mestre escolheu, com o clima, e os relógios que ele mostra. */
-export function SceneBoard({ codex }: { codex: CodexSnapshot }) {
+/**
+ * O palco no celular do jogador: a cena que o mestre escolheu enche a tela, com os relógios que ele mostra e o
+ * personagem da pessoa no pé. Na luta, encolhe para dar lugar à vez de cada um.
+ */
+export function SceneBoard({ codex, pc, small = false }: { codex: CodexSnapshot; pc?: Pc; small?: boolean }) {
   const clocks = codex.clocks ?? []
-  if (!codex.scene && !clocks.length) return null
+  const scene = codex.scene
+  if (!scene && !clocks.length) return null
+  const [main] = pc?.pools ?? []
+  const times = clocks.length > 0 && (
+    <ul className="clocks plain-list" aria-label="Relógios">
+      {clocks.map((c) => (
+        <li key={c.id} className={`clock-chip${c.filled >= c.size ? ' is-full' : ''}`}>
+          <ClockFace size={c.size} filled={c.filled} />
+          <span className="clock-text">
+            <strong>{c.name}</strong>
+            <span className="muted tiny">
+              {c.filled} de {c.size}
+            </span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
+  if (!scene) return times || null
   return (
     <>
-      {codex.scene && (
-        <div className="stage-card" role="group" aria-label="Cena">
-          <span className="stage-kick">Cena</span>
-          <strong className="stage-title">{codex.scene.title}</strong>
-          {codex.scene.mood && <span className="stage-mood">{codex.scene.mood}</span>}
-        </div>
-      )}
-      {clocks.length > 0 && (
-        <ul className="clocks plain-list" aria-label="Relógios">
-          {clocks.map((c) => (
-            <li key={c.id} className={`clock-chip${c.filled >= c.size ? ' is-full' : ''}`}>
-              <ClockFace size={c.size} filled={c.filled} />
-              <span className="clock-text">
-                <strong>{c.name}</strong>
-                <span className="muted tiny">
-                  {c.filled} de {c.size}
+      <div className={`pj-palco${small ? ' is-small' : ''}`} role="group" aria-label="Cena">
+        <Cenario scenery={knownScenery(scene.scenery, scene.title, scene.mood)} image={scene.image} className="palco-fundo" />
+        <strong key={scene.title} className="palco-titulo">
+          {scene.title}
+        </strong>
+        {scene.mood && <span className="palco-clima">{scene.mood}</span>}
+        {pc && !small && (
+          <span className="pj-eu">
+            <span className={`aro${main && main[2] > 0 && main[1] / main[2] <= 0.25 ? ' is-low' : ''}`} style={{ '--v': main && main[2] > 0 ? Math.max(0, Math.min(100, (main[1] / main[2]) * 100)) : 100 } as CSSProperties}>
+              <Rosto ficha={{ id: pc.name, name: pc.name, kind: 'personagem', image: pc.image }} size="m" />
+            </span>
+            <span>
+              <b>{pc.name}</b>
+              {main && (
+                <span className="tabular">
+                  {main[0]} {main[1]} de {main[2]}
                 </span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
+              )}
+            </span>
+          </span>
+        )}
+      </div>
+      {times}
     </>
+  )
+}
+
+/** Quanto o dado fica no meio da tela do jogador. */
+const FALL_MS = 3200
+
+/** O dado que cai no meio da tela: o da pessoa e, com o palco à vista e sem luta, o dos outros também. */
+export function RollDrop({ feed, others }: { feed: FeedRoll[]; others: boolean }) {
+  const last = feed[0]
+  const seen = useRef(last?.id)
+  const [fallen, setFallen] = useState<FeedRoll | null>(null)
+  useEffect(() => {
+    if (!last || seen.current === last.id) return
+    seen.current = last.id
+    if (last.mine || others) setFallen(last)
+  }, [last, others])
+  useEffect(() => {
+    if (!fallen) return
+    const t = setTimeout(() => setFallen(null), FALL_MS)
+    return () => clearTimeout(t)
+  }, [fallen])
+  if (!fallen) return null
+  // O resultado já é lido em voz alta pela lista de rolagens: aqui é só para os olhos.
+  return (
+    <div key={fallen.id} className={`pj-caiu tone-${fallen.tone}`} aria-hidden="true" onClick={() => setFallen(null)}>
+      <span className="tray-dado">
+        <DadoOuro />
+        <RollingDie value={fallen.total} fresh className="tray-total" />
+      </span>
+      <strong className="palco-titulo">{fallen.verdict || `${fallen.total}!`}</strong>
+      <span>
+        {fallen.mine ? 'Você' : fallen.who} · {rollLabel(fallen)}
+      </span>
+    </div>
   )
 }
 

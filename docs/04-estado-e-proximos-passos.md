@@ -163,6 +163,10 @@ Vieram do quiz de opinião e das conversas, mais ou menos em ordem de valor:
 - A Comunidade **sem conta** no servidor de verdade: o servidor de mentira não aplica as regras de quem pode ler; a regra que deixa ler a estante pública e o perfil de quem tem livro nela está em `supabase/social.sql`, mas não foi conferida com um servidor real.
 - **Toda mudança sobe para a nuvem** (nome, ajustes, Mesa, Ideias…): só testado com o servidor de mentira e o nome e a descrição na tela (`nuvem-tudo-sobe.spec.ts`); não num computador e num celular de verdade, nem com a Mesa ao vivo.
 
+## A sessão como palco (em pacotes)
+
+Desenho aprovado em 28/12: a cena enche a tela. **Feito:** abertura, cena com cenário, dado que cai e a cena no celular do jogador. **Na fila, nesta ordem:** a luta com tabuleiro que se personaliza (chão, tamanho, obstáculos, peças, regras; a mesa escolhe entre rostos e grade); revelar virando a carta e o fim da noite; computador, TV sem segredos e som ambiente. **Não testado:** num celular de verdade, nem com um grupo jogando.
+
 ## Cuidados que valem lembrar
 
 - Os dados ficam no navegador: sem conta, o backup (Ajustes → Seus dados) é o que protege o trabalho.

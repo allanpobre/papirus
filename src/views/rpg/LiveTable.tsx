@@ -1,17 +1,20 @@
-import { Copy, Dices, ExternalLink, Flag, Inbox, Play, Radio, Send, Settings, UserCheck, UserPlus, Users } from 'lucide-react'
+import { Copy, ExternalLink, Flag, Inbox, Play, Radio, Send, Settings, UserPlus, Users } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Group, Session } from '../../model/schema'
 import { patch } from '../../model/universe'
-import { durationLabel, partyOf, playedLog, sessionName, sessionSummary } from '../../rpg/sessionLife'
+import { draftRecap, durationLabel, partyOf, playedLog, sessionName, sessionSummary } from '../../rpg/sessionLife'
+import { autoScenery, beatScenery } from '../../rpg/scenery'
+import { sceneAhead } from '../../rpg/stage'
 import { useTablePresence } from '../../share/presence'
 import { useWorkspace } from '../../state/workspace'
 import { Field, YearInput } from '../../ui/bits'
+import { Cenario } from '../../ui/Cenario'
 import { Modal } from '../../ui/Modal'
 import { trapFocus } from '../../ui/trapFocus'
 import { useBackLayer } from '../../ui/useBackLayer'
 import { RecapEditor } from './Journal'
 import { PlaceStop, StarsAndWishes } from './Road'
-import { AttendanceList } from './Attendance'
+import { AttendanceFaces } from './Attendance'
 import { useMesaLink } from './useMesaLink'
 
 /** Os jogadores com o Codex aberto agora, pelo personagem que escolheram. */
@@ -174,7 +177,7 @@ export function LiveSessionPill({ session }: { session: Session }) {
 }
 
 /** A cortina da abertura e do fim: a tela inteira no clima da mesa, com o foco preso nela. */
-function Curtain({ labelledBy, end = false, onClose, children }: { labelledBy: string; end?: boolean; onClose: () => void; children: ReactNode }) {
+function Curtain({ labelledBy, end = false, stage, onClose, children }: { labelledBy: string; end?: boolean; /** O cenário atrás da abertura. */ stage?: ReactNode; onClose: () => void; children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null)
   useBackLayer(onClose)
   useEffect(() => {
@@ -186,7 +189,7 @@ function Curtain({ labelledBy, end = false, onClose, children }: { labelledBy: s
   return (
     <div
       ref={root}
-      className={`session-opening${end ? ' is-end' : ''}`}
+      className={`session-opening${end ? ' is-end' : ''}${stage ? ' is-palco' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby={labelledBy}
@@ -198,6 +201,7 @@ function Curtain({ labelledBy, end = false, onClose, children }: { labelledBy: s
         if (e.key === 'Tab') trapFocus(e, root.current)
       }}
     >
+      {stage}
       <div className="session-opening-inner">{children}</div>
     </div>
   )
@@ -205,64 +209,58 @@ function Curtain({ labelledBy, end = false, onClose, children }: { labelledBy: s
 
 const customTitle = (s: Session) => sessionName(s.number, s.title)
 
+/** O que dá para contar da última vez: o resumo que o mestre escreveu ou as últimas notas. Nunca o preparo, que é segredo dele. */
+function lastTime(previous: Session | undefined): string {
+  if (!previous) return ''
+  const notes = draftRecap(previous).split('\n').filter((l) => !/^(Cena: |Relógio )/.test(l))
+  return previous.recap.trim() || notes.slice(-3).join('\n')
+}
+
 /**
- * A abertura da sessão: o título, o que aconteceu na última vez, quem já está na mesa
- * e o convite. Fecha com "Começar a jogar".
+ * A abertura da sessão (protótipo "A sessão como palco"): "Da última vez…" em tela cheia, para ler em voz alta, com
+ * os rostos do grupo. Fecha com "Começar a jogar".
  */
 export function SessionOpening({ group, session, previous, onClose }: { group: Group; session: Session; previous: Session | undefined; onClose: () => void }) {
   const { universe } = useWorkspace()
-  const party = partyOf(universe, group.id)
-  const recap = previous ? playedLog(previous).filter((l) => l.kind === 'nota' && !/^Rodada \d+$/.test(l.text)).slice(-3) : []
+  const people = useTablePresence(group.id).length
   const title = customTitle(session)
+  const told = lastTime(previous)
+  const first = sceneAhead(session)
+  const back = first ? beatScenery(universe, first) : { scenery: autoScenery(title ?? '', session.strongStart), image: null }
 
   return (
-    <Curtain labelledBy="abertura-titulo" onClose={onClose}>
-      <span className="session-opening-emblem" aria-hidden="true">
-        <Dices size={30} />
-      </span>
-      <p className="session-opening-kicker">
-        {group.name} · Sessão {session.number}
-      </p>
-      <h2 id="abertura-titulo" className="session-opening-title">
-        {title ?? 'A sessão começou'}
-      </h2>
-      {title && <p className="session-opening-sub">A sessão começou.</p>}
-
-      {previous && (recap.length > 0 || previous.prep) && (
-        <section className="session-opening-card" aria-labelledby="abertura-antes">
-          <h3 id="abertura-antes" className="section-label">
-            Na última sessão · {previous.title}
+    <Curtain labelledBy="abertura-titulo" onClose={onClose} stage={<Cenario scenery={back.scenery} image={back.image} className="palco-fundo is-abertura" />}>
+      <div className="abre-alto">
+        <p className="session-opening-kicker">
+          {group.name} · Sessão {session.number}
+        </p>
+        <h2 id="abertura-titulo" className={told ? 'abre-nome' : 'palco-titulo'}>
+          {title ?? 'A sessão começou'}
+        </h2>
+      </div>
+      {told && (
+        <section className="abre-antes" aria-labelledby="abertura-antes">
+          <h3 id="abertura-antes" className="palco-titulo">
+            Da última vez…
           </h3>
-          {recap.length ? (
-            <ul className="session-opening-recap">
-              {recap.map((l) => (
-                <li key={l.id}>{l.text}</li>
-              ))}
-            </ul>
-          ) : (
-            <p className="small">{previous.prep}</p>
-          )}
+          <p className="abre-texto" tabIndex={0}>
+            {told}
+          </p>
         </section>
       )}
-
-      {party.length > 0 && (
-        <section className="session-opening-card" aria-labelledby="abertura-chamada">
-          <h3 id="abertura-chamada" className="section-label">
-            <UserCheck size={14} aria-hidden="true" /> Quem joga hoje
-          </h3>
-          <p className="small muted">Alguém não veio? O mestre conduz o personagem nesta sessão, ou ele fica de fora.</p>
-          <AttendanceList session={session} group={group} />
-        </section>
+      {partyOf(universe, group.id).length > 0 && (
+        <>
+          <AttendanceFaces session={session} group={group} />
+          <p className="abre-dica">Alguém não veio? Toque no rosto.</p>
+        </>
       )}
-
-      <section className="session-opening-card" aria-labelledby="abertura-quem">
-        <h3 id="abertura-quem" className="section-label">
-          <Users size={14} aria-hidden="true" /> Conectados agora
-        </h3>
+      <details className="abre-celulares">
+        <summary>
+          <Users size={16} aria-hidden="true" /> {people ? `${people} ${people === 1 ? 'celular' : 'celulares'} na mesa` : 'Chamar os jogadores para o celular'}
+        </summary>
         <PresenceList groupId={group.id} empty={group.share ? 'Ninguém entrou ainda. Mostre o código para o grupo:' : undefined} />
         <InvitePanel group={group} compact />
-      </section>
-
+      </details>
       <button type="button" data-curtain-go className="btn btn-primary btn-lg session-opening-go" onClick={onClose}>
         <Play size={18} /> Começar a jogar
       </button>

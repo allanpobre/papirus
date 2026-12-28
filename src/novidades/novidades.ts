@@ -13,6 +13,17 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-03-06a',
+    when: '28 de dezembro',
+    title: 'A sessão de RPG virou um palco',
+    items: [
+      'No celular, a cena enche a tela, com um cenário pintado que combina com o nome dela. Dá para trocar por outro dos doze ou pela imagem de um lugar do seu mundo.',
+      'A sessão abre com “Da última vez…”, para ler em voz alta. Alguém não veio? Toque no rosto.',
+      'O dado cai no meio da tela, no seu celular e no de quem joga. Segure o dado para ver os outros.',
+      'Embaixo ficam o grupo, com a vida em volta do rosto, e três botões: Revelar, o dado e Luta!. Pedir teste, Anunciar, Grupo e Registro estão no ⋯.',
+    ],
+  },
+  {
     id: '2027-03-05a',
     when: '28 de dezembro',
     title: 'Pontas soltas: um nome só para o que ficou no ar',

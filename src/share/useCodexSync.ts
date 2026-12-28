@@ -54,7 +54,10 @@ export async function publishNow(server: ServerConfig, groupId: string, share: {
     // O que o mestre mostrou aparece grande no Palco: a imagem vai maior que as miniaturas.
     const shownImage = snapshot.shown?.image ? await imageThumbDataUrl(snapshot.shown.image, 720) : null
     const shown = snapshot.shown ? { name: snapshot.shown.name, summary: snapshot.shown.summary, ...(shownImage ? { image: shownImage } : {}) } : null
-    const at = await publishCodex(server, share.id, share.key, { ...snapshot, maps, sections, party, shown })
+    // O cenário da cena ocupa a tela do celular; sem a imagem, fica o cenário pintado.
+    const sceneImage = snapshot.scene?.image ? await imageThumbDataUrl(snapshot.scene.image, 900) : null
+    const scene = snapshot.scene && { title: snapshot.scene.title, mood: snapshot.scene.mood, scenery: snapshot.scene.scenery, ...(sceneImage ? { image: sceneImage } : {}) }
+    const at = await publishCodex(server, share.id, share.key, { ...snapshot, maps, sections, party, shown, scene })
     setState(groupId, { state: 'ok', at })
     return true
   } catch (err) {

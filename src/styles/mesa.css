@@ -2084,39 +2084,6 @@ body[data-sector='mesa'][data-mesa-tema] .rail {
   margin-left: auto;
 }
 
-/* No celular: uma parte por vez, com as abas embaixo. */
-.sm-dock {
-  display: flex;
-  padding: 0.25rem max(6px, env(safe-area-inset-right, 0px)) max(0.3rem, env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px));
-  border-top: 1px solid var(--line-strong);
-  background: var(--surface-2);
-}
-
-.sm-dock button {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.15rem;
-  min-width: 0;
-  padding: 0.35rem 0.1rem;
-  border: 0;
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--ink-2);
-  font-size: 0.75rem;
-}
-
-.sm-dock button[aria-current='page'] {
-  background: rgb(var(--glow) / 16%);
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.sm-dock button[aria-current='page'] svg {
-  color: var(--accent);
-}
-
 .mesa-return {
   box-shadow: 0 0 0 3px rgb(var(--glow) / 18%);
 }
@@ -3942,113 +3909,12 @@ html:has(.dice-tray) .sm-phone {
 }
 /* A bandeja de rolagens fica acima dos botões de baixo, sem cobri-los. */
 html:has(.session-mode-view.is-phone) .dice-tray {
-  bottom: calc(4.6rem + env(safe-area-inset-bottom, 0px));
+  bottom: calc(6.4rem + env(safe-area-inset-bottom, 0px));
 }
 .sm-phone .requests {
   padding: 0;
 }
 
-.session-mode-view .stage-card.sp-scene {
-  position: relative;
-  justify-content: flex-end;
-  min-height: 7.75rem;
-  overflow: hidden;
-  isolation: isolate;
-}
-.session-mode-view .stage-card.sp-scene.is-empty {
-  min-height: 0;
-}
-.sp-scene-img {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.22;
-  mix-blend-mode: luminosity;
-}
-.session-mode-view .stage-card.sp-scene .stage-title {
-  font-size: clamp(1.35rem, 6vw, 1.7rem);
-  line-height: 1.15;
-}
-.sp-scene-acts {
-  display: flex;
-  margin-top: 0.5rem;
-}
-.sp-scene-acts:empty {
-  display: none;
-}
-.sp-scene-acts .btn {
-  max-width: 100%;
-  min-height: 44px;
-}
-.stage-card:not(.is-empty) .sp-scene-acts .btn:not(.btn-primary) {
-  border-color: rgb(255 255 255 / 28%);
-  background: rgb(20 12 6 / 55%);
-  color: #fff6e6;
-}
-.sp-next {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.sp-party {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.sp-pc {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.2rem;
-  width: 100%;
-  min-width: 0;
-  padding: 0.65rem 0.35rem;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--surface);
-  color: var(--ink);
-  cursor: pointer;
-}
-.sp-pc-name {
-  max-width: 100%;
-  overflow: hidden;
-  font-weight: 600;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.sp-pc-life {
-  color: var(--ink-2);
-  font-size: 0.8125rem;
-}
-
-/* Sem luta, só o botão que começa uma. */
-.table-panel.sm-combate.is-calm {
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-}
-.is-calm .fight-start {
-  gap: 0.35rem;
-  padding: 0;
-  border: 0;
-  background: none;
-}
-.is-calm .fight-start .fight-go {
-  width: 100%;
-  min-height: 48px;
-}
-.fight-mode-pick {
-  min-height: 32px;
-  color: var(--ink-2);
-}
 .fight-roll-all {
   width: 100%;
   min-height: 44px;
@@ -4168,13 +4034,6 @@ html:has(.session-mode-view.is-phone) .dice-tray {
   display: none;
 }
 
-.session-mode-view .stage-card.sp-scene.is-small {
-  min-height: 0;
-  padding: 0.65rem 1rem;
-}
-.session-mode-view .stage-card.sp-scene.is-small .stage-title {
-  font-size: 1.05rem;
-}
 /* A linha de cima do combate já diz que falta rolar: a frase inteira em cada um só empurra a luta para baixo. */
 .sm-phone .fight-hint {
   display: none;
@@ -4192,9 +4051,9 @@ html:has(.session-mode-view.is-phone) .dice-tray {
   flex: none;
   margin-left: auto;
 }
-/* "Salvo" encosta nos botões de baixo: mais alto, cobria o de mandar a nota. */
+/* "Salvo" fica no vão entre o grupo e os botões de baixo, sem cobrir nenhum. */
 body:has(.session-mode-view.is-phone) .mobile-save {
-  bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(86px + env(safe-area-inset-bottom, 0px));
 }
 .sm-phone .fight-start,
 .sm-phone .fight-add,
@@ -4577,4 +4436,797 @@ html:has(.dice-tray) .is-mesa-folha .modal-body {
 }
 .dice-verdict {
   font-size: 1rem;
+}
+
+/* ------------------------------------------------------------ a sessão como palco (protótipo "A sessão como palco")
+   A cena enche a tela, no celular do mestre e no do jogador; por isso as cores são sempre as da noite. */
+.cenario {
+  display: block;
+  overflow: hidden;
+}
+.cenario > svg,
+.cenario > .cenario-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.palco-fundo {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  animation: palco-entra 0.5s ease-out both;
+}
+.palco-fundo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0a0f19c4, #0a0f1940 15%, #0a0f1910 24%, #0a0f1999 44%, #0a0f19dc 66%, #0a0f19 90%);
+}
+.palco-fundo.is-luta::after {
+  background: linear-gradient(#2a0d10e8, #3a0f12b8 22%, #240b0ee0 46%, #12080cf5 78%);
+}
+@keyframes palco-entra {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes palco-sobe {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.session-mode-view.is-phone {
+  position: relative;
+  isolation: isolate;
+  background: #0a0f19;
+}
+.session-mode-view.is-phone > :is(.sm-bar, .sm-phone, .palco-dock) {
+  position: relative;
+  z-index: 1;
+}
+/* O alto fica por cima do miolo: o ⋯ abre para baixo. */
+.session-mode-view.is-phone > .sm-bar {
+  z-index: 3;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.session-mode-view.is-phone .sm-emblem {
+  display: none;
+}
+.session-mode-view.is-phone .sm-name,
+.session-mode-view.is-phone .sm-kicker,
+.session-mode-view.is-phone .sm-bar > .sm-acts > .btn-icon {
+  color: #f4efe4;
+  text-shadow: 0 1px 6px #000c;
+}
+.sm-phone.palco {
+  gap: 0.8rem;
+  padding-top: 0;
+  padding-bottom: 0.5rem;
+  color: #f4efe4;
+}
+.palco-trilha {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.palco-trilha i {
+  flex: 0 1 30px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 38%);
+  box-shadow: 0 0 4px #0006;
+}
+.palco-trilha i.is-done {
+  background: var(--accent);
+}
+.palco-trilha i.is-now {
+  background: #fff;
+}
+.palco-trilha span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  background: #0a0f19a8;
+  font-size: 0.875rem;
+}
+
+/* A cena encosta no grupo, embaixo; o que sobra em cima é o cenário. */
+.palco-cena {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: auto;
+}
+.palco-cena.is-small {
+  margin-top: 0;
+}
+.palco-kick {
+  margin-bottom: 0.3rem;
+  color: #f6d878;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-shadow: 0 1px 6px #000c;
+}
+.palco-titulo {
+  display: block;
+  margin: 0;
+  color: #f4efe4;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 9vw, 2.3rem);
+  font-weight: 400;
+  line-height: 1.08;
+  text-shadow: 0 2px 14px #000c;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  animation: palco-sobe 0.45s ease-out both;
+}
+.palco-cena.is-small .palco-titulo {
+  font-size: 1.25rem;
+}
+.palco-clima {
+  display: block;
+  margin-top: 0.5rem;
+  color: #eee4d2;
+  font-family: var(--font-text);
+  font-size: 1.0625rem;
+  font-style: italic;
+  line-height: 1.4;
+  text-shadow: 0 1px 8px #000;
+}
+.palco-ler {
+  width: 100%;
+  max-height: 9.5rem;
+  margin: 0.9rem 0 0;
+  padding: 0.75rem 1rem;
+  overflow-y: auto;
+  border-radius: 14px;
+  background: #0a0f19cc;
+  font-family: var(--font-text);
+  line-height: 1.45;
+}
+.palco-ler b {
+  display: block;
+  margin-bottom: 0.15rem;
+  color: #f6d878;
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.palco-acoes {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+  margin-top: 0.9rem;
+}
+.palco-pil,
+.palco-ic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 22px;
+  background: rgb(38 48 70 / 88%);
+  color: #f4efe4;
+  font-weight: 600;
+  cursor: pointer;
+}
+.palco-pil.is-go {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.palco-pil svg {
+  flex: none;
+}
+.palco-prox {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.palco-ic {
+  flex: none;
+  width: 44px;
+  padding: 0;
+}
+.palco-ic:first-of-type {
+  margin-left: auto;
+}
+.palco-pil ~ .palco-ic:nth-of-type(2) {
+  margin-left: auto;
+}
+.palco-nova {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+  margin-top: 0.9rem;
+}
+.palco-nova .input {
+  flex: 1;
+  min-width: 0;
+}
+.palco-relogios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.palco-relogios button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 100%;
+  min-height: 40px;
+  padding: 0 0.8rem 0 0.4rem;
+  border: 0;
+  border-radius: 20px;
+  background: #0a0f19b8;
+  color: #f4efe4;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.palco-relogios .clock-face {
+  flex: none;
+  width: 26px;
+  height: 26px;
+}
+.palco-relogios span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* O grupo, com a vida em volta do rosto. */
+.palco-gente {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.25rem 0 0;
+  list-style: none;
+}
+.palco-gente li {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 6.5rem;
+}
+/* Grupo grande: uma fila que anda de lado, com o próximo rosto aparecendo pela metade. */
+.palco-gente.is-many {
+  justify-content: flex-start;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.palco-gente.is-many li {
+  flex: 0 0 74px;
+}
+.palco-pes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  width: 100%;
+  padding: 0.2rem;
+  border: 0;
+  background: none;
+  color: #f4efe4;
+  cursor: pointer;
+}
+.aro {
+  --v: 100;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 70px;
+  height: 70px;
+  margin-bottom: 0.25rem;
+  padding: 4px;
+  border-radius: 50%;
+  background: conic-gradient(var(--aro, #53d08a) calc(var(--v) * 1%), rgb(255 255 255 / 22%) 0);
+}
+.aro.is-low {
+  --aro: #e2574a;
+}
+.aro .rosto {
+  width: 100%;
+  height: 100%;
+  border: 3px solid #0a0f19;
+}
+.is-many .aro {
+  width: 58px;
+  height: 58px;
+}
+.palco-nome {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.palco-vida {
+  color: #c6cede;
+  font-size: 0.8125rem;
+}
+
+/* Os três botões do jogo. */
+.palco-dock {
+  display: grid;
+  grid-template-columns: 1fr 78px 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem max(16px, env(safe-area-inset-right, 0px)) calc(0.9rem + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+.palco-bt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 54px;
+  border: 0;
+  border-radius: 18px;
+  background: #263a60;
+  color: #f4efe4;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.palco-bt.is-luta {
+  background: #a5352d;
+}
+.palco-dado {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.palco-dado svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 6px 14px #000a);
+}
+.palco-dado span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-top: 5px;
+  color: #1b1608;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+}
+.palco-dado:active svg {
+  transform: scale(0.94) rotate(-8deg);
+}
+
+/* O dado que cai no meio da tela: a mesma bandeja de rolagens, em tamanho de acontecimento. */
+.tray-dado {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.dice-tray.is-caiu,
+.pj-caiu {
+  position: fixed;
+  z-index: 45;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 24px;
+  border-radius: 0;
+  background: #0a0f19e0;
+  color: #f4efe4;
+  text-align: center;
+  animation: palco-entra 0.15s ease-out both;
+}
+html:has(.session-mode-view.is-phone) .dice-tray.is-caiu {
+  bottom: 0;
+}
+.is-caiu .tray-roll.tray-latest {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  color: #f4efe4;
+}
+.is-caiu .tray-latest .tray-dado,
+.pj-caiu .tray-dado {
+  width: 200px;
+  height: 200px;
+  animation: dado-cai 0.55s cubic-bezier(0.2, 1.4, 0.5, 1) both;
+}
+@keyframes dado-cai {
+  from {
+    opacity: 0;
+    transform: translateY(-260px) rotate(-220deg) scale(0.5);
+  }
+}
+.is-caiu .tray-dado > svg,
+.pj-caiu .tray-dado > svg {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 14px 30px #000c);
+}
+.is-caiu .tray-latest .d20.tray-total,
+.pj-caiu .d20.tray-total {
+  width: 100%;
+  height: 100%;
+  padding-top: 12px;
+  background: none;
+  clip-path: none;
+  color: #1b1608;
+  font-size: 3.6rem;
+  animation: none;
+}
+.is-caiu .tray-latest .d20[data-spin].tray-total,
+.pj-caiu .d20[data-spin].tray-total {
+  color: transparent;
+}
+.is-caiu .d20[data-spin]::after,
+.pj-caiu .d20[data-spin]::after {
+  padding-top: 12px;
+  color: #1b1608;
+}
+.is-caiu .tray-latest .tray-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+.is-caiu .tray-latest .tray-label {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  line-height: 1.15;
+  white-space: normal;
+}
+.is-caiu .tray-latest .tray-detail,
+.is-caiu .tray-latest .tray-note {
+  color: #c6cede;
+  font-size: 1rem;
+  white-space: normal;
+}
+.is-caiu .tray-latest .tray-act {
+  min-height: 48px;
+  margin-top: 0.4rem;
+  padding: 0 1.2rem;
+  border: 0;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 1rem;
+}
+.is-caiu .copy-roll {
+  color: #f4efe4;
+}
+/* As rolagens de antes, em linhas pequenas no pé. */
+.is-caiu .tray-roll:not(.tray-latest) {
+  width: min(22rem, 100%);
+  color: #c6cede;
+  text-align: left;
+}
+.is-caiu .tray-close {
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  right: 16px;
+  width: 44px;
+  height: 44px;
+  color: #f4efe4;
+}
+/* Rolou de dentro de uma janela: o resultado fica na faixa, sem cobrir o que a pessoa está fazendo. */
+html:has(.session-mode-view.is-phone):has(.modal) .dice-tray.is-caiu {
+  inset: auto 16px calc(0.75rem + env(safe-area-inset-bottom, 0px)) auto;
+  z-index: 51;
+  align-items: stretch;
+  gap: 0.35rem;
+  width: min(360px, calc(100vw - 32px));
+  padding: 0.6rem 2.2rem 0.6rem 0.6rem;
+  border-radius: var(--radius-l);
+  background: #0a0f19;
+  box-shadow: 0 0 0 1px #ffffff33, var(--shadow-2);
+}
+html:has(.modal) .is-caiu .tray-roll.tray-latest {
+  display: grid;
+  grid-template-columns: 3.4rem minmax(0, 1fr) auto;
+  text-align: left;
+}
+html:has(.modal) .is-caiu .tray-latest .tray-dado {
+  width: 3.4rem;
+  height: 3.4rem;
+}
+html:has(.modal) .is-caiu .tray-latest .d20.tray-total {
+  padding-top: 3px;
+  font-size: 1.15rem;
+}
+html:has(.modal) .is-caiu .tray-latest .tray-body {
+  align-items: flex-start;
+}
+html:has(.modal) .is-caiu .tray-latest .tray-label {
+  font-size: 1rem;
+}
+html:has(.modal) .is-caiu .tray-latest .tray-detail {
+  font-size: 0.875rem;
+}
+html:has(.modal) .is-caiu .tray-close {
+  top: 0.3rem;
+  right: 0.3rem;
+  width: 32px;
+  height: 32px;
+}
+
+/* A abertura: "Da última vez…" sobre o cenário da primeira cena. */
+.session-opening.is-palco {
+  background: #0a0f19;
+  color: #f4efe4;
+}
+.palco-fundo.is-abertura {
+  position: fixed;
+}
+.is-palco .session-opening-inner {
+  position: relative;
+  z-index: 1;
+  align-items: stretch;
+  gap: 1rem;
+  min-height: 100%;
+  margin: 0 auto;
+  text-align: left;
+}
+.is-palco .session-opening-kicker {
+  margin: 0;
+  color: #f6d878;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-shadow: 0 1px 6px #000c;
+  text-transform: none;
+}
+.abre-alto {
+  flex: 1;
+  min-height: 24vh;
+}
+.abre-nome {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 400;
+  text-shadow: 0 1px 8px #000c;
+}
+.abre-texto {
+  max-height: 30vh;
+  margin: 0.6rem 0 0;
+  overflow-y: auto;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  text-shadow: 0 1px 8px #000;
+  white-space: pre-line;
+}
+.abre-dica {
+  margin: -0.4rem 0 0;
+  color: #c6cede;
+  font-size: 0.875rem;
+  text-align: center;
+}
+.palco-pes.is-fora .aro {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+.palco-pes.is-fora .palco-nome {
+  color: #c6cede;
+  text-decoration: line-through;
+}
+.palco-pes.is-mestre .aro {
+  --aro: #f2c14e;
+}
+.aro.is-here {
+  position: relative;
+}
+.aro.is-here::after {
+  content: '';
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 16px;
+  height: 16px;
+  border: 3px solid #0a0f19;
+  border-radius: 50%;
+  background: #53d08a;
+}
+.abre-celulares {
+  border-radius: 16px;
+  background: #0a0f19cc;
+}
+.abre-celulares > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+.abre-celulares > summary::-webkit-details-marker {
+  display: none;
+}
+.abre-celulares[open] {
+  padding: 0 1rem 1rem;
+  background: var(--surface);
+  color: var(--ink);
+}
+.is-palco .session-opening-go {
+  width: 100%;
+  min-height: 54px;
+  margin-top: 0;
+  box-shadow: 0 0 0 8px #0a0f1966;
+}
+
+/* Escolher o cenário. */
+.cen-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.cen-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cen-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.cen-card .cenario {
+  position: relative;
+  height: 120px;
+  border-radius: 14px;
+}
+.cen-card[aria-pressed='true'] .cenario {
+  box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--accent);
+}
+.cen-card[aria-pressed='true'] {
+  font-weight: 700;
+}
+.beat {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+
+.sm-more-folhas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-width: 17rem;
+}
+.sm-more-folhas svg {
+  flex: none;
+}
+.mesa-folha-corpo > .sp-reveal {
+  margin-bottom: 0.9rem;
+}
+
+/* O celular do jogador: a mesma cena, de ponta a ponta. */
+.pj-palco {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 24rem;
+  padding: 1.25rem;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 20px;
+  background: #0a0f19;
+  color: #f4efe4;
+}
+.pj-palco > :not(.palco-fundo) {
+  position: relative;
+  z-index: 1;
+}
+.pj-palco .palco-fundo::after {
+  background: linear-gradient(#0a0f1940, #0a0f1900 24%, #0a0f1900 40%, #0a0f19b8 64%, #0a0f19 94%);
+}
+.pj-palco.is-small {
+  min-height: 7rem;
+}
+.pj-palco.is-small .palco-titulo {
+  font-size: 1.35rem;
+}
+.pj-eu {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 18px;
+  background: #0a0f19cc;
+}
+.pj-eu .aro {
+  width: 52px;
+  height: 52px;
+  margin: 0;
+  padding: 3px;
+}
+.pj-eu b {
+  display: block;
+}
+.pj-caiu {
+  z-index: 5;
+}
+@media (max-width: 959px) {
+  /* O alto do celular do jogador tem uns 55 px, e os botões de baixo, uns 125. */
+  .pj-palco:not(.is-small) {
+    min-height: calc(100dvh - 195px);
+    margin: -1.2rem calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+    border-radius: 0;
+  }
+}
+.player-moment.is-told {
+  animation-duration: 15s;
+}
+.player-moment .player-moment-told {
+  max-width: 34rem;
+  max-height: 45vh;
+  overflow-y: auto;
+  line-height: 1.5;
+  text-align: left;
+  white-space: pre-line;
+}
+.player-moment-told b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 400;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .palco-fundo,
+  .palco-titulo,
+  .dice-tray.is-caiu,
+  .pj-caiu,
+  .is-caiu .tray-latest .tray-dado,
+  .pj-caiu .tray-dado {
+    animation: none;
+  }
+}
+/* O dado por cima de tudo não empurra a cena. */
+html:has(.dice-tray.is-caiu) .sm-phone.palco {
+  padding-bottom: 0.5rem;
+}
+/* Na abertura, "Salvo" cairia em cima dos botões. */
+body:has(.session-opening.is-palco) .mobile-save {
+  display: none;
 }

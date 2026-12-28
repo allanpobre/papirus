@@ -115,9 +115,21 @@ describe('quem joga nesta sessão', () => {
     expect(byId(u, 'sessions', id)!.log.at(-1)!.text).toBe('Taren fica de fora desta sessão (Bruno não veio).')
     u = setAttendance(u, id, taren, 'mestre')
     expect(byId(u, 'sessions', id)!.log.at(-1)!.text).toBe('O mestre conduz Taren nesta sessão (Bruno não veio).')
+    // Escolhendo na mesma chamada, só fica a última linha.
+    expect(byId(u, 'sessions', id)!.log.some((l) => l.text.startsWith('Taren fica de fora'))).toBe(false)
+    // Mais tarde, com o jogo andando, a volta entra no registro.
+    const s = byId(u, 'sessions', id)!
+    u = patch(u, 'sessions', id, { log: [...s.log, { id: 'n', at: '20:00', text: 'Entraram na torre.', kind: 'nota' }] })
     u = setAttendance(u, id, taren, 'joga')
     expect(byId(u, 'sessions', id)!.attendance).toEqual({})
     expect(byId(u, 'sessions', id)!.log.at(-1)!.text).toBe('Taren volta a jogar com Bruno.')
+  })
+
+  it('três toques sem querer num rosto não deixam nada no registro', () => {
+    let [u, , id, taren] = withParty()
+    const before = byId(u, 'sessions', id)!.log.length
+    for (const v of ['fora', 'mestre', 'joga'] as const) u = setAttendance(u, id, taren, v)
+    expect(byId(u, 'sessions', id)!.log).toHaveLength(before)
   })
 
   it('a chamada vai junto com o registro para Ideias', () => {

@@ -50,51 +50,46 @@ type Entry = Session['initiative'][number]
  */
 export function InitiativeTracker({ session, compact = false }: { session: Session; /** Na sessão do celular: só o essencial à vista. */ compact?: boolean }) {
   const phase = fightPhase(session)
-  if (phase === 'fora') return <FightStart session={session} compact={compact} />
+  if (phase === 'fora') return <FightStart session={session} />
   return phase === 'iniciativa' ? <RollingInitiative session={session} compact={compact} /> : <Turns session={session} compact={compact} />
 }
 
-function FightStart({ session, compact }: { session: Session; compact: boolean }) {
+/** Os três jeitos de iniciativa; a mesa lembra o último. */
+export function InitiativeModes() {
+  const { update, readOnly } = useWorkspace()
+  const { group } = useRpg()
+  const mode = group.initiativeMode
+  return (
+    <>
+      <div className="segmented fight-modes" role="radiogroup" aria-label="Jeito de iniciativa">
+        {INITIATIVE_MODES.map((m) => (
+          <button key={m} type="button" role="radio" aria-checked={mode === m} disabled={readOnly} onClick={() => update((u) => patch(u, 'groups', group.id, { initiativeMode: m }))}>
+            {MODE_LABEL[m]}
+          </button>
+        ))}
+      </div>
+      <p className="muted small">
+        {MODE_HINT[mode]} {mode === 'classica' && (group.share ? 'Os jogadores rolam no celular.' : 'Você rola ou digita por eles.')}
+      </p>
+    </>
+  )
+}
+
+function FightStart({ session }: { session: Session }) {
   const { update, readOnly } = useWorkspace()
   const { system, group } = useRpg()
-  const mode = group.initiativeMode
-  // No celular, o jeito de iniciativa (o último usado) fica numa linha; trocar é um toque.
-  const [choosing, setChoosing] = useState(false)
-  const modes = !compact || choosing
   return (
     <section className="initiative fight-start" aria-label="Iniciativa">
-      {!compact && (
-        <>
-          <span className="fight-start-icon" aria-hidden="true">
-            <Swords size={26} />
-          </span>
-          <h2 className="section-title">Nenhum combate agora</h2>
-        </>
-      )}
+      <span className="fight-start-icon" aria-hidden="true">
+        <Swords size={26} />
+      </span>
+      <h2 className="section-title">Nenhum combate agora</h2>
       {!readOnly && (
         <>
-          {modes && (
-            <>
-              <div className="segmented fight-modes" role="radiogroup" aria-label="Jeito de iniciativa">
-                {INITIATIVE_MODES.map((m) => (
-                  <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => update((u) => patch(u, 'groups', group.id, { initiativeMode: m }))}>
-                    {MODE_LABEL[m]}
-                  </button>
-                ))}
-              </div>
-              <p className="muted small">
-                {MODE_HINT[mode]} {mode === 'classica' && (group.share ? 'Os jogadores rolam no celular.' : 'Você rola ou digita por eles.')}
-              </p>
-            </>
-          )}
-          <button type="button" className="btn btn-primary fight-go" onClick={() => update((u) => startFight(u, session.id, system, new Date(), undefined, mode))}>
+          <InitiativeModes />
+          <button type="button" className="btn btn-primary fight-go" onClick={() => update((u) => startFight(u, session.id, system, new Date(), undefined, group.initiativeMode))}>
             <Swords size={17} /> Combate!
           </button>
-          {compact && (
-            <button type="button" className="link-btn small fight-mode-pick" aria-expanded={choosing} onClick={() => setChoosing(!choosing)}>
-              {choosing ? 'Pronto' : `Iniciativa: ${MODE_LABEL[mode].toLowerCase()} · trocar`}
-            </button>
-          )}
         </>
       )}
     </section>

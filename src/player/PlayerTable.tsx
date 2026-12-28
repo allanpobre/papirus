@@ -8,7 +8,7 @@ import { recall, remember } from '../state/prefs'
 import { Modal } from '../ui/Modal'
 import { useMediaQuery } from '../ui/useMediaQuery'
 import { CreateSheetDialog } from './CreateSheet'
-import { CombatBoard, Feed, MeCard, SceneBoard, YourTurn } from './PlayerPanels'
+import { CombatBoard, Feed, MeCard, RollDrop, SceneBoard, YourTurn } from './PlayerPanels'
 import { PhysicalRollDialog } from '../views/rpg/PhysicalRollDialog'
 
 /** A hora da rolagem (fora do componente: só roda no toque). */
@@ -237,8 +237,8 @@ export function PlayerTable({
     ),
     mesa: (
       <section key="mesa" className="player-panel player-live-board" aria-label="Palco" hidden={off('mesa')}>
+        <SceneBoard codex={codex} pc={pc} small={Boolean(combat)} />
         {live}
-        <SceneBoard codex={codex} />
         {combat && <CombatBoard combat={combat} me={me} />}
         {myTurn && (
           <p className="player-turn" role="status">
@@ -302,6 +302,7 @@ export function PlayerTable({
           </section>
         ))}
 
+      {!wide && <RollDrop feed={feed} others={shown === 'mesa' && !combat && !ask && !aiming && !asking && !rolling && !creating} />}
       <div className={wide ? 'player-grid' : 'player-stack'}>{(['eu', 'mesa', 'codex'] as Tab[]).map((t) => panels[t])}</div>
 
       <div className="player-bottom">

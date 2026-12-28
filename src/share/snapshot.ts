@@ -3,7 +3,7 @@ import { type Codex, codexFor, factSentence, playerTag } from '../logic/codex'
 import { listPart } from '../logic/relations'
 import { stripSecrets } from '../logic/secrets'
 import { formatYear, kindPlural } from '../model/labels'
-import type { GameSystem, Sheet, Universe } from '../model/schema'
+import type { GameSystem, Scenery, Sheet, Universe } from '../model/schema'
 import { byId, entityName } from '../model/universe'
 import { mesaTheme } from '../rpg/themes'
 import { conditionsOf, isDown, roundsLeft } from '../rpg/combat'
@@ -11,6 +11,7 @@ import { attendanceOf, recentNotices } from '../rpg/sessionLife'
 import { openRequests, requestTargets } from '../rpg/requests'
 import { fightPhase, sideTurn, turnQueue } from '../rpg/fight'
 import { currentBeat, sharedClocks } from '../rpg/stage'
+import { beatScenery } from '../rpg/scenery'
 import { attributeExpression, bonusLabel, damageExpression, expandFormula, skillExpression, type RollRules } from '../rpg/rolls'
 import { attributeOf, costResource, critFrom, critMult, isPool } from '../rpg/sheets'
 import { playerSheetsFull } from '../rpg/joinSheets'
@@ -69,7 +70,8 @@ export interface CodexSnapshot {
   /** Os testes que o mestre pediu e ainda estão abertos (sem a dificuldade): para quem, e quem já rolou. */
   requests?: { id: string; kind: 'pericia' | 'atributo' | 'livre' | 'iniciativa'; name: string; expression: string; who: string[]; done: string[] }[]
   /** A cena que está acontecendo (o título e o clima que o mestre escreveu). */
-  scene?: { title: string; mood: string } | null
+  /** A cena de agora, com o cenário (pintado, ou a imagem do lugar que o mestre escolheu). */
+  scene?: { title: string; mood: string; scenery?: Scenery; image?: string } | null
   /** Os relógios de progresso que o mestre mostra ("A guarda chega", 2 de 4). */
   clocks?: { id: string; name: string; size: number; filled: number }[]
   /** O diário da campanha: os resumos que o mestre publicou, sessão por sessão. */
@@ -217,7 +219,9 @@ export function codexSnapshot(universe: Universe, groupId: string, untilSession?
     notices: recentNotices(live),
     scene: (() => {
       const beat = currentBeat(live)
-      return beat ? { title: beat.title, mood: beat.mood } : null
+      if (!beat) return null
+      const { scenery, image } = beatScenery(universe, beat)
+      return { title: beat.title, mood: beat.mood, scenery, ...(image ? { image } : {}) }
     })(),
     clocks: untilSession === undefined ? sharedClocks(group).map(({ id, name, size, filled }) => ({ id, name, size, filled })) : [],
     requests: live

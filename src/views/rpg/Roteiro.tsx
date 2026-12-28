@@ -1,4 +1,4 @@
-import { Check, Play, Plus, ScrollText, Skull, Users, X } from 'lucide-react'
+import { Check, Image, Play, Plus, ScrollText, Skull, Users, X } from 'lucide-react'
 import { useState } from 'react'
 import type { Session } from '../../model/schema'
 import { patch } from '../../model/universe'
@@ -9,6 +9,7 @@ import { useWorkspace } from '../../state/workspace'
 import { Fold } from '../../ui/Fold'
 import { monsterLine } from './monsterLine'
 import { useRpg } from './rpgContext'
+import { SceneryPicker } from './SceneryPicker'
 import { SecretsPanel } from './Secrets'
 
 /**
@@ -32,6 +33,7 @@ export function Roteiro({
   const { universe, update, readOnly } = useWorkspace()
   const { group, system } = useRpg()
   const [title, setTitle] = useState('')
+  const [painting, setPainting] = useState<string | null>(null)
   const set = (c: Partial<Session>) => update((u) => patch(u, 'sessions', session.id, c))
   const npcs = universe.sheets.filter((s) => s.groupId === group.id && s.role === 'npc')
   const monsters = sortedMonsters(universe)
@@ -103,6 +105,11 @@ export function Roteiro({
                   )}
                 </button>
                 {!readOnly && (
+                  <button type="button" className="btn-icon btn-xs" aria-label={`Cenário de ${b.title}`} title="Cenário" onClick={() => setPainting(b.id)}>
+                    <Image size={13} />
+                  </button>
+                )}
+                {!readOnly && (
                   <button type="button" className="btn-icon btn-xs" aria-label={`Tirar a cena ${b.title}`} onClick={() => update((u) => removeBeat(u, session.id, b.id))}>
                     <X size={12} />
                   </button>
@@ -141,6 +148,7 @@ export function Roteiro({
         )}
       </div>
 
+      {painting && <SceneryPicker session={session} beatId={painting} onClose={() => setPainting(null)} />}
       {!inSheet && <SecretsPanel />}
 
       <Fold id="sm-preparacao" title="Preparação livre" defaultOpen={Boolean(session.prep.trim())}>

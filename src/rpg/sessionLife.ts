@@ -99,6 +99,9 @@ export const ATTENDANCE_LABEL: Record<Attendance, string> = { joga: 'Joga', mest
 /** Os personagens de jogador da mesa. */
 export const partyOf = (u: Universe, groupId: string | null) => u.sheets.filter((s) => s.groupId === groupId && s.role === 'pj')
 
+/** As linhas que a chamada escreve no registro. */
+const ROLL_CALL = [/ fica de fora desta sessão/, /^O mestre conduz .+ nesta sessão/, / volta a jogar/]
+
 /** Como o personagem está nesta sessão (sem nada marcado, joga). */
 export const attendanceOf = (s: Session | undefined, sheetId: string): Attendance => s?.attendance?.[sheetId] ?? 'joga'
 
@@ -112,10 +115,21 @@ export function setAttendance(u: Universe, sessionId: string, sheetId: string, v
   const attendance = { ...s.attendance }
   if (value === 'joga') delete attendance[sheetId]
   else attendance[sheetId] = value
+  if (s.status !== 'em-andamento') return patch(u, 'sessions', s.id, { attendance })
   const absent = sheet.player ? ` (${sheet.player} não veio)` : ''
-  const line =
-    value === 'fora' ? `${sheet.name} fica de fora desta sessão${absent}.` : value === 'mestre' ? `O mestre conduz ${sheet.name} nesta sessão${absent}.` : `${sheet.name} volta a jogar${sheet.player ? ` com ${sheet.player}` : ''}.`
-  const log = s.status === 'em-andamento' ? [...s.log, { id: newId(), at: clock(now), text: line, kind: 'nota' as const }] : s.log
+  const lines: Record<Attendance, string> = {
+    fora: `${sheet.name} fica de fora desta sessão${absent}.`,
+    mestre: `O mestre conduz ${sheet.name} nesta sessão${absent}.`,
+    joga: `${sheet.name} volta a jogar${sheet.player ? ` com ${sheet.player}` : ''}.`,
+  }
+  // Tocando no rosto, a pessoa passa pelos estados até o que quer: na mesma chamada (só linhas de presença desde então),
+  // a linha nova entra no lugar da anterior, e voltar ao que era não deixa nenhuma.
+  const own = (l: Session['log'][number]) => Object.values(lines).includes(l.text)
+  let from = s.log.length
+  while (from > 0 && ROLL_CALL.some((re) => re.test(s.log[from - 1].text))) from--
+  const log = s.log.filter((l, i) => i < from || !own(l))
+  const told = s.log.slice(0, from).findLast(own)?.text ?? lines.joga
+  if (told !== lines[value]) log.push({ id: newId(), at: clock(now), text: lines[value], kind: 'nota' })
   return patch(u, 'sessions', s.id, { attendance, log })
 }
 
@@ -197,7 +211,7 @@ export const recentNotices = (s: Session | undefined): Notice[] => (s?.notices ?
 // ─── O diário da campanha ─────────────────────────────────────────────
 
 /** Linhas do registro que o Papirus escreve sozinho e não contam a história. */
-const BOOKKEEPING = [/^Rodada \d+$/, /^Teste pedido:/, /^Combate! Rolem a iniciativa/, /^Ordem da iniciativa:/, /fica de fora desta sessão/, /^O mestre conduz /, / volta a jogar/]
+const BOOKKEEPING = [/^Rodada \d+$/, /^Teste pedido:/, /^Combate! /, /^Ordem da iniciativa:/, / passa a vez para /, / perde \d+ .+ \(fica com /, /^Desfeito: /, ...ROLL_CALL]
 
 /**
  * Um rascunho do resumo para os jogadores, a partir das notas do registro (sem rolagens,

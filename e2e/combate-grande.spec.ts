@@ -19,7 +19,7 @@ async function combateDeQuinze(page: Page) {
   await page.getByRole('button', { name: 'Começar', exact: true }).click()
   await page.getByRole('button', { name: 'Começar a jogar' }).click()
   const init = page.getByRole('region', { name: 'Iniciativa' })
-  await init.getByRole('button', { name: 'Combate!' }).click()
+  await page.getByRole('button', { name: 'Luta!' }).click()
   const pronto = init.getByRole('combobox', { name: 'Inimigo pronto' })
   await pronto.selectOption({ label: '+ Trazer inimigos comuns (Goblin, Lobo…)' })
   await pronto.selectOption({ label: 'Goblin' })
