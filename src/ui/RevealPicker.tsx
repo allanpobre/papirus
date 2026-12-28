@@ -1,7 +1,7 @@
 import { BookOpenCheck } from 'lucide-react'
 import { useState, type RefObject } from 'react'
 import { masksOf, revealIndex, setMask, splitReveals, unmarkReveals, wrapReveal } from '../logic/reveals'
-import { manuscriptOrder } from '../model/universe'
+import { manuscriptOrder, sceneTitle } from '../model/universe'
 import { useWorkspace } from '../state/workspace'
 
 /**
@@ -81,7 +81,7 @@ export function RevealPicker({ value, onChange, inputRef, label }: { value: stri
         </option>
         {order.map((s, i) => (
           <option key={s.id} value={s.id}>
-            {i + 1}. {s.title || 'Sem título'}
+            {i + 1}. {sceneTitle(s)}
           </option>
         ))}
       </select>

@@ -17426,8 +17426,24 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
     margin-bottom: 0.5rem;
     border-radius: 999px 999px 20px 20px;
   }
+  /* Um dado por linha: todos na mesma casa escreviam um em cima do outro. */
   .entity-reader.is-hero .hero-stat {
     grid-area: stat;
+  }
+  .entity-reader.is-hero .hero-stat-2 {
+    grid-area: 6 / 1;
+  }
+  .entity-reader.is-hero .hero-stat-3 {
+    grid-area: 7 / 1;
+  }
+  .entity-reader.is-hero .hero-stat-4 {
+    grid-area: 8 / 1;
+  }
+  .entity-reader.is-hero .hero-stat {
+    display: block;
+  }
+  .entity-reader.is-hero .hero-stat b {
+    display: inline;
   }
   .entity-reader.is-hero .hero-stat small {
     display: inline;
@@ -20616,3 +20632,28 @@ body:has(.overlay-is-care) .toasts {
     grid-column: 2 / 4;
   }
 }
+
+/* ─── Celular do jogador a 360 px (teste completo de 28/12) ─── */
+/* O nome da campanha virava “Brum…”: ganha a segunda linha. */
+.player-brand {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  line-height: 1.15;
+}
+/* Nome comprido de personagem saía da tela pelos dois lados. */
+.player-roll-btn {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 400px) {
+  .player-top {
+    gap: 0.35rem;
+  }
+}
+
+/* Centenas de fichas: a que está fora da tela não é desenhada (o celular travava ao abrir e ao voltar). */
+.fichas-view:not(.is-table) .entity-list .entity-row { content-visibility: auto; contain-intrinsic-size: auto 56px; }
+.fichas-view:not(.is-table) .entity-list.is-cards .entity-row { contain-intrinsic-size: auto 265px; }

@@ -5,6 +5,7 @@ import { sceneOptions } from '../logic/looseEnds'
 import { divergences, knowerLines, peopleToAsk, readerLine, sceneSayer, secretMatches, secretsAt, TRUTH, type SayScene, type SecretView } from '../logic/whoKnows'
 import { CANON_LABEL, CANON_ORDER } from '../model/labels'
 import type { Canon, Entity } from '../model/schema'
+import { worldLevel } from '../model/kind'
 import { bookScenes, byId, chosenBook, draftFact, entityName, inBook as storyInBook, insert } from '../model/universe'
 import { useWorkspace } from '../state/workspace'
 import { CanonBadge, Empty, Select } from '../ui/bits'
@@ -156,7 +157,11 @@ export default function KnowledgeView() {
 
       {universe.facts.length === 0 ? (
         <Empty icon={<Lightbulb size={32} />} title="Nenhum segredo anotado.">
-          <p>Anote o que só alguns sabem, e o Papirus mostra quem já descobriu em cada cena. No Escrever, também dá para selecionar um trecho e escolher “Fato”.</p>
+          <p>
+            Anote o que só alguns sabem, e o Papirus mostra quem já descobriu em cada cena.
+            {/* No Simples, a seleção do texto não tem “Fato”: não mandar procurar. */}
+            {worldLevel(universe) !== 'simples' && ' No Escrever, também dá para selecionar um trecho e escolher “Fato”.'}
+          </p>
         </Empty>
       ) : (
         <>

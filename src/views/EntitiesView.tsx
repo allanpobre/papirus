@@ -31,7 +31,7 @@ import {
   patch,
   remove,
   removeEntity,
-  chosenBook, bookIdsOf } from '../model/universe'
+  chosenBook, bookIdsOf, sceneTitle } from '../model/universe'
 import { clearOpen, isPending } from '../state/pendingOpen'
 import { recall, remember } from '../state/prefs'
 import { useWorkspace } from '../state/workspace'
@@ -1450,7 +1450,7 @@ export function KnowledgeSection({ entity: e, entries }: { entity: Entity; entri
                 label="Desde a cena"
                 value={k.sinceSceneId ?? ''}
                 onChange={(v) => update((u) => patch(u, 'knowledge', k.id, { sinceSceneId: v || null }))}
-                options={[{ value: '', label: 'Desde sempre' }, ...order.map((s) => ({ value: s.id, label: `Desde “${s.title || 'Sem título'}”` }))]}
+                options={[{ value: '', label: 'Desde sempre' }, ...order.map((s) => ({ value: s.id, label: `Desde “${sceneTitle(s)}”` }))]}
               />
               <button type="button" className="btn-icon btn-sm" aria-label="Remover" onClick={() => undoable('Tirado do que a ficha sabe', (u) => remove(u, 'knowledge', k.id))}>
                 <X size={14} />

@@ -29,6 +29,11 @@ describe('diagramação do livro', () => {
     expect(book.css).toContain('size:140mm 210mm')
   })
 
+  it('cena sem título não vira um capítulo chamado “Nova cena”', () => {
+    const untitled = { ...u, scenes: u.scenes.map((s) => ({ ...s, title: 'Nova cena' })) }
+    expect(buildBook(untitled, { ...defaultDesign(), author: 'Ana Souza' }).html).not.toContain('Nova cena')
+  })
+
   it('uma história escolhida, cenas juntas num capítulo, quebra floral', () => {
     const story = u.stories[0]
     const book = buildBook(u, { ...defaultDesign(), storyIds: [story.id], chapterUnit: 'historia', sceneBreak: 'floral', toc: false })

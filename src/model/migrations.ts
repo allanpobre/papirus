@@ -99,7 +99,11 @@ export function migrate(raw: unknown): SavedFile {
 
   const result = savedFileSchema.safeParse(withSceneText(data))
   if (!result.success) {
-    throw new MigrationError(`Arquivo salvo inválido: ${result.error.message}`)
+    // Só o primeiro problema, em uma linha: a lista inteira do validador enchia a tela.
+    const { issues } = result.error
+    const where = issues[0]?.path.join(' › ')
+    const more = issues.length > 1 ? ` (e mais ${issues.length - 1})` : ''
+    throw new MigrationError(`Arquivo salvo inválido: há dados fora do formato do Papirus, em ${where || 'universo'}${more}.`)
   }
   return result.data
 }

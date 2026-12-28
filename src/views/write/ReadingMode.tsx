@@ -5,6 +5,7 @@ import type { Scene } from '../../model/schema'
 import { recall, remember } from '../../state/prefs'
 import { Picture } from '../../images/Picture'
 import { useBackLayer } from '../../ui/useBackLayer'
+import { ownTitle } from '../../model/universe'
 
 interface DocNode {
   type: string
@@ -25,8 +26,8 @@ interface Block {
 /** Converte o documento das cenas em blocos de leitura (sem o editor). */
 function toBlocks(scenes: Scene[]): Block[] {
   const blocks: Block[] = []
-  for (const s of scenes) {
-    blocks.push({ sceneId: s.id, key: `${s.id}-t`, kind: 'titulo', content: s.title || 'Sem título', plain: s.title })
+  for (const [n, s] of scenes.entries()) {
+    blocks.push({ sceneId: s.id, key: `${s.id}-t`, kind: 'titulo', content: ownTitle(s) || `Cena ${n + 1}`, plain: ownTitle(s) })
     ;((s.doc as DocNode).content ?? []).forEach((n, i) => {
       const key = `${s.id}-${i}`
       if (n.type === 'horizontalRule') blocks.push({ sceneId: s.id, key, kind: 'separador', content: '⁂', plain: '' })

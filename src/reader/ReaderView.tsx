@@ -4,7 +4,8 @@ import { MentionMatcher } from '../logic/detection'
 import { discoveries, readerBook, readerEntities, readerText, type ReaderEntity, type ReaderItem } from '../logic/reader'
 import { kindLabel, kindPlural } from '../model/labels'
 import type { Universe } from '../model/schema'
-import { byId } from '../model/universe'
+import { byId, ownTitle, sceneTitle } from '../model/universe'
+import { sceneWithoutSecrets } from '../share/readerCopy'
 import { recall, remember } from '../state/prefs'
 import { MiniGraph } from '../ui/MiniGraph'
 import { ChapterReactions, type ReactionsApi } from './ChapterReactions'
@@ -300,7 +301,7 @@ export function ReaderView({
       return true
     },
     // Lembra o parágrafo onde a voz parou (por livro, como a página); o nome vai para a tela de bloqueio.
-    { memoryKey: `${storageKey}:voz`, title: book.scenes[current]?.title || universe.name },
+    { memoryKey: `${storageKey}:voz`, title: (book.scenes[current] && ownTitle(book.scenes[current])) || universe.name },
   )
 
   useEffect(() => {
@@ -345,6 +346,8 @@ export function ReaderView({
   }
 
   const scene = book.scenes[current]
+  // Cena sem título: o leitor vê “Cena N”, e não o nome de fábrica (“Nova cena”).
+  const heading = (scene && ownTitle(scene)) || `Cena ${current - from + 1}`
   const story = scene.storyId ? byId(universe, 'stories', scene.storyId) : null
   const pct = Math.round(((furthest - from + 1) / (last - from + 1)) * 100)
 
@@ -369,7 +372,7 @@ export function ReaderView({
           <select id="leitor-cena" className="input input-sm leitor-jump" value={current} onChange={(e) => go(Number(e.target.value))}>
             {book.scenes.slice(from, last + 1).map((s, k) => (
               <option key={s.id} value={from + k} disabled={from + k > furthest + 1}>
-                {k + 1}. {from + k > furthest + 1 ? 'Ainda não lida' : s.title || 'Sem título'}
+                {k + 1}. {from + k > furthest + 1 ? 'Ainda não lida' : sceneTitle(sceneWithoutSecrets(s))}
               </option>
             ))}
           </select>
@@ -434,7 +437,7 @@ export function ReaderView({
             onPosicao={(par) => setProgress((p) => (p.par === par ? p : { ...p, par }))}
             fim={
               <>
-                <p className="novela-fim-titulo">Fim de “{scene.title || 'Sem título'}”</p>
+                <p className="novela-fim-titulo">Fim de “{heading}”</p>
                 {aids.caderno && aids.novidades && found.entities.length + found.items.length > 0 && (
                   <button type="button" className="leitor-found-quiet" onClick={() => { setNotebookOpen(true); setFresh(0) }}>
                     <NotebookPen size={13} aria-hidden="true" /> {found.entities.length + found.items.length} {found.entities.length + found.items.length === 1 ? 'anotação nova' : 'anotações novas'} no caderno
@@ -469,7 +472,7 @@ export function ReaderView({
           )}
           <article className="leitor-page" key={scene.id}>
             {story && <p className="leitor-story">{story.title}</p>}
-            <h1 className="leitor-title">{scene.title || 'Sem título'}</h1>
+            <h1 className="leitor-title">{heading}</h1>
             <SceneText doc={scene.doc as DocNode} matcher={matcher} onName={openCard} />
 
             {aids.caderno && !aids.resumo && aids.novidades && found.entities.length + found.items.length > 0 && (
@@ -550,7 +553,7 @@ export function ReaderView({
       <ReadAloudBar voice={voice} />
       {onComment && selectedQuote && !commenting && <CommentFab onClick={() => setCommenting({ quote: selectedQuote })} />}
       {onComment && commenting && (
-        <CommentSheet sceneId={scene.id} sceneTitle={scene.title || 'Sem título'} quote={commenting.quote} onSend={onComment} signedName={commenterName} onClose={() => setCommenting(null)} />
+        <CommentSheet sceneId={scene.id} sceneTitle={heading} quote={commenting.quote} onSend={onComment} signedName={commenterName} onClose={() => setCommenting(null)} />
       )}
     </div>
   )

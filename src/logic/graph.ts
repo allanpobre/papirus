@@ -36,63 +36,70 @@ export function forceLayout(
 
   const area = width * height
   const k = Math.sqrt(area / n) * 0.5
-  const valid = edges.filter((e) => pos.has(e.from) && pos.has(e.to) && e.from !== e.to)
   let temperature = width / 8
+  // As contas rodam em listas de números: com centenas de fichas, buscar cada uma por id a cada par travava o celular.
+  const at = new Map(nodes.map((v, i) => [v.id, i]))
+  const points = nodes.map((v) => pos.get(v.id)!)
+  const x = Float64Array.from(points, (p) => p.x)
+  const y = Float64Array.from(points, (p) => p.y)
+  const springs: [number, number][] = []
+  for (const e of edges) {
+    const a = at.get(e.from)
+    const b = at.get(e.to)
+    if (a !== undefined && b !== undefined && a !== b) springs.push([a, b])
+  }
+  const far = 2.5 * k
 
   for (let it = 0; it < iterations; it++) {
-    const disp = new Map<string, Point>(nodes.map((v) => [v.id, { x: 0, y: 0 }]))
+    const mx = new Float64Array(n)
+    const my = new Float64Array(n)
 
     for (let i = 0; i < n; i++) {
-      const a = pos.get(nodes[i].id)!
-      const da = disp.get(nodes[i].id)!
       for (let j = i + 1; j < n; j++) {
-        const b = pos.get(nodes[j].id)!
-        const db = disp.get(nodes[j].id)!
-        let dx = a.x - b.x
-        let dy = a.y - b.y
+        let dx = x[i] - x[j]
+        let dy = y[i] - y[j]
+        // Repulsão só atua de perto, para que grupos desconectados não se afastem demais.
+        if (dx > far || dx < -far || dy > far || dy < -far) continue
         let d = Math.hypot(dx, dy)
         if (d < 0.01) {
           dx = 0.01 * (i - j)
           dy = 0.01
           d = Math.hypot(dx, dy)
         }
-        // Repulsão só atua de perto, para que grupos desconectados não se afastem demais.
-        if (d > 2.5 * k) continue
+        if (d > far) continue
         const f = (k * k) / d
-        da.x += (dx / d) * f
-        da.y += (dy / d) * f
-        db.x -= (dx / d) * f
-        db.y -= (dy / d) * f
+        mx[i] += (dx / d) * f
+        my[i] += (dy / d) * f
+        mx[j] -= (dx / d) * f
+        my[j] -= (dy / d) * f
       }
     }
 
-    for (const e of valid) {
-      const a = pos.get(e.from)!
-      const b = pos.get(e.to)!
-      const dx = a.x - b.x
-      const dy = a.y - b.y
+    for (const [a, b] of springs) {
+      const dx = x[a] - x[b]
+      const dy = y[a] - y[b]
       const d = Math.max(Math.hypot(dx, dy), 0.01)
       const f = (d * d) / k
-      const da = disp.get(e.from)!
-      const db = disp.get(e.to)!
-      da.x -= (dx / d) * f
-      da.y -= (dy / d) * f
-      db.x += (dx / d) * f
-      db.y += (dy / d) * f
+      mx[a] -= (dx / d) * f
+      my[a] -= (dy / d) * f
+      mx[b] += (dx / d) * f
+      my[b] += (dy / d) * f
     }
 
-    for (const node of nodes) {
-      const p = pos.get(node.id)!
-      const d = disp.get(node.id)!
+    for (let i = 0; i < n; i++) {
       // Gravidade leve mantém componentes desconectados por perto.
-      d.x += (cx - p.x) * 0.15
-      d.y += (cy - p.y) * 0.15
-      const len = Math.max(Math.hypot(d.x, d.y), 0.01)
-      p.x += (d.x / len) * Math.min(len, temperature)
-      p.y += (d.y / len) * Math.min(len, temperature)
+      const dx = mx[i] + (cx - x[i]) * 0.15
+      const dy = my[i] + (cy - y[i]) * 0.15
+      const len = Math.max(Math.hypot(dx, dy), 0.01)
+      x[i] += (dx / len) * Math.min(len, temperature)
+      y[i] += (dy / len) * Math.min(len, temperature)
     }
     temperature *= 0.985
   }
+  points.forEach((p, i) => {
+    p.x = x[i]
+    p.y = y[i]
+  })
 
   // Ajusta para caber na área com margem. Com `stretch` acima de 1, o lado que sobra pode esticar
   // até esse tanto a mais que o outro: o desenho ocupa uma tela larga (ou alta) em vez de virar uma bola no meio.

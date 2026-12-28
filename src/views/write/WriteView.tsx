@@ -576,7 +576,7 @@ export default function WriteView() {
         className="more-menu-item"
         onClick={() => {
           close()
-          downloadText(fileNameFor(scene.title, 'md'), sceneToMarkdown(scene))
+          downloadText(fileNameFor(sceneTitle(scene), 'md'), sceneToMarkdown({ ...scene, title: sceneTitle(scene) }))
         }}
       >
         <Download size={16} /> Exportar cena

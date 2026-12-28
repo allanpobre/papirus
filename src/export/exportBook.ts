@@ -1,6 +1,6 @@
 import { strToU8 as encode, zipSync, type Zippable } from 'fflate'
 import type { BookDesign, Scene, SceneDoc, Story, Universe } from '../model/schema'
-import { scenesOf } from '../model/universe'
+import { scenesOf, ownTitle } from '../model/universe'
 import { bookImageSrc } from '../images/bookImages'
 import { bookTitle, storiesOf } from './bookDesign'
 import { epubImageFiles } from './epubImages'
@@ -28,12 +28,15 @@ export interface BookExport {
   sceneTitles: boolean
 }
 
+/** No arquivo do livro, a cena sem título vira “Cena N” (e não o nome de fábrica, “Nova cena”). */
+const named = (s: Scene, i: number): Scene => ({ ...s, title: ownTitle(s) || `Cena ${i + 1}` })
+
 export function bookFrom(universe: Universe, story: Story | null, opts: { author?: string; sceneTitles?: boolean } = {}): BookExport {
   return {
     title: story?.title || universe.name || 'Sem título',
     author: opts.author ?? '',
     // Os trechos [segredo] das cenas são notas do autor: não vão para o livro.
-    scenes: scenesOf(universe, story?.id ?? null).map(sceneWithoutSecrets),
+    scenes: scenesOf(universe, story?.id ?? null).map(sceneWithoutSecrets).map(named),
     sceneTitles: opts.sceneTitles ?? true,
   }
 }
@@ -45,7 +48,7 @@ export function bookFrom(universe: Universe, story: Story | null, opts: { author
 export function bookFromDesign(universe: Universe, design: BookDesign): BookExport {
   const stories = storiesOf(universe, design)
   const scenes = stories.length ? stories.flatMap((s) => scenesOf(universe, s.id)) : scenesOf(universe, null)
-  return { title: bookTitle(universe, design), author: design.author.trim(), scenes: scenes.filter((s) => s.text.trim()).map(sceneWithoutSecrets), sceneTitles: design.chapterTitles }
+  return { title: bookTitle(universe, design), author: design.author.trim(), scenes: scenes.filter((s) => s.text.trim()).map(sceneWithoutSecrets).map(named), sceneTitles: design.chapterTitles }
 }
 
 /** O livro em Markdown: título, autor e cada cena com o seu título. */

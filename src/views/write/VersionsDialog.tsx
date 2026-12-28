@@ -2,7 +2,7 @@ import { History, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { compareSceneVersions, splitDiff, type CompareTarget, type DiffPart } from '../../logic/diff'
 import type { Scene } from '../../model/schema'
-import { isAutoVersion, patch, restoreSceneVersion, saveSceneVersion } from '../../model/universe'
+import { isAutoVersion, patch, restoreSceneVersion, saveSceneVersion, sceneTitle } from '../../model/universe'
 import { useWorkspace } from '../../state/workspace'
 import { ConfirmButton } from '../../ui/ConfirmButton'
 import { Modal } from '../../ui/Modal'
@@ -31,7 +31,7 @@ export function VersionsDialog({ scene: own, onClose, onRestored }: { scene: Sce
   const sides = useMemo(() => splitDiff(comparison?.parts ?? []), [comparison])
 
   return (
-    <Modal title={`Versões de “${scene.title || 'Sem título'}”`} onClose={onClose} size="lg" help="versoes">
+    <Modal title={`Versões de “${sceneTitle(scene)}”`} onClose={onClose} size="lg" help="versoes">
       <form
         className="inline-fields"
         onSubmit={(e) => {

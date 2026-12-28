@@ -4,13 +4,13 @@ import { FamilyTree } from './FamilyTree'
 import { familyLinks } from '../logic/family'
 import { Maximize, Minus, Network, Pause, Play, Plus, Search, SlidersHorizontal, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { forceLayout, neighborhood, separate, settleLabels, type GraphEdge, type LabelSpot, type Point } from '../logic/graph'
+import { forceLayout, neighborhood, placeLabels, separate, settleLabels, type GraphEdge, type LabelSpot, type Point } from '../logic/graph'
 import { activeAt, relationSentence, scopeLabel } from '../logic/relations'
 import { appearances } from '../logic/reader'
 import { formatDate } from '../logic/calendar'
 import { kindLabel, kindPlural } from '../model/labels'
 import type { Relation } from '../model/schema'
-import { bookScenes, byId, entityName, chosenBook } from '../model/universe'
+import { bookScenes, byId, entityName, chosenBook, sceneTitle } from '../model/universe'
 import { useStoryPoint } from '../state/storyPoint'
 import { useWorkspace } from '../state/workspace'
 import { CanonBadge, Empty } from '../ui/bits'
@@ -120,6 +120,9 @@ function useBoxSize(): [(el: HTMLElement | null) => void, { w: number; h: number
   }, [])
   return [ref, size]
 }
+
+/** Daqui para cima o desenho é "cheio": os nomes não tentam fugir das linhas. */
+const CROWDED = 150
 
 /** Nova cara: o mural em foco primeiro (uma ficha e as ligações dela); o grafo completo a um toque. */
 export default function GraphView() {
@@ -367,7 +370,9 @@ function GraphCanvas({ onMural }: { onMural?: () => void }) {
   }, [universe.entities, edges, hiddenKinds, focusId, depth, onlyConnected, book, firstSeen, scope])
 
   // O layout usa todas as ligações visíveis (não só as do momento), para que as fichas não pulem com o tempo.
-  const layoutKey = nodes.map((n) => n.id).join(',') + '|' + visibleEdges.map((e) => e.from + e.to).join(',') + `|${W}x${H}`
+  const layoutKey = nodes.map((n) => n.id).join(',') + '|' + visibleEdges.map((e) => e.from + e.to).join(',') + `|${W}x${H}|${measured ? 1 : 0}`
+  // Mundo muito grande: cada conta do desenho pesa (ver os dois usos abaixo).
+  const crowded = nodes.length > CROWDED
   // No celular, a faixa de baixo fica para os botões de zoom.
   const baseH = narrow ? H - CONTROLS : H
   // Com muitas fichas, o desenho fica maior que a tela (cada uma com lugar para a bolinha e o nome):
@@ -389,6 +394,8 @@ function GraphCanvas({ onMural }: { onMural?: () => void }) {
   const sizeKey = nodes.map((n) => n.name).join('|')
   const raw = useMemo(
     () => {
+      // Antes de saber o tamanho da tela, não vale a pena: o desenho seria refeito logo em seguida.
+      if (crowded && !measured) return new Map<string, Point>()
       const springs = [...visibleEdges, ...visibleEdges.filter((e) => e.kind === 'por-tras').map((e) => ({ from: e.from, to: e.relation!.toId }))]
       // A margem deixa lugar para os nomes em volta das bolinhas da borda.
       return forceLayout(nodes.map((n) => ({ id: n.id })), springs, { width: LW, height: LH, margin: narrow ? 56 : 80, stretch: narrow ? 1.7 : 2.2 })
@@ -424,13 +431,14 @@ function GraphCanvas({ onMural }: { onMural?: () => void }) {
     const spread = new Map([...sep].map(([id, p]) => [id, { x: p.x - x0 + M, y: p.y - y0 + M }]))
     const bw = x1 - x0 + 2 * M
     const bh = y1 - y0 + 2 * M
-    const { pos: local, labels } = settleLabels(
-      [...nodes]
-        .sort((a, b) => (degree.get(b.id) ?? 0) - (degree.get(a.id) ?? 0))
-        .map((n) => ({ id: n.id, width: labelWidth(n.name), height: LABEL_SIZE * 1.3, r: radius(n.id) })),
-      spread,
-      { width: bw, height: bh, pad: 4, edges: visibleEdges.filter((e) => e.kind !== 'por-tras') },
-    )
+    const named = [...nodes]
+      .sort((a, b) => (degree.get(b.id) ?? 0) - (degree.get(a.id) ?? 0))
+      .map((n) => ({ id: n.id, width: labelWidth(n.name), height: LABEL_SIZE * 1.3, r: radius(n.id) }))
+    const area = { width: bw, height: bh, pad: 4 }
+    // Com centenas de fichas, toda parte tem linha passando: os nomes só evitam uns aos outros, numa passada.
+    const { pos: local, labels } = crowded
+      ? { pos: spread, labels: placeLabels(named, spread, area) }
+      : settleLabels(named, spread, { ...area, edges: visibleEdges.filter((e) => e.kind !== 'por-tras') })
     const dx = (W - bw) / 2
     const dy = (baseH - bh) / 2
     return { target: new Map([...local].map(([id, p]) => [id, { x: p.x + dx, y: p.y + dy }])), bw, bh, labels }
@@ -623,7 +631,7 @@ function GraphCanvas({ onMural }: { onMural?: () => void }) {
             max={scenes.length - 1}
             value={Math.min(sceneIndex, scenes.length - 1)}
             aria-label="Cena"
-            aria-valuetext={scene.title}
+            aria-valuetext={sceneTitle(scene)}
             onChange={(e) => {
               setPlaying(false)
               const i = Number(e.target.value)
@@ -648,7 +656,7 @@ function GraphCanvas({ onMural }: { onMural?: () => void }) {
             <span className="tabular muted">
               {Math.min(sceneIndex, scenes.length - 1) + 1}/{scenes.length}
             </span>{' '}
-            <strong>{scene.title || 'Sem título'}</strong>
+            <strong>{sceneTitle(scene)}</strong>
             {scene.storyId && <span className="muted"> · {byId(universe, 'stories', scene.storyId)?.title}</span>}
             {scene.date && <span className="muted"> · {formatDate(universe, scene.date)}</span>}
             {notYet > 0 && <span className="muted"> · {notYet} {notYet === 1 ? 'ficha ainda não apareceu' : 'fichas ainda não apareceram'}</span>}
