@@ -181,6 +181,10 @@ test('Personagens abre no grupo: rostos, os do mestre recolhidos, vários de uma
   })
   await expect(janela.getByRole('textbox', { name: 'Quem joga 2' })).toHaveValue('Carla')
   await expect(janela.getByRole('textbox', { name: 'Personagem 4' })).toHaveValue('')
+  // Girar o celular no meio não apaga o que já foi escrito.
+  await page.setViewportSize({ width: 844, height: 390 })
+  await expect(janela.getByRole('textbox', { name: 'Personagem 2' })).toHaveValue('Lume')
+  await page.setViewportSize({ width: 390, height: 844 })
   await janela.getByRole('button', { name: 'Criar 3 personagens' }).click()
   await expect(janela).toHaveCount(0)
   await expect(page.getByText(/2 personagens entraram na mesa\. Brisa já estava na mesa\./).first()).toBeVisible()

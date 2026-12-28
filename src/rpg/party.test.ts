@@ -14,6 +14,10 @@ describe('montar o grupo de uma vez', () => {
     ])
   })
 
+  it('os do mestre: a linha inteira é o nome', () => {
+    expect(parseNames('Guarda (portão norte)\nGuarda (ponte)', 'npc').map((x) => x.name)).toEqual(['Guarda (portão norte)', 'Guarda (ponte)'])
+  })
+
   it('cria as fichas com o sistema, ligadas ao Mundo, sem repetir quem já está no grupo', () => {
     let u = createUniverse('Ostria')
     let g, kaya

@@ -13,20 +13,20 @@ export interface NewCharacter {
   player: string
 }
 
-/** Quantos cabem na lista (e o que uma colagem grande demais corta). */
-export const MAX_NEW = 20
-
-/** Uma lista colada: um por linha, com quem joga depois de vírgula, travessão, tabulação ou entre parênteses. */
-export function parseNames(text: string): NewCharacter[] {
+/**
+ * Uma lista colada: um por linha, com quem joga depois de vírgula, travessão, tabulação ou entre parênteses. Os do mestre não
+ * têm quem joga: a linha inteira é o nome ("Guarda (portão norte)" e "Guarda (ponte)" são dois).
+ */
+export function parseNames(text: string, role: Sheet['role'] = 'pj'): NewCharacter[] {
   return text
     .split(/\r?\n/)
     .map((line) => line.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').trim())
     .filter(Boolean)
     .map((line) => {
+      if (role === 'npc') return { name: line, player: '' }
       const m = line.match(/^(.+?)\s*\(([^()]+)\)$/) ?? line.match(/^(.+?)\s*(?:[,;\t]|\s[-–—]\s)\s*(.+)$/)
       return { name: (m?.[1] ?? line).trim(), player: (m?.[2] ?? '').trim() }
     })
-    .slice(0, MAX_NEW)
 }
 
 /** Cria os personagens da lista. Linha em branco não conta; nome que o grupo já tem (ou repetido na lista) não entra de novo. */

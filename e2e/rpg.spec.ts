@@ -244,6 +244,16 @@ test('campanha de d20 direto: criar, montar a ficha e jogar com dado físico', a
   await page.getByRole('textbox', { name: 'Quem joga' }).fill('Ana')
   await page.getByRole('button', { name: 'Criar personagem' }).click()
   await expect(page.getByRole('region', { name: 'Personagens da mesa' })).toContainText('Ana')
+  // Vários de uma vez: a janela fica por cima da ficha aberta ao lado.
+  await page.getByRole('button', { name: 'Vários de uma vez…' }).click()
+  const varios = page.getByRole('dialog', { name: 'Pôr personagens' })
+  expect(
+    await varios.evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      return [0.1, 0.5, 0.9].every((x) => [0.1, 0.5, 0.9].every((y) => el.contains(document.elementFromPoint(r.x + r.width * x, r.y + r.height * y))))
+    }),
+  ).toBe(true)
+  await varios.getByRole('button', { name: 'Fechar' }).click()
   const modo = page.getByRole('group', { name: 'Modo da ficha de jogo' })
   await modo.getByRole('button', { name: 'Editar' }).click()
   await page.getByRole('textbox', { name: 'Raça' }).fill('Humana')

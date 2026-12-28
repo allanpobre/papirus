@@ -1,7 +1,7 @@
 import { ChevronRight, Plus, UserPlus } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useRef, type Dispatch, type SetStateAction } from 'react'
 import type { Sheet } from '../../model/schema'
-import { addCharacters, MAX_NEW, parseNames, type NewCharacter } from '../../rpg/party'
+import { addCharacters, parseNames, type NewCharacter } from '../../rpg/party'
 import { isPool } from '../../rpg/sheets'
 import { useWorkspace } from '../../state/workspace'
 import { Fold } from '../../ui/Fold'
@@ -9,13 +9,22 @@ import { Modal } from '../../ui/Modal'
 import { Rosto } from '../../ui/Rosto'
 import { useRpg } from './rpgContext'
 
+const blank = (): NewCharacter => ({ name: '', player: '' })
+
+/** A lista que se está escrevendo. Mora em Personagens (não no formulário): girar o celular troca a tela, e os nomes ficam. */
+export interface NewList {
+  role: Sheet['role']
+  rows: NewCharacter[]
+}
+export const emptyList = (): NewList => ({ role: 'pj', rows: [blank(), blank(), blank()] })
+type ListProps = { list: NewList; setList: Dispatch<SetStateAction<NewList>> }
+
 const byName = (a: Sheet, b: Sheet) => a.name.localeCompare(b.name, 'pt')
 
 /** Personagens no celular: abre no grupo inteiro (rosto, vida e quem joga), não na ficha de um deles. Um toque abre a ficha. */
-export function GroupHome({ onOpen }: { onOpen: (sheetId: string) => void }) {
+export function GroupHome({ onOpen, onAdd, list, setList }: { onOpen: (sheetId: string) => void; /** Abre a janela de pôr personagens. */ onAdd: () => void } & ListProps) {
   const { universe, readOnly } = useWorkspace()
   const { group, system, invite } = useRpg()
-  const [adding, setAdding] = useState(false)
   const all = universe.sheets.filter((s) => s.groupId === group.id)
   const party = all.filter((s) => s.role === 'pj').sort(byName)
   const npcs = all.filter((s) => s.role === 'npc').sort(byName)
@@ -39,7 +48,7 @@ export function GroupHome({ onOpen }: { onOpen: (sheetId: string) => void }) {
         ) : (
           <>
             <p className="muted">Quem joga? Ponha todos de uma vez; a ficha de cada um se completa depois.</p>
-            <AddCharacters />
+            <AddCharacters list={list} setList={setList} />
             <div className="grp-or">
               <p className="muted small">Ou mande o convite, e cada jogador cria o seu pelo celular.</p>
               {convite}
@@ -59,7 +68,7 @@ export function GroupHome({ onOpen }: { onOpen: (sheetId: string) => void }) {
           )}
           {!readOnly && (
             <div className="grp-acts">
-              <button type="button" className="btn btn-primary" onClick={() => setAdding(true)}>
+              <button type="button" className="btn btn-primary" onClick={onAdd}>
                 <Plus size={16} aria-hidden="true" /> Pôr personagens
               </button>
               {convite}
@@ -76,7 +85,6 @@ export function GroupHome({ onOpen }: { onOpen: (sheetId: string) => void }) {
           )}
         </>
       )}
-      {adding && <AddCharactersDialog onClose={() => setAdding(false)} />}
     </section>
   )
 }
@@ -116,27 +124,24 @@ function PersonRow({ sheet: s, onOpen }: { sheet: Sheet; onOpen: (id: string) =>
 }
 
 /** A mesma lista de nomes numa janela (no celular, com o grupo já montado; no computador, “Vários de uma vez”). */
-export function AddCharactersDialog({ onClose }: { onClose: () => void }) {
+export function AddCharactersDialog({ onClose, list, setList }: { onClose: () => void } & ListProps) {
   return (
     <Modal title="Pôr personagens" size="sm" about="Um nome por linha. Cada um ganha a ficha de jogo e a ficha no Mundo." onClose={onClose}>
-      <AddCharacters onDone={onClose} />
+      <AddCharacters list={list} setList={setList} onDone={onClose} />
     </Modal>
   )
 }
 
-const blank = (): NewCharacter => ({ name: '', player: '' })
-
-function AddCharacters({ onDone }: { onDone?: () => void }) {
+function AddCharacters({ list: { role, rows }, setList, onDone }: ListProps & { onDone?: () => void }) {
   const { universe, undoable, toast } = useWorkspace()
   const { group, system } = useRpg()
-  const [role, setRole] = useState<Sheet['role']>('pj')
-  const [rows, setRows] = useState<NewCharacter[]>(() => [blank(), blank(), blank()])
+  const setRows = (change: (rows: NewCharacter[]) => NewCharacter[]) => setList((l) => ({ ...l, rows: change(l.rows) }))
   const form = useRef<HTMLFormElement>(null)
   const count = rows.filter((r) => r.name.trim()).length
 
-  // Sempre sobra uma linha em branco no fim, até o limite.
-  const grown = (list: NewCharacter[]) => (list.length < MAX_NEW && list.at(-1)?.name.trim() ? [...list, blank()] : list)
-  const edit = (i: number, change: Partial<NewCharacter>) => setRows((list) => grown(list.map((r, k) => (k === i ? { ...r, ...change } : r))))
+  // Sempre sobra uma linha em branco no fim.
+  const grown = (rs: NewCharacter[]) => (rs.at(-1)?.name.trim() ? [...rs, blank()] : rs)
+  const edit = (i: number, change: Partial<NewCharacter>) => setRows((old) => grown(old.map((r, k) => (k === i ? { ...r, ...change } : r))))
 
   const create = () => {
     const { added, repeated } = addCharacters(universe, group.id, system ?? null, role, rows)
@@ -146,7 +151,7 @@ function AddCharacters({ onDone }: { onDone?: () => void }) {
       return
     }
     undoable(`${added.length === 1 ? `${added[0]} entrou` : `${added.length} personagens entraram`} na mesa.${already}`, (u) => addCharacters(u, group.id, system ?? null, role, rows).universe)
-    setRows([blank(), blank(), blank()])
+    setList(emptyList())
     onDone?.()
   }
 
@@ -173,7 +178,7 @@ function AddCharacters({ onDone }: { onDone?: () => void }) {
             ['npc', 'NPC do mestre'],
           ] as const
         ).map(([r, label]) => (
-          <button key={r} type="button" role="radio" aria-checked={role === r} onClick={() => setRole(r)}>
+          <button key={r} type="button" role="radio" aria-checked={role === r} onClick={() => setList((l) => ({ ...l, role: r }))}>
             {label}
           </button>
         ))}
@@ -189,10 +194,10 @@ function AddCharacters({ onDone }: { onDone?: () => void }) {
               autoComplete="off"
               onChange={(e) => edit(i, { name: e.target.value })}
               onPaste={(e) => {
-                const list = parseNames(e.clipboardData.getData('text'))
-                if (list.length < 2) return
+                const pasted = parseNames(e.clipboardData.getData('text'), role)
+                if (pasted.length < 2) return
                 e.preventDefault()
-                setRows((old) => grown([...old.slice(0, i), ...list, ...old.slice(i + 1).filter((x) => x.name.trim())].slice(0, MAX_NEW)))
+                setRows((old) => grown([...old.slice(0, i), ...pasted, ...old.slice(i + 1).filter((x) => x.name.trim() || x.player.trim())]))
               }}
             />
             {role === 'pj' && <input className="input" aria-label={`Quem joga ${i + 1}`} placeholder="Quem joga" value={r.player} autoComplete="off" onChange={(e) => edit(i, { player: e.target.value })} />}
