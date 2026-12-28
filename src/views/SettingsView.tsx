@@ -238,7 +238,7 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
           <div className="level-choice" role="radiogroup" aria-labelledby="nivel-mundo">
             {(
               [
-                ['simples', 'Simples', 'Para começar ou para mundos leves. A ficha mostra o essencial: resumo, Quem é, descrição, campos e ligações. Na História ficam a Visão e as Cenas; as Pontas soltas e o Quem sabe o quê saem.'],
+                ['simples', 'Simples', 'Para começar ou para mundos leves. A ficha mostra o essencial: resumo, Quem é, descrição, campos e ligações. Na História ficam a Visão e as Cenas; as Pontas soltas e o Quem sabe o quê só aparecem quando há algo anotado.'],
                 ['completo', 'Completo', 'Tudo à mostra: o que é verdade, boato ou segredo, quão pronta está cada ficha, listas, “No jogo” e, na História, as Pontas soltas e o Quem sabe o quê.'],
               ] as const
             ).map(([k, label, desc]) => (
@@ -268,7 +268,7 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
                   <li>“É verdade no mundo?” (verdade, boato, segredo)</li>
                   <li>“Quão pronta” está a ficha</li>
                   <li>Listas e “No jogo”</li>
-                  <li>As Pontas soltas e o Quem sabe o quê, na História</li>
+                  <li>As Pontas soltas e o Quem sabe o quê sempre à vista, na História</li>
                 </ul>
               </div>
             </div>

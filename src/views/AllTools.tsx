@@ -26,7 +26,11 @@ export function AllTools() {
                 <span className="all-tools-text">
                   <strong>{item.label}</strong>
                   <span className="small muted">{hint}</span>
-                  {hiddenBecause === 'simples' && <span className="tiny all-tools-note">Fica fora do menu no modo Simples (Ajustes › Universo).</span>}
+                  {hiddenBecause === 'simples' && (
+                    <span className="tiny all-tools-note">
+                      {item.view === 'tramas' || item.view === 'conhecimento' ? 'No modo Simples, aparece quando houver algo anotado.' : 'Fica fora do menu no modo Simples (Ajustes › Universo).'}
+                    </span>
+                  )}
                   {hiddenBecause === 'menu' && <span className="tiny all-tools-note">Escondida do menu (Ajustes › Menu e ajuda). Tocar abre mesmo assim.</span>}
                 </span>
                 <ChevronRight size={16} aria-hidden="true" />

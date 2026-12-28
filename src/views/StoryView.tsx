@@ -98,7 +98,8 @@ function Overview() {
             )}
           </section>
           <Look key={here.storyId ?? 'soltas'} notices={notices} onOpen={open} />
-          {!hiddenViews.includes('tramas') && <Clues lines={lines} total={map.length} storyId={here.storyId} />}
+          {/* No Simples, sem nada anotado, a parte ainda não está no alto, mas o convite aparece aqui. */}
+          {(!hiddenViews.includes('tramas') || (!hiddenViews.includes('historia') && !whole.seeds.length)) && <Clues lines={lines} total={map.length} storyId={here.storyId} />}
           {!hiddenViews.includes('conhecimento') && whole.facts.length > 0 && <Knowing />}
         </div>
       )}
