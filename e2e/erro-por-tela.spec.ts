@@ -22,7 +22,7 @@ test('uma tela que quebra não derruba o app: o menu continua e o universo fica 
   // O menu continua funcionando: outra área abre normalmente.
   await irPara(page, /^Escrever/)
   await expect(aviso).toHaveCount(0)
-  await expect(page.getByRole('tab', { name: /Página|Estrutura|Revisão/ }).first().or(page.locator('.view.write'))).toBeVisible()
+  await expect(page.getByRole('tab', { name: /Página|Revisão/ }).first().or(page.locator('.view.write'))).toBeVisible()
 
   // De volta à tela que quebrou: o aviso aparece de novo, com um jeito de copiar os detalhes.
   await irPara(page, /^Fichas/)

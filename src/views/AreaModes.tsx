@@ -1,4 +1,4 @@
-import { Dices, BookMarked, CalendarRange, Globe, Images, Lightbulb, MapIcon, Network, Sprout, type LucideIcon } from 'lucide-react'
+import { Dices, BookMarked, CalendarRange, Globe, Images, KeyRound, Lightbulb, MapIcon, Network, PanelsTopLeft, Telescope, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { RollDialog } from './RollDialog'
 import { RefsMural } from './ReferencesView'
@@ -12,8 +12,8 @@ import { hasWriting } from '../shell/modes'
 import { MovedHint } from '../ui/MovedHint'
 
 /*
- * Mundo e Trama, cada um com as suas partes no alto da tela (como Estrutura · Página · Revisão na
- * escrita): tudo sobre o mundo numa entrada do menu, e as pistas com o que cada um sabe noutra.
+ * Mundo e História, cada um com as suas partes no alto da tela (como Página · Revisão na escrita): tudo
+ * sobre o mundo numa entrada do menu; a visão do alto, as cenas, as pistas e o que cada um sabe noutra.
  */
 
 const PARTS: Record<'mundo' | 'trama', [View, string, LucideIcon][]> = {
@@ -24,7 +24,9 @@ const PARTS: Record<'mundo' | 'trama', [View, string, LucideIcon][]> = {
     ['atlas', 'Mapas', MapIcon],
   ],
   trama: [
-    ['tramas', 'Pistas e mistérios', Sprout],
+    ['historia', 'Visão', Telescope],
+    ['organizar', 'Cenas', PanelsTopLeft],
+    ['tramas', 'Pistas e mistérios', KeyRound],
     ['conhecimento', 'Quem sabe o quê', Lightbulb],
   ],
 }
@@ -35,9 +37,13 @@ const PARTS: Record<'mundo' | 'trama', [View, string, LucideIcon][]> = {
  */
 const NOVA_PARTS: typeof PARTS = {
   mundo: PARTS.mundo.filter(([v]) => v !== 'timeline'),
-  trama: [...PARTS.trama, PARTS.mundo.find(([v]) => v === 'timeline')!],
+  // Sem a Escrita, não há Visão nem Cenas: a História da campanha abre nas pistas.
+  trama: [...PARTS.trama.filter(([v]) => v !== 'historia' && v !== 'organizar'), PARTS.mundo.find(([v]) => v === 'timeline')!],
 }
-const areaOf = (view: View) => (NOVA_PARTS.trama.some(([v]) => v === view) ? 'trama' : 'mundo')
+const areaOf = (view: View) => ([...PARTS.trama, ...NOVA_PARTS.trama].some(([v]) => v === view) ? 'trama' : 'mundo')
+
+/** Nome curto para o celular, quando o inteiro não cabe na faixa. */
+const SHORT: Partial<Record<View, string>> = { timeline: 'Tempo', tramas: 'Pistas', conhecimento: 'Quem sabe' }
 
 /** O nome de cada parte, para o título da tela. */
 const partLabel = (view: View) => [...PARTS.mundo, ...PARTS.trama].find(([v]) => v === view)?.[1] ?? ''
@@ -103,7 +109,9 @@ export function AreaHead({ current, tour, actions }: { current: View; tour: Page
   // Primeira vez: as partes que ainda esperam o uso, e quando aparecem ("Mostrar todas" desliga). Num universo de
   // escrita, a Linha do tempo é do Mundo e entra na lista; na campanha, ela espera dentro da História.
   // Na ordem da barra.
-  const waiting = (inMenu && !timelineInWorld ? NOVA_PARTS[area] : all).flatMap(([v]) => WAITING.filter((w) => w.view === v && waitingViews.includes(v)))
+  // No Simples, o Quem sabe não espera o uso, espera o Completo: anunciar aqui enganaria (o “Mostrar todas” não o traz).
+  const simple = hiddenViews.includes('tramas')
+  const waiting = (inMenu && !timelineInWorld ? NOVA_PARTS[area] : all).flatMap(([v]) => WAITING.filter((w) => w.view === v && waitingViews.includes(v) && !(simple && v === 'conhecimento')))
   const hint =
     waiting.length > 0 ? (
       // Curto (feedback das personas, Lia): o porquê de cada parte fica no “title”, sem um parágrafo no alto da tela.
@@ -120,7 +128,7 @@ export function AreaHead({ current, tour, actions }: { current: View; tour: Page
         className="area-head is-modes"
         area={inMenu ? partLabel(current) : 'História'}
         heading={partLabel(current)}
-        parts={inMenu ? undefined : parts.map(([v, label, Icon]) => ({ id: v, label, short: v === 'timeline' ? 'Tempo' : undefined, icon: Icon, current: v === current, onPick: () => go(v) }))}
+        parts={inMenu ? undefined : parts.map(([v, label, Icon]) => ({ id: v, label, short: SHORT[v], icon: Icon, current: v === current, onPick: () => go(v) }))}
         partsLabel={area === 'mundo' ? 'Partes do mundo' : 'Partes da história'}
         tour={tour}
         actions={

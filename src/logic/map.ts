@@ -127,6 +127,24 @@ export function storyMap(universe: Universe, storyId: string | null, structure: 
   })
 }
 
+/**
+ * Onde cada ponto do livro cai na faixa. Uma cena sem texto (a que acabou de nascer) não tem tamanho nenhum: na faixa ela
+ * ganha um mínimo, para aparecer e dar para tocar, e as outras cedem um pouco. `starts` tem o começo de cada cena e o fim.
+ */
+export function stripScale(map: MapScene[]): ((x: number) => number) & { starts: number[] } {
+  const min = map.length ? Math.min(0.02, 0.5 / map.length) : 0
+  const sizes = map.map((m) => Math.max(m.to - m.from, min))
+  const total = sizes.reduce((a, b) => a + b, 0) || 1
+  const starts = [0]
+  for (const s of sizes) starts.push(starts[starts.length - 1] + s / total)
+  const at = (x: number) => {
+    const i = map.findIndex((m) => x >= m.from && x < m.to)
+    if (i < 0) return x <= 0 ? 0 : 1
+    return starts[i] + ((x - map[i].from) / (map[i].to - map[i].from)) * (starts[i + 1] - starts[i])
+  }
+  return Object.assign(at, { starts })
+}
+
 /** Uma promessa (pista ou mistério) como linha: onde foi plantada, onde avançou e onde foi paga. */
 export interface PromiseLine {
   seed: Seed
@@ -160,6 +178,8 @@ const count = (n: number) => (n <= 10 ? NUM[n] : String(n))
 
 /** Uma pergunta do Mapa: o que o app notou, e a cena para abrir. */
 export interface MapNotice {
+  /** Assinatura da pergunta: a resposta “É de propósito” fica guardada por ela, junto das de continuidade. */
+  key: string
   text: string
   sceneId: string | null
 }
@@ -174,14 +194,15 @@ export function mapNotices(universe: Universe, map: MapScene[], structure: Struc
   if (map.length >= 3 && structure !== 'livre') {
     const mid = map.find((m) => m.from <= 0.5 && 0.5 < m.to) ?? map[map.length - 1]
     const mark = mid.scene.shift === 'igual' ? ', que está marcada como “igual”' : mid.scene.shift === '' ? ', que ainda não tem marca' : ''
-    if (mid.scene.shift !== 'melhor' && mid.scene.shift !== 'pior') out.push({ text: `O meio da história cai em ${title(mid.scene)}${mark}. Ela é uma virada?`, sceneId: mid.scene.id })
+    if (mid.scene.shift !== 'melhor' && mid.scene.shift !== 'pior') out.push({ key: `mapa:meio:${mid.scene.id}`, text: `O meio da história cai em ${title(mid.scene)}${mark}. Ela é uma virada?`, sceneId: mid.scene.id })
   }
-  for (const m of map) if (m.scene.shift === 'igual') out.push({ text: `${title(m.scene)} está marcada como “igual”. Alguma coisa muda nela?`, sceneId: m.scene.id })
+  for (const m of map) if (m.scene.shift === 'igual') out.push({ key: `mapa:igual:${m.scene.id}`, text: `${title(m.scene)} está marcada como “igual”. Alguma coisa muda nela?`, sceneId: m.scene.id })
   // Muitas cenas seguidas na mesma direção cansam o leitor (ou são de propósito).
   let run: MapScene[] = []
   const flush = () => {
     if (run.length >= 4)
       out.push({
+        key: `mapa:serie:${run[0].scene.shift}:${run[0].scene.id}`,
         text: `${count(run.length)[0].toUpperCase()}${count(run.length).slice(1)} cenas seguidas terminam ${run[0].scene.shift} (de ${title(run[0].scene)} a ${title(run[run.length - 1].scene)}). É de propósito?`,
         sceneId: run[0].scene.id,
       })
@@ -197,7 +218,7 @@ export function mapNotices(universe: Universe, map: MapScene[], structure: Struc
   flush()
   for (const p of promises.filter((l) => l.stalled)) {
     const planted = map.find((m) => m.scene.id === p.points[0].sceneId)
-    out.push({ text: `“${p.seed.title}” foi plantada em ${planted ? title(planted.scene) : 'uma cena'} e nenhuma pista dela aparece depois. Ela ainda vai avançar?`, sceneId: p.points[0].sceneId })
+    out.push({ key: `mapa:parada:${p.seed.id}`, text: `“${p.seed.title}” foi plantada em ${planted ? title(planted.scene) : 'uma cena'} e nenhuma pista dela aparece depois. Ela ainda vai avançar?`, sceneId: p.points[0].sceneId })
   }
   // Quem some: um personagem que aparece e depois fica quatro cenas ou mais sem aparecer.
   const ids = new Set(map.map((m) => m.scene.id))
@@ -221,9 +242,15 @@ export function mapNotices(universe: Universe, map: MapScene[], structure: Struc
       gap = trailing
       gapFrom = last
     }
-    if (gap >= 4 && gapFrom >= 0) out.push({ text: `${c.name} fica ${count(gap)} cenas sem aparecer depois de ${title(here[gapFrom].scene)}. O leitor ainda lembra?`, sceneId: here[gapFrom].scene.id })
+    if (gap >= 4 && gapFrom >= 0) out.push({ key: `mapa:some:${c.id}:${here[gapFrom].scene.id}`, text: `${c.name} fica ${count(gap)} cenas sem aparecer depois de ${title(here[gapFrom].scene)}. O leitor ainda lembra?`, sceneId: here[gapFrom].scene.id })
   }
   return out
+}
+
+/** As perguntas que a pessoa ainda não respondeu com “É de propósito”, e as chaves das respondidas. */
+export function openNotices(universe: Universe, notices: MapNotice[]): { open: MapNotice[]; answered: string[] } {
+  const done = new Set(universe.continuity.map((a) => a.key))
+  return { open: notices.filter((n) => !done.has(n.key)), answered: notices.filter((n) => done.has(n.key)).map((n) => n.key) }
 }
 
 /** Cenas sem cartão (nenhum dos três campos preenchido). */

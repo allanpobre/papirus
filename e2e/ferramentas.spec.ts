@@ -30,11 +30,11 @@ test.describe('achar as funções, no celular', () => {
     await expect(exemplo).toContainText('Simples mostra')
     await expect(exemplo).toContainText('Completo acrescenta')
     await expect(exemplo).toContainText('Quão pronta')
-    // No modo Simples, a Trama sai do menu e a lista avisa por quê.
+    // No modo Simples, as pistas saem do menu e a lista avisa por quê.
     await page.getByRole('radio', { name: 'Simples' }).click()
     await abrirMenu(page)
     await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /Todas as ferramentas/ }).click()
-    const trama = page.getByRole('region', { name: 'Todas as ferramentas' }).getByRole('button', { name: /^(Trama|História)/ })
+    const trama = page.getByRole('region', { name: 'Todas as ferramentas' }).getByRole('button', { name: /^Pistas e mistérios/ })
     await expect(trama).toContainText('modo Simples')
   })
 })

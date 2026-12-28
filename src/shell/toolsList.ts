@@ -4,8 +4,9 @@ import { ALL_ITEMS, type NavItem } from './nav'
 /** Uma frase, em linguagem simples, do que cada área faz. Usada em Ajustes › Todas as ferramentas. */
 export const TOOL_HINTS: Partial<Record<View, string>> = {
   inicio: 'O ponto de partida: continuar escrevendo, a meta do dia e o que falta no mundo.',
-  escrever: 'Onde se escreve: a Página, a Revisão (nomes novos e perguntas) e a Estrutura.',
-  organizar: 'O mapa da história: quadro de cenas, ritmo e quem aparece em cada cena.',
+  escrever: 'Onde se escreve: a Página e a Revisão (nomes novos e perguntas).',
+  historia: 'A história vista de cima e o que ficou no ar.',
+  organizar: 'As cenas em ordem, no mural, por lugar ou por pessoa, com o ritmo e quem aparece.',
   livro: 'Montar o livro: capa, PDF, EPUB, Word, livro 3D e leitores beta.',
   mundo: 'O começo do Mundo: a última ficha, o que falta nele, o atlas e a semente.',
   fichas: 'Personagens, lugares e tudo do seu mundo, com resumo, ligações e o que é verdade ou segredo.',
@@ -42,6 +43,6 @@ export function allTools(hiddenViews: View[], simple: boolean): ToolRow[] {
   return ALL_ITEMS.map((item) => ({
     item,
     hint: TOOL_HINTS[item.view] ?? '',
-    hiddenBecause: hiddenViews.includes(item.view) ? (simple && COMPLETE_ONLY.includes(item.view) ? 'simples' : 'menu') : null,
+    hiddenBecause: hiddenViews.includes(item.view) ? (simple && (COMPLETE_ONLY.includes(item.view) || (item.view === 'historia' && hiddenViews.includes('tramas'))) ? 'simples' : 'menu') : null,
   }))
 }

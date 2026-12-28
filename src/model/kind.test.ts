@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createUniverse } from './universe'
 import { universeSchema } from './schema'
 import { applyTemplate } from './templates'
-import { CAMPAIGN_HIDDEN, firstView, hiddenViewsFor, universeKind, worldLevel } from './kind'
+import { CAMPAIGN_HIDDEN, firstView, hiddenViewsFor, menuToSave, universeKind, worldLevel } from './kind'
 
 describe('setores: escrita ou campanha', () => {
   it('campanha nova é campanha, abre na mesa e esconde a parte do livro', () => {
@@ -20,6 +20,32 @@ describe('setores: escrita ou campanha', () => {
     expect(hiddenViewsFor(u, { escrita: [] })).toEqual([])
     // O "Só RPG" de antes dos setores não esconde o livro de quem escreve.
     expect(hiddenViewsFor(u, {}, ['organizar', 'conhecimento', 'livro'])).toEqual(['rpg'])
+  })
+
+  it('menus de antes da Visão: quem escreve volta a ver a História (é a porta das Cenas); a campanha continua sem ela', () => {
+    const livro = applyTemplate(createUniverse('Livro'), 'fantasia')
+    expect(hiddenViewsFor(livro, { escrita: ['tramas', 'organizar', 'inbox'] })).toEqual(['inbox'])
+    const mesa = applyTemplate(createUniverse('Arton'), 'rpg')
+    expect(hiddenViewsFor(mesa, { campanha: [...CAMPAIGN_HIDDEN, 'tramas'] })).toEqual([...CAMPAIGN_HIDDEN, 'historia', 'tramas'])
+    // No Simples: o livro fica com a História (Visão e Cenas); na campanha ela é só das pistas, e sai inteira.
+    const simples = (u: typeof livro) => ({ ...u, settings: { ...u.settings, worldLevel: 'simples' as const } })
+    expect(hiddenViewsFor(simples(livro), {})).not.toContain('historia')
+    expect(hiddenViewsFor(simples(mesa), {})).toContain('historia')
+  })
+
+  it('mexer na lista de áreas guarda só a escolha da pessoa, não o que o Simples esconde', () => {
+    const mesa = applyTemplate(createUniverse('Arton'), 'rpg')
+    const simples = { ...mesa, settings: { ...mesa.settings, worldLevel: 'simples' as const } }
+    const agora = hiddenViewsFor(simples, {})
+    // Ligar o Escrever numa campanha simples: a História aparece, com a Visão e as Cenas.
+    const guardado = menuToSave(simples, {}, [], agora.filter((v) => v !== 'escrever'), agora)
+    expect(guardado).toEqual(['organizar', 'livro', 'conhecimento'])
+    expect(hiddenViewsFor(simples, { campanha: guardado })).not.toContain('historia')
+    expect(hiddenViewsFor(simples, { campanha: guardado })).not.toContain('organizar')
+    // Mostrar a História de quem a tinha escondido traz as pistas junto.
+    const antes = { campanha: [...CAMPAIGN_HIDDEN, 'tramas' as const] }
+    const escondido = hiddenViewsFor(mesa, antes)
+    expect(menuToSave(mesa, antes, [], escondido.filter((v) => v !== 'historia'), escondido)).toEqual(CAMPAIGN_HIDDEN)
   })
 
   it('o tipo escolhido em Ajustes manda', () => {

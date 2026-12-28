@@ -70,7 +70,7 @@ import { mesaTheme } from '../rpg/themes'
 import { syncWorldBonuses } from '../rpg/worldBonuses'
 import { syncMonstersFromWorld } from '../rpg/bestiary'
 import { newlyReady, waitingViews } from '../logic/firstSteps'
-import { firstView, hiddenViewsFor, universeKind } from '../model/kind'
+import { firstView, hiddenViewsFor, menuToSave, universeKind } from '../model/kind'
 import { ALL_ITEMS, CONFIG_ITEM, TOOLS, type NavItem } from './nav'
 import { OtherUniverses } from './OtherUniverses'
 import { menuFacts } from './menuFacts'
@@ -104,6 +104,7 @@ const EntitiesView = lazy(() => import('../views/EntitiesView'))
 const GraphView = lazy(() => import('../views/GraphView'))
 const TimelineView = lazy(() => import('../views/TimelineView'))
 const AtlasView = lazy(() => import('../views/AtlasView'))
+const StoryView = lazy(() => import('../views/StoryView'))
 const SeedsView = lazy(() => import('../views/SeedsView'))
 const KnowledgeView = lazy(() => import('../views/KnowledgeView'))
 const OrganizeView = lazy(() => import('../views/OrganizeView'))
@@ -625,7 +626,7 @@ export function WorkspaceShell({ library, initial, askedView, recovered, prefsAp
       },
       kind,
       hiddenViews: hidden,
-      setHiddenViews: (views: View[]) => setPref('menus', { ...prefs.menus, [kind]: views }),
+      setHiddenViews: (views: View[]) => setPref('menus', { ...prefs.menus, [kind]: menuToSave(universe, prefs.menus, prefs.hiddenViews, views, hidden) }),
       waitingViews: waiting,
       showAllParts: () => setPref('firstSteps', { active: false, revealed: prefs.firstSteps?.revealed ?? [] }),
       bookId,
@@ -1419,6 +1420,8 @@ function ViewSwitch({ view, phone, navId, onOpenOther }: { view: View; phone: bo
       return <TimelineView />
     case 'atlas':
       return <AtlasView />
+    case 'historia':
+      return <StoryView />
     case 'tramas':
       return <SeedsView />
     case 'conhecimento':

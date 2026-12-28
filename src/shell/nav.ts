@@ -10,6 +10,7 @@ import {
   House,
   Import,
   Inbox,
+  KeyRound,
   Lightbulb,
   ListChecks,
   ClipboardCheck,
@@ -41,13 +42,11 @@ export const NAV: { group: string; items: NavItem[] }[] = [
     group: 'Escrita',
     items: [
       { view: 'escrever', label: 'Escrever', icon: Feather },
-      // A Estrutura é um dos três momentos de Escrever (Estrutura · Página · Revisão).
-      { view: 'organizar', label: 'Estrutura', icon: PanelsTopLeft, inside: 'escrever', words: 'mapa da história mapa organizar quadro de cenas cortiça ritmo presença atos promessas' },
       { view: 'livro', label: 'Publicar', icon: BookOpenText, words: 'livro livros pdf epub word capa leitores beta exportar baixar' },
     ],
   },
   {
-    // Mundo e Trama: cada um com as suas partes no alto da tela (como Estrutura · Página · Revisão na escrita).
+    // Mundo e Trama: cada um com as suas partes no alto da tela (como Página · Revisão na escrita).
     group: '',
     items: [
       { view: 'mundo', label: 'Mundo: início', icon: House, inside: 'fichas', words: 'o que falta no mundo atlas semente lenda rolar' },
@@ -56,8 +55,11 @@ export const NAV: { group: string; items: NavItem[] }[] = [
       { view: 'timeline', label: 'Linha do tempo', icon: CalendarRange, inside: 'fichas', words: 'timeline eventos calendário eras idades' },
       { view: 'atlas', label: 'Mapas', icon: MapIcon, inside: 'fichas', words: 'atlas lugares marcadores caminho' },
       { view: 'wiki', label: 'Wiki', icon: Globe, inside: 'fichas', words: 'wiki site exportar baixar enciclopédia' },
-      { view: 'tramas', label: 'História', icon: Sprout, words: 'trama pistas e mistérios tramas sementes setup payoff' },
-      { view: 'conhecimento', label: 'Quem sabe o quê', icon: Lightbulb, inside: 'tramas', words: 'conhecimento segredos fatos' },
+      // A História: a visão do alto, as cenas (a antiga Estrutura), as pistas e quem sabe o quê, com as partes no alto da tela.
+      { view: 'historia', label: 'História', icon: Sprout, words: 'trama visão enredo faixa atos promessas vale olhar mapa da história' },
+      { view: 'organizar', label: 'Cenas', icon: PanelsTopLeft, inside: 'historia', words: 'estrutura mapa organizar quadro de cenas mural cortiça ritmo presença atos' },
+      { view: 'tramas', label: 'Pistas e mistérios', icon: KeyRound, inside: 'historia', words: 'trama tramas sementes promessas setup payoff' },
+      { view: 'conhecimento', label: 'Quem sabe o quê', icon: Lightbulb, inside: 'historia', words: 'conhecimento segredos fatos' },
     ],
   },
   { group: '', items: [{ view: 'rpg', label: 'Mesa', icon: Dices, words: 'rpg mesa de rpg campanha sessões dados codex grupo jogadores' }] },

@@ -48,9 +48,8 @@ const AREAS: Area[] = [
     id: 'escrita',
     title: 'Escrever e publicar',
     icon: Feather,
-    intro: 'Escrever em três momentos (Estrutura, Página e Revisão) e, no fim, fazer o livro. Com vários livros no universo, escolha em qual você está no Início ou no alto da lista de cenas: Escrever, Trama, Mundo e Publicar mostram só ele.',
+    intro: 'Escrever em dois momentos (Página e Revisão) e, no fim, fazer o livro. Com vários livros no universo, escolha em qual você está no Início ou no alto da lista de cenas: Escrever, Trama, Mundo e Publicar mostram só ele.',
     parts: [
-      { title: 'Estrutura', what: 'A história vista de cima: as cenas em lista, por lugar ou por pessoa, e o Mural com o modelo (três atos, Save the Cat…) e as promessas.', tour: 'organizar', view: 'organizar' },
       { title: 'Página e Revisão', what: 'A Página é só o texto, com a porta fechada. A Revisão traz a margem: quem aparece, o que a cena planta e as perguntas.', tour: 'escrever', view: 'escrever' },
       { title: 'Revisar nomes', what: 'Os nomes novos do texto, um por um: virar ficha, juntar como apelido ou ignorar.', tour: 'revisao', view: 'escrever' },
       { title: 'Publicar', what: 'Do manuscrito ao livro: revisar, o que os leitores disseram, diagramar, o livro em 3D, folhear e baixar.', tour: 'livro', view: 'livro' },
@@ -77,8 +76,10 @@ const AREAS: Area[] = [
     id: 'trama',
     title: 'Trama',
     icon: Sprout,
-    intro: 'O que a história promete e quem sabe de quê.',
+    intro: 'A história inteira: onde você está, as cenas, o que ela promete e quem sabe de quê.',
     parts: [
+      { title: 'Visão', what: 'A história vista de cima: em que cena você está, a faixa do livro, uma pergunta por vez e o que ficou no ar.', tour: 'historia', view: 'historia' },
+      { title: 'Cenas', what: 'As cenas em ordem, por lugar ou por pessoa, e o Mural com o modelo (três atos, Save the Cat…), a presença e o ritmo.', tour: 'organizar', view: 'organizar' },
       { title: 'Pistas e mistérios', what: 'Sementes (uma preparação e o pagamento) e mistérios (as pistas de uma pergunta).', tour: 'tramas', view: 'tramas' },
       { title: 'Quem sabe o quê', what: 'Cada fato numa frase: se é verdade, quem sabe e se o leitor já viu.', tour: 'conhecimento', view: 'conhecimento' },
     ],

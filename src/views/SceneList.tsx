@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { Plus } from 'lucide-react'
 import { castOf, scenesByPerson, scenesByPlace } from '../logic/sceneGroups'
+import { STRUCTURES, storyMap } from '../logic/map'
 import type { Entity, Scene } from '../model/schema'
 import { addScene, addSceneAfter, byId, entityName, manuscriptOrder, sceneTitle, scenesOf } from '../model/universe'
 import { wordCount } from '../persistence/repository'
@@ -13,14 +14,13 @@ const num = (n: number) => n.toLocaleString('pt-BR')
 const scenesLabel = (n: number) => `${n} ${n === 1 ? 'cena' : 'cenas'}`
 
 /**
- * A Estrutura em lista (plano 11, desenho "estrutura"): uma linha por cena, com a cor do lugar na beirada, as palavras e
+ * As cenas em lista (as Cenas da História, plano 11): uma linha por cena, com a cor do lugar na beirada, as palavras e
  * os rostos. O número é a alça: arrasta para mudar a ordem.
  */
 export function SceneList({ hereId }: { hereId: string | null }) {
   const { update, go, readOnly } = useWorkspace()
   const universe = useBookUniverse()
   const { drag, handle } = useSceneDrag('y')
-  const words = useMemo(() => universe.scenes.reduce((sum, s) => sum + wordCount(s.text), 0), [universe.scenes])
   const groups = [...universe.stories.map((s) => ({ id: s.id as string | null, title: s.title || 'Sem título' })), { id: null, title: 'Sem livro' }].filter((g) => g.id !== null || drag || scenesOf(universe, null).length > 0)
 
   const insertAfter = (afterId: string) => {
@@ -35,14 +35,12 @@ export function SceneList({ hereId }: { hereId: string | null }) {
 
   return (
     <div className={`scene-board scene-list-board${drag ? ' is-dragging' : ''}`}>
-      <p className="scene-list-sum">
-        <strong>
-          {scenesLabel(universe.scenes.length)} · {num(words)} palavras
-        </strong>
-        {!readOnly && <span>arraste o número para reordenar</span>}
-      </p>
+      {!readOnly && <p className="scene-list-tip tiny muted">Arraste o número para reordenar.</p>}
       {groups.map((g) => {
-        const scenes = scenesOf(universe, g.id)
+        const structure = universe.stories.find((s) => s.id === g.id)?.structure ?? 'livre'
+        const map = storyMap(universe, g.id, structure)
+        const scenes = map.map((m) => m.scene)
+        const acts = STRUCTURES[structure].acts
         return (
           <section key={g.id ?? 'soltas'} data-group={g.id ?? ''} aria-label={g.title} className={`scene-list-group${drag && drag.story === g.id ? ' is-target' : ''}`}>
             {groups.length > 1 && <h2 className="section-title">{g.title}</h2>}
@@ -50,6 +48,7 @@ export function SceneList({ hereId }: { hereId: string | null }) {
               {scenes.map((s, i) => (
                 <SceneRow
                   key={s.id}
+                  act={map[i].act >= 0 && map[i].act !== map[i - 1]?.act ? acts[map[i].act].name : undefined}
                   scene={s}
                   n={i + 1}
                   here={s.id === hereId}
@@ -117,8 +116,10 @@ export function ScenesGrouped({ by, hereId }: { by: 'lugar' | 'pessoa'; hereId: 
 
 const placeColor = (id: string) => ({ background: `var(--face-${faceTone(id)})` })
 
-function SceneRow({ scene: s, n, here, grip, after, className = '' }: { scene: Scene; n: number; here: boolean; grip?: ReturnType<ReturnType<typeof useSceneDrag>['handle']>; after?: React.ReactNode; className?: string }) {
-  const { universe, go } = useWorkspace()
+export function SceneRow({ scene: s, n, here, grip, after, act, className = '' }: { scene: Scene; n: number; here: boolean; /** O ato que começa nesta cena. */ act?: string; grip?: ReturnType<ReturnType<typeof useSceneDrag>['handle']>; after?: React.ReactNode; className?: string }) {
+  const { universe, go, hiddenViews } = useWorkspace()
+  // As pistas em aberto que nascem aqui (no Simples elas não aparecem em lugar nenhum).
+  const planted = hiddenViews.includes('tramas') ? 0 : universe.seeds.filter((x) => x.setupSceneId === s.id && (x.status === 'aberta' || x.status === 'parcial')).length
   const faces = castOf(s)
     .map((id) => byId(universe, 'entities', id))
     .filter((e): e is Entity => !!e)
@@ -126,6 +127,11 @@ function SceneRow({ scene: s, n, here, grip, after, className = '' }: { scene: S
   const sub = [s.placeId && entityName(universe, s.placeId), words > 0 ? `${num(words)} palavras` : 'sem texto ainda'].filter(Boolean).join(' · ')
   return (
     <>
+      {act && (
+        <li className="scene-list-act">
+          <h3>{act}</h3>
+        </li>
+      )}
       <li data-scene={s.id} className={`scene-row${here ? ' is-here' : ''}${className}`}>
         <i className="scene-row-place" style={s.placeId ? placeColor(s.placeId) : undefined} aria-hidden="true" />
         {grip ? (
@@ -141,6 +147,7 @@ function SceneRow({ scene: s, n, here, grip, after, className = '' }: { scene: S
             {here && <strong>você está aqui · </strong>}
             {sub}
           </span>
+          {planted > 0 && <span className="scene-row-sub scene-row-planted">{planted === 1 ? '1 pista em aberto começa aqui' : `${planted} pistas em aberto começam aqui`}</span>}
         </button>
         {faces.length > 0 && (
           <span className="scene-row-faces" aria-hidden="true">
@@ -156,15 +163,15 @@ function SceneRow({ scene: s, n, here, grip, after, className = '' }: { scene: S
   )
 }
 
-/** Uma cena nova no fim do último livro à vista. */
-export function useNewScene() {
+/** Uma cena nova no fim do livro pedido (`storyId`); sem ele, do último livro à vista. */
+export function useNewScene(storyId?: string | null) {
   const { update, go, bookId } = useWorkspace()
   const book = useBookUniverse()
   return () => {
     let id = ''
     update((u) => {
       const last = manuscriptOrder(book).at(-1)
-      const [next, s] = addScene(u, last?.storyId ?? book.stories.at(-1)?.id ?? bookId)
+      const [next, s] = addScene(u, storyId !== undefined ? storyId : last?.storyId ?? book.stories.at(-1)?.id ?? bookId)
       id = s.id
       return next
     })

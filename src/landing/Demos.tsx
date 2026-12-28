@@ -320,7 +320,7 @@ const SECTORS: { id: SectorId; name: string; icon: typeof Dices; lede: string; s
     screens: [
       {
         id: 'mapa',
-        label: 'Estrutura',
+        label: 'História',
         note: 'A história vista de cima: cada cena do tamanho que tem, na cor de como termina, com os atos do modelo e as pistas como linhas. As perguntas vêm só do que você marcou.',
         render: (s) => <MapaScreen step={s} />,
       },
@@ -880,7 +880,7 @@ export function StepScreen({ n }: { n: 1 | 2 | 3 }) {
     return (
       <div className="lp-mini lp-mini-map" aria-hidden="true">
         <p className="lp-mini-bar">
-          <MapIcon size={11} /> Estrutura · Três atos
+          <MapIcon size={11} /> História · Três atos
         </p>
         <p className="lp-mini-strip">
           <i className="is-pior" style={{ flex: 3 }} />

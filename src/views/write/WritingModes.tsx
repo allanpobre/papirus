@@ -1,5 +1,5 @@
 import { useSlide } from '../../ui/useSlide'
-import { PanelsTopLeft, PenLine, SearchCheck } from 'lucide-react'
+import { PenLine, SearchCheck } from 'lucide-react'
 import { useState } from 'react'
 import { SCENE_SHIFTS, type Scene } from '../../model/schema'
 import { updateScene } from '../../model/universe'
@@ -7,19 +7,18 @@ import { useWorkspace } from '../../state/workspace'
 import { SHIFT_LABEL } from './writingModeStore'
 
 /*
- * A escrita em três momentos (Stephen King: escreva com a porta fechada, revise com ela aberta):
- * a Estrutura (planejar), a Página (escrever, sem nada em volta) e a Revisão (a margem e as perguntas).
+ * A escrita em dois momentos (Stephen King: escreva com a porta fechada, revise com ela aberta): a Página
+ * (escrever, sem nada em volta) e a Revisão (a margem e as perguntas). Planejar mora na História, em Cenas.
  */
 
-export type WritingMode = 'mapa' | 'pagina' | 'revisao'
+export type WritingMode = 'pagina' | 'revisao'
 
 const MODES: [WritingMode, string, typeof PenLine][] = [
-  ['mapa', 'Estrutura', PanelsTopLeft],
   ['pagina', 'Página', PenLine],
   ['revisao', 'Revisão', SearchCheck],
 ]
 
-/** Estrutura · Página · Revisão, no alto da Escrita. */
+/** Página · Revisão, no alto da Escrita. */
 export function WritingModes({ current, onPick }: { current: WritingMode; onPick: (m: WritingMode) => void }) {
   const slide = useSlide<HTMLElement>('[aria-current="page"]', current)
   return (
@@ -69,7 +68,7 @@ const FIELDS: [keyof Pick<Scene, 'want' | 'obstacle' | 'outcome'>, string, strin
   ['outcome', 'Como termina', 'Pior: a guardiã a reconhece'],
 ]
 
-/** Os três campos do cartão, para editar (na Estrutura e na Revisão). */
+/** Os três campos do cartão, para editar (nas Cenas e na Revisão). */
 export function CardFields({ scene, autoFocus = false }: { scene: Scene; autoFocus?: boolean }) {
   const { update, readOnly } = useWorkspace()
   return (

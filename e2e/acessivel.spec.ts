@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { abrirMenu, irPara, momento } from './areas.ts'
+import { abrirCenas, verPor, abrirMenu, irPara, } from './areas.ts'
 
 // Pacote B (personas, acessibilidade), na Nova cara: contraste medido, letra que se lê, letra do app que cresce,
 // zoom grande sem rolar para o lado, nada só por cor e os nomes dos botões do leitor.
@@ -71,10 +71,10 @@ test.describe('no computador', () => {
     }
   })
 
-  test('“pior” e “igual” na faixa da Estrutura têm textura, não só cor', async ({ page }) => {
+  test('“pior” e “igual” na faixa das Cenas têm textura, não só cor', async ({ page }) => {
     await page.goto('/app/?exemplo')
-    await irPara(page, 'Escrever', { exact: true })
-    await momento(page, 'Estrutura')
+    await abrirCenas(page)
+    await verPor(page, 'Mural')
     await expect(page.locator('.map-legend').first()).toBeVisible()
     const textura = (sel: string) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).backgroundImage)
     expect(await textura('.map-legend i.shift-pior')).toContain('repeating-linear-gradient')

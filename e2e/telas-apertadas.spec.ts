@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts'
-import { abrirMenu, irPara } from './areas.ts'
+import { openPart, abrirMenu, irPara } from './areas.ts'
 
 // Auditoria 24, pacote 1: as telas apertadas do celular (Mapas, Trama, barra de baixo, “Salvo”, Biblioteca).
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
@@ -28,7 +28,7 @@ test('Mapas no celular: ferramentas em poucas linhas, nomes na lista de Lugares,
 
 test('Trama no celular: os quatro estados cabem na linha do alto', async ({ page }) => {
   await page.goto('/app/?exemplo')
-  await irPara(page, 'História')
+  await openPart(page, 'Pistas e mistérios')
   const pular = page.getByRole('group', { name: 'Estado das tramas' })
   const barra = (await pular.boundingBox())!
   const ultimo = (await pular.getByRole('button').last().boundingBox())!

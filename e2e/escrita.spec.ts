@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { openPart, fichaModo, irPara, momento } from './areas.ts'
+import { abrirCenas, openPart, fichaModo, irPara, momento } from './areas.ts'
 import { readFile } from 'node:fs/promises'
 
 const editor = (page: Page) => page.getByRole('textbox', { name: 'Texto da cena' })
@@ -459,18 +459,20 @@ test('Mapa, Página e Revisão: escreve com a porta fechada e revisa com ela abe
   await review.getByRole('button', { name: 'Próxima cena' }).click()
   await expect(page.getByRole('textbox', { name: 'Título da cena' })).toHaveValue('A Torre fechada')
 
-  // Mapa: a faixa, as promessas, o modelo e as perguntas (tiradas só do que foi marcado).
-  await modes.getByRole('button', { name: 'Estrutura' }).click()
-  await expect(page.getByRole('heading', { name: 'Estrutura' })).toBeAttached()
-  await expect(page.getByRole('button', { name: 'A chegada: termina melhor' })).toBeVisible()
-  const promises = page.getByRole('region', { name: 'Promessas' })
-  await expect(promises.getByRole('listitem').filter({ hasText: 'Os trezentos e doze degraus' })).toContainText('parada')
+  // Cenas, no Mural: a faixa e o modelo. As promessas e as perguntas (só do que foi marcado) ficam na Visão.
+  await abrirCenas(page)
+  await expect(page.getByRole('heading', { name: 'Cenas', level: 1 })).toBeAttached()
+  await expect(page.getByRole('button', { name: /^A chegada: .*termina melhor$/ })).toBeVisible()
   await page.getByRole('combobox', { name: 'Modelo de estrutura de “Livro I — A Maré Volta”' }).selectOption('save-the-cat')
   await expect(page.locator('.beat-chip', { hasText: 'Catalisador' })).toBeVisible()
   await page.getByRole('radiogroup', { name: 'Como “O regente” termina' }).getByRole('radio', { name: /Igual/ }).click()
-  const notices = page.getByRole('region', { name: 'Vale olhar' })
-  const notice = notices.getByRole('listitem').filter({ hasText: '“O regente” está marcada como “igual”. Alguma coisa muda nela?' })
-  await notice.getByRole('button', { name: 'Abrir cena' }).click()
+  await page.getByRole('navigation', { name: 'Partes da história' }).getByRole('button', { name: 'Visão' }).click()
+  await expect(page.getByRole('region', { name: 'Em aberto' }).getByRole('listitem').filter({ hasText: 'Os trezentos e doze degraus' })).toContainText('parada')
+  const olhar = page.getByRole('region', { name: 'Vale olhar' })
+  const pergunta = olhar.getByText('“O regente” está marcada como “igual”. Alguma coisa muda nela?')
+  for (let i = 0; i < 8 && !(await pergunta.isVisible()); i++) await olhar.getByRole('button', { name: /^Próxima pergunta/ }).click()
+  await expect(pergunta).toBeVisible()
+  await olhar.getByRole('button', { name: 'Abrir a cena' }).click()
   await expect(page.getByRole('textbox', { name: 'Título da cena' })).toHaveValue('O regente')
 
   // O modo fica guardado: a escrita volta para a Revisão de onde saiu.
@@ -478,9 +480,9 @@ test('Mapa, Página e Revisão: escreve com a porta fechada e revisa com ela abe
   await expect(page.getByRole('navigation', { name: 'Momento da escrita' }).getByRole('button', { name: 'Revisão' })).toHaveAttribute('aria-current', 'page')
 })
 
-test('no Mapa, o cartão da cena se escreve ali mesmo', async ({ page }) => {
+test('no Mural, o cartão da cena se escreve ali mesmo', async ({ page }) => {
   await openSample(page)
-  await momento(page, 'Estrutura')
+  await abrirCenas(page)
   const card = page.locator('[data-scene]').filter({ hasText: 'Nas brumas' })
   await card.getByRole('button', { name: '+ O que esta cena precisa fazer' }).click()
   await card.getByRole('textbox', { name: 'Quem quer o quê' }).fill('Kael quer achar o caminho')

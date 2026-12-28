@@ -1,107 +1,85 @@
-import { useMediaQuery } from '../ui/useMediaQuery'
 import { GripVertical, PanelsTopLeft, Plus } from 'lucide-react'
-import { tabListKeys } from '../ui/keys'
 import { useMemo, useState } from 'react'
-import { mapNotices, promiseLines, STRUCTURE_LABEL, STRUCTURES, storyMap, withoutCard, type MapNotice, type MapScene, type PromiseLine, type Structure } from '../logic/map'
+import { STRUCTURE_LABEL, STRUCTURES, storyMap, withoutCard, type MapScene, type Structure } from '../logic/map'
 import { longestAbsence, presenceMatrix } from '../logic/stats'
 import { SCENE_STATUS_LABEL, SEED_STATUS_LABEL } from '../model/labels'
 import { SCENE_STATUSES, STORY_STRUCTURES, type SceneStatus } from '../model/schema'
 import { byId, entityName, manuscriptOrder, patch, sceneTitle, scenesOf, updateScene } from '../model/universe'
 import { countWords, wordCount } from '../persistence/repository'
 import type { Entity } from '../model/schema'
-import { lastSceneOf } from '../logic/lastScene'
 import { faceTone } from '../ui/rosto'
 import { Rosto } from '../ui/Rosto'
 import { recall, remember } from '../state/prefs'
 import { useBookUniverse, useWorkspace } from '../state/workspace'
 import { Empty, Select } from '../ui/bits'
-import { MovedHint } from '../ui/MovedHint'
-import { PageHelp } from '../ui/PageTour'
-import { SceneFrame, ShiftPicker, WritingModes } from './write/WritingModes'
-import { saveMode, SHIFT_LABEL } from './write/writingModeStore'
+import { SceneFrame, ShiftPicker } from './write/WritingModes'
+import { AreaHead } from './AreaModes'
+import { MapStrip } from './StoryMapParts'
+import { SCENES_VIEW_KEY, useHereScene } from './hereScene'
 import { useSceneDrag } from './sceneDrag'
 import { SceneList, ScenesGrouped, useNewScene } from './SceneList'
 
-/** Os jeitos de ver a Estrutura. A escolha fica no aparelho; no celular começa na Lista, no computador no Mural. */
+/** Os jeitos de ver as cenas. A escolha fica no aparelho; no celular começa em ordem, no computador no Mural. */
 const TABS = [
-  ['lista', 'Lista'],
+  ['lista', 'Ordem'],
   ['mapa', 'Mural'],
-  ['lugar', 'Por lugar'],
-  ['pessoa', 'Por pessoa'],
+  ['lugar', 'Lugar'],
+  ['pessoa', 'Pessoa'],
   ['presenca', 'Presença'],
   ['ritmo', 'Ritmo'],
 ] as const
 type Tab = (typeof TABS)[number][0]
-const TAB_KEY = 'estrutura-vista'
 
 /**
- * A Estrutura: a história vista de cima (as cenas em lista, no mural, por lugar e por pessoa; a presença e o ritmo).
- * Só mostra e reorganiza; os avisos são perguntas, nunca cobrança.
+ * As cenas da História (até dezembro de 2026, a "Estrutura", dentro de Escrever): em lista, no mural, por lugar e por
+ * pessoa; a presença e o ritmo. Só mostra e reorganiza.
  */
 export default function OrganizeView() {
-  const phone = useMediaQuery('(max-width: 760px)')
-  const [tab, setTabState] = useState<Tab>(() => TABS.find(([t]) => t === recall(TAB_KEY))?.[0] ?? (matchMedia('(max-width: 760px)').matches ? 'lista' : 'mapa'))
+  const [tab, setTabState] = useState<Tab>(() => TABS.find(([t]) => t === recall(SCENES_VIEW_KEY))?.[0] ?? (matchMedia('(max-width: 760px)').matches ? 'lista' : 'mapa'))
   const setTab = (t: Tab) => {
     setTabState(t)
-    remember(TAB_KEY, t)
+    remember(SCENES_VIEW_KEY, t)
   }
-  const { go, bookId, readOnly } = useWorkspace()
+  const { readOnly } = useWorkspace()
   // Só o livro escolhido no alto (ou todos).
   const universe = useBookUniverse()
   const newScene = useNewScene()
-  // "Você está aqui": a cena em que se parou de escrever (a mesma do Início e do mapa).
-  const hereId = useMemo(() => lastSceneOf(manuscriptOrder(universe), recall(bookId ? `cena:${universe.id}:${bookId}` : `cena:${universe.id}`))?.id ?? null, [universe, bookId])
-  const tabs = (
-    <div className="tabs tabs-inline organize-tabs" role="tablist" aria-label="Jeitos de ver" onKeyDown={tabListKeys}>
-      {TABS.map(([t, label]) => (
-        <button key={t} type="button" role="tab" className="tab" aria-selected={tab === t} tabIndex={tab === t ? 0 : -1} onClick={() => setTab(t)}>
-          {label}
-        </button>
-      ))}
-    </div>
-  )
+  const hereId = useHereScene()?.id ?? null
+  const words = useMemo(() => universe.scenes.reduce((sum, s) => sum + wordCount(s.text), 0), [universe.scenes])
   return (
     <div className="view organize-view">
-      {phone ? (
-        // Como no desenho: o nome do livro ao lado da capa e "+"; Página e Revisão ficam no Escrever, na barra de baixo.
-        <header className="organize-top">
-          <h1 className="sr-only">Estrutura</h1>
-          <p className="organize-title">{universe.stories.length === 1 ? universe.stories[0].title || 'Sem título' : 'Estrutura'}</p>
-          <PageHelp tour="organizar" />
-          {!readOnly && (
-            <button type="button" className="btn-icon organize-new" aria-label="Nova cena no fim" title="Nova cena no fim" onClick={newScene}>
-              <Plus size={18} aria-hidden="true" />
+      <AreaHead
+        current="organizar"
+        tour="organizar"
+        actions={
+          !readOnly && (
+            <button type="button" className="btn btn-ghost btn-sm organize-new" aria-label="Nova cena no fim" title="Nova cena no fim" onClick={newScene}>
+              <Plus size={16} aria-hidden="true" /> <span className="area-wiki-label">Nova cena</span>
             </button>
-          )}
-        </header>
-      ) : (
-        <header className="view-head view-head-wide map-view-head">
-          <h1 className="sr-only">Estrutura</h1>
-          <WritingModes
-            current="mapa"
-            onPick={(m) => {
-              if (m === 'mapa') return
-              saveMode(m)
-              go('escrever')
-            }}
-          />
-          <PageHelp tour="organizar" />
-          {tabs}
-        </header>
-      )}
-      {phone && universe.scenes.length > 0 && (
-        <>
-          {tabs}
-          {tab === 'lista' && (
-            <MovedHint id="estrutura-lista" action={{ label: 'Abrir o Mural', run: () => setTab('mapa') }}>
-              Os cartões, a faixa e as promessas agora ficam no Mural. Página e Revisão, no Escrever.
-            </MovedHint>
-          )}
-        </>
+          )
+        }
+      />
+      {universe.scenes.length > 0 && (
+        <div className="organize-tools">
+          <p className="scene-list-sum">
+            <strong>
+              {universe.scenes.length} {universe.scenes.length === 1 ? 'cena' : 'cenas'} · {words.toLocaleString('pt-BR')} palavras
+            </strong>
+          </p>
+          <label className="organize-by">
+            <span>Ver por</span>
+            <Select<Tab> value={tab} onChange={setTab} options={TABS.map(([value, label]) => ({ value, label }))} />
+          </label>
+        </div>
       )}
       {universe.scenes.length === 0 ? (
-        <Empty icon={<PanelsTopLeft size={32} />} title="Nada para organizar ainda.">
+        <Empty icon={<PanelsTopLeft size={32} />} title="Nenhuma cena ainda.">
           <p>Escreva algumas cenas; elas aparecem aqui, uma por linha.</p>
+          {!readOnly && (
+            <button type="button" className="btn btn-primary" onClick={newScene}>
+              Nova cena
+            </button>
+          )}
         </Empty>
       ) : tab === 'lista' ? (
         <SceneList hereId={hereId} />
@@ -231,8 +209,6 @@ function Corkboard({ hereId }: { hereId: string | null }) {
   }
 }
 
-const pct = (x: number) => `${(x * 100).toFixed(2)}%`
-
 /** As cenas em blocos seguidos do mesmo ato (sem modelo, um bloco só). */
 function chunks(map: MapScene[]): { act: number; items: { m: MapScene; i: number }[] }[] {
   const out: { act: number; items: { m: MapScene; i: number }[] }[] = []
@@ -244,14 +220,16 @@ function chunks(map: MapScene[]): { act: number; items: { m: MapScene; i: number
   return out
 }
 
-/** O alto de cada história no Mapa: o modelo, a faixa das cenas, as promessas e o que vale olhar. */
+/** O alto de cada história no Mapa: o modelo e a faixa das cenas (as promessas e o que vale olhar ficam na Visão). */
 function StoryMap({ storyId, title, structure, map }: { storyId: string; title: string; structure: Structure; map: MapScene[] }) {
-  const { universe, update, go, readOnly } = useWorkspace()
-  const lines = useMemo(() => promiseLines(universe, map), [universe, map])
-  const notices = useMemo(() => mapNotices(universe, map, structure, lines), [universe, map, structure, lines])
+  const { update, readOnly } = useWorkspace()
   const missing = withoutCard(map).length
-  const marked = map.filter((m) => m.scene.shift).length
-  const phone = useMediaQuery('(max-width: 520px)')
+  // Tocar numa cena da faixa leva ao cartão dela.
+  const jump = (id: string) => {
+    const card = document.querySelector<HTMLElement>(`[data-scene="${id}"]`)
+    card?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    card?.querySelector<HTMLElement>('.cork-title')?.focus({ preventScroll: true })
+  }
   return (
     <div className="story-map">
       <div className="story-map-head">
@@ -274,155 +252,9 @@ function StoryMap({ storyId, title, structure, map }: { storyId: string; title: 
           )}
         </label>
       </div>
-      {phone && (map.length > 0 || lines.length > 0) ? (
-        // No celular, como no desenho: os capítulos primeiro; a faixa, as promessas e o "vale olhar" a um toque.
-        <details className="story-map-more">
-          <summary>
-            Ver o desenho da história
-            {notices.length > 0 && <span className="story-map-count">{notices.length} para olhar</span>}
-          </summary>
-          {map.length > 0 && <MapStrip map={map} structure={structure} />}
-          {lines.length > 0 && <PromiseTracks lines={lines} />}
-          {map.length > 0 && <Notices notices={notices} hint={marked === 0} onOpen={(id) => go('escrever', id)} />}
-        </details>
-      ) : (
-        <>
-          {map.length > 0 && <MapStrip map={map} structure={structure} />}
-          {lines.length > 0 && <PromiseTracks lines={lines} />}
-          {map.length > 0 && <Notices notices={notices} hint={marked === 0} onOpen={(id) => go('escrever', id)} />}
-        </>
-      )}
+      {map.length > 0 && <MapStrip map={map} structure={structure} onPick={jump} />}
+      {map.length > 0 && !map.some((m) => m.scene.shift) && <p className="small muted story-map-hint">Marque como cada cena termina (melhor, pior ou igual) para ver o desenho da história na faixa.</p>}
     </div>
-  )
-}
-
-/** A faixa da história: cada cena do tamanho que tem, na cor de como termina, com atos e momentos. */
-function MapStrip({ map, structure }: { map: MapScene[]; structure: Structure }) {
-  const { acts, beats } = STRUCTURES[structure]
-  // Só os nomes que cabem sem encostar no anterior; os outros ficam como traço (e aparecem nos cartões).
-  const named = new Set(beats.reduce<typeof beats>((shown, b) => (shown.length && b.at - shown[shown.length - 1].at < 0.14 ? shown : [...shown, b]), []).map((b) => b.name))
-  const jump = (id: string) => {
-    const card = document.querySelector<HTMLElement>(`[data-scene="${id}"]`)
-    card?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    card?.querySelector<HTMLElement>('.cork-title')?.focus({ preventScroll: true })
-  }
-  return (
-    <figure className="map-strip-wrap">
-      {acts.length > 0 && (
-        <div className="map-acts" aria-hidden="true">
-          {acts.map((a) => (
-            <span key={a.name} style={{ left: pct(a.from), width: pct(a.to - a.from) }}>
-              {a.name}
-            </span>
-          ))}
-        </div>
-      )}
-      <div className="map-strip">
-        {map.map((m) => (
-          <button
-            key={m.scene.id}
-            type="button"
-            className={`map-seg shift-${m.scene.shift || 'sem'}`}
-            style={{ left: pct(m.from), width: pct(m.to - m.from) }}
-            aria-label={`${sceneTitle(m.scene)}: ${m.scene.shift ? `termina ${m.scene.shift}` : 'sem marca'}`}
-            title={`${sceneTitle(m.scene)}${m.scene.shift ? ` · ${SHIFT_LABEL[m.scene.shift]}` : ''}`}
-            onClick={() => jump(m.scene.id)}
-          />
-        ))}
-        {acts.slice(1).map((a) => (
-          <i key={a.name} className="map-act-line" style={{ left: pct(a.from) }} aria-hidden="true" />
-        ))}
-      </div>
-      {beats.length > 0 && (
-        <div className="map-beats" aria-hidden="true">
-          {beats.map((b) => (
-            <span key={b.name} className={b.at >= 0.85 ? 'is-end' : undefined} style={{ left: pct(b.at) }} title={b.name}>
-              {named.has(b.name) && <em>{b.name}</em>}
-            </span>
-          ))}
-        </div>
-      )}
-      <figcaption className="map-legend tiny muted">
-        <span>
-          <i className="shift-melhor" /> Melhor
-        </span>
-        <span>
-          <i className="shift-pior" /> Pior
-        </span>
-        <span>
-          <i className="shift-igual" /> Igual
-        </span>
-        <span>
-          <i className="shift-sem" /> Sem marca
-        </span>
-        <span>A largura de cada cena é o tamanho dela no livro.</span>
-      </figcaption>
-    </figure>
-  )
-}
-
-const POINT_LABEL: Record<PromiseLine['points'][number]['kind'], string> = { plantada: 'plantada', pista: 'pista', paga: 'paga' }
-
-/** As promessas (pistas e mistérios) como linhas: onde foram plantadas, avançaram e foram pagas. */
-function PromiseTracks({ lines }: { lines: PromiseLine[] }) {
-  const { universe, go } = useWorkspace()
-  const titleOf = (id: string) => {
-    const scene = byId(universe, 'scenes', id)
-    return scene ? sceneTitle(scene) : 'Sem título'
-  }
-  return (
-    <section className="map-promises" aria-label="Promessas">
-      <h3 className="section-label">
-        Promessas <span className="tiny muted map-promises-key">○ plantada · • pista · ● paga</span>
-      </h3>
-      <ul>
-        {lines.map((l) => {
-          const first = l.points[0].at
-          const end = l.points[l.points.length - 1].at
-          return (
-            <li key={l.seed.id} className={l.stalled ? 'is-stalled' : undefined}>
-              <button type="button" className="link-btn map-promise-name" onClick={() => go('tramas', l.seed.id)}>
-                {l.seed.title}
-              </button>
-              {l.stalled && <span className="tiny map-stalled">parada</span>}
-              <span className="map-track" aria-hidden="true">
-                <span className="map-track-line" style={{ left: pct(first), width: pct(end - first) }} />
-                {l.stalled && <span className="map-track-stall" style={{ left: pct(end), width: pct(1 - end) }} />}
-                {l.points.map((p, i) => (
-                  <i key={i} className={`map-pt map-pt-${p.kind}`} style={{ left: pct(p.at) }} title={`${POINT_LABEL[p.kind]} em “${titleOf(p.sceneId)}”`} />
-                ))}
-              </span>
-              <span className="sr-only">{l.points.map((p) => `${POINT_LABEL[p.kind]} em “${titleOf(p.sceneId)}”`).join(', ')}</span>
-            </li>
-          )
-        })}
-      </ul>
-    </section>
-  )
-}
-
-/** O que vale olhar: perguntas tiradas do que foi marcado e do que dá para contar. */
-function Notices({ notices, hint, onOpen }: { notices: MapNotice[]; hint: boolean; onOpen: (sceneId: string) => void }) {
-  if (!notices.length && !hint) return null
-  return (
-    <section className="map-notices" aria-label="Vale olhar">
-      <h3 className="section-label">Vale olhar</h3>
-      {hint && <p className="small muted">Marque como cada cena termina (melhor, pior ou igual) para ver o desenho da história na faixa.</p>}
-      {notices.length > 0 && (
-        <ul>
-          {notices.map((n) => (
-            <li key={n.text}>
-              <span>{n.text}</span>
-              {n.sceneId && (
-                <button type="button" className="link-btn small" onClick={() => onOpen(n.sceneId!)}>
-                  Abrir cena
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
   )
 }
 

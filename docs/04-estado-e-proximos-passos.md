@@ -74,7 +74,7 @@ Lendo com cuidado, **só Linha do tempo, Pistas e Ligações ficam um ou dois ac
 | **Universos alternativos (AU)** | Criar a partir de um mundo autorizado, lore só leitura, novidades do original e canonizar (fichas, ligações, datas, fatos e histórias inteiras, com as cenas). |
 | **Wiki do mundo** | Completa. Site num arquivo, .md e .json, quatro estilos, página com prévia. Também por link: o link de leitura tem o jeito “Wiki do mundo”, que abre a wiki sem conta e sem segredos (botão “Pegar o link da wiki” na página Wiki). |
 | **Vários livros no universo** | A faixa **Livro atual** no alto (só com mais de um livro) diz em qual se está, com “Trocar livro” (capas, e “Agrupar em coleções”). Início, Escrever, História, Mundo e Publicar mostram só ele; “Todos os livros” mostra tudo. Uma **coleção** junta livros (uma pode estar dentro de outra) e “Todos de…” mostra os da coleção. No computador, as capas ficam no Início; no celular, atrás do “Trocar livro”. A escolha fica no aparelho, por universo. Ainda **não** existe a escolha de dois ou três livros soltos (só por coleção). |
-| **História** (era a Trama) | Pistas e mistérios, quem sabe o quê e a Linha do tempo. |
+| **História** (era a Trama) | A Visão (onde você está, o que vale olhar, o que ficou no ar), as Cenas (a antiga Estrutura), Pistas e mistérios e Quem sabe o quê. |
 | **Publicar** | Livro em cinco passos, diagramação com Paged.js, livro 3D, Folhear, PDF, EPUB, Word e capa para gráfica. |
 | **Mesa** | Escudo do mestre, combate com fila, cartão do jogador, Codex ao vivo, bestiário e diário. |
 | **Oficina** | Trilhas, biblioteca, gerador de ideias e caderno. |

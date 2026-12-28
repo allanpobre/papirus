@@ -1,14 +1,13 @@
 import { expect, test } from './fixtures.ts'
-import { irPara } from './areas.ts'
+import { abrirCenas, irPara, verPor } from './areas.ts'
 
 // Auditoria 21: textos sem jargão ("sem cartão") e sem "clique" no celular.
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 
-test('a Estrutura diz "sem planejar" e o mapa pede "Toque no mapa"', async ({ page }) => {
+test('as Cenas dizem "sem planejar" e o mapa pede "Toque no mapa"', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
-  await irPara(page, 'Escrever')
-  await page.getByRole('button', { name: 'Estrutura', exact: true }).click()
-  await page.getByRole('tab', { name: 'Mural' }).click()
+  await abrirCenas(page)
+  await verPor(page, 'Mural')
   await expect(page.getByText(/sem planejar/).first()).toBeVisible()
   await expect(page.getByText(/sem cartão/)).toHaveCount(0)
   await irPara(page, /^Mundo/)

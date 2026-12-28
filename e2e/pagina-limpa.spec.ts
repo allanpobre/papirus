@@ -24,7 +24,7 @@ test('a Página é só o texto; as ferramentas e o Menu continuam a um toque', a
 
   // Tudo o que ficava em volta do texto está nas Ferramentas da cena.
   const folha = await ferramentasDaCena(page)
-  for (const nome of ['Estrutura', 'Revisão', /nomes novos/, '15 min', 'Lista de cenas', 'Detalhes da cena', 'Modo foco', 'Procurar e trocar', /^Versões da cena/, 'Trocar de livro ou de universo'])
+  for (const nome of ['Revisão', /nomes novos/, '15 min', 'Lista de cenas', 'Detalhes da cena', 'Modo foco', 'Procurar e trocar', /^Versões da cena/, 'Trocar de livro ou de universo'])
     await expect(folha.getByRole('button', { name: nome }).first()).toBeVisible()
   const { violations } = await new AxeBuilder({ page }).include('[role="dialog"]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   expect(violations.map((v) => `${v.id}: ${v.nodes[0].target.join(' ')}`)).toEqual([])
