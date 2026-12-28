@@ -25,6 +25,7 @@ import { recall, remember, type usePrefs } from '../state/prefs'
 import { WorkspaceContext, useWorkspace, type Nav, type ToastOptions, type View, type Workspace } from '../state/workspace'
 import { useMediaQuery } from '../ui/useMediaQuery'
 import { useCodexSync } from '../share/useCodexSync'
+import { useTvFeed } from '../share/tvWindow'
 import { setOutsideSession } from '../rpg/sessionFocus'
 import { sendToRoteiro } from '../rpg/sessionLife'
 import { sceneFromTreino } from '../treino/sceneFromTreino'
@@ -212,6 +213,7 @@ export function WorkspaceShell({ library, initial, askedView, recovered, prefsAp
   const { prefs, setPref } = prefsApi
   const folder = useFolderSync(library, repo, universe, status)
   useCodexSync(universe, prefs)
+  useTvFeed(universe)
   // Palavras de hoje deste universo, para os desafios de escrita (somam todos os universos).
   useEffect(() => {
     // Palavras do exemplo não contam para a meta nem para os desafios.

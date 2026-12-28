@@ -13,6 +13,17 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-03-11a',
+    when: '29 de dezembro',
+    title: 'A sessão na TV',
+    items: [
+      'A cena, o grupo, a luta e as cartas reveladas, bem grandes, para a mesa inteira ver.',
+      'Na sessão, abra o “⋯” e escolha “Mostrar na TV”. Com a TV ligada no computador, é só arrastar a janela para ela: funciona sem internet.',
+      'Em outro aparelho, a TV abre por um link, como o celular dos jogadores.',
+      'Ela mostra só o que os jogadores podem saber. O roteiro, as notas e os segredos ficam com você.',
+    ],
+  },
+  {
     id: '2027-03-10a',
     when: '29 de dezembro',
     title: 'No computador, a sessão também virou palco',

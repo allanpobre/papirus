@@ -532,3 +532,37 @@ export function readPlayerLink(search: string): { id: string; server: ServerConf
   }
   return { id, server: BUILD_SERVER }
 }
+
+/** A TV: a janela aberta pelo próprio Papirus do mestre (`group`), o link da mesa aberto em outro aparelho (`mesa`), ou os dois. */
+export interface TvLink {
+  group: string | null
+  /** Qual janela do Papirus a abriu. */
+  from: string | null
+  mesa: { id: string; server: ServerConfig | null } | null
+}
+
+/** O mesmo link dos jogadores, só que para a TV. */
+export function tvLink(link: string): string {
+  const url = new URL(link)
+  url.searchParams.set('tv', '1')
+  return url.toString()
+}
+
+/** O endereço da janela da TV neste computador: o retrato vem direto do Papirus aberto; do link da mesa, só os dados de quem joga. */
+export function tvWindowUrl(here: string, groupId: string, from: string, link?: string): string {
+  const url = new URL(here)
+  url.search = link ? new URL(link).search : ''
+  url.hash = ''
+  url.searchParams.set('tv', groupId)
+  url.searchParams.set('de', from)
+  return url.toString()
+}
+
+export function readTvLink(search: string): TvLink | null {
+  const params = new URLSearchParams(search)
+  const tv = params.get('tv')
+  if (!tv || tv.length > 80) return null
+  const mesa = readPlayerLink(search)
+  const group = tv === '1' ? null : tv
+  return group || mesa ? { group, from: params.get('de'), mesa } : null
+}

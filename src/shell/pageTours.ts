@@ -695,7 +695,7 @@ export const PAGE_TOURS = {
       { target: '.palco-gente', title: 'O grupo', body: 'A vida é o anel em volta do rosto. Um toque abre a ficha.', optional: true },
       { target: '.palco-dock', title: 'À mão', body: 'Revelar algo ao grupo, rolar o dado e começar uma luta. Segure o dado para ver os outros dados e as tabelas.', optional: true },
       { target: '.sm-end', title: 'Encerrar', body: 'No fim do jogo, o app pergunta “O que aconteceu?”: o resumo entra no “Aparece em” das fichas citadas e, com o ano no mundo, na Linha do tempo. O registro vai para Ideias.', optional: true },
-      { target: '.sm-acts .more-menu', title: 'Mais', body: 'Dados (de verdade ou do app), o tema, a tela cheia e “Sair do modo sessão” (a sessão continua, e “Sessão ao vivo” traz você de volta). No celular, Pedir teste, Anunciar, Roteiro, Grupo, Registro e “Encerrar sessão” também ficam aqui.' },
+      { target: '.sm-acts .more-menu', title: 'Mais', body: '“Mostrar na TV” põe a cena e a luta grandes para todos, sem os seus segredos. Aqui ficam também os dados (de verdade ou do app), o tema, a tela cheia e “Sair do modo sessão” (a sessão continua, e “Sessão ao vivo” traz você de volta). No celular, Pedir teste, Anunciar, Roteiro, Grupo, Registro e “Encerrar sessão” também ficam aqui.' },
     ],
   },
 

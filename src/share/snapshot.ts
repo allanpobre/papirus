@@ -36,6 +36,8 @@ export interface CodexSnapshot {
     attrs: [string, number][]
     /** A ficha toda, só para consulta (retratos antigos não têm). */
     image?: string
+    /** A cor do rosto sem retrato: a mesma que o mestre vê. */
+    color?: string
     pools?: [string, number, number][]
     values?: [string, number][]
     conditions?: string[]
@@ -311,7 +313,7 @@ export function codexSnapshot(universe: Universe, groupId: string, untilSession?
         ...(away !== 'joga' ? { away } : {}),
         fields: Object.entries(s.fields).filter(([, v]) => v.trim()),
         attrs: (system?.attributes ?? []).map((a) => [a.abbr, system ? attributeOf(system, s, a.id) : (s.attributes[a.id] ?? a.default)] as [string, number]),
-        ...(portrait ? { image: portrait } : {}),
+        ...(portrait ? { image: portrait } : { color: faceColor(s.entityId ?? s.id, 'personagem') }),
         pools: (system?.resources ?? []).filter(isPool).map((r) => [r.abbr, res(r.id, r.default).current, res(r.id, r.default).max] as [string, number, number]),
         values: (system?.resources ?? []).filter((r) => !isPool(r)).map((r) => [r.abbr, res(r.id, r.default).current] as [string, number]),
         conditions: s.conditions,

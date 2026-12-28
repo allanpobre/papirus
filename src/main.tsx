@@ -16,8 +16,8 @@ import './styles/book.css'
 import './styles/oficina.css'
 import './styles/treino.css'
 import App from './App.tsx'
-import { readPlayerLink } from './share/server'
-import { PlayerLoader } from './player/PlayerLoader'
+import { readPlayerLink, readTvLink } from './share/server'
+import { PlayerLoader, TvLoader } from './player/PlayerLoader'
 import { startPwa, watchForUpdates } from './pwa'
 import { UpdateNotice } from './ui/UpdateNotice'
 import { ErrorBoundary } from './ui/ErrorBoundary'
@@ -27,24 +27,27 @@ import { captureAuthLink } from './account/auth'
 import { AuthLinkNotice } from './account/AuthLinkNotice'
 
 // Link de jogador (?mesa=…): só o Codex, sem biblioteca nem dados deste navegador.
+// A TV (…&tv=1, ou a janela aberta pelo mestre) também: só mostra.
+const tv = readTvLink(location.search)
 const player = readPlayerLink(location.search)
-if (!player) {
+const guest = Boolean(tv || player)
+if (!guest) {
   startPwa()
   // Versão nova publicada enquanto o app está aberto: avisa com "Atualizar".
   watchForUpdates()
 }
 // Volta de um link do e-mail (entrar, confirmar a conta, trocar a senha): guarda e limpa o endereço.
-if (!player) captureAuthLink()
+if (!guest) captureAuthLink()
 
 // As barras do celular na cor da tela, e não no verde fixo.
 followThemeColor()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ErrorBoundary label="O Papirus encontrou um erro.">{player ? <PlayerLoader id={player.id} server={player.server} /> : <App />}</ErrorBoundary>
+    <ErrorBoundary label="O Papirus encontrou um erro.">{tv ? <TvLoader link={tv} /> : player ? <PlayerLoader id={player.id} server={player.server} /> : <App />}</ErrorBoundary>
     <GlobalErrors />
-    {!player && <AuthLinkNotice />}
-    {!player && <UpdateNotice />}
+    {!guest && <AuthLinkNotice />}
+    {!guest && <UpdateNotice />}
     <Confetti />
   </StrictMode>,
 )

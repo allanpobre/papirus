@@ -2,10 +2,11 @@ import { Megaphone, Moon, Radio, Sun } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { alive, PRESENCE_EVERY, useNow, withPresence, type Present } from '../share/presence'
 import { fetchCodex, joinTable, type ServerConfig, type TableNotice, type TablePresence, type TableRoll, type TableSheet, type TableVoice } from '../share/server'
-import { DEPTH_RANK, revealedSince, sameReveals, type CodexSnapshot } from '../share/snapshot'
-import { CardArt } from '../ui/CardArt'
+import { sameReveals, type CodexSnapshot } from '../share/snapshot'
 import { fold } from '../logic/text'
 import { recall, remember } from '../state/prefs'
+import { MomentScreen } from './MomentScreen'
+import { NOTICE_KICKER, noticeMoment, revealMoment, sessionMoment, type Moment } from './moments'
 import { justEnded, ShownCard, VoiceCard } from './PlayerVoice'
 import { PlayerTable, type FeedRoll } from './PlayerTable'
 import { CodexDoc } from '../views/rpg/CodexDoc'
@@ -24,24 +25,6 @@ const RESEND_SHEET_MS = 6000
 /** O que este celular já respondeu das Estrelas e desejos: a sessão e, se mandou, se já chegou. */
 type Voiced = { session: string; sent: TableVoice | null; got: boolean }
 const timeFmt = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' })
-
-/** Um momento na tela inteira do celular: a sessão começou ou terminou, um aviso, uma revelação. */
-interface Moment {
-  id: string
-  kind: 'comecou' | 'terminou' | 'aviso' | 'revelou'
-  tone?: TableNotice['tone']
-  kicker: string
-  title: string
-  sub: string
-  /** "Da última vez…": o resumo da sessão anterior, se o mestre o publicou. Com ele, o quadro fica mais tempo. */
-  told?: string
-  /** A carta que o mestre virou: o quadro mostra ela, e não só o nome. */
-  card?: NonNullable<CodexSnapshot['shown']>
-  /** Quanto se sabia quando ela virou: se o mestre desfizer, a carta sai da tela. */
-  depth?: number
-}
-
-const NOTICE_KICKER: Record<TableNotice['tone'], string> = { aviso: 'Aviso do mestre', perigo: 'Perigo!', misterio: 'Algo acontece' }
 
 /**
  * O Codex no celular dos jogadores: sem nada do universo além do que o mestre revelou.
@@ -118,7 +101,7 @@ export default function PlayerApp({ id, server }: { id: string; server: ServerCo
       const seen = (seenNotices.current ??= new Set())
       if (seen.has(n.id)) return
       seen.add(n.id)
-      push({ id: n.id, kind: 'aviso', tone: n.tone, kicker: NOTICE_KICKER[n.tone], title: n.text, sub: `às ${timeFmt.format(new Date(n.at))}` })
+      push(noticeMoment(n))
       navigator.vibrate?.(n.tone === 'perigo' ? [220, 90, 220, 90, 320] : [120, 80, 120])
     },
     [push],
@@ -143,36 +126,20 @@ export default function PlayerApp({ id, server }: { id: string; server: ServerCo
         setTimeout(() => setFresh(false), 2500)
       }
       // Sessão que começa ou termina com o Codex aberto: um momento na tela inteira.
-      const was = prev?.session ?? null
-      const is = r.data.session ?? null
-      if (prev && is && (!was || was.number !== is.number)) {
-        push({ id: `comecou-${is.number}`, kind: 'comecou', kicker: 'A sessão começou', title: is.title || `Sessão ${is.number}`, sub: 'O mestre está na mesa. Boa sessão!', told: r.data.journal?.find((j) => j.number === is.number - 1)?.text })
-        navigator.vibrate?.([120, 80, 120])
-      } else if (prev && was && !is) push({ id: `terminou-${was.number}`, kind: 'terminou', kicker: 'A sessão terminou', title: was.title || `Sessão ${was.number}`, sub: 'Até a próxima.' })
+      const life = prev && sessionMoment(prev, r.data)
+      if (life) {
+        push(life)
+        if (life.kind === 'comecou') navigator.vibrate?.([120, 80, 120])
+      }
       // Avisos do mestre que ainda não apareceram (chegam também pelo canal, na hora).
       const notices = r.data.notices ?? []
       if (prev) notices.forEach(showNotice)
       else for (const n of notices) (seenNotices.current ??= new Set()).add(n.id)
       // Os testes pedidos (e a iniciativa) abrem no meio da tela, com o botão de rolar: ficam no PlayerTable.
       // O que o mestre acabou de revelar.
-      const learned = prev ? revealedSince(prev, r.data) : []
-      // Virou uma carta: ela aparece inteira, no lugar da anterior de quem é o mesmo. O mestre desfez: a que estava na tela sai.
-      const shown = r.data.shown ?? null
-      const card = shown && learned.some((l) => l === shown.name || l === `mais sobre ${shown.name}`) ? shown : null
-      const depthOf = (name: string) => Math.max(-1, ...r.data.sections.flatMap((sec) => sec.entries.filter((e) => e.name === name).map((e) => DEPTH_RANK[e.depth])))
-      setMoments((q) => {
-        const left = q.filter((m) => !m.card || (m.card.name !== card?.name && depthOf(m.card.name) >= (m.depth ?? 0)))
-        return left.length === q.length ? q : left
-      })
-      if (card) push({ id: `revelou-${r.updatedAt}`, kind: 'revelou', kicker: 'O grupo descobriu', title: card.name, sub: learned.length > 1 ? 'e mais novidades em “O grupo sabe”' : 'Está em “O grupo sabe”.', card, depth: depthOf(card.name) })
-      else if (learned.length)
-        push({
-          id: `revelou-${r.updatedAt}`,
-          kind: 'revelou',
-          kicker: 'O mestre revelou',
-          title: learned[0],
-          sub: learned.length > 1 ? `e mais ${learned.length - 1} ${learned.length > 2 ? 'novidades' : 'novidade'} em “O grupo sabe”` : 'Está em “O grupo sabe”.',
-        })
+      const { reveal, keep } = revealMoment(prev, r.data, r.updatedAt)
+      setMoments(keep)
+      if (reveal) push(reveal)
       // O personagem que este jogador criou chegou: o Codex já o tem, e o celular passa a ser ele.
       const arrived = waiting.current && r.data.party.find((p) => fold(p.name) === fold(waiting.current!.name))
       if (arrived) {
@@ -394,29 +361,7 @@ export default function PlayerApp({ id, server }: { id: string; server: ServerCo
           </>
         ) : null}
       </main>
-      {moment && (
-        <div key={moment.id} className={`player-moment is-${moment.kind}${moment.tone ? ` tone-${moment.tone}` : ''}${moment.told ? ' is-told' : ''}${moment.card ? ' is-carta' : ''}`} role={moment.tone === 'perigo' ? 'alert' : 'status'} onClick={dismiss}>
-          <p className="player-moment-kicker">{moment.kicker}</p>
-          {moment.card ? (
-            <div className="carta is-virada">
-              <CardArt name={moment.card.name} image={moment.card.image} />
-              <span className="carta-texto">
-                <strong>{moment.card.name}</strong>
-                {moment.card.summary && <span>{moment.card.summary}</span>}
-              </span>
-            </div>
-          ) : (
-            <p className="player-moment-title">{moment.title}</p>
-          )}
-          {moment.told ? (
-            <p className="player-moment-told">
-              <b>Da última vez…</b> {moment.told}
-            </p>
-          ) : (
-            <p className="player-moment-sub">{moment.sub}</p>
-          )}
-        </div>
-      )}
+      {moment && <MomentScreen key={moment.id} moment={moment} onClose={dismiss} />}
     </div>
   )
 }

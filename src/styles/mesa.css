@@ -6457,3 +6457,406 @@ html:has(.dice-tray:not(.is-caiu)) .gaveta.is-direita {
 .is-larga > .sm-cena:not(.is-ampla) ~ .palco-dock .palco-bt {
   padding: 0 0.9rem;
 }
+
+/* ------------------------------------------------------------ a TV: a sessão grande, para a mesa inteira
+   Tudo cresce com a tela: a letra sai do tamanho dela, e as medidas saem da letra. */
+html.is-tv {
+  font-size: clamp(12px, min(1.55vw, 2.75vh), 64px);
+  background: #0a0f19;
+}
+html.is-tv.is-parada,
+html.is-tv.is-parada * {
+  cursor: none;
+}
+.tv {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  padding: 1.6rem 2.4rem;
+  overflow: hidden;
+  isolation: isolate;
+  background: #0a0f19;
+  color: #f4efe4;
+}
+.tv > :is(.tv-alto, .tv-cena, .tv-centro, .tv-luta, .tv-gente) {
+  position: relative;
+  z-index: 1;
+}
+.tv .palco-fundo:not(.is-luta)::after {
+  background: linear-gradient(#0a0f1999, #0a0f1900 22%, #0a0f1900 34%, #0a0f19a8 62%, #0a0f19f2 92%);
+}
+.tv .palco-titulo {
+  font-size: 4rem;
+}
+.tv .palco-clima {
+  margin: 0.5rem 0 0;
+  font-size: 1.6rem;
+}
+.tv-alto {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+.tv-mesa,
+.tv-kick {
+  margin: 0;
+  color: #f6d878;
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-shadow: 0 1px 6px #000c;
+}
+.tv-perdeu {
+  padding: 0.2rem 0.8rem;
+  border-radius: 999px;
+  background: #0a0f19d9;
+  font-size: 1rem;
+}
+.tv-relogios {
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: row;
+  justify-content: flex-end;
+  gap: 0.6rem 1.4rem;
+  margin-left: auto;
+}
+.tv-relogios li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 1rem 0.35rem 0.4rem;
+  border-radius: 999px;
+  background: #0a0f19cc;
+  font-size: 1.2rem;
+}
+.tv-relogios svg {
+  width: 3rem;
+  height: 3rem;
+}
+.tv-relogios .is-full {
+  background: #7c1f1a;
+}
+.tv-cena {
+  margin-top: auto;
+  max-width: 60rem;
+}
+.tv-centro {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.tv .noite-numeros {
+  margin-top: 1.5rem;
+  font-size: 1.3rem;
+}
+.tv-pedido {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 1rem;
+  margin: 1.2rem 0 0;
+  padding: 0.6rem 1.2rem;
+  border-radius: 1rem;
+  background: #f2c14e;
+  color: #1b1608;
+  font-size: 1.3rem;
+}
+.tv-gente {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  gap: 1rem 2rem;
+  padding-top: 1rem;
+}
+.tv-gente li {
+  display: flex;
+  flex: 0 1 10rem;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  text-align: center;
+}
+.tv-gente strong {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 1.3rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tv .tabular {
+  color: #d5dbe8;
+  font-size: 1.1rem;
+}
+.tv .aro {
+  width: 6.4rem;
+  height: 6.4rem;
+  padding: 0.35rem;
+}
+.tv .aro .rosto {
+  font-size: 2.4rem;
+}
+.tv .aro.is-sem {
+  --aro: #b4483f;
+}
+.tv-gente.is-many .aro {
+  width: 4.8rem;
+  height: 4.8rem;
+}
+.tv-cond {
+  color: #f6b26b;
+  font-size: 1rem;
+}
+.tv-luta {
+  display: grid;
+  flex: 1;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 24rem;
+  gap: 1rem 2rem;
+  min-height: 0;
+}
+.tv-luta > .tv-vez {
+  grid-area: 1 / 1;
+}
+.tv-luta:not(.has-tabu) > .tv-vez {
+  align-self: end;
+  text-align: center;
+}
+.tv-luta > .aro {
+  grid-area: 2 / 1;
+  align-self: start;
+  justify-self: center;
+  width: 18rem;
+  height: 18rem;
+  padding: 0.7rem;
+}
+.tv-luta > .aro .rosto {
+  font-size: 7rem;
+}
+.tv-luta:not(.has-tabu) {
+  grid-template-rows: 1fr 2fr;
+}
+/* Com o tabuleiro, ele fica com a altura toda, e a vez sobe para cima da fila. */
+.tv-luta.has-tabu > .tv-vez {
+  grid-area: 1 / 2;
+}
+.tv-luta.has-tabu > .tv-fila {
+  grid-area: 2 / 2;
+}
+.tv-luta.has-tabu .palco-titulo {
+  font-size: 2.4rem;
+}
+.tv-tabu {
+  grid-area: 1 / 1 / 3 / 2;
+  min-height: 0;
+  overflow: hidden;
+}
+.tv-tabu .tabu-rola {
+  max-height: none;
+  overflow: visible;
+  box-shadow: none;
+}
+.tv-tabu .tabu {
+  box-shadow: 0 0 0 2px #0006;
+}
+.tv-fila {
+  display: flex;
+  flex-direction: column;
+  grid-area: 1 / 2 / 3 / 3;
+  gap: 0.5rem;
+  min-height: 0;
+  overflow: hidden;
+}
+.tv-fila li {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 1rem;
+  background: #0a0f19b8;
+}
+.tv-fila li > span:last-child {
+  display: grid;
+  min-width: 0;
+}
+.tv-fila strong {
+  overflow: hidden;
+  font-size: 1.25rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tv-fila .aro {
+  width: 3.4rem;
+  height: 3.4rem;
+  margin: 0;
+  padding: 0.22rem;
+}
+.tv-fila .aro .rosto {
+  border-width: 2px;
+  font-size: 1.3rem;
+}
+.tv-fila .is-now {
+  background: #f2c14e;
+  color: #1b1608;
+}
+.tv-fila .is-now :is(.tabular, .tv-cond) {
+  color: inherit;
+}
+.tv-fila .is-done {
+  opacity: 0.6;
+}
+.tv-fila .is-down {
+  opacity: 0.45;
+}
+.tv-fila.is-many {
+  gap: 0.3rem;
+}
+.tv-fila.is-many li {
+  padding-block: 0.15rem;
+}
+.tv-fila.is-many .aro {
+  width: 2.6rem;
+  height: 2.6rem;
+}
+.tv-canto {
+  position: absolute;
+  z-index: 4;
+  bottom: 1.6rem;
+  left: 2.4rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem 1.4rem 0.6rem 0.8rem;
+  border-radius: 1.4rem;
+  background: #0a0f19f2;
+  box-shadow: 0 0.6rem 2rem #0009;
+  animation: palco-sobe 0.35s ease-out both;
+}
+.tv-canto-dado {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 5rem;
+  height: 5rem;
+}
+.tv-canto-dado > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tv-canto-dado > b {
+  position: relative;
+  color: #1b1608;
+  font-size: 1.6rem;
+}
+.tv-canto strong,
+.tv-canto small {
+  display: block;
+}
+.tv-canto strong {
+  font-size: 1.5rem;
+}
+.tv-canto small {
+  color: #d5dbe8;
+  font-size: 1.1rem;
+}
+.tv-cheia {
+  position: absolute;
+  z-index: 70;
+  right: 1.6rem;
+  bottom: 1.6rem;
+  font-size: 1rem;
+  transition: opacity 0.3s;
+}
+.tv-cheia.is-off {
+  opacity: 0;
+  pointer-events: none;
+}
+.tv .pj-caiu .tray-dado {
+  width: 16rem;
+  height: 16rem;
+}
+.tv .pj-caiu .d20.tray-total {
+  font-size: 4.8rem;
+}
+.tv .pj-caiu > span:last-child {
+  font-size: 1.6rem;
+}
+.tv .player-moment-kicker {
+  font-size: 1.4rem;
+}
+.tv .player-moment-title {
+  font-size: 4.5rem;
+}
+.tv .player-moment-sub {
+  font-size: 1.4rem;
+}
+.tv .player-moment.is-told {
+  animation-duration: 30s;
+}
+.tv .player-moment-told {
+  max-width: 44rem;
+  max-height: 60vh;
+  overflow: hidden;
+  font-size: 1.5rem;
+}
+.tv .is-carta .player-moment-kicker {
+  font-size: 2.2rem;
+}
+.tv .is-carta .carta {
+  width: 24rem;
+  max-height: 74vh;
+}
+.tv .is-carta .carta-arte {
+  height: 46vh;
+}
+.tv .is-carta .carta-texto strong {
+  font-size: 1.8rem;
+}
+.tv .is-carta .carta-texto > span {
+  font-size: 1.15rem;
+}
+/* Em pé (um tablet, um monitor virado), a fila desce para baixo do tabuleiro. */
+@media (max-aspect-ratio: 1/1) {
+  html.is-tv {
+    font-size: clamp(11px, 2.2vw, 40px);
+  }
+  .tv-luta,
+  .tv-luta:not(.has-tabu) {
+    grid-template: auto minmax(0, 1fr) minmax(0, 0.7fr) / minmax(0, 1fr);
+  }
+  .tv-luta.has-tabu > .tv-vez {
+    grid-area: 1 / 1;
+  }
+  .tv-tabu {
+    grid-area: 2 / 1;
+  }
+  .tv-fila,
+  .tv-luta.has-tabu > .tv-fila {
+    grid-area: 3 / 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tv-canto {
+    animation: none;
+  }
+}
+
+.tv-jeito {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.tv-jeito :is(h3, p) {
+  margin: 0;
+}
+.tv-jeito .input {
+  width: 100%;
+}
