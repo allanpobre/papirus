@@ -87,8 +87,8 @@ test.describe('no celular', () => {
 
 // O ensaio do link dos jogadores (item 17): quatro celulares abrem o Codex ao mesmo tempo e todos recebem a revelação.
 const SERVER = 'https://papirus-teste.supabase.co'
-async function fakeCodex(context: BrowserContext) {
-  const store = new Map<string, { key: string; data: unknown; updated_at: string }>()
+type Guardado = Map<string, { key: string; data: unknown; updated_at: string }>
+async function fakeCodex(context: BrowserContext, store: Guardado = new Map()) {
   await context.route(`${SERVER}/rest/v1/rpc/*`, async (route) => {
     const fn = route.request().url().split('/rpc/')[1].split('?')[0]
     const body = route.request().postDataJSON() as Record<string, string>
@@ -108,9 +108,9 @@ async function fakeCodex(context: BrowserContext) {
   return store
 }
 
-test('ensaio: quatro jogadores abrem o link ao mesmo tempo e todos recebem a revelação', async ({ page, context, baseURL }) => {
+test('ensaio: quatro jogadores abrem o link ao mesmo tempo e todos recebem a revelação', async ({ page, context, browser, baseURL }) => {
   test.setTimeout(120_000)
-  await fakeCodex(context)
+  const servidor = await fakeCodex(context)
   await page.goto('/app/?exemplo=ostria')
     await irPara(page, /^Mesa/)
   await page.getByRole('tab', { name: 'O grupo sabe' }).click()
@@ -125,12 +125,13 @@ test('ensaio: quatro jogadores abrem o link ao mesmo tempo e todos recebem a rev
   await page.getByRole('button', { name: 'Compartilhar ao vivo' }).click()
   const link = await page.getByRole('textbox', { name: 'Link para os jogadores' }).inputValue()
 
-  // Quatro celulares entram juntos.
+  // Quatro celulares entram juntos, cada um com a sua memória: numa só, quem abrisse depois já acharia escolhido o
+  // personagem do primeiro, e a pergunta não apareceria.
   const jogadores = await Promise.all(
     Array.from({ length: 4 }, async () => {
-      const p = await context.newPage()
-      await p.setViewportSize({ width: 390, height: 844 })
-      return p
+      const celular = await browser.newContext({ baseURL, locale: 'pt-BR', viewport: { width: 390, height: 844 } })
+      await fakeCodex(celular, servidor)
+      return celular.newPage()
     }),
   )
   await Promise.all(jogadores.map((p) => p.goto(link)))
@@ -161,4 +162,5 @@ test('ensaio: quatro jogadores abrem o link ao mesmo tempo e todos recebem a rev
     }
     await expect(linha).toContainText('A Queda')
   }
+  await Promise.all(jogadores.map((p) => p.context().close()))
 })
