@@ -17,7 +17,7 @@ export const NOVIDADES: Novidade[] = [
     when: '29 de dezembro',
     title: 'A História desde o primeiro livro',
     items: [
-      'No jeito Simples, a Visão convida a anotar o que ficou no ar na sua história.',
+      'No jeito Simples, a Visão convida a anotar o que ficou no ar na sua história e, depois, quem guarda um segredo.',
       'As Pontas soltas e o Quem sabe o quê aparecem no alto da História quando houver algo anotado, sem trocar para o Completo.',
     ],
   },

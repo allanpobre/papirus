@@ -106,6 +106,7 @@ test('no Simples, a História convida a anotar uma ponta solta, e a parte chega 
   await page.getByRole('button', { name: 'Escrever a primeira cena' }).click()
   await page.getByRole('textbox', { name: 'Texto da cena' }).click()
   await page.keyboard.type('Ana achou a carta debaixo da porta.')
+  await page.getByRole('button', { name: 'Fechar o teclado' }).click()
   await irPara(page, /^História/)
   const partes = page.getByRole('navigation', { name: 'Partes da história' }).getByRole('button')
   await expect(partes).toHaveCount(2)
@@ -118,6 +119,14 @@ test('no Simples, a História convida a anotar uma ponta solta, e a parte chega 
   await expect(partes).toHaveCount(3)
   await expect(page.getByRole('region', { name: 'Pontas soltas' })).toContainText('1 ponta solta')
   await expect(page.getByText('Deixou algo no ar?')).toHaveCount(0)
+  // Depois da primeira ponta, o convite para o primeiro segredo; anotado, a última parte chega também.
+  await page.getByRole('region', { name: 'Quem sabe o quê' }).getByRole('button', { name: 'Anotar um segredo' }).click()
+  await page.getByRole('textbox', { name: 'O segredo, numa frase' }).fill('A carta é do pai de Ana')
+  await page.getByRole('button', { name: 'Anotar', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Pronto' }).click()
+  await partes.filter({ hasText: 'Visão' }).click()
+  await expect(partes).toHaveCount(4)
+  await expect(page.getByText('Alguém guarda um segredo?')).toHaveCount(0)
 })
 
 test('no Simples, o formulário da ficha fica sem Fatos e sem "o que sabe" (são da Trama)', async ({ page }) => {
