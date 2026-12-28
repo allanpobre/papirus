@@ -33,10 +33,17 @@ export function addBeat(u: Universe, sessionId: string, title: string, mood = ''
   return patch(u, 'sessions', s.id, { beats: [...s.beats, { id: newId(), title: clean.slice(0, 120), mood: mood.trim().slice(0, 160), done: false }] })
 }
 
-export function editBeat(u: Universe, sessionId: string, beatId: string, change: Partial<Pick<Beat, 'title' | 'mood'>>): Universe {
+export function editBeat(u: Universe, sessionId: string, beatId: string, change: Partial<Pick<Beat, 'title' | 'mood' | 'scenery' | 'placeId'>>): Universe {
   const s = byId(u, 'sessions', sessionId)
   if (!s) return u
   return patch(u, 'sessions', s.id, { beats: s.beats.map((b) => (b.id === beatId ? { ...b, ...change } : b)) })
+}
+
+/** Uma cena que nasceu na hora: entra no roteiro e já começa. */
+export function improviseBeat(u: Universe, sessionId: string, title: string, now = new Date()): Universe {
+  const next = addBeat(u, sessionId, title)
+  const beat = next === u ? undefined : byId(next, 'sessions', sessionId)?.beats.at(-1)
+  return beat ? playBeat(next, sessionId, beat.id, now) : u
 }
 
 export function removeBeat(u: Universe, sessionId: string, beatId: string): Universe {

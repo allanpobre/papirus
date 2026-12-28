@@ -26,11 +26,13 @@ import { draftGroup, insert, newId, patch } from '../../model/universe'
 import { applyDamage, lifeBefore, lifeOf, restoreLife, type LifeBefore } from '../../rpg/combat'
 import { critDamage, damageAfter, describeOutcome, landed, type RollOutcome } from '../../rpg/rolls'
 import { chatOutcome } from '../../rpg/chatRoll'
+import { fightPhase } from '../../rpg/fight'
 import { onIncomingRoll } from '../../share/useTableRolls'
 import { MESA_REOPEN } from './openInMesa'
 import { recall, remember } from '../../state/prefs'
 import { useWorkspace } from '../../state/workspace'
 import { CopyRoll } from '../../ui/CopyRoll'
+import { DadoOuro } from '../../ui/Cenario'
 import { RollingDie } from '../../ui/RollingDie'
 import { Empty } from '../../ui/bits'
 import { Modal } from '../../ui/Modal'
@@ -98,6 +100,9 @@ function ThemePicker({ value, suggested, onChange, onClose, dark }: { value: str
   )
 }
 
+/** Quanto o dado fica na tela antes de sair sozinho. */
+const FALL_MS = 5000
+
 interface TrayRoll {
   id: string
   outcome: RollOutcome
@@ -107,6 +112,8 @@ interface TrayRoll {
   applied?: string
   /** Rolada no celular do jogador, pelo Codex. */
   remote?: boolean
+  /** Fica na faixa, sem tomar a tela: chegou no meio da luta, o dano já foi tirado ou a pessoa o tirou da frente. */
+  quiet?: boolean
   /** O dano deste ataque já foi rolado. */
   followed?: boolean
   /** Como a vida do alvo estava antes do dano: para o "Desfazer". */
@@ -216,13 +223,32 @@ function MesaView() {
   )
 
   // Rolagens dos jogadores pelo Codex: já estão no registro; aqui só aparecem na bandeja.
+  const inFight = fightPhase(activeSession) !== 'fora'
   useEffect(
     () =>
       onIncomingRoll((r) => {
-        if (r.groupId === groupKey) setTray((t) => [{ id: newId(), outcome: r.outcome, who: r.who, logged: r.logged, remote: true }, ...t].slice(0, 4))
+        if (r.groupId === groupKey) setTray((t) => [{ id: newId(), outcome: r.outcome, who: r.who, logged: r.logged, remote: true, quiet: inFight }, ...t].slice(0, 4))
       }),
-    [groupKey],
+    [groupKey, inFight],
   )
+
+  // No palco do celular, o dado cai no meio da tela e sai sozinho; com o dano por rolar ou por tirar, espera a pessoa.
+  const last = tray[0]
+  const falls = focused && phone && Boolean(last) && !last.quiet
+  const waiting = Boolean(last?.outcome.combat && !last.applied && ((!last.followed && landed(last.outcome) && last.outcome.combat.damage?.expression.trim()) || (last.outcome.combat.hurts && last.outcome.result.total > 0)))
+  useEffect(() => {
+    if (!focused || !phone || !last || waiting) return
+    const t = setTimeout(() => setTray([]), FALL_MS)
+    return () => clearTimeout(t)
+  }, [focused, phone, last, waiting])
+  // Tocar fora tira o dado da frente; com o dano por resolver, ele só encolhe para a faixa, com o botão ainda à mão.
+  const putAway = useCallback(() => setTray((t) => (waiting ? t.map((x, i) => (i ? x : { ...x, quiet: true })) : [])), [waiting])
+  useEffect(() => {
+    if (!falls) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && putAway()
+    addEventListener('keydown', onKey)
+    return () => removeEventListener('keydown', onKey)
+  }, [falls, putAway])
 
   // Dano de um ataque mirado: sai da vida do alvo (da ficha, ou do PV anotado na iniciativa).
   const hurt = (r: TrayRoll) => {
@@ -235,7 +261,7 @@ function MesaView() {
     update((u) => applyDamage(u, activeSession.id, target.id, amount)?.universe ?? u)
     const now = `${done.current}${done.max !== null ? `/${done.max}` : ''}`
     logText(`${done.name} perde ${amount} ${done.abbr} (fica com ${now})${done.down ? ' · derrotado' : ''}`)
-    setTray((t) => t.map((x) => (x.id === r.id ? { ...x, applied: `${done.name}: ${done.abbr} ${now}${done.down ? ' · derrotado' : ''}`, before } : x)))
+    setTray((t) => t.map((x) => (x.id === r.id ? { ...x, applied: `${done.name}: ${done.abbr} ${now}${done.down ? ' · derrotado' : ''}`, before, quiet: true } : x)))
   }
 
   // Tirou o dano errado: a vida volta como estava, e o registro conta.
@@ -353,7 +379,7 @@ function MesaView() {
         />
       )}
       {tray.length > 0 && (
-        <aside className="dice-tray" ref={trayRef} aria-label="Últimas rolagens" aria-live="polite">
+        <aside className={`dice-tray${falls ? ' is-caiu' : ''}`} ref={trayRef} aria-label="Últimas rolagens" aria-live="polite" onClick={(e) => falls && !(e.target as Element).closest('button') && putAway()}>
           {tray.map((r, i) => {
             const c = r.outcome.combat
             const entry = c && activeSession?.initiative.find((e) => e.id === c.target.id)
@@ -362,7 +388,14 @@ function MesaView() {
             const crit = r.outcome.tone === 'critico'
             return (
               <div key={r.id} className={`tray-roll tone-${r.outcome.tone}${i === 0 ? ' tray-latest' : ''}`}>
-                {i === 0 ? <RollingDie value={r.outcome.result.total} fresh className="tray-total" /> : <span className="tray-total tabular">{r.outcome.result.total}</span>}
+                {i === 0 ? (
+                  <span className="tray-dado">
+                    {falls && <DadoOuro />}
+                    <RollingDie value={r.outcome.result.total} fresh className="tray-total" />
+                  </span>
+                ) : (
+                  <span className="tray-total tabular">{r.outcome.result.total}</span>
+                )}
                 <span className="tray-body">
                   <span className="tray-label">
                     {r.who ? `${r.who} · ` : ''}

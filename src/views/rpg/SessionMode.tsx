@@ -1,4 +1,4 @@
-import { Dices, Flag, ListChecks, Maximize2, Megaphone, Minimize2, Palette, X } from 'lucide-react'
+import { Dices, Flag, ListChecks, Maximize2, Megaphone, Minimize2, NotebookPen, Palette, ScrollText, Swords, Timer, Users, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import type { Session } from '../../model/schema'
 import { sessionName } from '../../rpg/sessionLife'
@@ -14,7 +14,7 @@ import { useRpg } from './rpgContext'
 import { AskRollDialog } from './Requests'
 import { Palco } from './Palco'
 import { Roteiro } from './Roteiro'
-import { SessionPhone } from './SessionPhone'
+import { FOLHA, SessionPhone, type Folha } from './SessionPhone'
 import { SheetPlay } from './SheetPlay'
 import { LogBox, PartyCards, QuickDice, TableRolls } from './TableTab'
 import { Fold } from '../../ui/Fold'
@@ -22,6 +22,16 @@ import { RevealForm } from './CodexTab'
 import { revelationLabel } from '../../logic/codex'
 
 type Part = 'roteiro' | 'palco' | 'mesa'
+
+/** No celular, o que não cabe nos três botões do palco mora no ⋯. */
+const NO_MENU: [Folha, LucideIcon][] = [
+  ['roteiro', ScrollText],
+  ['grupo', Users],
+  ['registro', NotebookPen],
+  ['dados', Dices],
+  ['relogios', Timer],
+  ['iniciativa', Swords],
+]
 
 /** Tempo de jogo desde o começo: "1:25". */
 function SessionClock({ startedAt }: { startedAt: string | null }) {
@@ -55,6 +65,7 @@ export function SessionMode({ session, diceMode, onTheme, onLeave }: { session: 
   const wide = useMediaQuery('(min-width: 1181px)')
   const [announcing, setAnnouncing] = useState(false)
   const [asking, setAsking] = useState(false)
+  const [folha, setFolha] = useState<Folha | null>(null)
   const [sheetId, setSheetId] = useState<string | null>(null)
   const [full, setFull] = useState(() => Boolean(document.fullscreenElement))
   const name = sessionName(session.number, session.title)
@@ -170,6 +181,42 @@ export function SessionMode({ session, diceMode, onTheme, onLeave }: { session: 
           <MoreMenu label="Mais da sessão">
             {(close) => (
               <div className="sm-more">
+                {phone && (
+                  <div className="sm-more-folhas">
+                    {!readOnly &&
+                      (
+                        [
+                          ['Pedir teste', ListChecks, setAsking],
+                          ['Anunciar', Megaphone, setAnnouncing],
+                        ] as const
+                      ).map(([label, Icon, open]) => (
+                        <button
+                          key={label}
+                          type="button"
+                          className="more-menu-item"
+                          onClick={() => {
+                            close()
+                            open(true)
+                          }}
+                        >
+                          <Icon size={16} /> {label}
+                        </button>
+                      ))}
+                    {NO_MENU.map(([id, Icon]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        className="more-menu-item"
+                        onClick={() => {
+                          close()
+                          setFolha(id)
+                        }}
+                      >
+                        <Icon size={16} /> {FOLHA[id][0]}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <div className="sm-more-dice">{diceMode}</div>
                 {!readOnly && (
                   <button
@@ -212,7 +259,7 @@ export function SessionMode({ session, diceMode, onTheme, onLeave }: { session: 
       </header>
 
       {phone ? (
-        <SessionPhone session={session} onSheet={setSheetId} onAsk={() => setAsking(true)} onAnnounce={() => setAnnouncing(true)} />
+        <SessionPhone session={session} folha={folha} onFolha={setFolha} onSheet={setSheetId} onAsk={() => setAsking(true)} onAnnounce={() => setAnnouncing(true)} />
       ) : (
         <div className={`sm-body sm-cols-${columns.length}${wide ? ' is-shield' : ''}`}>
           {columns.map((col, i) => (

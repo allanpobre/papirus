@@ -553,6 +553,10 @@ export const randomTableSchema = z.object({
 
 export const SESSION_STATUSES = ['planejada', 'em-andamento', 'encerrada'] as const
 /** Cada personagem de jogador numa sessão: joga, o mestre conduz ou fica de fora. */
+/** Os cenários pintados da sessão ao vivo (`ui/Cenario.tsx`). */
+export const SCENERIES = ['campo', 'floresta', 'montanha', 'desfiladeiro', 'castelo', 'cidade', 'salao', 'caverna', 'mar', 'neve', 'deserto', 'espaco'] as const
+export type Scenery = (typeof SCENERIES)[number]
+
 export const SESSION_ATTENDANCE = ['joga', 'mestre', 'fora'] as const
 /** O tom do aviso do mestre: notícia, perigo ou mistério. */
 export const NOTICE_TONES = ['aviso', 'perigo', 'misterio'] as const
@@ -613,7 +617,20 @@ export const sessionSchema = z.object({
   /** O início forte da sessão: a primeira cena, já com algo acontecendo. */
   strongStart: z.string().default(''),
   /** As cenas possíveis da sessão (o roteiro do mestre), para riscar ao jogar. */
-  beats: z.array(z.object({ id, title: z.string(), mood: z.string().default(''), done: z.boolean().default(false) })).default([]),
+  beats: z
+    .array(
+      z.object({
+        id,
+        title: z.string(),
+        mood: z.string().default(''),
+        done: z.boolean().default(false),
+        /** O cenário pintado atrás da cena; sem escolha, o app escolhe pelo nome dela (`rpg/scenery.ts`). */
+        scenery: z.enum(SCENERIES).optional().catch(undefined),
+        /** Um lugar do mundo com imagem, no lugar do cenário pintado. */
+        placeId: z.string().optional().catch(undefined),
+      }),
+    )
+    .default([]),
   /** A cena que está acontecendo agora (os celulares mostram no alto). */
   beatId: ref.default(null),
   /** Quando a sessão começou (a abertura e o tempo de jogo contam daí). */

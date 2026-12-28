@@ -287,10 +287,12 @@ test('sessão ao vivo: convidar, ver quem está na mesa, a abertura e o fim, no 
   // Começar: a sessão abre na tela inteira, com o que houve na última vez e quem chegou.
   await page.getByRole('button', { name: 'Começar agora' }).click()
   const abertura = page.getByRole('dialog', { name: 'A Torre' })
-  await expect(abertura).toContainText('Grupo de sexta · Sessão 2')
-  await expect(abertura).toContainText('Na última sessão · Sessão 1 — Neblina no porto')
-  await expect(abertura.getByRole('list', { name: 'Conectados agora' })).toContainText('Taren')
   await expect(abertura.getByRole('button', { name: 'Começar a jogar' })).toBeFocused()
+  await expect(abertura).toContainText('Grupo de sexta · Sessão 2')
+  await expect(abertura).toContainText('Da última vez…')
+  await expect(abertura.getByRole('button', { name: 'Taren: joga hoje, no celular agora. Trocar' })).toBeVisible()
+  await abertura.getByText('1 celular na mesa').click()
+  await expect(abertura.getByRole('list', { name: 'Conectados agora' })).toContainText('Taren')
   // No celular, o aviso de que começou.
   await expect(taren.getByRole('status').filter({ hasText: 'A sessão começou' })).toContainText('Sessão 2 — A Torre')
   await expect(taren.locator('.player-session')).toHaveText(/Sessão 2/)
@@ -357,9 +359,13 @@ test('improvisar na mesa: quem não veio, anunciar e revelar na hora, e o celula
   // Bruno e Carla não vieram: Taren fica de fora e o mestre conduz Ilmar.
   await page.getByRole('button', { name: 'Começar agora' }).click()
   const abertura = page.getByRole('dialog', { name: 'A Torre' })
-  await expect(abertura.locator('.attendance-row', { hasText: 'Brisa' })).toContainText('no celular agora')
-  await abertura.getByRole('radiogroup', { name: 'Taren nesta sessão' }).getByRole('radio', { name: 'Fica de fora' }).click()
-  await abertura.getByRole('radiogroup', { name: 'Ilmar nesta sessão' }).getByRole('radio', { name: 'Mestre conduz' }).click()
+  await expect(abertura.getByRole('button', { name: /^Brisa: joga hoje, no celular agora/ })).toBeVisible()
+  // Um toque no rosto: não veio. Outro: o mestre conduz.
+  await abertura.getByRole('button', { name: /^Taren: joga hoje/ }).click()
+  await expect(abertura.getByRole('button', { name: /^Taren: não veio/ })).toBeVisible()
+  await abertura.getByRole('button', { name: /^Ilmar: joga hoje/ }).click()
+  await abertura.getByRole('button', { name: /^Ilmar: não veio/ }).click()
+  await expect(abertura.getByRole('button', { name: /^Ilmar: você conduz/ })).toBeVisible()
   await abertura.getByRole('button', { name: 'Começar a jogar' }).click()
   await brisa.getByRole('status').filter({ hasText: 'A sessão começou' }).click()
 
@@ -494,86 +500,130 @@ test('modo sessão: o app vira a mesa, sai e volta de qualquer lugar', async ({ 
   await expect(page.getByRole('button', { name: /ao vivo · Voltar/ })).toHaveCount(0)
 })
 
-test('sessão no celular: tudo numa tela só, com o resto em folhas por cima', async ({ page }) => {
+test('sessão no celular: a cena é o palco, o dado cai na tela e o resto abre por cima', async ({ page }) => {
   test.setTimeout(90_000)
-  // No celular: a cena, o grupo e a luta na mesma tela, com o nome da sessão livre; o resto abre por cima.
   await page.setViewportSize({ width: 390, height: 800 })
   await page.goto('/app/?exemplo=ostria')
   await expect(page.getByRole('button', { name: 'Continuar escrevendo' })).toBeVisible()
   await irPara(page, 'Mesa')
   await page.getByRole('button', { name: 'Começar agora' }).click()
+  // A abertura: o que o grupo viveu, nunca o preparo do mestre (que é segredo).
+  const abertura = page.getByRole('dialog', { name: 'A Torre' })
+  await expect(abertura).toContainText('Da última vez…')
+  await expect(abertura).not.toContainText('Ilsa pode aparecer')
   await page.getByRole('button', { name: 'Começar a jogar' }).click()
   await expect(page.locator('.universe-chip')).toBeHidden()
   await expect(page.locator('.sm-name')).toBeInViewport()
+
+  // A primeira cena espera o mestre (os jogadores ainda não a veem), com o começo forte para ler e o cenário do nome dela.
+  const cena = page.getByRole('group', { name: 'Cena atual' })
+  await expect(cena).toContainText('só você vê')
+  await expect(cena).toContainText('Um corvo pousa na mesa da taverna')
+  const fundo = page.locator('.palco-fundo')
+  await expect(fundo).toHaveAttribute('data-cenario', 'salao')
   await expect(page.getByRole('list', { name: 'Quem joga hoje' }).getByRole('button', { name: /^Ficha de Brisa/ })).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Iniciativa' }).getByRole('button', { name: 'Combate!' })).toBeInViewport()
   const partes = page.getByRole('navigation', { name: 'Partes da sessão' })
-  const folha = async (nome: string) => {
-    await partes.getByRole('button', { name: nome }).click()
-    return page.getByRole('dialog', { name: nome, exact: true })
-  }
-  await expect((await folha('Rolar')).getByRole('button', { name: 'd20', exact: true })).toBeVisible()
+  await expect(partes.getByRole('button', { name: 'Luta!' })).toBeInViewport()
+  await cena.getByRole('button', { name: 'Começar a cena' }).dblclick() // um toque duplo não pula cena
+  await expect(cena).toContainText('Cena 1 de 4')
+  await page.waitForTimeout(950) // a espera contra o toque duplo
+  await cena.getByRole('button', { name: 'Próxima: Subir pelas falésias' }).click()
+  await expect(cena).toContainText('Cena 2 de 4')
+  await expect(cena).not.toContainText('Para ler em voz alta')
+  await expect(fundo).toHaveAttribute('data-cenario', 'montanha')
+
+  // Trocar o cenário: pintado ou um lugar do mundo.
+  await cena.getByRole('button', { name: 'Trocar o cenário' }).click()
+  await page.getByRole('dialog', { name: /^Cenário de/ }).getByRole('button', { name: 'Mar', exact: true }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(fundo).toHaveAttribute('data-cenario', 'mar')
+
+  // O dado do meio: com dados de verdade, a pessoa diz o que saiu, e ele cai no meio da tela; um toque o tira de lá.
+  await partes.getByRole('button', { name: 'Rolar 1d20' }).click()
+  const quanto = page.getByRole('dialog', { name: 'Quanto saiu no dado?' })
+  await quanto.getByRole('spinbutton').fill('18')
+  await quanto.getByRole('button', { name: 'Registrar' }).click()
+  const caiu = page.locator('.dice-tray.is-caiu')
+  await expect(caiu.locator('.tray-latest .tray-total')).toHaveText('18')
+  expect((await caiu.boundingBox())!.height).toBe(800)
+  await caiu.click({ position: { x: 40, y: 700 } })
+  await expect(caiu).toHaveCount(0)
+  // Segurar abre os outros dados.
+  const dado = (await partes.getByRole('button', { name: 'Rolar 1d20' }).boundingBox())!
+  await page.mouse.move(dado.x + 30, dado.y + 30)
+  await page.mouse.down()
+  await expect(page.getByRole('dialog', { name: 'Dados', exact: true }).getByRole('button', { name: 'd6', exact: true })).toBeVisible()
+  await page.mouse.up()
+  await expect(quanto).toHaveCount(0)
   await page.keyboard.press('Escape')
-  await expect((await folha('Revelar')).getByRole('region', { name: 'Segredos' })).toBeVisible()
-  await page.keyboard.press('Escape')
-  // Do grupo para a ficha: uma janela por vez, e fechar volta para o jogo.
-  await (await folha('Grupo')).getByRole('button', { name: 'Ficha de Brisa' }).click()
+
+  // Do grupo (no ⋯) para a ficha: uma janela por vez, e fechar volta para o jogo.
+  await more(page, 'Grupo')
+  await page.getByRole('dialog', { name: 'Grupo', exact: true }).getByRole('button', { name: 'Ficha de Brisa' }).click()
   await expect(page.getByRole('dialog')).toHaveCount(1)
   await expect(page.getByRole('dialog', { name: 'Ficha de Brisa' })).toContainText('Rapieira')
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
 
-  // Rolar de dentro da folha: o resultado aparece por cima dela.
-  const grupo = await folha('Grupo')
+  // Rolar de dentro da folha: o resultado aparece por cima dela, sem cobrir a tela.
+  await more(page, 'Grupo')
+  const grupo = page.getByRole('dialog', { name: 'Grupo', exact: true })
   await grupo.locator('summary').first().click()
   await grupo.locator('button.chip[title^="Rolar "]').first().click()
-  const noApp = page.getByRole('button', { name: 'Rolar no app' })
-  const bandeja = page.getByRole('complementary', { name: 'Últimas rolagens' })
-  await expect(noApp.or(bandeja).first()).toBeVisible()
-  if (await noApp.count()) await noApp.click()
+  await page.getByRole('button', { name: 'Rolar no app' }).click()
+  const bandeja = tray(page)
   await expect(bandeja).toBeVisible()
   expect(
     await bandeja.evaluate((el) => {
       const r = el.getBoundingClientRect()
-      return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+      return r.height < innerHeight / 2 && el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
     }),
-    'a bandeja ficou atrás da folha',
+    'a bandeja ficou atrás da folha, ou tomou a tela',
   ).toBe(true)
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(bandeja).toHaveCount(0, { timeout: 8000 }) // sai sozinha
 
   // Um toque duplo sem querer mostra um passo só.
+  await partes.getByRole('button', { name: 'Revelar' }).click()
   const revelar = page.getByRole('group', { name: 'Para revelar' })
   await expect(revelar).toContainText('O grupo só sabe o nome')
   const quem = await revelar.locator('strong').innerText()
   await revelar.getByRole('button', { name: /^Mostrar o resumo/ }).dblclick()
   await expect(page.getByText(`O grupo agora sabe o resumo de ${quem}`).first()).toBeVisible()
   await expect(page.getByText('O grupo agora sabe tudo')).toHaveCount(0)
-  await expect(page.getByRole('dialog')).toHaveCount(0)
-
-  // A cena só começa quando o mestre toca: é aí que os jogadores a veem. Pelo Roteiro, a folha se fecha.
-  const cena = page.getByRole('group', { name: 'Cena atual' })
-  const roteiro = await folha('Roteiro')
-  await expect(roteiro.getByRole('textbox', { name: 'Preparação da sessão' })).toHaveValue(/Luz na janela da Torre/)
-  await roteiro.getByRole('textbox', { name: 'Nova cena' }).fill('A escada quebrada')
-  await page.keyboard.press('Enter')
-  await roteiro.getByRole('textbox', { name: 'Nova cena' }).fill('O sino')
-  await page.keyboard.press('Enter')
   await page.keyboard.press('Escape')
-  await expect(cena).toContainText('só você vê')
-  await cena.getByRole('button', { name: 'Começar a cena' }).click()
-  await expect(cena).toContainText(/Cena 1 de \d/)
-  await page.waitForTimeout(950) // a espera contra o toque duplo
-  await cena.getByRole('button', { name: /^Próxima: / }).click()
-  await expect(cena).toContainText(/Cena 2 de \d/)
+
+  // O roteiro abre nos tracinhos do alto; tocar numa cena começa ela e fecha a folha.
+  await page.getByRole('button', { name: 'Cena 2 de 4. Abrir o roteiro' }).click()
+  const roteiro = page.getByRole('dialog', { name: 'Roteiro', exact: true })
+  await expect(roteiro.getByRole('textbox', { name: 'Preparação da sessão' })).toHaveValue(/Luz na janela da Torre/)
+  await roteiro.getByRole('button', { name: 'Começar a cena: Cassian chega com a guarda' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(cena).toContainText('Cassian chega com a guarda')
+  // Anotar, sem sair da cena.
+  await cena.getByRole('button', { name: 'Anotar o que aconteceu' }).click()
+  await page.getByRole('textbox', { name: 'Anotar no registro' }).fill('Correram pela escada.')
+  await page.getByRole('button', { name: 'Anotar', exact: true }).click()
+  await expect(page.getByRole('region', { name: 'Registro' })).toContainText('Correram pela escada.')
+  await page.keyboard.press('Escape')
+
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
     await page.waitForTimeout(200)
     await expect.poll(() => audit(page)).toEqual([])
-    await folha('Revelar')
+    await partes.getByRole('button', { name: 'Revelar' }).click()
     await expect.poll(() => audit(page)).toEqual([])
     await page.keyboard.press('Escape')
   }
+
+  // A luta começa num toque, no jeito de iniciativa da mesa.
+  await more(page, 'Iniciativa')
+  await page.getByRole('radio', { name: 'Pipoca' }).click()
+  await page.keyboard.press('Escape')
+  await partes.getByRole('button', { name: 'Luta!' }).click()
+  await expect(page.getByRole('region', { name: 'Iniciativa' })).toContainText('Pipoca')
+  await expect(partes.getByRole('button', { name: 'Luta!' })).toHaveCount(0)
 
   // Encerrar: o resumo, e o app volta ao normal, sem a pílula. No celular, fica no ⋯.
   await more(page, 'Encerrar sessão')
@@ -581,6 +631,47 @@ test('sessão no celular: tudo numa tela só, com o resto em folhas por cima', a
   await page.getByRole('dialog', { name: 'Fim da sessão' }).getByRole('button', { name: 'Fechar' }).click()
   await expect(page.locator('.session-mode-view')).toHaveCount(0)
   await expect(page.getByRole('button', { name: /ao vivo · Voltar/ })).toHaveCount(0)
+})
+
+test('o palco nos dois celulares: a mesma cena, o mesmo cenário e o dado de quem joga', async ({ page, context, baseURL }) => {
+  test.setTimeout(90_000)
+  await fakeCodex(context)
+  await fakeRealtime(context, SERVER)
+  await ostria(page, baseURL!)
+  await page.locator('.mesa-presence').getByRole('button', { name: 'Convidar jogadores' }).click()
+  const convite = page.getByRole('dialog', { name: 'Convidar jogadores' })
+  await convite.getByRole('button', { name: 'Criar o link do grupo' }).click()
+  const link = await convite.getByRole('textbox', { name: 'Link para os jogadores' }).inputValue()
+  await page.keyboard.press('Escape')
+  await page.setViewportSize({ width: 390, height: 800 })
+  const brisa = await context.newPage()
+  await brisa.setViewportSize({ width: 390, height: 800 })
+  await brisa.goto(link)
+  await brisa.getByRole('region', { name: 'Qual é o seu personagem?' }).getByRole('button', { name: /Brisa/ }).click()
+  await page.getByRole('button', { name: 'Começar agora' }).click()
+  await page.getByRole('button', { name: 'Começar a jogar' }).click()
+  await brisa.getByRole('status').filter({ hasText: 'A sessão começou' }).click()
+  await brisa.getByRole('button', { name: 'Palco' }).click()
+  // Enquanto o mestre não começa, o jogador não vê a cena; e nunca vê o que vem depois.
+  await expect(brisa.getByRole('group', { name: 'Cena' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Começar a cena' }).click()
+  const palco = brisa.getByRole('group', { name: 'Cena' })
+  await expect(palco).toContainText('A chave na taverna')
+  await expect(palco.locator('.cenario')).toHaveAttribute('data-cenario', 'salao')
+  await expect(palco).toContainText('Brisa')
+  await expect(brisa.locator('body')).not.toContainText('Subir pelas falésias')
+  expect((await palco.boundingBox())!.width, 'a cena vai de ponta a ponta').toBe(390)
+  await expect.poll(() => audit(brisa)).toEqual([])
+
+  // O dado de quem joga cai no meio da tela dos dois.
+  await brisa.getByRole('button', { name: 'Rolar como Brisa' }).click()
+  await brisa.getByRole('dialog').getByRole('button', { name: /^Força|^FOR|^Destreza|^DES/ }).first().click()
+  const dado = brisa.getByRole('dialog', { name: 'Quanto saiu no dado?' })
+  await dado.getByRole('spinbutton').fill('17')
+  await dado.getByRole('button', { name: 'Registrar' }).click()
+  await expect(brisa.locator('.pj-caiu')).toBeVisible()
+  await expect(page.locator('.dice-tray.is-caiu')).toContainText('Brisa')
+  await expect(brisa.locator('.pj-caiu')).toHaveCount(0, { timeout: 6000 })
 })
 
 test('o mestre pede um teste, põe inimigos prontos no combate e publica o diário; o celular acompanha tudo', async ({ page, context, baseURL }) => {

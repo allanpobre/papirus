@@ -689,9 +689,12 @@ export const PAGE_TOURS = {
       { target: '.sm-panel[aria-label="Personagens"]', title: 'Grupo: os personagens', body: 'A vida de cada um; um toque abre as rolagens, as condições e quem joga hoje. “Ficha” abre a ficha completa.', optional: true },
       { target: '.shield-mesa details:has(.sm-codex)', title: 'Mostrar sem trocar de aba', body: 'Mostre aos jogadores um mapa, um marcador, um evento ou uma ligação na hora. O título conta o que já foi mostrado hoje.', optional: true },
       { target: '.sm-panel[aria-label="Registro"]', title: 'Registro', body: 'O que aconteceu, com a hora (as rolagens e as cenas entram sozinhas).', optional: true },
-      { target: '.sm-dock', title: 'À mão, sem sair do jogo', body: 'Rolar, Revelar, Grupo e Roteiro abrem por cima da sessão. Feche e o jogo continua onde estava.', optional: true },
+      { target: '.palco-trilha', title: 'As cenas da noite', body: 'Um tracinho por cena. Toque para abrir o roteiro: só você vê o que vem depois.', optional: true },
+      { target: '.palco-cena', title: 'A cena', body: 'Começada a cena, ela enche também o celular de cada jogador, com o mesmo cenário. O botão da imagem troca o cenário; o do caderno anota o que aconteceu.', optional: true },
+      { target: '.palco-gente', title: 'O grupo', body: 'A vida é o anel em volta do rosto. Um toque abre a ficha.', optional: true },
+      { target: '.palco-dock', title: 'À mão', body: 'Revelar algo ao grupo, rolar o dado e começar uma luta. Segure o dado para ver os outros dados e as tabelas.', optional: true },
       { target: '.sm-end', title: 'Encerrar', body: 'No fim do jogo, o app pergunta “O que aconteceu?”: o resumo entra no “Aparece em” das fichas citadas e, com o ano no mundo, na Linha do tempo. O registro vai para Ideias.', optional: true },
-      { target: '.sm-acts .more-menu', title: 'Mais', body: 'Dados (de verdade ou do app), o tema, a tela cheia e “Sair do modo sessão” (a sessão continua, e “Sessão ao vivo” traz você de volta). No celular, “Encerrar sessão” também fica aqui.' },
+      { target: '.sm-acts .more-menu', title: 'Mais', body: 'Dados (de verdade ou do app), o tema, a tela cheia e “Sair do modo sessão” (a sessão continua, e “Sessão ao vivo” traz você de volta). No celular, Pedir teste, Anunciar, Roteiro, Grupo, Registro e “Encerrar sessão” também ficam aqui.' },
     ],
   },
 
@@ -928,7 +931,7 @@ export const PAGE_TOURS = {
       { target: '.player-voice', title: 'Estrelas e desejos', body: 'Terminou a sessão: diga ao mestre do que gostou e o que quer ver na próxima.', optional: true },
       { target: '.player-shown', title: 'O mestre mostrou', body: 'A última coisa que o mestre revelou nesta sessão. Fica também em “O grupo sabe”.', optional: true },
       { target: '.player-people', title: 'Conectados agora', body: 'O mestre e os outros jogadores que estão com o link aberto, pelo personagem.', optional: true },
-      { target: '.stage-card', title: 'A cena', body: 'O que está acontecendo, com o clima que o mestre escreveu. Os relógios mostram o que está para acontecer.', optional: true },
+      { target: '.pj-palco', title: 'A cena', body: 'O que está acontecendo, com o clima que o mestre escreveu. Os relógios mostram o que está para acontecer.', optional: true },
       {
         target: '.player-combat',
         title: 'Combate',

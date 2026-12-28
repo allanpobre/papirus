@@ -32,6 +32,8 @@ interface Moment {
   kicker: string
   title: string
   sub: string
+  /** "Da última vez…": o último resumo que o mestre publicou. Com ele, o quadro fica mais tempo. */
+  told?: string
 }
 
 const NOTICE_KICKER: Record<TableNotice['tone'], string> = { aviso: 'Aviso do mestre', perigo: 'Perigo!', misterio: 'Algo acontece' }
@@ -139,7 +141,7 @@ export default function PlayerApp({ id, server }: { id: string; server: ServerCo
       const was = prev?.session ?? null
       const is = r.data.session ?? null
       if (prev && is && (!was || was.number !== is.number)) {
-        push({ id: `comecou-${is.number}`, kind: 'comecou', kicker: 'A sessão começou', title: is.title || `Sessão ${is.number}`, sub: 'O mestre está na mesa. Boa sessão!' })
+        push({ id: `comecou-${is.number}`, kind: 'comecou', kicker: 'A sessão começou', title: is.title || `Sessão ${is.number}`, sub: 'O mestre está na mesa. Boa sessão!', told: r.data.journal?.at(-1)?.text })
         navigator.vibrate?.([120, 80, 120])
       } else if (prev && was && !is) push({ id: `terminou-${was.number}`, kind: 'terminou', kicker: 'A sessão terminou', title: was.title || `Sessão ${was.number}`, sub: 'Até a próxima.' })
       // Avisos do mestre que ainda não apareceram (chegam também pelo canal, na hora).
@@ -258,7 +260,7 @@ export default function PlayerApp({ id, server }: { id: string; server: ServerCo
   // O momento some sozinho depois de um tempo (ou com um toque, ou Esc), e vem o próximo.
   useEffect(() => {
     if (!moment) return
-    const t = setTimeout(dismiss, 6000)
+    const t = setTimeout(dismiss, moment.told ? 15_000 : 6000)
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && dismiss()
     addEventListener('keydown', onKey)
     return () => {
@@ -375,10 +377,16 @@ export default function PlayerApp({ id, server }: { id: string; server: ServerCo
         ) : null}
       </main>
       {moment && (
-        <div key={moment.id} className={`player-moment is-${moment.kind}${moment.tone ? ` tone-${moment.tone}` : ''}`} role={moment.tone === 'perigo' ? 'alert' : 'status'} onClick={dismiss}>
+        <div key={moment.id} className={`player-moment is-${moment.kind}${moment.tone ? ` tone-${moment.tone}` : ''}${moment.told ? ' is-told' : ''}`} role={moment.tone === 'perigo' ? 'alert' : 'status'} onClick={dismiss}>
           <p className="player-moment-kicker">{moment.kicker}</p>
           <p className="player-moment-title">{moment.title}</p>
-          <p className="player-moment-sub">{moment.sub}</p>
+          {moment.told ? (
+            <p className="player-moment-told">
+              <b>Da última vez…</b> {moment.told}
+            </p>
+          ) : (
+            <p className="player-moment-sub">{moment.sub}</p>
+          )}
         </div>
       )}
     </div>
