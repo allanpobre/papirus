@@ -248,3 +248,70 @@ test('o mestre mostrou, com retrato: a imagem viaja dentro do Codex e aparece no
   await expect(imagem).toHaveAttribute('src', /^data:image/, { timeout: 30_000 })
   expect(await imagem.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(100)
 })
+
+test('a carta vira no celular dos dois, desfazer tira, e o celular parado escurece até ter o que mostrar', async ({ page, context, baseURL }) => {
+  test.setTimeout(120_000)
+  await fakeCodex(context)
+  await fakeRealtime(context, SERVER)
+  const link = await mesaAoVivo(page, baseURL!)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const taren = await context.newPage()
+  await taren.clock.install()
+  await taren.emulateMedia({ reducedMotion: 'reduce' })
+  await taren.setViewportSize({ width: 360, height: 740 })
+  await taren.goto(link)
+  await taren.getByRole('region', { name: 'Qual é o seu personagem?' }).getByRole('button', { name: 'Taren' }).click()
+  await taren.getByRole('navigation', { name: 'Partes da mesa' }).getByRole('button', { name: 'Palco' }).click()
+
+  // Parado, escurece; um toque traz de volta.
+  const quieto = taren.getByRole('region', { name: 'Celular quieto' })
+  await taren.clock.fastForward(95_000)
+  await expect(quieto).toContainText('Acende na sua vez')
+  // O toque que acende não aperta o botão que estava escondido embaixo.
+  const rolar = (await taren.getByRole('button', { name: 'Rolar como Taren' }).boundingBox())!
+  await taren.mouse.click(rolar.x + rolar.width / 2, rolar.y + rolar.height / 2)
+  await expect(quieto).toHaveCount(0)
+  await expect(taren.getByRole('dialog')).toHaveCount(0)
+  await taren.clock.fastForward(95_000)
+  await expect(quieto).toBeVisible()
+
+  // O mestre vira a carta da frente: ela acende o celular do jogador.
+  await page.getByRole('navigation', { name: 'Partes da sessão' }).getByRole('button', { name: 'Revelar' }).click()
+  const cartas = page.getByRole('region', { name: 'Cartas' })
+  const quem = await cartas.locator('.is-frente strong').innerText()
+  await cartas.locator('.is-frente').click()
+  const carta = taren.locator('.player-moment.is-carta')
+  await expect(carta).toContainText('O grupo descobriu', { timeout: 30_000 })
+  await expect(carta).toContainText(quem)
+  await expect(quieto).toHaveCount(0)
+  for (const quem of [page, taren]) {
+    const { violations } = await new AxeBuilder({ page: quem }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+    expect(violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([])
+    expect(await semRolagemDeLado(quem)).toBe(true)
+  }
+  // Desfez: a carta sai da tela do jogador.
+  await cartas.getByRole('button', { name: 'Desfazer' }).click()
+  await expect(carta).toHaveCount(0, { timeout: 30_000 })
+  await cartas.locator('.is-frente').click()
+  await expect(carta).toContainText(quem, { timeout: 30_000 })
+  await cartas.getByRole('button', { name: 'Voltar à cena' }).click()
+  // Saiu da carta: o Desfazer ainda fica um pouco.
+  await expect(page.getByText(`O grupo agora sabe o resumo de ${quem}`).first()).toBeVisible()
+
+  // O fim da noite, nos dois.
+  await page.locator('.sm-bar').getByRole('button', { name: /^Mais/ }).click()
+  await page.getByRole('button', { name: 'Encerrar sessão' }).click()
+  await page.getByRole('group', { name: 'Encerrar a sessão?' }).getByRole('button', { name: 'Encerrar' }).click()
+  const fim = page.getByRole('dialog', { name: /Fim da sessão/ })
+  await expect(fim.getByRole('heading', { name: 'Até a próxima.' })).toBeVisible()
+  await expect(fim.locator('.noite-numeros')).toContainText('descoberta')
+  const pergunta = taren.getByRole('form', { name: 'Estrelas e desejos' })
+  await expect(pergunta).toContainText('de jogo', { timeout: 30_000 })
+  await taren.locator('.player-moment').first().click({ timeout: 3000 }).catch(() => undefined)
+  await pergunta.getByRole('textbox', { name: 'Do que você gostou hoje?' }).fill('a janela da Torre')
+  await pergunta.getByRole('button', { name: 'Mandar para o mestre' }).click()
+  await expect(taren.getByRole('region', { name: 'O fim da sessão' })).toContainText('“a janela da Torre”')
+  await expect(fim.locator('.noite-momento')).toContainText('a janela da Torre', { timeout: 20_000 })
+  expect(await semRolagemDeLado(page)).toBe(true)
+})

@@ -2,7 +2,8 @@ import { Megaphone, Moon, Radio, Sun } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { alive, PRESENCE_EVERY, useNow, withPresence, type Present } from '../share/presence'
 import { fetchCodex, joinTable, type ServerConfig, type TableNotice, type TablePresence, type TableRoll, type TableSheet, type TableVoice } from '../share/server'
-import { revealedSince, sameReveals, type CodexSnapshot } from '../share/snapshot'
+import { DEPTH_RANK, revealedSince, sameReveals, type CodexSnapshot } from '../share/snapshot'
+import { CardArt } from '../ui/CardArt'
 import { fold } from '../logic/text'
 import { recall, remember } from '../state/prefs'
 import { justEnded, ShownCard, VoiceCard } from './PlayerVoice'
@@ -34,6 +35,10 @@ interface Moment {
   sub: string
   /** "Da última vez…": o resumo da sessão anterior, se o mestre o publicou. Com ele, o quadro fica mais tempo. */
   told?: string
+  /** A carta que o mestre virou: o quadro mostra ela, e não só o nome. */
+  card?: NonNullable<CodexSnapshot['shown']>
+  /** Quanto se sabia quando ela virou: se o mestre desfizer, a carta sai da tela. */
+  depth?: number
 }
 
 const NOTICE_KICKER: Record<TableNotice['tone'], string> = { aviso: 'Aviso do mestre', perigo: 'Perigo!', misterio: 'Algo acontece' }
@@ -151,7 +156,16 @@ export default function PlayerApp({ id, server }: { id: string; server: ServerCo
       // Os testes pedidos (e a iniciativa) abrem no meio da tela, com o botão de rolar: ficam no PlayerTable.
       // O que o mestre acabou de revelar.
       const learned = prev ? revealedSince(prev, r.data) : []
-      if (learned.length)
+      // Virou uma carta: ela aparece inteira, no lugar da anterior de quem é o mesmo. O mestre desfez: a que estava na tela sai.
+      const shown = r.data.shown ?? null
+      const card = shown && learned.some((l) => l === shown.name || l === `mais sobre ${shown.name}`) ? shown : null
+      const depthOf = (name: string) => Math.max(-1, ...r.data.sections.flatMap((sec) => sec.entries.filter((e) => e.name === name).map((e) => DEPTH_RANK[e.depth])))
+      setMoments((q) => {
+        const left = q.filter((m) => !m.card || (m.card.name !== card?.name && depthOf(m.card.name) >= (m.depth ?? 0)))
+        return left.length === q.length ? q : left
+      })
+      if (card) push({ id: `revelou-${r.updatedAt}`, kind: 'revelou', kicker: 'O grupo descobriu', title: card.name, sub: learned.length > 1 ? 'e mais novidades em “O grupo sabe”' : 'Está em “O grupo sabe”.', card, depth: depthOf(card.name) })
+      else if (learned.length)
         push({
           id: `revelou-${r.updatedAt}`,
           kind: 'revelou',
@@ -260,7 +274,7 @@ export default function PlayerApp({ id, server }: { id: string; server: ServerCo
   // O momento some sozinho depois de um tempo (ou com um toque, ou Esc), e vem o próximo.
   useEffect(() => {
     if (!moment) return
-    const t = setTimeout(dismiss, moment.told ? 15_000 : 6000)
+    const t = setTimeout(dismiss, moment.told ? 15_000 : moment.card ? 12_000 : 6000)
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && dismiss()
     addEventListener('keydown', onKey)
     return () => {
@@ -342,6 +356,8 @@ export default function PlayerApp({ id, server }: { id: string; server: ServerCo
             {ended && (!voice || voice.sent) && (
               <VoiceCard
                 key={ended.id}
+                ended={ended}
+                said={voice?.sent?.star}
                 state={!voice ? 'pergunta' : voice.got ? 'chegou' : 'enviando'}
                 gmHere={alive(people, now).some((p) => p.role === 'mestre')}
                 onSend={sendVoice}
@@ -350,6 +366,7 @@ export default function PlayerApp({ id, server }: { id: string; server: ServerCo
             )}
             <PlayerTable
               codex={codex}
+              lit={Boolean(moment)}
               me={me && codex.party.some((p) => p.name === me) ? me : null}
               onMe={chooseMe}
               feed={feed}
@@ -378,9 +395,19 @@ export default function PlayerApp({ id, server }: { id: string; server: ServerCo
         ) : null}
       </main>
       {moment && (
-        <div key={moment.id} className={`player-moment is-${moment.kind}${moment.tone ? ` tone-${moment.tone}` : ''}${moment.told ? ' is-told' : ''}`} role={moment.tone === 'perigo' ? 'alert' : 'status'} onClick={dismiss}>
+        <div key={moment.id} className={`player-moment is-${moment.kind}${moment.tone ? ` tone-${moment.tone}` : ''}${moment.told ? ' is-told' : ''}${moment.card ? ' is-carta' : ''}`} role={moment.tone === 'perigo' ? 'alert' : 'status'} onClick={dismiss}>
           <p className="player-moment-kicker">{moment.kicker}</p>
-          <p className="player-moment-title">{moment.title}</p>
+          {moment.card ? (
+            <div className="carta is-virada">
+              <CardArt name={moment.card.name} image={moment.card.image} />
+              <span className="carta-texto">
+                <strong>{moment.card.name}</strong>
+                {moment.card.summary && <span>{moment.card.summary}</span>}
+              </span>
+            </div>
+          ) : (
+            <p className="player-moment-title">{moment.title}</p>
+          )}
           {moment.told ? (
             <p className="player-moment-told">
               <b>Da última vez…</b> {moment.told}

@@ -31,17 +31,17 @@ export function revealNow(u: Universe, groupId: string, sessionId: string | null
 }
 
 /**
- * Quem sugerir para revelar agora: só gente posta nesta sessão ou que o grupo já conhece em parte. Um segredo que não está
- * na sessão nunca é sugerido (ele fica na lista de segredos).
+ * As cartas à mão na sessão: quem o mestre pôs nela e o grupo ainda não conhece por inteiro, na ordem do preparo, e depois
+ * quem o grupo só conhece de nome. Um segredo que não está na sessão nunca vira carta (ele fica na lista de segredos).
  */
-export function revealHint(u: Universe, groupId: string, cast: string[]): { entity: Entity; depth: Revelation['depth'] | null } | null {
+export function revealDeck(u: Universe, groupId: string, cast: string[]): { entity: Entity; depth: Revelation['depth'] | null }[] {
   const codex = codexFor(u, groupId)
   const depthOf = new Map(codex.entries.map((e) => [e.entity.id, e.depth]))
-  for (const id of cast) {
-    const entity = u.entities.find((e) => e.id === id)
-    if (entity && depthOf.get(id) !== 'completo') return { entity, depth: depthOf.get(id) ?? null }
-  }
-  return codex.entries.find((e) => e.depth === 'nome') ?? null
+  const ours = [...new Set(cast)].flatMap((id) => {
+    const entity = byId(u, 'entities', id)
+    return entity && depthOf.get(id) !== 'completo' ? [{ entity, depth: depthOf.get(id) ?? null }] : []
+  })
+  return [...ours, ...codex.entries.filter((e) => e.depth === 'nome' && !cast.includes(e.entity.id)).map(({ entity, depth }) => ({ entity, depth }))]
 }
 
 const RANK: Record<Revelation['depth'], number> = { nome: 0, resumo: 1, completo: 2 }

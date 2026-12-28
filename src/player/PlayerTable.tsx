@@ -10,6 +10,8 @@ import { useMediaQuery } from '../ui/useMediaQuery'
 import { CreateSheetDialog } from './CreateSheet'
 import { PlayerBoard, tooFar } from './PlayerBoard'
 import { CombatBoard, Feed, MeCard, RollDrop, SceneBoard, TurnActs, YourTurn } from './PlayerPanels'
+import { canStayLit, useQuiet, useStayLit } from './quiet'
+import { sessionName } from '../rpg/sessionLife'
 import { PhysicalRollDialog } from '../views/rpg/PhysicalRollDialog'
 
 /** A hora da rolagem (fora do componente: só roda no toque). */
@@ -58,8 +60,11 @@ export function PlayerTable({
   onCreate,
   onCancelCreate,
   gmHere,
+  lit,
 }: {
   codex: CodexSnapshot
+  /** Há um quadro na tela inteira (um aviso, uma carta): o celular não fica quieto. */
+  lit: boolean
   me: string | null
   onMe: (name: string | null) => void
   feed: FeedRoll[]
@@ -192,6 +197,12 @@ export function PlayerTable({
     onTurn(to)
   }
 
+  // O celular quieto: durante a sessão a tela fica acesa, mas escura, e só acende na vez dele, num pedido ou numa carta.
+  const [stayLit, setStayLit] = useState(() => recall('codex-acesa') !== 'nao')
+  const hold = Boolean(codex.session) && stayLit && canStayLit()
+  useStayLit(hold)
+  const [quiet, wake] = useQuiet(hold && !wide && Boolean(me) && tab === 'mesa' && !lit && !myTurn && !ask && !aiming && !asking && !rolling && !creating)
+
   // O jogador pode criar o próprio personagem (se o mestre não criou): vai para o Papirus do mestre.
   const createOwn = pendingSheet ? (
     <p className="player-pending small" role="status">
@@ -245,6 +256,19 @@ export function PlayerTable({
           <MeCard pc={pc} rolls={rolls} onRoll={(r) => start(pick(r))} onAll={() => setRolling(true)} onChange={() => onMe(null)} />
         ) : (
           whoAmI
+        )}
+        {codex.session && !wide && canStayLit() && (
+          <label className="check player-acesa">
+            <input
+              type="checkbox"
+              checked={stayLit}
+              onChange={(e) => {
+                setStayLit(e.target.checked)
+                remember('codex-acesa', e.target.checked ? null : 'nao')
+              }}
+            />{' '}
+            Manter a tela acesa durante a sessão. Parada, ela escurece e só acende na sua vez ou quando o mestre mostra algo.
+          </label>
         )}
       </section>
     ),
@@ -372,6 +396,12 @@ export function PlayerTable({
         )}
       </div>
 
+      {quiet && (
+        <div className="player-quieto" role="region" aria-label="Celular quieto" onClick={wake}>
+          <p className="player-quieto-cena">{codex.scene?.title ?? sessionName(codex.session!.number, codex.session!.title) ?? `Sessão ${codex.session!.number}`}</p>
+          <p>Acende na sua vez. Toque para voltar.</p>
+        </div>
+      )}
       {showTurn && me && combat && (
         <YourTurn me={me} combat={combat} attacks={attacks} onAttack={(r) => start(pick(r))} onOther={() => setRolling(true)} onDone={done} onClose={() => setClosedTurn(turnKey)} />
       )}

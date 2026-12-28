@@ -65,14 +65,16 @@ export function finishSession(u: Universe, id: string, groupName: string, now = 
   return { universe: next, sent }
 }
 
-/** O resumo do fim: quanto durou, quantas rolagens, notas e revelações. */
+/** O resumo do fim: quanto durou, por quantas cenas o grupo passou, quantas rolagens, notas e revelações. */
 export function sessionSummary(u: Universe, s: Session, now = Date.now()) {
   const played = playedLog(s)
   return {
     minutes: s.startedAt ? Math.max(0, Math.round(((s.status === 'encerrada' && s.endedAt ? Date.parse(s.endedAt) : now) - Date.parse(s.startedAt)) / 60_000)) : null,
+    scenes: s.beats.filter((b) => b.done || b.id === s.beatId).length,
     rolls: played.filter((l) => l.kind === 'rolagem').length,
     notes: played.filter((l) => l.kind === 'nota' && !/^Rodada \d+$/.test(l.text)).length,
-    revelations: u.revelations.filter((r) => r.sessionId === s.id).length,
+    // Contada aos poucos (o nome, o resumo, tudo), a mesma ficha é uma descoberta só.
+    revelations: new Set(u.revelations.filter((r) => r.sessionId === s.id).map((r) => `${r.target}:${r.targetId}`)).size,
   }
 }
 

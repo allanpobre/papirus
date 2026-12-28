@@ -13,6 +13,17 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-03-09a',
+    when: '29 de dezembro',
+    title: 'Revelar virou carta, e a noite ganhou um fim',
+    items: [
+      'No celular do mestre, “Revelar” abre as cartas de quem você pôs na sessão. Toque na da frente para virar: ela vira no celular de todos. Dá para desfazer.',
+      'Os segredos e a busca continuam ali, logo embaixo das cartas.',
+      'O celular de quem joga fica com a tela acesa, mas escura, e acende na vez dele ou quando o mestre mostra algo. Dá para desligar em “Eu”.',
+      'No fim da sessão: o caminho no mapa, o tempo de jogo, as cenas, as descobertas e o momento da noite.',
+    ],
+  },
+  {
     id: '2027-03-08a',
     when: '28 de dezembro',
     title: 'Tabuleiro: esconda partes e guarde os seus',

@@ -286,8 +286,8 @@ test('sessão ao vivo: convidar, ver quem está na mesa, a abertura e o fim, no 
   await page.getByRole('button', { name: 'Encerrar sessão', exact: true }).click()
   await page.getByRole('group', { name: 'Encerrar a sessão?' }).getByRole('button', { name: 'Encerrar' }).click()
   const fim = page.getByRole('dialog', { name: 'Fim da sessão' })
-  await expect(fim).toContainText('Notas1')
-  await expect(fim).toContainText('Durou< 1 min')
+  await expect(fim).toContainText('(1 nota)')
+  await expect(fim).toContainText('< 1 min')
   await expect(taren.getByRole('status').filter({ hasText: 'A sessão terminou' })).toBeVisible()
   await expect(taren.locator('.player-session')).toHaveCount(0)
   for (const scheme of ['light', 'dark'] as const) {
@@ -392,7 +392,7 @@ test('improvisar na mesa: quem não veio, anunciar e revelar na hora, e o celula
     await expect.poll(() => audit(brisa)).toEqual([])
   }
   await aviso.click()
-  const revelou = brisa.getByRole('status').filter({ hasText: 'O mestre revelou' })
+  const revelou = brisa.getByRole('status').filter({ hasText: 'O grupo descobriu' })
   await expect(revelou).toContainText('Vulto da Torre')
   await revelou.click()
   await expect(brisa.locator('.player-notice')).toContainText('Um inimigo aparece!')
@@ -554,12 +554,24 @@ test('sessão no celular: a cena é o palco, o dado cai na tela e o resto abre p
 
   // Um toque duplo sem querer mostra um passo só.
   await partes.getByRole('button', { name: 'Revelar' }).click()
-  const revelar = page.getByRole('group', { name: 'Para revelar' })
-  await expect(revelar).toContainText('O grupo só sabe o nome')
-  const quem = await revelar.locator('strong').innerText()
-  await revelar.getByRole('button', { name: /^Mostrar o resumo/ }).dblclick()
-  await expect(page.getByText(`O grupo agora sabe o resumo de ${quem}`).first()).toBeVisible()
-  await expect(page.getByText('O grupo agora sabe tudo')).toHaveCount(0)
+  const cartas = page.getByRole('region', { name: 'Cartas' })
+  const frente = cartas.getByRole('button', { name: /^Virar a carta: mostrar o resumo/ })
+  await expect(frente).toContainText('O grupo só sabe o nome')
+  const quem = await frente.locator('strong').innerText()
+  await frente.dblclick()
+  await expect(cartas.getByRole('status')).toHaveText('Agora o grupo sabe')
+  await expect(cartas.locator('.carta.is-virada')).toContainText(quem)
+  // Desfazer volta a carta como estava; a próxima virada conta só o resumo de novo.
+  await cartas.getByRole('button', { name: 'Desfazer' }).click()
+  await expect(cartas.locator('.is-frente')).toContainText(quem)
+  await expect(cartas.locator('.is-frente')).toContainText('O grupo só sabe o nome')
+  await cartas.locator('.is-frente').click()
+  // Os segredos e a busca continuam ali.
+  await page.getByText('Procurar outra coisa ou ver os segredos').click()
+  await expect(page.getByRole('region', { name: 'Segredos' })).toBeVisible()
+  await cartas.getByRole('button', { name: 'Voltar à cena' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await partes.getByRole('button', { name: 'Revelar' }).click()
   await page.keyboard.press('Escape')
 
   // O roteiro abre nos tracinhos do alto; tocar numa cena começa ela e fecha a folha.

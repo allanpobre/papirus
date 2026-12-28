@@ -1,9 +1,7 @@
-import { Check, ChevronRight, Eye, Image, ListChecks, Megaphone, NotebookPen, Play, Plus, Swords, Users } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { kindLabel } from '../../model/labels'
-import type { Entity, Session } from '../../model/schema'
+import { ChevronRight, Eye, Image, ListChecks, Megaphone, NotebookPen, Play, Plus, Search, Swords, Users } from 'lucide-react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import type { Session } from '../../model/schema'
 import { fightPhase, startFight } from '../../rpg/fight'
-import { deeper, revealHint, revealNow } from '../../rpg/reveal'
 import { resolveRoll } from '../../rpg/rolls'
 import { autoScenery, beatScenery, mainDie } from '../../rpg/scenery'
 import { attendanceOf, partyOf, sessionName } from '../../rpg/sessionLife'
@@ -21,12 +19,12 @@ import { FightStage } from './FightStage'
 import { InitiativeModes, InitiativeTracker } from './InitiativeTracker'
 import { Clocks } from './Palco'
 import { RequestsPanel } from './Requests'
+import { RevealDeck } from './RevealDeck'
 import { Roteiro } from './Roteiro'
 import { SceneryPicker } from './SceneryPicker'
 import { SecretsPanel } from './Secrets'
 import { LogBox, PartyCards, QuickDice, TableRolls } from './TableTab'
 import { useRpg } from './rpgContext'
-import { useReveal } from './useReveal'
 
 /** O que abre por cima do palco. */
 export type Folha = 'dados' | 'revelar' | 'grupo' | 'roteiro' | 'registro' | 'relogios' | 'iniciativa'
@@ -102,8 +100,13 @@ export function SessionPhone({
     ),
     revelar: () => (
       <>
-        {!readOnly && <RevealCard session={session} />}
-        <SecretsPanel searchFirst />
+        {!readOnly && <RevealDeck session={session} onBack={fechar} />}
+        <details className="cartas-outras" open={readOnly || undefined}>
+          <summary>
+            <Search size={16} aria-hidden="true" /> Procurar outra coisa ou ver os segredos
+          </summary>
+          <SecretsPanel searchFirst />
+        </details>
       </>
     ),
     grupo: () => <PartyCards onSheet={abrirFicha} />,
@@ -175,7 +178,7 @@ export function SessionPhone({
         )}
       </nav>
       {folha && (
-        <Modal title={FOLHA[folha][0]} about={FOLHA[folha][1]} className="is-mesa-folha" onClose={fechar}>
+        <Modal title={FOLHA[folha][0]} about={FOLHA[folha][1]} className={`is-mesa-folha${folha === 'revelar' ? ' is-cartas' : ''}`} onClose={fechar}>
           {/* O foco começa na folha, não no primeiro campo: senão o teclado do celular cobriria tudo. */}
           <div data-autofocus tabIndex={-1} className="mesa-folha-corpo">
             {corpo[folha]()}
@@ -354,56 +357,5 @@ function PartyStage({ session, onSheet }: { session: Session; onSheet: (id: stri
         )
       })}
     </ul>
-  )
-}
-
-/** Alguém desta sessão que o grupo ainda não conhece por inteiro: um toque mostra um pouco mais. */
-function RevealCard({ session }: { session: Session }) {
-  const { universe } = useWorkspace()
-  const reveal = useReveal()
-  // Revelou: o cartão fica no lugar por um instante, sem botão. Assim um toque duplo não revela mais nem cai no que está em volta.
-  const [told, setTold] = useState<{ entity: Entity; text: string } | null>(null)
-  useEffect(() => {
-    if (!told) return
-    const t = setTimeout(() => setTold(null), 2500)
-    return () => clearTimeout(t)
-  }, [told])
-  const { group } = useRpg()
-  const hint = useMemo(() => revealHint(universe, group.id, session.cast ?? []), [universe, group.id, session.cast])
-  if (told)
-    return (
-      <div className="sp-reveal" role="group" aria-label="Para revelar">
-        <Rosto ficha={told.entity} size="m" />
-        <span className="sp-reveal-text">
-          <strong>{told.entity.name}</strong>
-          <span className="muted small">{told.text}</span>
-        </span>
-        <Check size={18} aria-hidden="true" className="sp-reveal-ok" />
-      </div>
-    )
-  if (!hint) return null
-  const { entity, depth } = hint
-  const next = depth ? deeper(depth) : 'nome'
-  if (!next) return null
-  const what = next === 'nome' ? 'o nome' : next === 'resumo' ? 'o resumo' : 'tudo'
-  return (
-    <div className="sp-reveal" role="group" aria-label="Para revelar">
-      <Rosto ficha={entity} size="m" />
-      <span className="sp-reveal-text">
-        <strong>{entity.name}</strong>
-        <span className="muted small">{depth === 'nome' ? 'O grupo só sabe o nome' : depth === 'resumo' ? 'O grupo sabe o resumo' : `${kindLabel(entity.kind)} que o grupo não conhece`}</span>
-      </span>
-      <button
-        type="button"
-        className="btn btn-sm"
-        aria-label={`Mostrar ${what} de ${entity.name}`}
-        onClick={() => {
-          reveal(`O grupo agora sabe ${what} de ${entity.name}`, (u) => revealNow(u, group.id, session.id, 'entidade', entity.id, next))
-          setTold({ entity, text: `O grupo agora sabe ${what}` })
-        }}
-      >
-        <Eye size={14} aria-hidden="true" /> Mostrar {what}
-      </button>
-    </div>
   )
 }
