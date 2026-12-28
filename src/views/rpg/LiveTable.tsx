@@ -1,19 +1,21 @@
-import { Copy, ExternalLink, Flag, Inbox, Play, Radio, Send, Settings, UserPlus, Users } from 'lucide-react'
+import { Copy, ExternalLink, Inbox, Play, Radio, Send, Settings, UserPlus, Users } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Group, Session } from '../../model/schema'
 import { patch } from '../../model/universe'
-import { draftRecap, durationLabel, partyOf, playedLog, sessionName, sessionSummary } from '../../rpg/sessionLife'
+import { draftRecap, partyOf, playedLog, sessionName, sessionSummary } from '../../rpg/sessionLife'
 import { autoScenery, beatScenery } from '../../rpg/scenery'
-import { sceneAhead } from '../../rpg/stage'
+import { roadOf, starsOf } from '../../rpg/road'
+import { currentBeat, sceneAhead } from '../../rpg/stage'
 import { useTablePresence } from '../../share/presence'
 import { useWorkspace } from '../../state/workspace'
 import { Field, YearInput } from '../../ui/bits'
 import { Cenario } from '../../ui/Cenario'
 import { Modal } from '../../ui/Modal'
+import { NightNumbers } from '../../ui/NightNumbers'
 import { trapFocus } from '../../ui/trapFocus'
 import { useBackLayer } from '../../ui/useBackLayer'
 import { RecapEditor } from './Journal'
-import { PlaceStop, StarsAndWishes } from './Road'
+import { PlaceStop, RoadMap, StarsAndWishes } from './Road'
 import { AttendanceFaces } from './Attendance'
 import { useMesaLink } from './useMesaLink'
 
@@ -275,35 +277,30 @@ export function SessionClosing({ group, session, onClose }: { group: Group; sess
   const sum = sessionSummary(universe, session, now)
   const sent = playedLog(session).length > 0
   const title = customTitle(session)
-  const stats: [string, string][] = [
-    ...(sum.minutes !== null ? [['Durou', durationLabel(sum.minutes)] as [string, string]] : []),
-    ['Rolagens', String(sum.rolls)],
-    ['Notas', String(sum.notes)],
-    ['Revelações', String(sum.revelations)],
-  ]
+  const road = roadOf(universe, group.id).map
+  const moment = starsOf(session)[0]
+  const beat = currentBeat(session) ?? session.beats.at(-1)
+  const back = beat ? beatScenery(universe, beat) : { scenery: autoScenery(title ?? '', session.strongStart), image: null }
+  const count = (n: number, one: string, many: string) => (n ? [`${n} ${n === 1 ? one : many}`] : [])
+  const kept = [...count(sum.notes, 'nota', 'notas'), ...count(sum.rolls, 'rolagem', 'rolagens')].join(' e ')
 
   return (
-    <Curtain labelledBy="fim-titulo" end onClose={onClose}>
-      <span className="session-opening-emblem" aria-hidden="true">
-        <Flag size={28} />
-      </span>
-      <p className="session-opening-kicker">
-        {group.name} · Sessão {session.number}
+    <Curtain labelledBy="fim-titulo" end onClose={onClose} stage={<Cenario scenery={back.scenery} image={back.image} className="palco-fundo is-abertura is-fim" />}>
+      <p id="fim-titulo" className="session-opening-kicker">
+        Fim da sessão {session.number}
+        {title && ` · ${title}`}
       </p>
-      <h2 id="fim-titulo" className="session-opening-title">
-        Fim da sessão
-      </h2>
-      {title && <p className="session-opening-sub">{title}</p>}
-      <dl className="session-stats">
-        {stats.map(([k, v]) => (
-          <div key={k}>
-            <dt>{k}</dt>
-            <dd className="tabular">{v}</dd>
-          </div>
-        ))}
-      </dl>
+      <h2 className="palco-titulo">Até a próxima.</h2>
+      {road && <RoadMap map={road.map} points={road.points} last={session.number} />}
+      <NightNumbers minutes={sum.minutes} scenes={sum.scenes} found={sum.revelations} />
+      {moment && (
+        <figure className="noite-momento">
+          <figcaption>O momento da noite</figcaption>
+          <blockquote>“{moment.text}”</blockquote>
+        </figure>
+      )}
       <p className="session-opening-note">
-        {sent ? 'O registro inteiro foi para Ideias: revise com calma e transforme o que aconteceu em fatos do mundo.' : 'Nada foi anotado nesta sessão.'}
+        {sent ? `O registro inteiro${kept ? ` (${kept})` : ''} foi para Ideias: revise com calma e transforme o que aconteceu em fatos do mundo.` : 'Nada foi anotado nesta sessão.'}
         {group.share && ' Os celulares do grupo já sabem que a sessão terminou.'}
       </p>
       {/* A sessão fecha pelo que foi bom: as estrelas e os desejos vêm antes do registro (plano 11, 12.4). */}

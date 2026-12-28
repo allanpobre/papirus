@@ -80,7 +80,7 @@ describe('começo e fim da sessão', () => {
         { id: newId(), at: '19:10', text: 'Ilsa apareceu.', kind: 'nota' },
       ],
     })
-    expect(sessionSummary(u, byId(u, 'sessions', id)!, Date.parse('2026-10-29T23:35:00Z'))).toEqual({ minutes: 95, rolls: 1, notes: 1, revelations: 0 })
+    expect(sessionSummary(u, byId(u, 'sessions', id)!, Date.parse('2026-10-29T23:35:00Z'))).toEqual({ minutes: 95, scenes: 0, rolls: 1, notes: 1, revelations: 0 })
     expect(durationLabel(95)).toBe('1 h 35 min')
     expect(durationLabel(120)).toBe('2 h')
     expect(durationLabel(40)).toBe('40 min')

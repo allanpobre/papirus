@@ -7,7 +7,7 @@ import type { GameSystem, Scenery, Session, Sheet, Universe } from '../model/sch
 import { byId, entityName } from '../model/universe'
 import { mesaTheme } from '../rpg/themes'
 import { conditionsOf, isDown, roundsLeft } from '../rpg/combat'
-import { attendanceOf, recentNotices } from '../rpg/sessionLife'
+import { attendanceOf, recentNotices, sessionSummary } from '../rpg/sessionLife'
 import { openRequests, requestTargets } from '../rpg/requests'
 import { boardOf, gridOf, inTheDark, piecesOf, stepsLeft } from '../rpg/board'
 import { fightPhase, sideTurn, turnQueue } from '../rpg/fight'
@@ -67,7 +67,7 @@ export interface CodexSnapshot {
   /** A sessão em andamento: os jogadores veem quando ela começa e quando termina. */
   session?: { number: number; title: string; startedAt: string | null } | null
   /** A última sessão que terminou: o celular pede a estrela e o desejo dela. */
-  ended?: { id: string; number: number; title: string; at: string } | null
+  ended?: { id: string; number: number; title: string; at: string; /** Só os números da noite (retratos antigos não têm). */ minutes?: number; scenes?: number; found?: number } | null
   /** O que o mestre mostrou por último na sessão em andamento (só o que está no Codex). */
   shown?: { name: string; summary: string; image?: string } | null
   /** Os testes que o mestre pediu e ainda estão abertos (sem a dificuldade): para quem, e quem já rolou. */
@@ -175,7 +175,9 @@ function endedSession(universe: Universe, groupId: string): CodexSnapshot['ended
   const ours = universe.sessions.filter((x) => x.groupId === groupId)
   if (ours.some((x) => x.status === 'em-andamento')) return null
   const s = ours.filter((x) => x.status === 'encerrada' && x.endedAt).sort((a, b) => b.endedAt!.localeCompare(a.endedAt!))[0]
-  return s ? { id: s.id, number: s.number, title: s.title, at: s.endedAt! } : null
+  if (!s) return null
+  const { minutes, scenes, revelations } = sessionSummary(universe, s)
+  return { id: s.id, number: s.number, title: s.title, at: s.endedAt!, ...(minutes !== null ? { minutes } : {}), scenes, found: revelations }
 }
 
 /** A ficha revelada por último nesta sessão, com o que o grupo pode ver dela (o mesmo filtro do Codex). */
@@ -369,7 +371,7 @@ export const sameReveals = (a: CodexSnapshot, b: CodexSnapshot) => {
   return pick(a) === pick(b)
 }
 
-const DEPTH_RANK = { nome: 0, resumo: 1, completo: 2 } as const
+export const DEPTH_RANK = { nome: 0, resumo: 1, completo: 2 } as const
 
 /** O que a mesa ficou sabendo de um retrato para o outro, em textos curtos ("Homem Pálido", "mais sobre Rhea"). */
 export function revealedSince(a: CodexSnapshot, b: CodexSnapshot): string[] {

@@ -3932,31 +3932,6 @@ html:has(.session-mode-view.is-phone) .dice-tray {
   box-shadow: none;
 }
 
-.sp-reveal {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  padding: 0.7rem 0.8rem;
-  border: 1px dashed var(--line-strong);
-  border-radius: 16px;
-}
-.sp-reveal-text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-.sp-reveal {
-  min-height: 72px;
-}
-.sp-reveal-ok {
-  flex: none;
-  color: var(--accent);
-}
-.sp-reveal .btn {
-  flex: none;
-  min-height: 44px;
-}
 .sp-log .table-log {
   max-height: none;
 }
@@ -5134,9 +5109,6 @@ html:has(.modal) .is-caiu .tray-close {
 .sm-more-folhas svg {
   flex: none;
 }
-.mesa-folha-corpo > .sp-reveal {
-  margin-bottom: 0.9rem;
-}
 
 /* O celular do jogador: a mesma cena, de ponta a ponta. */
 .pj-palco {
@@ -5227,7 +5199,8 @@ html:has(.dice-tray.is-caiu) .sm-phone.palco {
   padding-bottom: 0.5rem;
 }
 /* Na abertura, "Salvo" cairia em cima dos botões. */
-body:has(.session-opening.is-palco) .mobile-save {
+body:has(.session-opening.is-palco) .mobile-save,
+body:has(.modal.is-cartas) .mobile-save {
   display: none;
 }
 
@@ -5958,5 +5931,312 @@ button.tabu-peca {
 @media (prefers-reduced-motion: reduce) {
   .tabu-peca {
     transition: none;
+  }
+}
+
+/* ------------------------------------------------------------ as cartas: revelar é virar uma carta */
+.modal.is-cartas {
+  height: 100dvh;
+  max-height: none;
+  padding-top: env(safe-area-inset-top, 0px);
+  border-radius: 0;
+  background: linear-gradient(#0f1626, #0a0f19);
+}
+.cartas {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.is-cartas .modal-header h2 {
+  color: #f6d878;
+  font: 600 0.9375rem/1.3 var(--font-ui);
+}
+.cartas .palco-titulo {
+  font-size: 1.6rem;
+  text-align: center;
+}
+.leque {
+  /* Cresce com a tela: 262 px de carta no celular baixo, até 370 no alto. */
+  --alta: clamp(262px, 43dvh, 370px);
+  position: relative;
+  height: calc(var(--alta) + 28px);
+  overflow: hidden;
+  /* As de trás encostam na borda da tela, sem criar rolagem de lado. */
+  margin: 0 -1rem;
+}
+.carta {
+  display: flex;
+  flex-direction: column;
+  width: calc(var(--alta, 262px) * 0.7);
+  height: var(--alta, 262px);
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 18px;
+  background: #223457;
+  color: #f4efe4;
+  text-align: left;
+  box-shadow: 0 12px 26px #000a;
+}
+.leque .carta {
+  position: absolute;
+  top: 12px;
+  left: calc(50% - var(--alta) * 0.35);
+  transform-origin: 50% 130%;
+  transition: transform 0.3s;
+}
+.leque .carta.is-esq {
+  transform: rotate(-17deg);
+}
+.leque .carta.is-dir {
+  transform: rotate(17deg);
+}
+.leque .carta.is-frente {
+  z-index: 2;
+}
+.carta-arte {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  object-fit: cover;
+  object-position: center 18%;
+}
+.carta-arte.is-letra {
+  display: grid;
+  place-items: center;
+  background: var(--carta);
+  color: #fff;
+  font: 400 5rem/1 var(--font-display);
+}
+/* Coberta: dá para o mestre saber quem é, e não para quem olha de longe. */
+.is-coberta .carta-arte {
+  filter: brightness(0.5) saturate(0.6);
+}
+.carta-texto {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.65rem 0.8rem 0.8rem;
+}
+.carta-texto strong {
+  font: 400 1.0625rem/1.15 var(--font-display);
+  overflow-wrap: anywhere;
+}
+.carta-texto > span {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #d5dbe8;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+.leque .carta.is-virada {
+  transform-origin: 50% 50%;
+}
+.carta.is-virada {
+  z-index: 3;
+  outline: 2px solid #f2c14e;
+  animation: carta-vira 0.6s ease-out both;
+}
+@keyframes carta-vira {
+  from {
+    filter: brightness(0.4);
+    transform: perspective(900px) rotateY(180deg);
+  }
+  to {
+    transform: perspective(900px) rotateY(0) scale(1.04);
+  }
+}
+.cartas-dica,
+.cartas-vazio {
+  margin: 0;
+  color: #d5dbe8;
+  font-size: 0.875rem;
+  text-align: center;
+  text-wrap: balance;
+}
+.cartas-conta {
+  white-space: nowrap;
+}
+.cartas-nome {
+  align-self: center;
+}
+.cartas-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.cartas-acoes .btn {
+  flex: 1 1 8rem;
+  justify-content: center;
+  min-height: 48px;
+}
+.cartas-acoes .is-larga {
+  flex-basis: 100%;
+}
+.cartas-outras {
+  margin-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.cartas-outras > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* A mesma carta, no celular de quem joga: a tela inteira é dela. */
+.player-moment.is-carta {
+  gap: 1rem;
+  background: #0a0f19f2;
+  color: #f4efe4;
+  animation-duration: 12s;
+}
+.is-carta .player-moment-kicker {
+  color: #f6d878;
+  font: 400 1.45rem/1.15 var(--font-display);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.is-carta .player-moment-sub {
+  color: #d5dbe8;
+}
+.is-carta .carta {
+  width: min(264px, 76vw);
+  height: auto;
+  min-height: 150px;
+  max-height: 66vh;
+}
+.is-carta .carta-arte {
+  flex: none;
+  height: min(250px, 36vh);
+}
+.is-carta .carta-texto {
+  flex: 1;
+  align-content: center;
+}
+.is-carta .carta-texto strong {
+  font-size: 1.35rem;
+}
+.is-carta .carta-texto > span {
+  font-size: 0.95rem;
+  -webkit-line-clamp: 6;
+  line-clamp: 6;
+}
+
+/* ------------------------------------------------------------ o celular quieto: aceso, mas escuro, até a vez dele */
+.player-quieto {
+  position: fixed;
+  z-index: 57;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 0.6rem;
+  padding: 2rem;
+  background: #000;
+  color: #8d95a5;
+  font-size: 0.95rem;
+  text-align: center;
+  animation: palco-entra 0.8s ease-out both;
+}
+.player-quieto p {
+  margin: 0;
+}
+.player-quieto-cena {
+  color: #b9a878;
+  font: 400 1.4rem/1.2 var(--font-display);
+}
+.player-acesa {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  min-height: 44px;
+  margin-top: 1rem;
+  font-size: 0.9rem;
+}
+
+/* ------------------------------------------------------------ o fim da noite */
+.palco-fundo.is-fim::after {
+  background: linear-gradient(#0a0f19b3, #0a0f19d9 30%, #0a0f19 60%);
+}
+.is-end.is-palco .session-opening-inner {
+  min-height: 0;
+}
+.is-end.is-palco .session-opening-note {
+  max-width: none;
+  color: #d5dbe8;
+}
+/* O fundo é escuro nos dois temas: o botão sem cor segue o fundo, não o tema. */
+.is-end.is-palco .session-opening-actions .btn-ghost {
+  background: #223457;
+  color: #f4efe4;
+}
+.is-end.is-palco .session-opening-card {
+  color: var(--ink);
+}
+.is-end.is-palco .road-map {
+  flex: none;
+  width: 100%;
+  border: 0;
+}
+.noite-numeros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr));
+  gap: 0.5rem;
+  width: 100%;
+  margin: 0;
+  text-align: center;
+}
+.noite-numeros div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.noite-numeros dt {
+  font-size: 0.875rem;
+}
+.noite-numeros dd {
+  margin: 0;
+  font: 400 1.6rem/1.2 var(--font-display);
+}
+.noite-momento {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border-radius: 4px;
+  background: #f2d98a;
+  color: #2b1f0a;
+  transform: rotate(-1.2deg);
+}
+.noite-momento figcaption {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.noite-momento blockquote {
+  margin: 0.15rem 0 0;
+  font: 400 1.35rem/1.25 var(--font-display);
+  overflow-wrap: anywhere;
+}
+section.player-fim {
+  display: grid;
+  gap: 0.8rem;
+  margin-bottom: 1rem;
+}
+section.player-fim h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+section.player-fim .player-voice-kick,
+section.player-fim .player-voice-sent {
+  margin: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .leque .carta {
+    transition: none;
+  }
+  .carta.is-virada,
+  .player-quieto {
+    animation: none;
   }
 }
