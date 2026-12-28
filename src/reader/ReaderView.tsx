@@ -4,8 +4,7 @@ import { MentionMatcher } from '../logic/detection'
 import { discoveries, readerBook, readerEntities, readerText, type ReaderEntity, type ReaderItem } from '../logic/reader'
 import { kindLabel, kindPlural } from '../model/labels'
 import type { Universe } from '../model/schema'
-import { byId, ownTitle, sceneTitle } from '../model/universe'
-import { sceneWithoutSecrets } from '../share/readerCopy'
+import { byId, ownTitle } from '../model/universe'
 import { recall, remember } from '../state/prefs'
 import { MiniGraph } from '../ui/MiniGraph'
 import { ChapterReactions, type ReactionsApi } from './ChapterReactions'
@@ -372,7 +371,7 @@ export function ReaderView({
           <select id="leitor-cena" className="input input-sm leitor-jump" value={current} onChange={(e) => go(Number(e.target.value))}>
             {book.scenes.slice(from, last + 1).map((s, k) => (
               <option key={s.id} value={from + k} disabled={from + k > furthest + 1}>
-                {k + 1}. {from + k > furthest + 1 ? 'Ainda não lida' : sceneTitle(sceneWithoutSecrets(s))}
+                {from + k > furthest + 1 ? `${k + 1}. Ainda não lida` : ownTitle(s) ? `${k + 1}. ${ownTitle(s)}` : `Cena ${k + 1}`}
               </option>
             ))}
           </select>
