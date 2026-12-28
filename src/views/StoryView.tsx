@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { mapNotices, openNotices, promiseLines, storyMap, type MapNotice, type PromiseLine } from '../logic/map'
 import { isLoose } from '../logic/looseEnds'
 import { hasWriting } from '../shell/modes'
+import { worldLevel } from '../model/kind'
 import { byId, sceneTitle } from '../model/universe'
 import type { Entity } from '../model/schema'
 import { remember } from '../state/prefs'
@@ -29,7 +30,8 @@ export default function StoryView() {
 }
 
 function Overview() {
-  const { universe: whole, go, readOnly, hiddenViews } = useWorkspace()
+  const { universe: whole, go, readOnly, hiddenViews, waitingViews } = useWorkspace()
+  const awaitsUse = hiddenViews.includes('conhecimento') && (worldLevel(whole) === 'simples' || waitingViews.includes('conhecimento'))
   const universe = useBookUniverse()
   const here = useHereScene()
   // No livro que a Visão mostra, e não no último do universo.
@@ -98,8 +100,19 @@ function Overview() {
             )}
           </section>
           <Look key={here.storyId ?? 'soltas'} notices={notices} onOpen={open} />
-          {!hiddenViews.includes('tramas') && <Clues lines={lines} total={map.length} storyId={here.storyId} />}
+          {/* No Simples, sem nada anotado, a parte ainda não está no alto, mas o convite aparece aqui. */}
+          {(!hiddenViews.includes('tramas') || (!hiddenViews.includes('historia') && !whole.seeds.length)) && <Clues lines={lines} total={map.length} storyId={here.storyId} />}
           {!hiddenViews.includes('conhecimento') && whole.facts.length > 0 && <Knowing />}
+          {/* A parte só chega com o primeiro segredo: depois da primeira ponta, o convite para ele (um de cada vez). */}
+          {awaitsUse && !hiddenViews.includes('historia') && !readOnly && whole.seeds.length > 0 && whole.facts.length === 0 && (
+            <section className="story-card" aria-label="Quem sabe o quê">
+              <h2>Alguém guarda um segredo?</h2>
+              <p className="small muted">Anote numa frase e marque quem sabe. O Papirus mostra quem já sabia em cada ponto da história.</p>
+              <button type="button" className="btn" onClick={() => go('conhecimento')}>
+                Anotar um segredo
+              </button>
+            </section>
+          )}
         </div>
       )}
     </div>

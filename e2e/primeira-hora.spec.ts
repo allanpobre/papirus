@@ -1,9 +1,10 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { botaoSecao, fichaModo, verTudo } from './areas.ts'
+import { botaoSecao, fichaModo, irPara, verTudo } from './areas.ts'
 
 /*
  * A primeira hora, no celular: o primeiro universo de escrita de quem chega começa no Simples. A seleção no texto
- * fica sem "Fato" e "Muda ou revela"; a ficha, sem "Nova versão"; a História tem só a Visão e as Cenas.
+ * fica sem "Fato" e "Muda ou revela"; a ficha, sem "Nova versão"; a História tem só a Visão e as Cenas, até haver
+ * algo anotado.
  * "Mostrar tudo", nos Primeiros passos, volta ao Completo.
  */
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
@@ -56,7 +57,7 @@ test('quem chega começa no Simples: o essencial à vista, e "Mostrar tudo" traz
   for (const alvo of [passos.getByRole('button', { name: 'Mostrar tudo' }), passos.getByRole('button', { name: 'Deixe um bilhete para amanhã' })])
     expect(await alvo.evaluate((el) => { const r = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.left + r.width / 2, r.bottom - 1)) })).toBe(true)
   await page.setViewportSize({ width: 390, height: 844 })
-  // No Simples, a História está na barra com a Visão e as Cenas; as pistas e "quem sabe" esperam o Completo.
+  // No Simples, a História está na barra com a Visão e as Cenas; as pontas soltas e "quem sabe" esperam haver algo anotado (ou o Completo).
   await barra(page).getByRole('button', { name: 'História' }).click()
   await expect(page.getByText('A história começa com uma cena.')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Mostrar todas' })).toHaveCount(0)
@@ -94,6 +95,38 @@ test('quem chega começa no Simples: o essencial à vista, e "Mostrar tudo" traz
   await page.reload()
   await barra(page).getByRole('button', { name: 'História' }).click()
   await expect(partes.filter({ hasText: 'Pontas' })).toBeVisible()
+})
+
+test('no Simples, a História convida a anotar uma ponta solta, e a parte chega com ela', async ({ page }) => {
+  await genteNova(page)
+  await page.goto('/app/')
+  await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('O último trem')
+  await page.getByRole('button', { name: 'Criar universo' }).click()
+  await barra(page).getByRole('button', { name: 'História' }).click()
+  await page.getByRole('button', { name: 'Escrever a primeira cena' }).click()
+  await page.getByRole('textbox', { name: 'Texto da cena' }).click()
+  await page.keyboard.type('Ana achou a carta debaixo da porta.')
+  await page.getByRole('button', { name: 'Fechar o teclado' }).click()
+  await irPara(page, /^História/)
+  const partes = page.getByRole('navigation', { name: 'Partes da história' }).getByRole('button')
+  await expect(partes).toHaveCount(2)
+  await page.getByRole('region', { name: 'Pontas soltas' }).getByRole('button', { name: 'Anotar uma ponta solta' }).click()
+  await page.getByRole('textbox', { name: 'Anotar uma ponta solta' }).fill('Quem mandou a carta?')
+  await page.getByRole('button', { name: 'Anotar', exact: true }).click()
+  await expect(page.getByText('Quem mandou a carta?')).toBeVisible()
+  // A parte fica no alto, e a Visão mostra a ponta no lugar do convite.
+  await partes.filter({ hasText: 'Visão' }).click()
+  await expect(partes).toHaveCount(3)
+  await expect(page.getByRole('region', { name: 'Pontas soltas' })).toContainText('1 ponta solta')
+  await expect(page.getByText('Deixou algo no ar?')).toHaveCount(0)
+  // Depois da primeira ponta, o convite para o primeiro segredo; anotado, a última parte chega também.
+  await page.getByRole('region', { name: 'Quem sabe o quê' }).getByRole('button', { name: 'Anotar um segredo' }).click()
+  await page.getByRole('textbox', { name: 'O segredo, numa frase' }).fill('A carta é do pai de Ana')
+  await page.getByRole('button', { name: 'Anotar', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Pronto' }).click()
+  await partes.filter({ hasText: 'Visão' }).click()
+  await expect(partes).toHaveCount(4)
+  await expect(page.getByText('Alguém guarda um segredo?')).toHaveCount(0)
 })
 
 test('no Simples, o formulário da ficha fica sem Fatos e sem "o que sabe" (são da Trama)', async ({ page }) => {

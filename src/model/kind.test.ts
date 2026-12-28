@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createUniverse } from './universe'
+import { createUniverse, draftSeed, insert } from './universe'
 import { universeSchema } from './schema'
 import { applyTemplate } from './templates'
 import { CAMPAIGN_HIDDEN, firstView, hiddenViewsFor, menuToSave, universeKind, worldLevel } from './kind'
@@ -59,6 +59,18 @@ describe('setores: escrita ou campanha', () => {
     const simple = { ...u, settings: { ...u.settings, worldLevel: 'simples' as const } }
     expect(hiddenViewsFor(simple, {})).toEqual(expect.arrayContaining(['tramas', 'conhecimento']))
     expect(hiddenViewsFor(u, {})).not.toContain('tramas')
+  })
+
+  it('no Simples, cada parte da História chega quando há algo anotado; na campanha, a História continua fora', () => {
+    const u = createUniverse('Livro')
+    const simple = { ...u, settings: { ...u.settings, worldLevel: 'simples' as const } }
+    const comPonta = insert(simple, 'seeds', draftSeed('A carta sem dono'))[0]
+    expect(hiddenViewsFor(comPonta, {})).not.toContain('tramas')
+    expect(hiddenViewsFor(comPonta, {})).toContain('conhecimento')
+    // Quem escondeu a História no menu continua sem ela.
+    expect(hiddenViewsFor(comPonta, { escrita: ['historia', 'tramas'] })).toEqual(expect.arrayContaining(['historia', 'tramas']))
+    const mesa = { ...comPonta, settings: { ...comPonta.settings, kind: 'campanha' as const } }
+    expect(hiddenViewsFor(mesa, {})).toEqual(expect.arrayContaining(['historia', 'tramas']))
   })
 
   it('o Simples esconde o Organizar, a não ser que ele seja pedido (muita ficha só com o nome)', () => {

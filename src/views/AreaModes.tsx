@@ -9,6 +9,7 @@ import { WAITING } from '../logic/firstSteps'
 import type { PageTourId } from '../shell/pageTours'
 import { typingOrDialog } from '../shell/keys'
 import { hasWriting } from '../shell/modes'
+import { worldLevel } from '../model/kind'
 import { MovedHint } from '../ui/MovedHint'
 
 /*
@@ -109,8 +110,8 @@ export function AreaHead({ current, tour, actions }: { current: View; tour: Page
   // Primeira vez: as partes que ainda esperam o uso, e quando aparecem ("Mostrar todas" desliga). Num universo de
   // escrita, a Linha do tempo é do Mundo e entra na lista; na campanha, ela espera dentro da História.
   // Na ordem da barra.
-  // No Simples, o Quem sabe não espera o uso, espera o Completo: anunciar aqui enganaria (o “Mostrar todas” não o traz).
-  const simple = hiddenViews.includes('tramas')
+  // No Simples, o “Mostrar todas” não traz o Quem sabe (só um segredo anotado ou o Completo): anunciar aqui enganaria.
+  const simple = worldLevel(universe) === 'simples'
   const waiting = (inMenu && !timelineInWorld ? NOVA_PARTS[area] : all).flatMap(([v]) => WAITING.filter((w) => w.view === v && waitingViews.includes(v) && !(simple && v === 'conhecimento')))
   const hint =
     waiting.length > 0 ? (

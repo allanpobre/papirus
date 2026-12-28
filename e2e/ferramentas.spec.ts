@@ -30,11 +30,13 @@ test.describe('achar as funções, no celular', () => {
     await expect(exemplo).toContainText('Simples mostra')
     await expect(exemplo).toContainText('Completo acrescenta')
     await expect(exemplo).toContainText('Quão pronta')
-    // No modo Simples, as pistas saem do menu e a lista avisa por quê.
+    // No modo Simples, o Organizar sai do menu e a lista avisa por quê; as Pontas soltas ficam, porque Oz já tem várias.
     await page.getByRole('radio', { name: 'Simples' }).click()
     await abrirMenu(page)
     await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /Todas as ferramentas/ }).click()
     const trama = page.getByRole('region', { name: 'Todas as ferramentas' }).getByRole('button', { name: /^Pontas soltas/ })
-    await expect(trama).toContainText('modo Simples')
+    await expect(trama).toBeVisible()
+    await expect(trama).not.toContainText('modo Simples')
+    await expect(page.getByRole('region', { name: 'Todas as ferramentas' }).getByRole('button', { name: /^Completar/ })).toContainText('modo Simples')
   })
 })

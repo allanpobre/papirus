@@ -18,11 +18,14 @@ export function universeKind(u: Universe): UniverseKind {
 /** O que uma campanha esconde do menu: a parte de escrever o livro. (A Oficina fica: tem guias para mestres.) */
 export const CAMPAIGN_HIDDEN: View[] = ['escrever', 'organizar', 'livro', 'conhecimento']
 
-/** O que o nível Simples esconde a mais do menu: as pistas e quem sabe o quê (a História fica, com a Visão e as Cenas) e o modo Organizar. */
+/** O que o nível Simples esconde a mais do menu: as pontas soltas e quem sabe o quê, até haver algo anotado (`inUse`; a História fica, com a Visão e as Cenas), e o modo Organizar. */
 export const SIMPLE_HIDDEN: View[] = ['tramas', 'conhecimento', 'arrumar', 'completar', 'nomes', 'trazer']
 
 /** As partes do modo Organizar. No Simples elas só aparecem quando há muita ficha só com o nome (`organize` em `hiddenViewsFor`). */
 export const ORGANIZE_VIEWS: View[] = ['arrumar', 'completar', 'nomes', 'trazer']
+
+/** No Simples, as partes da História que já têm algo anotado: elas chegam com o uso. */
+const inUse = (u: Universe, v: View): boolean => (v === 'tramas' && u.seeds.length > 0) || (v === 'conhecimento' && u.facts.length > 0)
 
 /** Simples ou Completo (o padrão é Completo: quem já usa não vê nada mudar). */
 export const worldLevel = (u: Universe): WorldLevel => (u.settings.worldLevel === 'simples' ? 'simples' : 'completo')
@@ -36,9 +39,10 @@ export function hiddenViewsFor(u: Universe, menus: Partial<Record<UniverseKind, 
   const base = storyInMenu(menuHidden(u, menus, legacy))
   if (worldLevel(u) !== 'simples') return base
   // Sem a Escrita (numa campanha), a História é só das pistas: no Simples ela sai inteira.
-  if (!writes(base)) base.push('historia')
+  const writing = writes(base)
+  if (!writing) base.push('historia')
   // Quem trouxe um mundo com muitas fichas só com o nome precisa do Organizar, mesmo no Simples.
-  return [...new Set([...base, ...SIMPLE_HIDDEN.filter((v) => !(organize && ORGANIZE_VIEWS.includes(v)))])]
+  return [...new Set([...base, ...SIMPLE_HIDDEN.filter((v) => !(organize && ORGANIZE_VIEWS.includes(v)) && !(writing && inUse(u, v)))])]
 }
 
 const writes = (hidden: View[]) => !hidden.includes('escrever') || !hidden.includes('livro')
