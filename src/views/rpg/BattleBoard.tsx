@@ -93,6 +93,7 @@ export function BattleBoard({
   targetId = null,
   onPick,
   reach = 1,
+  around,
 }: {
   session: Session
   /** Quem age agora (por lados, quem o mestre tocou). */
@@ -102,6 +103,8 @@ export function BattleBoard({
   onPick?: (id: string) => void
   /** Até onde vai o golpe mais longo de quem age. */
   reach?: number
+  /** A altura que fica para o resto da tela (ver `Tabuleiro`). */
+  around?: number
 }) {
   const { universe, update, readOnly } = useWorkspace()
   const { group } = useRpg()
@@ -144,6 +147,7 @@ export function BattleBoard({
   return (
     <div className="luta-tab">
       <Tabuleiro
+        around={around}
         w={board.w}
         h={board.h}
         floor={board.floor}

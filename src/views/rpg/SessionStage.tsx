@@ -93,19 +93,27 @@ export function SessionStage({
   }, [phase])
   // As gavetas do computador: o roteiro já vem aberto onde sobra espaço ao lado da cena.
   const wide = useMediaQuery('(min-width: 1181px)')
-  const [script, setScript] = useState(() => lembrada('sessao-roteiro', wide ? 'sim' : '') === 'sim')
+  const roomy = useMediaQuery('(min-width: 1460px)')
+  const [scriptOn, setScript] = useState(() => lembrada('sessao-roteiro', wide ? 'sim' : '') === 'sim')
   const [drawer, setDrawer] = useState<Folha | null>(() => REGUA.find(([id]) => id === lembrada('sessao-gaveta', ''))?.[0] ?? null)
   const abrirRoteiro = (on: boolean) => {
     setScript(on)
     remember('sessao-roteiro', on ? 'sim' : 'nao')
-    // Em tela média só cabe uma gaveta ao lado da cena.
-    if (on && !wide) setDrawer(null)
+    if (on && !wide) {
+      setDrawer(null)
+      remember('sessao-gaveta', '')
+    }
   }
   const abrirGaveta = (f: Folha | null) => {
     setDrawer(f)
     remember('sessao-gaveta', f ?? '')
-    if (f && !wide) setScript(false)
+    if (f && !wide) {
+      setScript(false)
+      remember('sessao-roteiro', 'nao')
+    }
   }
+  // Em tela média só cabe uma gaveta por cima da cena, mesmo que as duas tenham ficado abertas numa tela maior.
+  const script = scriptOn && (wide || !drawer)
   /** Abre uma parte do jeito desta tela: no celular, por cima; no computador, na gaveta dela. */
   const abrir = (f: Folha) => {
     if (!large || f === 'revelar') onFolha(f)
@@ -174,7 +182,7 @@ export function SessionStage({
   return (
     <>
       <Cenario scenery={back.scenery} image={back.image} className={`palco-fundo${fighting ? ' is-luta' : ''}`} />
-      <div className="sm-cena palco">
+      <div className={`sm-cena palco${large && (roomy || !(wide && script && drawer)) ? ' is-ampla' : ''}`}>
         {large ? (
           <MovedHint id="sessao-computador">Mudou: o roteiro abre e fecha nos tracinhos aqui embaixo; Grupo, Registro, Dados e Relógios ficam à direita.</MovedHint>
         ) : (

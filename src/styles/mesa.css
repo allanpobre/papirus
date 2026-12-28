@@ -6163,7 +6163,6 @@ section.player-fim .player-voice-sent {
   background: #0a0f19b8;
 }
 .is-larga > .sm-cena {
-  container: cena / inline-size;
   grid-column: 2;
   grid-row: 2;
   padding: 0.25rem 28px 1rem;
@@ -6177,6 +6176,8 @@ section.player-fim .player-voice-sent {
 }
 .is-larga > .palco-dock > .palco-gente {
   flex: 1;
+  overflow-x: auto;
+  scrollbar-width: none;
   justify-content: flex-start;
   min-width: 0;
 }
@@ -6245,7 +6246,7 @@ section.player-fim .player-voice-sent {
   overscroll-behavior: contain;
   border-radius: 18px;
   background: #0a0f19d9;
-  animation: palco-entra 0.2s ease-out both;
+  animation: palco-entra 0.2s ease-out;
 }
 .gaveta.is-roteiro {
   grid-column: 1;
@@ -6282,7 +6283,10 @@ section.player-fim .player-voice-sent {
   flex-direction: column;
   gap: 0.35rem;
   align-self: start;
+  max-height: 100%;
   margin: 0 12px;
+  overflow-y: auto;
+  scrollbar-width: none;
 }
 .palco-regua button {
   display: flex;
@@ -6306,21 +6310,55 @@ section.player-fim .player-voice-sent {
 .palco-regua button[aria-expanded='true'] {
   background: #263a60;
 }
+/* Camadas: a cena e as gavetas, o alto (o ⋯ abre para baixo, por cima delas) e as janelas abertas de dentro. */
+.session-mode-view.is-palco.is-larga > .sm-bar {
+  z-index: 5;
+}
+.session-mode-view.is-palco.is-larga > :is(.sm-cena, .gaveta, .palco-dock):has(.modal) {
+  z-index: 6;
+}
+/* A faixa das rolagens fica por cima do fim da gaveta: o que rola ganha o espaço dela. */
+html:has(.dice-tray:not(.is-caiu)) .gaveta.is-direita {
+  padding-bottom: calc(var(--tray-h, 0px) + 6.4rem);
+}
 @media (max-width: 1180px) {
   .is-larga > .gaveta {
     position: absolute;
-    top: 64px;
+    top: 56px;
     /* Os botões do jogo continuam à mão. */
     bottom: 126px;
     z-index: 4;
+    max-height: none;
     background: #0a0f19f5;
     box-shadow: 0 12px 40px #000a;
+  }
+  .is-larga > .gaveta:is(.is-roteiro, .is-direita) {
+    grid-column: 1 / -1;
   }
   .is-larga > .gaveta.is-roteiro {
     left: 0;
   }
   .is-larga > .gaveta.is-direita {
     right: 100px;
+  }
+}
+@media (max-width: 1180px) {
+  .is-larga .sm-acts {
+    gap: 0.35rem;
+  }
+  .is-larga .sm-acts > .btn > svg,
+  .is-larga .sm-acts > .sm-end > svg {
+    display: none;
+  }
+}
+/* Celular deitado: a gaveta usa a altura toda. */
+@media (max-width: 1180px) and (max-height: 560px) {
+  .palco-regua button {
+    min-height: 50px;
+  }
+  .is-larga > .gaveta {
+    top: 0;
+    bottom: 0;
   }
 }
 
@@ -6335,42 +6373,40 @@ section.player-fim .player-voice-sent {
 .is-larga .luta-golpe {
   cursor: pointer;
 }
-/* Com as duas gavetas abertas numa tela média, sobra pouco: aí a luta volta a ser uma coluna só. */
-@container cena (min-width: 600px) {
-  .is-larga .luta.is-grade {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 270px;
-    align-items: start;
-    gap: 0.6rem 1rem;
-  }
-  /* A vez some como caixa: o tabuleiro vai para a esquerda e tudo o que é botão, para a direita. */
-  .is-larga .is-grade .luta-vez.turn-panel {
-    display: contents;
-  }
-  .is-larga .luta.is-grade > *,
-  .is-larga .is-grade .luta-vez > * {
-    grid-column: 2;
-  }
-  .is-larga .luta.is-grade > :is(.luta-alto, .turn-queue, .luta-pergunta) {
-    grid-column: 1 / -1;
-  }
-  .is-larga .is-grade .luta-vez > .luta-tab {
-    grid-column: 1;
-    grid-row: 3 / span 20;
-  }
-  .is-larga .is-grade .luta-pe {
-    flex-wrap: wrap;
-  }
-  .is-larga .is-grade .luta-pe > .palco-pil {
-    flex: 1 1 100%;
-  }
-  .is-larga .is-grade .luta-pe > .fight-next {
-    flex: 1 1 60%;
-    order: -1;
-  }
-  .is-larga .is-grade .luta-golpes.is-varios {
-    grid-template-columns: minmax(0, 1fr);
-  }
+/* `is-ampla`: cabe o tabuleiro ao lado dos golpes. Com as duas gavetas abertas numa tela média, volta a ser uma coluna só. */
+.is-ampla .luta.is-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+  align-items: start;
+  gap: 0.6rem 1rem;
+}
+/* A vez some como caixa: o tabuleiro vai para a esquerda e tudo o que é botão, para a direita. */
+.is-ampla .is-grade .luta-vez.turn-panel {
+  display: contents;
+}
+.is-ampla .luta.is-grade > *,
+.is-ampla .is-grade .luta-vez > * {
+  grid-column: 2;
+}
+.is-ampla .luta.is-grade > :is(.luta-alto, .turn-queue, .luta-pergunta) {
+  grid-column: 1 / -1;
+}
+.is-ampla .is-grade .luta-vez > .luta-tab {
+  grid-column: 1;
+  grid-row: 3 / span 20;
+}
+.is-ampla .is-grade .luta-pe {
+  flex-wrap: wrap;
+}
+.is-ampla .is-grade .luta-pe > .palco-pil {
+  flex: 1 1 100%;
+}
+.is-ampla .is-grade .luta-pe > .fight-next {
+  flex: 1 1 60%;
+  order: -1;
+}
+.is-ampla .is-grade .luta-golpes.is-varios {
+  grid-template-columns: minmax(0, 1fr);
 }
 .is-larga .is-grade .turn-queue .tq-name {
   display: revert;
@@ -6406,4 +6442,18 @@ section.player-fim .player-voice-sent {
 }
 .is-larga .luta-quem .turn-life {
   margin-left: 0;
+}
+/* As duas gavetas abertas numa tela média: rostos e botões mais juntos, para caberem lado a lado. */
+.is-larga > .sm-cena:not(.is-ampla) ~ .palco-dock {
+  gap: 0.6rem;
+  padding-inline: 16px;
+}
+.sm-cena:not(.is-ampla) ~ .palco-dock > .palco-gente {
+  gap: 0.2rem;
+}
+.is-larga > .sm-cena:not(.is-ampla) ~ .palco-dock > .palco-gente > li {
+  flex-basis: 64px;
+}
+.is-larga > .sm-cena:not(.is-ampla) ~ .palco-dock .palco-bt {
+  padding: 0 0.9rem;
 }
