@@ -241,7 +241,7 @@ test('RPG: registro de sessão vai para Ideias ao encerrar', async ({ page }) =>
   await page.getByRole('group', { name: 'Encerrar a sessão?' }).getByRole('button', { name: 'Encerrar' }).click()
   // O fim da sessão mostra o resumo e leva o registro para Ideias.
   const fim = page.getByRole('dialog', { name: 'Fim da sessão' })
-  await expect(fim).toContainText('Notas1')
+  await expect(fim).toContainText('(1 nota)')
   await fim.getByRole('button', { name: 'Revisar em Ideias' }).click()
   await expect(page.getByRole('textbox', { name: 'Texto do item' }).first()).toHaveValue(/Os jogadores entraram na Torre\./)
 })

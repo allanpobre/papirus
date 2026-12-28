@@ -73,7 +73,8 @@ export function sessionSummary(u: Universe, s: Session, now = Date.now()) {
     scenes: s.beats.filter((b) => b.done || b.id === s.beatId).length,
     rolls: played.filter((l) => l.kind === 'rolagem').length,
     notes: played.filter((l) => l.kind === 'nota' && !/^Rodada \d+$/.test(l.text)).length,
-    revelations: u.revelations.filter((r) => r.sessionId === s.id).length,
+    // Contada aos poucos (o nome, o resumo, tudo), a mesma ficha é uma descoberta só.
+    revelations: new Set(u.revelations.filter((r) => r.sessionId === s.id).map((r) => `${r.target}:${r.targetId}`)).size,
   }
 }
 

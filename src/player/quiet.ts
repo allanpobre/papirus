@@ -33,15 +33,18 @@ export function useStayLit(on: boolean) {
   }, [on])
 }
 
-/** O celular quieto: sem toque por um tempo e sem nada para a pessoa fazer, a tela escurece. `free` = nada pede atenção agora. */
-export function useQuiet(free: boolean): boolean {
+/**
+ * O celular quieto: sem toque por um tempo e sem nada para a pessoa fazer, a tela escurece. `free` = nada pede atenção agora.
+ * Escuro, quem acorda é o toque inteiro na tela preta (`wake`, no clique dela) ou uma tecla: assim o toque que acende não
+ * aperta o botão que estava escondido embaixo.
+ */
+export function useQuiet(free: boolean): [quiet: boolean, wake: () => void] {
   const [quiet, setQuiet] = useState(false)
   useEffect(() => {
-    if (!free) return
+    if (!free || quiet) return
     let timer = setTimeout(() => setQuiet(true), QUIET_AFTER)
     const touch = () => {
       clearTimeout(timer)
-      setQuiet(false)
       timer = setTimeout(() => setQuiet(true), QUIET_AFTER)
     }
     const signs = ['pointerdown', 'keydown', 'wheel'] as const
@@ -49,8 +52,19 @@ export function useQuiet(free: boolean): boolean {
     return () => {
       clearTimeout(timer)
       for (const s of signs) removeEventListener(s, touch)
+    }
+  }, [free, quiet])
+  useEffect(() => {
+    if (!quiet) return
+    const key = (e: KeyboardEvent) => {
+      e.preventDefault()
+      e.stopPropagation()
       setQuiet(false)
     }
-  }, [free])
-  return quiet && free
+    addEventListener('keydown', key, true)
+    return () => removeEventListener('keydown', key, true)
+  }, [quiet])
+  // Algo pediu atenção: acende, e o tempo recomeça do zero depois.
+  if (quiet && !free) setQuiet(false)
+  return [quiet && free, () => setQuiet(false)]
 }

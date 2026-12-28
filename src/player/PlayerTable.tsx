@@ -201,7 +201,7 @@ export function PlayerTable({
   const [stayLit, setStayLit] = useState(() => recall('codex-acesa') !== 'nao')
   const hold = Boolean(codex.session) && stayLit && canStayLit()
   useStayLit(hold)
-  const quiet = useQuiet(hold && !wide && Boolean(me) && tab === 'mesa' && !lit && !myTurn && !ask && !aiming && !asking && !rolling && !creating)
+  const [quiet, wake] = useQuiet(hold && !wide && Boolean(me) && tab === 'mesa' && !lit && !myTurn && !ask && !aiming && !asking && !rolling && !creating)
 
   // O jogador pode criar o próprio personagem (se o mestre não criou): vai para o Papirus do mestre.
   const createOwn = pendingSheet ? (
@@ -397,7 +397,7 @@ export function PlayerTable({
       </div>
 
       {quiet && (
-        <div className="player-quieto" role="region" aria-label="Celular quieto">
+        <div className="player-quieto" role="region" aria-label="Celular quieto" onClick={wake}>
           <p className="player-quieto-cena">{codex.scene?.title ?? sessionName(codex.session!.number, codex.session!.title) ?? `Sessão ${codex.session!.number}`}</p>
           <p>Acende na sua vez. Toque para voltar.</p>
         </div>

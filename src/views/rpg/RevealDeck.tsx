@@ -1,10 +1,10 @@
 import { Eye, Undo2 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { unmarkReveals } from '../../logic/reveals'
 import { stripSecrets } from '../../logic/secrets'
 import { kindLabel } from '../../model/labels'
 import type { Entity, Revelation, Session } from '../../model/schema'
-import { deeper, revealDeck, revealNow } from '../../rpg/reveal'
+import { DEPTH_NOW, deeper, revealDeck, revealNow } from '../../rpg/reveal'
 import { useWorkspace } from '../../state/workspace'
 import { CardArt } from '../../ui/CardArt'
 import { useRpg } from './rpgContext'
@@ -19,11 +19,25 @@ const KNOWN: Record<Depth, string> = { nome: 'O grupo só sabe o nome', resumo: 
  * não conta outra coisa, e o Desfazer fica logo embaixo.
  */
 export function RevealDeck({ session, onBack }: { session: Session; onBack: () => void }) {
-  const { universe } = useWorkspace()
+  const { universe, toast } = useWorkspace()
   const { group } = useRpg()
   const reveal = useReveal()
   const [frontId, setFrontId] = useState<string | null>(null)
-  const [turned, setTurned] = useState<{ entity: Entity; depth: Depth; undo: () => void } | null>(null)
+  const [turned, setTurned] = useState<{ entity: Entity; depth: Depth; nextId?: string; undo: () => void } | null>(null)
+  // Logo depois de virar, os botões esperam um instante: o segundo toque de um toque duplo não fecha nada.
+  const [settled, setSettled] = useState(false)
+  const undone = useRef(false)
+  useEffect(() => {
+    if (!turned) return
+    undone.current = false
+    const t = setTimeout(() => setSettled(true), 450)
+    return () => {
+      clearTimeout(t)
+      setSettled(false)
+      // Saiu da carta sem desfazer: o Desfazer ainda fica um pouco, no aviso de sempre.
+      if (!undone.current) toast(`O grupo agora sabe ${DEPTH_NOW[turned.depth]} de ${turned.entity.name}`, { action: { label: 'Desfazer', run: turned.undo } })
+    }
+  }, [turned, toast])
   const deck = useMemo(() => revealDeck(universe, group.id, session.cast ?? []), [universe, group.id, session.cast])
   const at = Math.max(0, deck.findIndex((c) => c.entity.id === frontId))
   const front = deck[at]
@@ -33,14 +47,12 @@ export function RevealDeck({ session, onBack }: { session: Session; onBack: () =
   const turn = (depth: Depth) => {
     const { entity } = front
     const undo = reveal(null, (u) => revealNow(u, group.id, session.id, 'entidade', entity.id, depth))
-    // A que virou continua sendo a da frente, mesmo que saia do monte: a próxima é a que vinha depois dela.
-    setFrontId(depth === 'completo' ? (around[1]?.entity.id ?? null) : entity.id)
-    setTurned({ entity, depth, undo })
+    // Guarda já quem vinha depois: a carta virada pode sair do monte.
+    setTurned({ entity, depth, nextId: around[1]?.entity.id, undo })
   }
 
   if (turned) {
     const summary = turned.depth === 'nome' ? '' : unmarkReveals(stripSecrets(turned.entity.summary)).trim()
-    const next = deck.find((c) => c.entity.id !== turned.entity.id)
     return (
       <section className="cartas" aria-label="Cartas">
         <h3 className="palco-titulo" role="status">
@@ -59,7 +71,10 @@ export function RevealDeck({ session, onBack }: { session: Session; onBack: () =
           <button
             type="button"
             className="btn"
+            aria-disabled={!settled}
             onClick={() => {
+              if (!settled) return
+              undone.current = true
               turned.undo()
               setFrontId(turned.entity.id)
               setTurned(null)
@@ -67,19 +82,21 @@ export function RevealDeck({ session, onBack }: { session: Session; onBack: () =
           >
             <Undo2 size={16} aria-hidden="true" /> Desfazer
           </button>
-          {next && (
+          {turned.nextId && (
             <button
               type="button"
               className="btn"
+              aria-disabled={!settled}
               onClick={() => {
-                if (frontId === turned.entity.id) setFrontId(deck[(at + 1) % deck.length].entity.id)
+                if (!settled) return
+                setFrontId(turned.nextId!)
                 setTurned(null)
               }}
             >
               Outra carta
             </button>
           )}
-          <button type="button" className="btn btn-primary is-larga" onClick={onBack}>
+          <button type="button" className="btn btn-primary is-larga" aria-disabled={!settled} onClick={() => settled && onBack()}>
             Voltar à cena
           </button>
         </div>

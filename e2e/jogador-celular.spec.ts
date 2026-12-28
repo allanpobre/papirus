@@ -268,8 +268,11 @@ test('a carta vira no celular dos dois, desfazer tira, e o celular parado escure
   const quieto = taren.getByRole('region', { name: 'Celular quieto' })
   await taren.clock.fastForward(95_000)
   await expect(quieto).toContainText('Acende na sua vez')
-  await quieto.click()
+  // O toque que acende não aperta o botão que estava escondido embaixo.
+  const rolar = (await taren.getByRole('button', { name: 'Rolar como Taren' }).boundingBox())!
+  await taren.mouse.click(rolar.x + rolar.width / 2, rolar.y + rolar.height / 2)
   await expect(quieto).toHaveCount(0)
+  await expect(taren.getByRole('dialog')).toHaveCount(0)
   await taren.clock.fastForward(95_000)
   await expect(quieto).toBeVisible()
 
@@ -293,6 +296,8 @@ test('a carta vira no celular dos dois, desfazer tira, e o celular parado escure
   await cartas.locator('.is-frente').click()
   await expect(carta).toContainText(quem, { timeout: 30_000 })
   await cartas.getByRole('button', { name: 'Voltar à cena' }).click()
+  // Saiu da carta: o Desfazer ainda fica um pouco.
+  await expect(page.getByText(`O grupo agora sabe o resumo de ${quem}`).first()).toBeVisible()
 
   // O fim da noite, nos dois.
   await page.locator('.sm-bar').getByRole('button', { name: /^Mais/ }).click()

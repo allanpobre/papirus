@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Universe } from '../model/schema'
 import { byId, createUniverse, draftEntity, draftGroup, draftSession, insert, newId, patch } from '../model/universe'
+import { revealNow } from './reveal'
 import { draftSheet } from './sheets'
 import {
   announce,
@@ -81,6 +82,9 @@ describe('começo e fim da sessão', () => {
       ],
     })
     expect(sessionSummary(u, byId(u, 'sessions', id)!, Date.parse('2026-10-29T23:35:00Z'))).toEqual({ minutes: 95, scenes: 0, rolls: 1, notes: 1, revelations: 0 })
+    // A mesma ficha contada em dois passos é uma descoberta só.
+    const passos = revealNow(revealNow(u, u.groups[0].id, id, 'entidade', 'x', 'nome'), u.groups[0].id, id, 'entidade', 'x', 'resumo')
+    expect(sessionSummary(passos, byId(passos, 'sessions', id)!).revelations).toBe(1)
     expect(durationLabel(95)).toBe('1 h 35 min')
     expect(durationLabel(120)).toBe('2 h')
     expect(durationLabel(40)).toBe('40 min')
