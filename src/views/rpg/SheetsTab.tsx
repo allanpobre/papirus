@@ -15,6 +15,8 @@ import { Empty, Field, Select, YearInput } from '../../ui/bits'
 import { Fold } from '../../ui/Fold'
 import { ConfirmButton } from '../../ui/ConfirmButton'
 import { EntityPicker } from '../../ui/EntityPicker'
+import { useMediaQuery } from '../../ui/useMediaQuery'
+import { AddCharactersDialog, emptyList, GroupHome } from './GroupHome'
 import { useRpg } from './rpgContext'
 
 const signed = (n: number) => (n >= 0 ? `+${n}` : String(n))
@@ -27,6 +29,10 @@ export function SheetsTab() {
   const [name, setName] = useState('')
   const [newRole, setNewRole] = useState<Sheet['role']>('pj')
   const [player, setPlayer] = useState('')
+  // Vários de uma vez: a lista em andamento e a janela dela, as mesmas no celular e no computador.
+  const [list, setList] = useState(emptyList)
+  const [many, setMany] = useState(false)
+  const phone = useMediaQuery('(max-width: 760px)')
   const sheets = universe.sheets
     .filter((s) => s.groupId === group.id && (role === 'todos' || s.role === role))
     .sort((a, b) => (a.role === b.role ? a.name.localeCompare(b.name, 'pt') : a.role === 'pj' ? -1 : 1))
@@ -34,103 +40,120 @@ export function SheetsTab() {
   const [openId, setOpenId] = useState<string | null>(() => {
     const asked = recall('rpg-ficha')
     if (asked) remember('rpg-ficha', null)
-    return sheets.find((s) => s.id === asked)?.id ?? sheets[0]?.id ?? null
+    // No celular, começa pelo grupo; no computador, a primeira ficha já aparece ao lado da lista.
+    return sheets.find((s) => s.id === asked)?.id ?? (phone ? null : (sheets[0]?.id ?? null))
   })
   const open = openId ? byId(universe, 'sheets', openId) : undefined
 
+  const janela = many && <AddCharactersDialog list={list} setList={setList} onClose={() => setMany(false)} />
+  if (phone && !open)
+    return (
+      <>
+        <GroupHome onOpen={setOpenId} onAdd={() => setMany(true)} list={list} setList={setList} />
+        {janela}
+      </>
+    )
+
   return (
-    <div className={`split${open ? ' has-detail' : ''}`}>
-      <section className="split-list" aria-label="Personagens da mesa">
-        <form
-          className="quick-create"
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (!name.trim()) return
-            let id = ''
-            update((u) => {
-              const [next, s] = insert(u, 'sheets', draftSheet(name.trim(), system ?? null, { role: newRole, groupId: group.id, player: newRole === 'pj' ? player.trim() : '' }))
-              id = s.id
-              // Todo personagem da mesa é um personagem do Mundo também (de jogador ou NPC): ganha a ficha lá, ou liga à de
-              // mesmo nome. Assim o mestre revela o NPC no Codex sem criar a ficha à mão (auditoria 26, Rafa).
-              return linkToWorld(next, s.id)
-            })
-            setName('')
-            setPlayer('')
-            setOpenId(id)
-          }}
-        >
-          <label htmlFor="nova-ficha-jogo" className="sr-only">
-            Nome do personagem
-          </label>
-          <input id="nova-ficha-jogo" className="input" placeholder="Novo personagem…" value={name} onChange={(e) => setName(e.target.value)} />
-          <div className="segmented quick-role" role="radiogroup" aria-label="De quem é">
+    <>
+      <div className={`split${open ? ' has-detail' : ''}`}>
+        <section className="split-list" aria-label="Personagens da mesa">
+          <form
+            className="quick-create"
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (!name.trim()) return
+              let id = ''
+              update((u) => {
+                const [next, s] = insert(u, 'sheets', draftSheet(name.trim(), system ?? null, { role: newRole, groupId: group.id, player: newRole === 'pj' ? player.trim() : '' }))
+                id = s.id
+                // Todo personagem da mesa é um personagem do Mundo também (de jogador ou NPC): ganha a ficha lá, ou liga à de
+                // mesmo nome. Assim o mestre revela o NPC no Codex sem criar a ficha à mão (auditoria 26, Rafa).
+                return linkToWorld(next, s.id)
+              })
+              setName('')
+              setPlayer('')
+              setOpenId(id)
+            }}
+          >
+            <label htmlFor="nova-ficha-jogo" className="sr-only">
+              Nome do personagem
+            </label>
+            <input id="nova-ficha-jogo" className="input" placeholder="Novo personagem…" value={name} onChange={(e) => setName(e.target.value)} />
+            <div className="segmented quick-role" role="radiogroup" aria-label="De quem é">
+              {(
+                [
+                  ['pj', 'De jogador'],
+                  ['npc', 'NPC do mestre'],
+                ] as const
+              ).map(([r, label]) => (
+                <button key={r} type="button" role="radio" aria-checked={newRole === r} onClick={() => setNewRole(r)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            {newRole === 'pj' && (
+              <>
+                <label htmlFor="nova-ficha-jogador" className="sr-only">
+                  Quem joga
+                </label>
+                <input id="nova-ficha-jogador" className="input" placeholder="Quem joga (ex.: Ana)" value={player} onChange={(e) => setPlayer(e.target.value)} />
+              </>
+            )}
+            <button type="submit" className="btn btn-primary" aria-label="Criar personagem">
+              <Plus size={16} /> Criar
+            </button>
+            <button type="button" className="link-btn small" onClick={() => setMany(true)}>
+              Vários de uma vez…
+            </button>
+          </form>
+          <div className="filter-chips" role="radiogroup" aria-label="Mostrar">
             {(
               [
-                ['pj', 'De jogador'],
-                ['npc', 'NPC do mestre'],
+                ['todos', 'Todos'],
+                ['pj', 'Jogadores'],
+                ['npc', 'NPCs'],
               ] as const
             ).map(([r, label]) => (
-              <button key={r} type="button" role="radio" aria-checked={newRole === r} onClick={() => setNewRole(r)}>
+              <button key={r} type="button" role="radio" aria-checked={role === r} className="chip" onClick={() => setRole(r)}>
                 {label}
               </button>
             ))}
           </div>
-          {newRole === 'pj' && (
-            <>
-              <label htmlFor="nova-ficha-jogador" className="sr-only">
-                Quem joga
-              </label>
-              <input id="nova-ficha-jogador" className="input" placeholder="Quem joga (ex.: Ana)" value={player} onChange={(e) => setPlayer(e.target.value)} />
-            </>
+          {!system && <p className="notice small">Esta mesa ainda não tem sistema. Escolha um no Painel do mestre para ter atributos e perícias.</p>}
+          {sheets.length === 0 ? (
+            <p className="muted small">Nenhum personagem nesta mesa.</p>
+          ) : (
+            <ul className="entity-list">
+              {sheets.map((s) => {
+                const sys = universe.systems.find((x) => x.id === s.systemId)
+                const main = sys?.resources.find(isPool)
+                const r = main ? (s.resources[main.id] ?? { current: main.default, max: main.default }) : null
+                const portrait = s.image ?? (s.entityId ? byId(universe, 'entities', s.entityId)?.image : null)
+                return (
+                  <li key={s.id}>
+                    <button type="button" className="entity-row" aria-current={s.id === openId ? 'true' : undefined} onClick={() => setOpenId(s.id)}>
+                      {portrait ? <Picture value={portrait} className="entity-row-pic" /> : <span className={`role-dot role-${s.role}`} aria-hidden="true" />}
+                      <span className="entity-row-name">{s.name || 'Sem nome'}</span>
+                      <span className="entity-row-kind">{s.role === 'pj' ? s.player || 'Jogador' : 'NPC'}</span>
+                      <span className="entity-row-summary">
+                        {r && main ? `${main.abbr} ${r.current}/${r.max}` : ''}
+                        {s.conditions.length ? ` · ${s.conditions.join(', ')}` : ''}
+                      </span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
           )}
-          <button type="submit" className="btn btn-primary" aria-label="Criar personagem">
-            <Plus size={16} /> Criar
-          </button>
-        </form>
-        <div className="filter-chips" role="radiogroup" aria-label="Mostrar">
-          {(
-            [
-              ['todos', 'Todos'],
-              ['pj', 'Jogadores'],
-              ['npc', 'NPCs'],
-            ] as const
-          ).map(([r, label]) => (
-            <button key={r} type="button" role="radio" aria-checked={role === r} className="chip" onClick={() => setRole(r)}>
-              {label}
-            </button>
-          ))}
-        </div>
-        {!system && <p className="notice small">Esta mesa ainda não tem sistema. Escolha um no Painel do mestre para ter atributos e perícias.</p>}
-        {sheets.length === 0 ? (
-          <p className="muted small">Nenhum personagem nesta mesa.</p>
-        ) : (
-          <ul className="entity-list">
-            {sheets.map((s) => {
-              const sys = universe.systems.find((x) => x.id === s.systemId)
-              const main = sys?.resources.find(isPool)
-              const r = main ? (s.resources[main.id] ?? { current: main.default, max: main.default }) : null
-              const portrait = s.image ?? (s.entityId ? byId(universe, 'entities', s.entityId)?.image : null)
-              return (
-                <li key={s.id}>
-                  <button type="button" className="entity-row" aria-current={s.id === openId ? 'true' : undefined} onClick={() => setOpenId(s.id)}>
-                    {portrait ? <Picture value={portrait} className="entity-row-pic" /> : <span className={`role-dot role-${s.role}`} aria-hidden="true" />}
-                    <span className="entity-row-name">{s.name || 'Sem nome'}</span>
-                    <span className="entity-row-kind">{s.role === 'pj' ? s.player || 'Jogador' : 'NPC'}</span>
-                    <span className="entity-row-summary">
-                      {r && main ? `${main.abbr} ${r.current}/${r.max}` : ''}
-                      {s.conditions.length ? ` · ${s.conditions.join(', ')}` : ''}
-                    </span>
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        )}
-      </section>
-      <section className="split-detail" aria-label="Ficha de jogo">
-        {open ? <SheetEditor key={open.id} sheet={open} onBack={() => setOpenId(null)} /> : <Empty icon={<UserRound size={32} />} title="Escolha ou crie um personagem." />}
-      </section>
-    </div>
+        </section>
+        <section className="split-detail" aria-label="Ficha de jogo">
+          {open ? <SheetEditor key={open.id} sheet={open} onBack={() => setOpenId(null)} /> : <Empty icon={<UserRound size={32} />} title="Escolha ou crie um personagem." />}
+        </section>
+      </div>
+      {/* Fora da lista: ela é fixa na tela e prenderia a janela por baixo da ficha ao lado. */}
+      {janela}
+    </>
   )
 }
 

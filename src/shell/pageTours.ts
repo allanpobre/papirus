@@ -741,8 +741,10 @@ export const PAGE_TOURS = {
   'rpg-personagens': {
     title: 'Personagens',
     steps: [
-      { target: '[aria-label="Personagens da mesa"] .quick-create', title: 'Novo personagem', body: 'De jogador ou NPC, já com os atributos e recursos do sistema da mesa.' },
-      { target: '[aria-label="Personagens da mesa"] .filter-chips', title: 'Mostrar', body: 'Todos, só os jogadores ou só os NPCs.' },
+      { target: '.grp-list', title: 'O grupo', body: 'Quem joga, com o rosto e a vida de cada um. Um toque abre a ficha; a seta do alto volta para cá.', optional: true },
+      { target: '.grp-acts, .grp-add', title: 'Pôr personagens', body: 'Escreva todos de uma vez, com quem joga, ou cole uma lista. “Convidar” manda o link, e cada jogador cria o seu pelo celular.', optional: true },
+      { target: '[aria-label="Personagens da mesa"] .quick-create', title: 'Novo personagem', body: 'De jogador ou NPC, já com os atributos e recursos do sistema da mesa. “Vários de uma vez” aceita uma lista de nomes.', optional: true },
+      { target: '[aria-label="Personagens da mesa"] .filter-chips', title: 'Mostrar', body: 'Todos, só os jogadores ou só os NPCs.', optional: true },
       { target: '[aria-label="Modo da ficha de jogo"]', title: 'Jogar ou editar', body: 'Jogar é a ficha feita para a mesa: tudo a um toque. Editar monta a ficha: atributos, perícias, quem joga e a ficha ligada no mundo.', optional: true },
       { target: '.sp-pools', title: 'Vida e mana', body: 'Grandes, com − e +. Toque no número para dano ou cura maiores.', optional: true },
       { target: '.sp-attrs', title: 'Toque para rolar', body: 'Atributos e perícias rolam com o bônus da ficha. Com dados na mesa, você diz o que saiu.', optional: true },

@@ -4246,3 +4246,128 @@ html:has(.modal.is-mesa-folha) .dice-tray {
 html:has(.dice-tray) .is-mesa-folha .modal-body {
   padding-bottom: calc(var(--tray-h, 0px) + 1.5rem);
 }
+
+/* ------------------------------------------------------------ Personagens no celular: o grupo com rostos */
+.grp {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.grp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.6rem;
+}
+.grp-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.grp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.grp-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 72px;
+  padding: 0.7rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.grp-who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.grp-name {
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+.grp-about {
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.grp-about.grp-cond {
+  color: var(--danger);
+}
+.grp-vitals {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.3rem;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+.grp-vitals .tq-hp {
+  width: 100%;
+}
+.grp-go {
+  flex: none;
+  color: var(--muted);
+}
+.grp-acts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+.grp-acts .btn,
+.grp-or .btn,
+.grp-add > .btn {
+  justify-content: center;
+  min-height: 46px;
+}
+.grp-or {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+.grp-add {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.grp-add-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.grp-add-rows li {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 0.5rem;
+}
+.grp-add-rows.is-npc li {
+  grid-template-columns: 1fr;
+}
+.grp-add-rows .input {
+  min-width: 0;
+  min-height: 46px;
+}
+.grp-add .segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}

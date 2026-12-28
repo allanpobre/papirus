@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from './fixtures.ts'
+import { irPara } from './areas.ts'
 
 /*
  * O caminho de quem nunca mestrou, no celular (390 px), contando os toques:
@@ -42,18 +43,23 @@ test('mestre de primeira viagem no celular: da campanha ao fim da sessão', asyn
   await expect(page.getByRole('tablist', { name: 'Partes da Mesa' })).toBeVisible()
   await semRolagemDeLado(page, 'Mesa › Preparar')
 
-  // Dois personagens de jogador. Criar abre a ficha; "Voltar para a lista" leva ao formulário de novo.
+  // Dois personagens de jogador. Numa lista só: criar não abre a ficha de cada um.
   await tap(page.getByRole('tab', { name: 'Personagens', exact: true }))
-  for (const [nome, quem] of [
+  const mesa = page.getByRole('region', { name: 'Personagens da mesa' })
+  for (const [i, [nome, quem]] of [
     ['Kaya', 'Ana'],
     ['Brenn', 'Davi'],
-  ]) {
-    await page.getByRole('textbox', { name: 'Nome do personagem' }).fill(nome)
-    await page.getByRole('textbox', { name: 'Quem joga' }).fill(quem)
-    await tap(page.getByRole('button', { name: 'Criar personagem' }))
-    await semRolagemDeLado(page, `ficha de ${nome}`)
-    await tap(page.getByRole('button', { name: 'Voltar para a lista' }))
+  ].entries()) {
+    await mesa.getByRole('textbox', { name: `Personagem ${i + 1}` }).fill(nome)
+    await mesa.getByRole('textbox', { name: `Quem joga ${i + 1}` }).fill(quem)
   }
+  await semRolagemDeLado(page, 'lista de personagens')
+  await tap(mesa.getByRole('button', { name: 'Criar 2 personagens' }))
+  // O grupo com rostos; um toque abre a ficha, e a seta volta para ele.
+  await tap(mesa.getByRole('button', { name: /Kaya.*Ana/ }))
+  await expect(page.getByRole('heading', { name: 'Kaya', level: 2 })).toBeVisible()
+  await semRolagemDeLado(page, 'ficha de Kaya')
+  await tap(page.getByRole('button', { name: 'Voltar para a lista' }))
   await expect(page.getByRole('list').getByText('Kaya')).toBeVisible()
   await expect(page.getByRole('list').getByText('Brenn')).toBeVisible()
 
@@ -154,4 +160,48 @@ test('o bestiário vazio oferece inimigos comuns, e eles entram no combate numer
   await init.getByRole('textbox', { name: 'Quantos' }).fill('2')
   await init.getByRole('button', { name: 'Pôr no combate' }).click()
   await expect(init.locator('.fight-row', { hasText: /^Lobo [12]/ }).or(init.locator('.fight-row', { hasText: 'Lobo' }))).toHaveCount(2)
+})
+
+test('Personagens abre no grupo: rostos, os do mestre recolhidos, vários de uma vez por uma lista colada, sem repetir', async ({ page }) => {
+  await page.goto('/app/?exemplo=ostria')
+  await expect(page.getByRole('button', { name: 'Continuar escrevendo' })).toBeVisible()
+  await irPara(page, 'Mesa')
+  await page.getByRole('tab', { name: 'Personagens', exact: true }).click()
+  const mesa = page.getByRole('region', { name: 'Personagens da mesa' })
+  await expect(page.getByRole('region', { name: 'Ficha de jogo' })).toHaveCount(0)
+  await expect(mesa.locator('.grp-row').first()).toContainText('PV')
+
+  await mesa.getByRole('button', { name: 'Pôr personagens' }).click()
+  const janela = page.getByRole('dialog', { name: 'Pôr personagens' })
+  // Colar uma lista enche as linhas; quem já está na mesa não entra de novo.
+  await janela.getByRole('textbox', { name: 'Personagem 1' }).evaluate((el) => {
+    const data = new DataTransfer()
+    data.setData('text', 'Kaya, Ana\nLume (Carla)\nBrisa')
+    el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))
+  })
+  await expect(janela.getByRole('textbox', { name: 'Quem joga 2' })).toHaveValue('Carla')
+  await expect(janela.getByRole('textbox', { name: 'Personagem 4' })).toHaveValue('')
+  // Girar o celular no meio não apaga o que já foi escrito.
+  await page.setViewportSize({ width: 844, height: 390 })
+  await expect(janela.getByRole('textbox', { name: 'Personagem 2' })).toHaveValue('Lume')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await janela.getByRole('button', { name: 'Criar 3 personagens' }).click()
+  await expect(janela).toHaveCount(0)
+  await expect(page.getByText(/2 personagens entraram na mesa\. Brisa já estava na mesa\./).first()).toBeVisible()
+  await expect(mesa.getByRole('button', { name: /^Brisa/ })).toHaveCount(1)
+  await expect(mesa.getByRole('button', { name: /Lume.*Carla/ })).toBeVisible()
+  await semRolagemDeLado(page, 'grupo')
+
+  // Enter anda de campo, sem criar pela metade; um do mestre vai para a parte dele.
+  await mesa.getByRole('button', { name: 'Pôr personagens' }).click()
+  await janela.getByRole('radio', { name: 'NPC do mestre' }).click()
+  await janela.getByRole('textbox', { name: 'Personagem 1' }).fill('Corvo Velho')
+  await page.keyboard.press('Enter')
+  await expect(janela.getByRole('textbox', { name: 'Personagem 2' })).toBeFocused()
+  await janela.getByRole('button', { name: 'Criar personagem' }).click()
+  const doMestre = mesa.getByText(/^Do mestre: /)
+  await expect(doMestre).toBeVisible()
+  await doMestre.click()
+  await mesa.getByRole('button', { name: /Corvo Velho/ }).click()
+  await expect(page.getByRole('region', { name: 'Ficha de jogo' })).toContainText('Corvo Velho')
 })
