@@ -472,7 +472,6 @@ export default function WriteView() {
   }
 
   const setMode = (m: WritingMode) => {
-    if (m === 'mapa') return go('organizar')
     setModeState(m)
     saveMode(m)
     setResume(false)
@@ -670,7 +669,7 @@ export default function WriteView() {
         )}
         {clean && (
           <MovedHint id="escrever-limpo" action={{ label: 'Mostrar', run: () => setToolsOpen(true) }}>
-            A página ficou só com o texto. Estrutura, Revisão, Sprint e os nomes novos estão no ⋯ do alto; o Menu, na barra de baixo.
+            A página ficou só com o texto. Revisão, Sprint e os nomes novos estão no ⋯ do alto; o Menu, na barra de baixo.
           </MovedHint>
         )}
         {!clean && (
@@ -737,6 +736,11 @@ export default function WriteView() {
               )}
             </div>
           </header>
+        )}
+        {!clean && (
+          <MovedHint id="estrutura-cenas" action={{ label: 'Abrir', run: () => go('organizar') }}>
+            A Estrutura agora mora na História, na parte Cenas.
+          </MovedHint>
         )}
 
         {find && (

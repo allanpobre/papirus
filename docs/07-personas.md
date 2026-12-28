@@ -38,7 +38,7 @@ Pessoas inventadas; qualquer semelhança é acaso.
 1. No ônibus, abre direto na cena em que parou (Início → “Continuar escrevendo”) e escreve 400 palavras.
 2. Seleciona um nome novo e vira ficha ali mesmo; não sai da cena.
 3. Na hora do almoço, olha a **Revisão**: “Tia Em some há cinco cenas”.
-4. Domingo, no computador, arruma a **Estrutura** e mexe na **Linha do tempo**.
+4. Domingo, no computador, arruma as **Cenas**, na História, e mexe na **Linha do tempo**.
 5. Uma vez por mês, diagrama para ver como está ficando.
 
 **O que o Papirus é para ela:** o caderno que lembra do mundo. Se o app fizer ela pensar no app, perdeu.

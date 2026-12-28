@@ -3722,7 +3722,7 @@ code {
  * - página (Início, Publicar, Ideias, Perguntar ao mundo, Ajustes): uma coluna de leitura, no meio;
  * - parte de uma área (Linha do tempo, fichas e regras da Mesa): o topo da área fica onde está e o
  *   conteúdo para numa largura de leitura, encostado nele;
- * - bancada (Estrutura, Ligações, Mapas, a sessão, a tabela de fichas): a tela toda.
+ * - bancada (as Cenas, Ligações, Mapas, a sessão, a tabela de fichas): a tela toda.
  */
 .view.home,
 .view.book-view,
@@ -7273,33 +7273,6 @@ button.fight-line {
 .map-stalled {
   color: var(--ochre);
   font-weight: 600;
-}
-
-/* Vale olhar: perguntas, nunca cobrança. */
-.map-notices ul {
-  list-style: none;
-  margin: 0.4rem 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.map-notices li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.2rem 0.7rem;
-  padding: 0.45rem 0.7rem;
-  border-left: 3px solid var(--ochre-line);
-  border-radius: 0 var(--radius-s) var(--radius-s) 0;
-  background: var(--ochre-soft);
-  font-size: 0.86rem;
-  color: var(--ink);
-}
-
-.map-notices li > span {
-  flex: 1 1 18rem;
 }
 
 /* Os cartões no Mapa. */
@@ -14890,7 +14863,7 @@ button.presence-dot::before { content: ''; position: absolute; inset: -9px; }
 }
 
 /* Como a cena termina, também sem depender da cor (auditoria 26, acessibilidade): “pior” listrado, “igual” pontilhado,
-   “melhor” liso. Vale na faixa da Estrutura e na legenda. */
+   “melhor” liso. Vale na faixa das Cenas e na legenda. */
 .map-seg.shift-pior,
 .map-legend i.shift-pior {
   background-image: repeating-linear-gradient(135deg, transparent 0 3px, rgb(0 0 0 / 22%) 3px 5px);
@@ -17951,31 +17924,6 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
   }
 }
 
-/* Estrutura no celular: o desenho da história fechado num toque, os capítulos logo abaixo. */
-.story-map-more {
-  margin-top: 0.4rem;
-}
-.story-map-more > summary {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  cursor: pointer;
-  padding: 0.55rem 0;
-  font-weight: 650;
-  color: var(--accent);
-}
-.story-map-count {
-  font-size: 0.78rem;
-  font-weight: 600;
-  padding: 0.1rem 0.5rem;
-  border-radius: 999px;
-  background: var(--accent-faint);
-  color: var(--ink);
-}
-.story-map-more[open] > summary {
-  margin-bottom: 0.4rem;
-}
-
 /* Estrutura no celular: cartões curtos como no desenho (número, título, lugar, palavras, rostos).
    Como termina e o estado continuam na cena ("Esta cena", no Escrever). Para desfazer: apagar este bloco. */
 @media (max-width: 520px) {
@@ -19198,58 +19146,6 @@ button.scene-row-num {
   .scene-list-board,
   .scene-groups {
     max-width: 46rem;
-  }
-}
-@media (max-width: 760px) {
-  .organize-top {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    min-height: 40px;
-    padding-left: 58px;
-  }
-  .organize-title {
-    flex: 1;
-    min-width: 0;
-    margin: 0;
-    overflow: hidden;
-    font-family: var(--font-display);
-    font-size: 1.3rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .organize-new {
-    width: 40px;
-    height: 40px;
-    border: 1px solid var(--line);
-    border-radius: 50%;
-    background: var(--surface);
-  }
-  .organize-view .organize-tabs {
-    display: flex;
-    gap: 0.4rem;
-    margin: 0.7rem -16px 0.8rem;
-    padding: 0 16px;
-    overflow-x: auto;
-    border: 0;
-    background: none;
-    scrollbar-width: none;
-  }
-  .organize-view .organize-tabs .tab {
-    flex: none;
-    min-height: 36px;
-    padding: 0 0.9rem;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--ink);
-    font-size: 0.84rem;
-    font-weight: 600;
-  }
-  .organize-view .organize-tabs .tab[aria-selected='true'] {
-    border-color: var(--ink);
-    background: var(--ink);
-    color: var(--paper);
   }
 }
 .scene-list-add:disabled {
@@ -20492,4 +20388,162 @@ body:has(.overlay-is-care) .toasts {
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
+}
+
+/* ---------- História: a Visão e as Cenas (proposta "A História reformada", dez/2026) ---------- */
+.story-cards {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.4rem;
+}
+.story-card {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0.95rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+}
+.story-card h2 {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.story-card p {
+  margin: 0;
+}
+.story-card > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.story-card > header .link-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.15rem;
+  min-height: 32px;
+}
+.story-card > .link-btn,
+.story-card > .btn {
+  justify-self: start;
+}
+.story-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.story-actions .btn {
+  flex: 0 1 auto;
+  justify-content: center;
+}
+.map-strip-wrap.is-plain .map-strip {
+  height: 46px;
+  background: none;
+}
+.map-strip-wrap.is-plain .map-seg {
+  border-radius: 4px 4px 0 0;
+}
+.map-strip-wrap.is-plain .map-seg.shift-sem {
+  background: color-mix(in srgb, var(--accent) 26%, var(--surface));
+}
+.map-strip-wrap.is-plain .map-seg.is-here {
+  background: var(--accent);
+}
+.story-loose {
+  display: grid;
+  gap: 0.35rem;
+}
+.story-done > summary {
+  min-height: 32px;
+  color: var(--muted);
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+.story-knowing {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.story-knowing > span:not(.story-faces) {
+  display: grid;
+  flex: 1;
+}
+.story-faces {
+  display: flex;
+}
+.story-faces > * + * {
+  margin-left: -10px;
+}
+.organize-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  margin: 0.7rem 0 0.6rem;
+}
+.organize-tools .scene-list-sum {
+  margin: 0;
+}
+.organize-by {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.organize-by .select {
+  width: auto;
+}
+.scene-list-act {
+  list-style: none;
+}
+.scene-list-act h3 {
+  margin: 0.9rem 0 0.3rem;
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.scene-row-planted {
+  color: var(--accent);
+  font-style: normal;
+}
+@media (max-width: 760px) {
+  .story-actions .btn {
+    flex: 1 1 8rem;
+  }
+}
+@media (min-width: 761px) {
+  .story-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 62rem;
+  }
+  .story-here {
+    grid-column: 1 / -1;
+  }
+}
+.story-card .map-promises .section-label {
+  margin: 0;
+}
+.story-card .map-promises-key {
+  margin-left: 0;
+}
+@media (max-width: 760px) {
+  /* Quatro partes numa faixa só, em 360 px: os nomes curtos ("Pistas", "Quem sabe"). */
+  body[data-nova] .view-top.is-modes .view-top-parts .part-long {
+    display: none;
+  }
+  body[data-nova] .view-top.is-modes .view-top-parts .part-short {
+    display: inline;
+  }
 }

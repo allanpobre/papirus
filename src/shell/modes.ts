@@ -19,11 +19,11 @@ export const MODOS: { id: Modo; label: string; icon: LucideIcon; hint: string }[
 
 /** As áreas de cada modo, na ordem da barra (a Mesa mostra as partes dela no lugar). */
 export const MODE_VIEWS: Record<Modo, View[]> = {
-  escrita: ['inicio', 'escrever', 'tramas', 'livro'],
+  escrita: ['inicio', 'escrever', 'historia', 'livro'],
   // "mundo" é o Início da seção (só no celular; o computador tem as partes no menu do lado).
   mundo: ['mundo', 'fichas', 'relacoes', 'atlas', 'timeline'],
   mesa: ['rpg'],
-  // "arrumar", "completar", "nomes" e "trazer" (e não "organizar", que já é a Estrutura da história).
+  // "arrumar", "completar", "nomes" e "trazer" (e não "organizar", que já são as Cenas da História).
   organizar: ['arrumar', 'completar', 'nomes', 'trazer'],
 }
 
@@ -34,6 +34,7 @@ const OF: Partial<Record<View, Modo>> = {
   escrever: 'escrita',
   organizar: 'escrita',
   livro: 'escrita',
+  historia: 'escrita',
   tramas: 'escrita',
   conhecimento: 'escrita',
   mundo: 'mundo',
@@ -57,7 +58,7 @@ export function modeOf(view: View, before: Modo, writing = true): Modo {
   if (view === 'timeline') return 'mundo'
   const m = OF[view] ?? before
   // Sem a Escrita (numa campanha), a História mora no Mundo; o Início e o resto ficam no modo de antes.
-  if (m === 'escrita' && !writing) return view === 'tramas' ? 'mundo' : before
+  if (m === 'escrita' && !writing) return view === 'historia' || view === 'tramas' ? 'mundo' : before
   return m
 }
 
@@ -89,7 +90,7 @@ export const modeOwner = (view: View): Modo | undefined => (view === 'timeline' 
 /** As áreas visíveis de um modo (a aberta sempre aparece, mesmo escondida). */
 export function modeViews(m: Modo, hidden: View[], open?: View): View[] {
   // Numa campanha (sem a Escrita), a História passa para o Mundo e leva a Linha do tempo com ela.
-  const views = m === 'mundo' && !hasWriting(hidden) ? MODE_VIEWS.mundo.map((v) => (v === 'timeline' ? 'tramas' : v)) : MODE_VIEWS[m]
+  const views = m === 'mundo' && !hasWriting(hidden) ? MODE_VIEWS.mundo.map((v) => (v === 'timeline' ? 'historia' : v)) : MODE_VIEWS[m]
   return views.filter((v) => v === open || !hidden.includes(v))
 }
 
@@ -109,7 +110,7 @@ export function modeHome(m: Modo, hidden: View[], phone = false): View {
 
 /** A área marcada no menu em cada modo: a Linha do tempo é a História na Escrita e ela mesma no Mundo. */
 export function markedView(view: View, mode: Modo, inside: View | undefined, writing = true): View {
-  if (view === 'timeline') return mode === 'escrita' || !writing ? 'tramas' : 'timeline'
+  if (view === 'timeline') return mode === 'escrita' || !writing ? 'historia' : 'timeline'
   // As partes do Mundo são entradas do menu no modo Mundo (nos outros modos, moram dentro das Fichas).
   if (MODE_VIEWS[mode].includes(view)) return view
   return inside ?? view

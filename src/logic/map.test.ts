@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Universe } from '../model/schema'
 import { addScene, addStory, createUniverse, draftEntity, draftSeed, insert, patch, updateScene } from '../model/universe'
-import { mapNotices, promiseLines, storyMap, withoutCard } from './map'
+import { mapNotices, openNotices, promiseLines, storyMap, withoutCard } from './map'
 
 const words = (n: number) => Array.from({ length: n }, () => 'palavra').join(' ')
 
@@ -72,5 +72,14 @@ describe('o Mapa', () => {
     const again = mapNotices(u, storyMap(u, story.id, 'tres-atos'), 'tres-atos', []).map((n) => n.text)
     expect(again[0]).toBe('O meio da história cai em “Cena 4”, que ainda não tem marca. Ela é uma virada?')
     expect(withoutCard(map)).toHaveLength(6)
+  })
+
+  it('“É de propósito” guarda a pergunta como respondida, e só ela', () => {
+    const notices = [
+      { key: 'mapa:igual:a', text: 'A?', sceneId: 'a' },
+      { key: 'mapa:some:b:a', text: 'B?', sceneId: 'a' },
+    ]
+    const u = { ...createUniverse('X'), continuity: [{ key: 'mapa:igual:a', answer: 'intencional' as const, note: '', at: '' }] }
+    expect(openNotices(u, notices)).toEqual({ open: [notices[1]], answered: ['mapa:igual:a'] })
   })
 })

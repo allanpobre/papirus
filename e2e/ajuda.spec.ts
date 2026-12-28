@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { openPart, irPara, abrirCampanhas, momento, abrirRegras } from './areas.ts'
+import { abrirCenas, verPor, openPart, irPara, abrirCampanhas, abrirRegras } from './areas.ts'
 import { runPageTour } from './pageTour.ts'
 import { expect, test } from './fixtures.ts'
 
@@ -27,7 +27,7 @@ test('cada área do universo tem o seu (?), que destaca as partes da tela', asyn
     ['Escrever', 'Escrever'],
     ['Publicar', 'Publicar'],
     ['Mundo', 'Fichas'],
-    ['História', 'Pistas e mistérios'],
+    ['História', 'História'],
     ['Ideias', 'Ideias'],
     ['Perguntar ao mundo', 'Perguntar ao mundo'],
     ['Ajustes e dados', 'Ajustes'],
@@ -41,6 +41,7 @@ test('cada área do universo tem o seu (?), que destaca as partes da tela', asyn
     ['Ligações', 'Ligações'],
     ['Linha do tempo', 'Linha do tempo'],
     ['Mapas', 'Mapas'],
+    ['Pistas e mistérios', 'Pistas e mistérios'],
     ['Quem sabe o quê', 'Quem sabe o quê'],
   ] as const) {
     await openPart(page, part)
@@ -217,17 +218,16 @@ test('Atlas com mapa e o Mapa da história em cada aba: o (?) explica o que est�
   const atlas = await runPageTour(page, 'Mapas')
   expect(atlas.filter((s) => s.spot).map((s) => s.title)).toEqual(['As partes do Mundo', 'Rolar no mundo', 'Mapas', 'Marcar lugares', 'Caminho de', 'Rotas e dias de viagem', 'O mapa'])
 
-  await irPara(page, /^Escrever/)
-  await momento(page, 'Estrutura')
-  const abas: [string, string[]][] = [
-    ['Lista', ['As cenas', 'Jeitos de ver']],
-    ['Mural', ['Modelo da história', 'A faixa', 'Promessas', 'Vale olhar', 'Os cartões', 'Jeitos de ver']],
-    ['Presença', ['Jeitos de ver', 'Presença']],
-    ['Ritmo', ['Jeitos de ver', 'Ritmo']],
-  ]
-  for (const [aba, passos] of abas) {
-    await page.getByRole('tab', { name: aba }).click()
-    const steps = await runPageTour(page, 'Estrutura')
-    expect(steps.filter((s) => s.spot).map((s) => s.title), aba).toEqual(['Estrutura, Página e Revisão', ...passos])
+  await abrirCenas(page)
+  const jeitos = [
+    ['Ordem', ['As cenas']],
+    ['Mural', ['Modelo da história', 'A faixa', 'Os cartões']],
+    ['Presença', ['Presença']],
+    ['Ritmo', ['Ritmo']],
+  ] as const
+  for (const [jeito, passos] of jeitos) {
+    await verPor(page, jeito)
+    const steps = await runPageTour(page, 'Cenas')
+    expect(steps.filter((s) => s.spot).map((s) => s.title), jeito).toEqual(['Ver por', ...passos])
   }
 })

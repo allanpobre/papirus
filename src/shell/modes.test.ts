@@ -15,9 +15,9 @@ describe('modos (Escrita, Mundo, Mesa)', () => {
     expect(modeOf('timeline', 'escrita')).toBe('mundo')
     expect(modeOf('timeline', 'mundo')).toBe('mundo')
     expect(modeOf('timeline', 'mesa')).toBe('mundo')
-    expect(markedView('timeline', 'escrita', undefined)).toBe('tramas')
+    expect(markedView('timeline', 'escrita', undefined)).toBe('historia')
     expect(markedView('timeline', 'mundo', undefined)).toBe('timeline')
-    expect(markedView('organizar', 'escrita', 'escrever')).toBe('escrever')
+    expect(markedView('organizar', 'escrita', 'historia')).toBe('historia')
     expect(markedView('atlas', 'mundo', 'fichas')).toBe('atlas')
     expect(markedView('wiki', 'mundo', 'fichas')).toBe('fichas')
   })
@@ -28,14 +28,14 @@ describe('modos (Escrita, Mundo, Mesa)', () => {
   })
   it('numa campanha sem Escrever, a Escrita abre na História', () => {
     const campanha = ['escrever', 'organizar', 'livro', 'conhecimento'] as const
-    expect(modeHome('escrita', [...campanha])).toBe('tramas')
+    expect(modeHome('escrita', [...campanha])).toBe('historia')
     expect(modeHome('mundo', [])).toBe('fichas')
     // No celular, a seção começa pelo Início dela; sem as Fichas, ele não existe.
     expect(modeHome('mundo', [], true)).toBe('mundo')
     expect(modeHome('mundo', withWorldHome(['fichas']), true)).toBe('relacoes')
     expect(withWorldHome(['mundo'])).toEqual([])
     expect(modeViews('mundo', withWorldHome(['fichas']), 'atlas')).toEqual(['relacoes', 'atlas', 'timeline'])
-    expect(modeViews('escrita', [...campanha])).toEqual(['inicio', 'tramas'])
+    expect(modeViews('escrita', [...campanha])).toEqual(['inicio', 'historia'])
     expect(modeViews('mundo', ['timeline'], 'timeline')).toEqual(['mundo', 'fichas', 'relacoes', 'atlas', 'timeline'])
   })
   it('numa campanha (sem Escrever nem Publicar), os modos são só Mundo e Mesa', () => {
@@ -51,11 +51,12 @@ describe('modos (Escrita, Mundo, Mesa)', () => {
     expect(fitModo('mundo', [...campanha])).toBe('mundo')
     // Sem a Escrita, a História mora no Mundo (com a Linha do tempo dentro dela); o Início fica no modo de antes.
     expect(modeOf('tramas', 'mesa', false)).toBe('mundo')
+    expect(modeOf('historia', 'mesa', false)).toBe('mundo')
     expect(modeOf('tramas', 'mesa', true)).toBe('escrita')
     expect(modeOf('inicio', 'mesa', false)).toBe('mesa')
     expect(modeOf('fichas', 'mesa', false)).toBe('mundo')
-    expect(modeViews('mundo', [...campanha])).toEqual(['mundo', 'fichas', 'relacoes', 'atlas', 'tramas'])
-    expect(markedView('timeline', 'mundo', undefined, false)).toBe('tramas')
+    expect(modeViews('mundo', [...campanha])).toEqual(['mundo', 'fichas', 'relacoes', 'atlas', 'historia'])
+    expect(markedView('timeline', 'mundo', undefined, false)).toBe('historia')
     expect(markedView('timeline', 'mundo', undefined, true)).toBe('timeline')
   })
   it('o guardado de outra versão não quebra; quem nunca escolheu começa pelo tipo do universo', () => {
@@ -68,7 +69,7 @@ describe('modos (Escrita, Mundo, Mesa)', () => {
 })
 
 describe('o modo Organizar', () => {
-  it('as quatro partes são do modo; abre em "Para arrumar"; a Estrutura (organizar) continua da Escrita', () => {
+  it('as quatro partes são do modo; abre em "Para arrumar"; as Cenas (organizar) são da Escrita', () => {
     expect(modeOf('arrumar', 'escrita')).toBe('organizar')
     expect(modeOf('completar', 'mesa')).toBe('organizar')
     expect(modeOf('nomes', 'escrita')).toBe('organizar')

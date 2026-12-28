@@ -19,8 +19,11 @@ export type View =
   | 'relacoes'
   | 'timeline'
   | 'atlas'
+  /** A História vista de cima (a Visão); na campanha, abre as pistas. */
+  | 'historia'
   | 'tramas'
   | 'conhecimento'
+  /** As cenas da história (até dez/2026, a “Estrutura”). O modo Organizar são as outras quatro, de baixo. */
   | 'organizar'
   | 'arrumar'
   | 'completar'

@@ -1,7 +1,6 @@
 import { expect, test, type Page } from './fixtures.ts'
 import { fichaModo, irPara } from './areas.ts'
 
-const nav = (page: Page, name: string) => page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: new RegExp(`^${name}`) }).first()
 const world = (page: Page) => page.getByRole('region', { name: /mundo/ })
 
 /** Um universo novo, em branco: o Mundo dele é o worldbuilding (não há universo só de mundo). */
@@ -23,11 +22,13 @@ test('o mundo no Início: o que falta, e Simples ou Completo em qualquer univers
   await expect(world(page).getByRole('button', { name: /2 fichas sem resumo/ })).toBeVisible()
   await expect(world(page).getByRole('button', { name: /2 fichas soltas/ })).toBeVisible()
 
-  // Simples (em Ajustes › Universo): a ficha mostra o essencial e a Trama sai do menu (o da Escrita).
+  // Simples (em Ajustes › Universo): a ficha mostra o essencial, e a História fica só com a Visão e as Cenas.
   await irPara(page, 'Escrita', { exact: true })
   await irPara(page, /^Ajustes e dados/)
   await page.getByRole('radio', { name: 'Simples' }).click()
-  await expect(nav(page, 'História')).toHaveCount(0)
+  await irPara(page, 'História')
+  const partes = page.getByRole('navigation', { name: 'Partes da história' }).getByRole('button')
+  await expect(partes).toHaveText([/Visão/, /Cenas/])
   await irPara(page, /^Início/)
   await world(page).getByRole('button', { name: /2 fichas sem resumo/ }).click()
   await fichaModo(page, 'Editar')
@@ -38,7 +39,8 @@ test('o mundo no Início: o que falta, e Simples ou Completo em qualquer univers
   await irPara(page, 'Escrita', { exact: true })
   await irPara(page, /^Ajustes e dados/)
   await page.getByRole('radio', { name: 'Completo' }).click()
-  await expect(nav(page, 'História')).toBeVisible()
+  await irPara(page, 'História')
+  await expect(partes).toHaveCount(4)
 })
 
 test('a semente planta as primeiras fichas, e a wiki tem prévia', async ({ page }) => {

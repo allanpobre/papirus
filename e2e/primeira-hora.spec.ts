@@ -3,7 +3,7 @@ import { botaoSecao, fichaModo, verTudo } from './areas.ts'
 
 /*
  * A primeira hora, no celular: o primeiro universo de escrita de quem chega começa no Simples. A seleção no texto
- * fica sem "Fato" e "Muda ou revela"; a ficha, sem "Nova versão"; a História (a Trama) fica fora da barra.
+ * fica sem "Fato" e "Muda ou revela"; a ficha, sem "Nova versão"; a História tem só a Visão e as Cenas.
  * "Mostrar tudo", nos Primeiros passos, volta ao Completo.
  */
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
@@ -56,7 +56,13 @@ test('quem chega começa no Simples: o essencial à vista, e "Mostrar tudo" traz
   for (const alvo of [passos.getByRole('button', { name: 'Mostrar tudo' }), passos.getByRole('button', { name: 'Deixe um bilhete para amanhã' })])
     expect(await alvo.evaluate((el) => { const r = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.left + r.width / 2, r.bottom - 1)) })).toBe(true)
   await page.setViewportSize({ width: 390, height: 844 })
-  await expect(barra(page).getByRole('button', { name: 'História' })).toHaveCount(0)
+  // No Simples, a História está na barra com a Visão e as Cenas; as pistas e "quem sabe" esperam o Completo.
+  await barra(page).getByRole('button', { name: 'História' }).click()
+  await expect(page.getByText('A história começa com uma cena.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Mostrar todas' })).toHaveCount(0)
+  const partes = page.getByRole('navigation', { name: 'Partes da história' }).getByRole('button')
+  await expect(partes).toHaveCount(2)
+  await barra(page).getByRole('button', { name: 'Início' }).click()
 
   // Escrever e transformar um nome em ficha: a seleção mostra só o essencial.
   await page.getByRole('button', { name: 'Começar a escrever' }).click()
@@ -76,7 +82,7 @@ test('quem chega começa no Simples: o essencial à vista, e "Mostrar tudo" traz
   await expect(page.getByRole('article', { name: /^Ler a ficha/ })).toBeVisible()
   await expect(page.getByRole('button', { name: /Nova versão/ })).toHaveCount(0)
 
-  // "Mostrar tudo" nos Primeiros passos: a História volta à barra, e a escolha fica.
+  // "Mostrar tudo" nos Primeiros passos: as pistas aparecem na História, e a escolha fica.
   await botaoSecao(page).click()
   await page.getByRole('group', { name: 'Seções e menu' }).getByRole('button', { name: /^Início/ }).click()
   await verTudo(page)
@@ -85,9 +91,9 @@ test('quem chega começa no Simples: o essencial à vista, e "Mostrar tudo" traz
   await expect(passos).not.toContainText('No Simples')
   await page.goBack() // fecha a folha
   // (O Início abre sempre com a barra da Escrita, mesmo vindo do Mundo.)
-  await expect(barra(page).getByRole('button', { name: 'História' })).toBeVisible()
   await page.reload()
-  await expect(barra(page).getByRole('button', { name: 'História' })).toBeVisible()
+  await barra(page).getByRole('button', { name: 'História' }).click()
+  await expect(partes.filter({ hasText: 'Pistas' })).toBeVisible()
 })
 
 test('no Simples, o formulário da ficha fica sem Fatos e sem "o que sabe" (são da Trama)', async ({ page }) => {
@@ -116,6 +122,8 @@ test('quem já usava cria no Completo, como antes', async ({ page }) => {
   await page.goto('/app/')
   await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Segundo')
   await page.getByRole('button', { name: 'Criar universo' }).click()
-  await expect(barra(page).getByRole('button', { name: 'História' })).toBeVisible()
+  await barra(page).getByRole('button', { name: 'História' }).click()
+  await expect(page.getByRole('navigation', { name: 'Partes da história' }).getByRole('button', { name: 'Pistas e mistérios' })).toBeVisible()
+  await barra(page).getByRole('button', { name: 'Início' }).click()
   await expect(page.getByText('No Simples: só o essencial à vista.')).toHaveCount(0)
 })

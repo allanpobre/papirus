@@ -79,8 +79,8 @@ export const PAGE_TOURS = {
       LIVRO_ATUAL,
       {
         target: '[data-tour="modos"], .clean-tools-btn',
-        title: 'Estrutura, Página e Revisão',
-        body: 'No celular, tudo isto fica no “⋯” do alto, em Ferramentas da cena. Três momentos da escrita. A Estrutura mostra a história vista de cima. A Página é só o texto, sem nada em volta puxando o olho. A Revisão traz de volta a margem, com as perguntas e a lista da cena.',
+        title: 'Página e Revisão',
+        body: 'No celular, tudo isto fica no “⋯” do alto, em Ferramentas da cena. Dois momentos da escrita. A Página é só o texto, sem nada em volta puxando o olho. A Revisão traz de volta a margem, com as perguntas e a lista da cena.',
       },
       { target: '.write-tree', title: 'Manuscrito', body: 'Histórias, capítulos e cenas, na ordem do livro. Toque numa cena para abrir. O botão no canto da barra esconde ou mostra esta lista.', optional: true },
       {
@@ -151,14 +151,14 @@ export const PAGE_TOURS = {
     ],
   },
   organizar: {
-    title: 'Estrutura',
+    title: 'Cenas',
     steps: [
       LIVRO_ATUAL,
-      { target: '[data-tour="modos"]', title: 'Estrutura, Página e Revisão', body: 'A Estrutura é o primeiro dos três momentos da escrita: planejar e olhar a história de cima. Página e Revisão voltam para o texto.', optional: true },
+      { target: '.organize-by', title: 'Ver por', body: 'As mesmas cenas de seis jeitos: em ordem (uma linha por cena), no Mural (o modelo, a faixa e os cartões), por lugar, por pessoa, a Presença (quem aparece em cada uma) e o Ritmo (o tamanho delas).', optional: true },
       {
         target: '.scene-list',
         title: 'As cenas',
-        body: 'Uma linha por cena: a cor do lugar na beirada, as palavras e quem está nela. Toque para abrir. Na Lista, arraste pelo número para mudar a ordem; no teclado, use as setas no número.',
+        body: 'Uma linha por cena: a cor do lugar na beirada, as palavras e quem está nela. Toque para abrir. Vendo em ordem, arraste pelo número para mudar a ordem; no teclado, use as setas no número.',
         optional: true,
       },
       {
@@ -174,24 +174,11 @@ export const PAGE_TOURS = {
         optional: true,
       },
       {
-        target: '.map-promises',
-        title: 'Promessas',
-        body: 'Cada pista ou mistério vira uma linha: onde foi plantada, onde avançou e onde foi paga. Tracejada quer dizer plantada e parada há um bom pedaço do livro.',
-        optional: true,
-      },
-      {
-        target: '.map-notices',
-        title: 'Vale olhar',
-        body: 'Perguntas que o Papirus tira só do que você marcou e do que dá para contar (quem some, o que está parado, onde cai o meio). Nenhuma é regra: às vezes é de propósito.',
-        optional: true,
-      },
-      {
         target: '.cork-acts',
         title: 'Os cartões',
         body: 'Cada cena com o cartão (quem quer o quê, o que atrapalha, como termina), a marca de como ela termina e o estado, separados por ato (numa tela larga, os atos ficam lado a lado). Arraste pela alça ⠿ para mudar a ordem ou levar para outra história; no teclado, use as setas na alça.',
         optional: true,
       },
-      { target: '.organize-view .tabs', title: 'Jeitos de ver', body: 'Lista (uma linha por cena), Mural (o modelo, a faixa e os cartões), Por lugar, Por pessoa, Presença (quem aparece em cada cena) e Ritmo (o tamanho das cenas, os pontos de vista e as tramas abertas).' },
       { target: '.organize-view .table-wrap', title: 'Presença', body: 'Cada linha é uma cena e cada coluna um personagem: ponto de vista, presente ou só mencionado. Bom para ver quem sumiu da história.', optional: true },
       { target: '.rhythm', title: 'Ritmo', body: 'O tamanho de cada cena, quantas cenas cada ponto de vista tem e as tramas ainda abertas.', optional: true },
       { title: 'Tudo vem das cenas', body: 'Estado, história, ponto de vista e elenco são os Detalhes da cena, no Escrever. Mudou lá, muda aqui.' },
@@ -438,11 +425,22 @@ export const PAGE_TOURS = {
       { title: 'Nas fichas também', body: 'Cada ficha mostra o pedaço do mapa onde ela está (num personagem, o caminho dele pelas cenas). Numa campanha, o mestre revela o mapa aos jogadores; no celular deles aparecem só os marcadores que a mesa já conhece.' },
     ],
   },
+  historia: {
+    title: 'História',
+    steps: [
+      LIVRO_ATUAL,
+      { target: '[data-tour="partes"]', title: 'As partes da História', body: 'A Visão, as Cenas, as Pistas e Quem sabe o quê: a história de cima, cena por cena, o que ficou no ar e o que cada um sabe. Toque para trocar de parte.', optional: true },
+      { target: '.story-here', title: 'Onde você está', body: 'A cena em que você parou, dentro do livro inteiro. Cada pedaço da faixa é uma cena, do tamanho que ela tem; toque para abrir.' },
+      { target: '.story-look', title: 'Vale olhar', body: 'Uma pergunta por vez, tirada só do que você marcou e do que dá para contar (quem some, o que está parado, onde cai o meio). Se é de propósito, diga, e ela não volta.', optional: true },
+      { target: '.story-clues', title: 'O que ficou no ar', body: 'As pistas em aberto, com o caminho de cada uma pelo livro. Tracejada quer dizer plantada e parada há um bom pedaço.', optional: true },
+      { target: '.story-knowing', title: 'Quem sabe o quê', body: 'A porta para os fatos: o que é verdade, quem sabe e se o leitor já viu.', optional: true },
+    ],
+  },
   tramas: {
     title: 'Pistas e mistérios',
     steps: [
       LIVRO_ATUAL,
-      { target: '[data-tour="partes"]', title: 'A trama em duas partes', body: 'Pistas e mistérios, e Quem sabe o quê: as promessas ao leitor e o que cada um sabe. Toque para trocar de parte.', optional: true },
+      { target: '[data-tour="partes"]', title: 'As partes da História', body: 'A Visão, as Cenas, as Pistas e Quem sabe o quê: a história de cima, cena por cena, o que ficou no ar e o que cada um sabe. Toque para trocar de parte.', optional: true },
       { target: '.seeds-view .quick-create, .seeds-view .quick-create-open', title: 'Plantar', body: 'Uma promessa ao leitor ou uma pergunta. Semente liga uma preparação a um pagamento futuro; Mistério junta pistas.' },
       { target: '.seeds-view .filter-chips', title: 'Mostrar', body: 'Todas, só as sementes ou só os mistérios.' },
       { target: '.board', title: 'O quadro', body: 'Colunas por estado: aberta, parcial, resolvida, abandonada. Toque num cartão para ligar as fichas envolvidas, a cena em que foi preparada, a cena em que se paga e as pistas. Para mudar o estado, arraste o cartão para outra coluna ou toque em “Mover para…”. No celular, uma lista só: os botões do alto escolhem o estado. Nenhuma precisa ser resolvida.', optional: true },
@@ -453,7 +451,7 @@ export const PAGE_TOURS = {
     title: 'Quem sabe o quê',
     steps: [
       LIVRO_ATUAL,
-      { target: '[data-tour="partes"]', title: 'A trama em duas partes', body: 'Pistas e mistérios, e Quem sabe o quê: as promessas ao leitor e o que cada um sabe. Toque para trocar de parte.', optional: true },
+      { target: '[data-tour="partes"]', title: 'As partes da História', body: 'A Visão, as Cenas, as Pistas e Quem sabe o quê: a história de cima, cena por cena, o que ficou no ar e o que cada um sabe. Toque para trocar de parte.', optional: true },
       {
         target: '.knowledge-view .tabs',
         title: 'Quatro jeitos de ver',

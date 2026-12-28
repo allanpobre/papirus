@@ -34,13 +34,13 @@ for (const scheme of ['light', 'dark'] as const) {
       found.push(...(await audit(page, area)))
     }
     // As outras partes do Mundo e da Trama.
-    for (const part of ['Ligações', 'Linha do tempo', 'Mapas', 'Quem sabe o quê'] as const) {
+    for (const part of ['Ligações', 'Linha do tempo', 'Mapas', 'Visão', 'Cenas', 'Pistas e mistérios', 'Quem sabe o quê'] as const) {
       await openPart(page, part)
       await page.waitForTimeout(400)
       found.push(...(await audit(page, part)))
     }
-    // Os outros dois momentos da escrita: o Mapa e a Página.
-    for (const mode of ['Estrutura', 'Página'] as const) {
+    // Os outros dois momentos da escrita: a Página e a Revisão.
+    for (const mode of ['Página', 'Revisão'] as const) {
       await irPara(page, /^Escrever/)
       await momento(page, mode)
       await page.waitForTimeout(400)

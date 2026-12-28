@@ -5,6 +5,7 @@ import { useWorkspace } from '../../state/workspace'
 import { Modal } from '../../ui/Modal'
 import { SprintOptions } from './Sprint'
 import { TextOptions } from './TextMenu'
+import { MovedHint } from '../../ui/MovedHint'
 import { WritingModes, type WritingMode } from './WritingModes'
 
 interface Props {
@@ -27,7 +28,7 @@ interface Props {
  * volta dele mora aqui, a um toque.
  */
 export function SceneTools({ candidates, questions, onClose, onMode, onNames, onTree, onFrame, onTour, items }: Props) {
-  const { readOnly } = useWorkspace()
+  const { readOnly, go } = useWorkspace()
   const [text, setText] = useState(false)
   /** Fecha a folha e faz a ação. */
   const then = (run: () => void) => () => {
@@ -37,6 +38,9 @@ export function SceneTools({ candidates, questions, onClose, onMode, onNames, on
   return (
     <Modal title="Ferramentas da cena" size="sm" onClose={onClose} className="scene-tools" restoreFocus={false}>
       <WritingModes current="pagina" onPick={(m) => then(() => onMode(m))()} />
+      <MovedHint id="estrutura-cenas" action={{ label: 'Abrir', run: then(() => go('organizar')) }}>
+        A Estrutura agora mora na História, na parte Cenas.
+      </MovedHint>
       {(candidates > 0 || questions > 0) && (
         <div className="scene-tools-news">
           {candidates > 0 && (

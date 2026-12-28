@@ -22,6 +22,17 @@ describe('setores: escrita ou campanha', () => {
     expect(hiddenViewsFor(u, {}, ['organizar', 'conhecimento', 'livro'])).toEqual(['rpg'])
   })
 
+  it('menus de antes da Visão: quem escreve volta a ver a História (é a porta das Cenas); a campanha continua sem ela', () => {
+    const livro = applyTemplate(createUniverse('Livro'), 'fantasia')
+    expect(hiddenViewsFor(livro, { escrita: ['tramas', 'organizar', 'inbox'] })).toEqual(['inbox'])
+    const mesa = applyTemplate(createUniverse('Arton'), 'rpg')
+    expect(hiddenViewsFor(mesa, { campanha: [...CAMPAIGN_HIDDEN, 'tramas'] })).toEqual([...CAMPAIGN_HIDDEN, 'historia'])
+    // No Simples: o livro fica com a História (Visão e Cenas); na campanha ela é só das pistas, e sai inteira.
+    const simples = (u: typeof livro) => ({ ...u, settings: { ...u.settings, worldLevel: 'simples' as const } })
+    expect(hiddenViewsFor(simples(livro), {})).not.toContain('historia')
+    expect(hiddenViewsFor(simples(mesa), {})).toContain('historia')
+  })
+
   it('o tipo escolhido em Ajustes manda', () => {
     const u = applyTemplate(createUniverse('Arton'), 'rpg')
     expect(universeKind({ ...u, settings: { ...u.settings, kind: 'escrita' } })).toBe('escrita')

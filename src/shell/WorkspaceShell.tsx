@@ -104,6 +104,7 @@ const EntitiesView = lazy(() => import('../views/EntitiesView'))
 const GraphView = lazy(() => import('../views/GraphView'))
 const TimelineView = lazy(() => import('../views/TimelineView'))
 const AtlasView = lazy(() => import('../views/AtlasView'))
+const StoryView = lazy(() => import('../views/StoryView'))
 const SeedsView = lazy(() => import('../views/SeedsView'))
 const KnowledgeView = lazy(() => import('../views/KnowledgeView'))
 const OrganizeView = lazy(() => import('../views/OrganizeView'))
@@ -1419,6 +1420,8 @@ function ViewSwitch({ view, phone, navId, onOpenOther }: { view: View; phone: bo
       return <TimelineView />
     case 'atlas':
       return <AtlasView />
+    case 'historia':
+      return <StoryView />
     case 'tramas':
       return <SeedsView />
     case 'conhecimento':

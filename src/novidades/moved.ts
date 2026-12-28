@@ -34,8 +34,6 @@ export const MOVED = {
   'inicio-secoes': { since: '2027-02-10a', until: '2027-02-26' },
   /** No celular, os ícones de Rolar e da Wiki saíram do alto das partes do Mundo: são botões do Início do Mundo. */
   'rolar-wiki': { since: '2027-02-11a', until: '2027-02-26' },
-  /** A Estrutura do celular abre em lista: os cartões e a faixa foram para o Mural. */
-  'estrutura-lista': { since: '2027-02-04a', until: '2027-02-24' },
   /** Nomes mostra um por vez: a lista, com as caixas para resolver vários, ficou em “Ver em lista”. */
   'nomes-em-lista': { since: '2027-02-05a', until: '2027-02-25' },
   /** O Escrever do celular ficou só com o texto: os momentos, o Sprint e as ações da cena foram para o ⋯ do alto. */
@@ -46,6 +44,8 @@ export const MOVED = {
   'codex-nome': { since: '2027-03-02a', until: '2027-02-28' },
   /** Na barra da Mesa, “Regras” virou “Dados”; as regras do sistema foram para o ⋯ e para “Sistema e grupos”. */
   'regras-dados': { since: '2027-03-03a', until: '2027-02-28' },
+  /** A Estrutura saiu de Escrever e virou a parte Cenas da História, que agora abre na Visão. */
+  'estrutura-cenas': { since: '2027-03-04a', until: '2027-02-28' },
 } as const
 
 export type MovedId = keyof typeof MOVED

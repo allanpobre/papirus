@@ -19,10 +19,10 @@ test('o modo no primeiro botão, as partes do modo na barra, a Linha do tempo no
   await fecharModos(page)
   await expect(barra.getByRole('button')).toHaveText(['Escrita', 'Início', 'Escrever', 'História', 'Publicar'])
 
-  // A História tem as pistas e quem sabe o quê; a Linha do tempo é um atalho que leva ao Mundo.
+  // A História tem a Visão, as Cenas, as pistas e quem sabe o quê; a Linha do tempo é um atalho que leva ao Mundo.
   await irPara(page, 'História')
   const partes = page.locator('[data-tour="partes"]')
-  await expect(partes.getByRole('button', { name: 'Quem sabe o quê' })).toBeVisible()
+  for (const nome of ['Visão', 'Cenas', 'Pistas e mistérios', 'Quem sabe o quê']) await expect(partes.getByRole('button', { name: nome })).toBeInViewport({ ratio: 0.9 })
   await expect(partes.getByRole('button', { name: /Tempo|Linha do tempo/ })).toHaveCount(0)
   await page.getByRole('button', { name: 'Linha do tempo', exact: true }).click()
   await expect(barra.getByRole('button')).toHaveText(['Mundo', 'Início', 'Fichas', 'Ligações', 'Mapas', 'Tempo'])

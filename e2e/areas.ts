@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 
-export type Part = 'Fichas' | 'Ligações' | 'Linha do tempo' | 'Mapas' | 'Pistas e mistérios' | 'Quem sabe o quê'
+export type Part = 'Fichas' | 'Ligações' | 'Linha do tempo' | 'Mapas' | 'Visão' | 'Cenas' | 'Pistas e mistérios' | 'Quem sabe o quê'
 
 /**
  * Abre uma parte do Mundo ou da História: a entrada do menu (a barra de baixo no celular, o menu lateral no
@@ -8,7 +8,7 @@ export type Part = 'Fichas' | 'Ligações' | 'Linha do tempo' | 'Mapas' | 'Pista
  * é sempre escolhida pelo nome.
  */
 export async function openPart(page: Page, part: Part) {
-  const area = part === 'Pistas e mistérios' || part === 'Quem sabe o quê' ? 'História' : 'Mundo'
+  const area = part === 'Visão' || part === 'Cenas' || part === 'Pistas e mistérios' || part === 'Quem sabe o quê' ? 'História' : 'Mundo'
   await irPara(page, new RegExp(`^${area}`))
   const botao = page.locator('[data-tour="partes"]').getByRole('button', { name: part })
   // A Linha do tempo mora no Mundo (plano 08, D3); na campanha, ela é uma parte da História.
@@ -54,8 +54,18 @@ export async function ferramentasDaCena(page: Page) {
   return folha
 }
 
-/** Os momentos da escrita (Estrutura, Página, Revisão): à vista ou, na Página do celular, nas Ferramentas da cena. */
-export async function momento(page: Page, nome: 'Estrutura' | 'Página' | 'Revisão') {
+/** As Cenas da História (a antiga Estrutura): a entrada "História" do menu e a parte "Cenas". */
+export async function abrirCenas(page: Page) {
+  await irPara(page, /^História/)
+  await page.getByRole('navigation', { name: 'Partes da história' }).getByRole('button', { name: 'Cenas' }).click()
+  await page.locator('.organize-view').waitFor()
+}
+
+/** Nas Cenas: o jeito de ver, na caixa "Ver por". */
+export const verPor = (page: Page, jeito: 'Ordem' | 'Mural' | 'Lugar' | 'Pessoa' | 'Presença' | 'Ritmo') => page.getByRole('combobox', { name: 'Ver por' }).selectOption({ label: jeito })
+
+/** Os momentos da escrita (Página, Revisão): à vista ou, na Página do celular, nas Ferramentas da cena. */
+export async function momento(page: Page, nome: 'Página' | 'Revisão') {
   await page.locator('.view.write, .organize').first().waitFor()
   const limpa = await page.locator('.view.write.is-clean').isVisible()
   if (limpa && nome === 'Página') return

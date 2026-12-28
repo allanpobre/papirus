@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { abrirMenu, irPara, lerComoLivro, openPart, verTudo } from './areas.ts'
+import { abrirCenas, abrirMenu, irPara, lerComoLivro, openPart, verTudo } from './areas.ts'
 
 /** A faixa fixa no alto: em que livro se está. */
 const band = (page: Page) => page.getByRole('region', { name: 'Livro atual' })
@@ -78,7 +78,7 @@ test.describe('o livro escolhido no alto', () => {
     await expect(page.locator('.book-hero-info h2')).toHaveText('Ozma de Oz')
   })
 
-  test('Estrutura, Trama, Quem sabe o quê, Linha do tempo e Mapas ficam no livro', async ({ page }) => {
+  test('Cenas, Pistas, Quem sabe o quê, Linha do tempo e Mapas ficam no livro', async ({ page }) => {
     await page.goto('/app/?exemplo')
 
     // Linha do tempo: com todos os livros, conta as cenas; com um livro, há menos.
@@ -106,9 +106,8 @@ test.describe('o livro escolhido no alto', () => {
     await expect(page.getByText(/^Em destaque: os lugares de “Ozma de Oz/)).toBeVisible()
     await expect(page.locator('.pin.off-book').first()).toBeAttached()
 
-    // Estrutura: só o mapa deste livro.
-    await irPara(page, /^Escrever/)
-    await page.getByRole('link', { name: 'Estrutura' }).or(page.getByRole('button', { name: 'Estrutura' })).first().click()
+    // Cenas: só as deste livro; e a Visão conta só ele.
+    await abrirCenas(page)
     await expect(page.locator('.cork-group, .scene-list-group')).toHaveCount(1)
   })
 

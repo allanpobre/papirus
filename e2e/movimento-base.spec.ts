@@ -10,7 +10,7 @@ const slideOf = (page: Page, sel: string) =>
     return { ready: 'slideReady' in el.dataset, on: el.dataset.slide, x: el.style.getPropertyValue('--slide-x'), left: on.offsetLeft, w: el.style.getPropertyValue('--slide-w'), ow: on.offsetWidth }
   })
 
-test('o fundo da parte aberta acompanha a parte (Pistas · Quem sabe · Linha do tempo)', async ({ page }) => {
+test('o fundo da parte aberta acompanha a parte (Visão · Cenas · Pistas · Quem sabe)', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/app/?exemplo=ostria')
   // Com os modos, as partes do Mundo ficam no menu; as da História continuam no alto.
@@ -29,7 +29,7 @@ test('o fundo da parte aberta acompanha a parte (Pistas · Quem sabe · Linha do
   // (Na Nova cara cada parte tem o próprio quadro com fundo; o deslizante acompanha a parte, e é o que se confere acima.)
 })
 
-test('Estrutura · Página · Revisão e a barra de baixo do celular também deslizam', async ({ page }) => {
+test('Página · Revisão e a barra de baixo do celular também deslizam', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/app/?exemplo=ostria')
   const modos = '[data-tour="modos"]'

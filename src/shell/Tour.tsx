@@ -33,8 +33,8 @@ const QUICK: Step[] = [
   {
     target: '[data-tour="modos"], .clean-tools-btn',
     view: 'escrever',
-    title: 'Estrutura, Página e Revisão',
-    body: 'Três momentos (no celular, no “⋯” do alto). A Estrutura mostra a história de cima: atos, viradas e promessas. A Página é só o texto. A Revisão traz a margem: quem aparece, comentários, perguntas de continuidade e os nomes novos (o botão Revisar conta os nomes com maiúscula que ainda não têm ficha).',
+    title: 'Página e Revisão',
+    body: 'Dois momentos (no celular, no “⋯” do alto). A Página é só o texto. A Revisão traz a margem: quem aparece, comentários, perguntas de continuidade e os nomes novos (o botão Revisar conta os nomes com maiúscula que ainda não têm ficha).',
   },
   {
     target: '[data-tour="modos-app"], [data-tour="secao"]',
@@ -79,13 +79,14 @@ const DEEP: Step[] = [
   },
   { view: 'timeline', title: 'Linha do tempo', body: 'Os eventos do mundo, com calendário próprio (meses e eras inventados). As cenas com data entram aqui, e o Papirus avisa datas impossíveis.' },
   { view: 'atlas', title: 'Mapas', body: 'Suba a imagem de um mapa e marque os lugares. Em “Caminho de”, escolha um personagem: o trajeto dele pelas cenas é desenhado sobre o mapa.' },
-  { view: 'tramas', title: 'A História', body: 'Pistas e mistérios: pistas plantadas e onde elas se pagam. O Papirus lembra das que ainda estão abertas quando um personagem ligado a elas volta à cena.' },
+  { view: 'historia', title: 'A História', body: 'Começa pela Visão: em que cena você está, a faixa do livro inteiro, uma pergunta que vale olhar e o que ficou no ar.' },
+  { view: 'tramas', title: 'Pistas e mistérios', body: 'Pistas plantadas e onde elas se pagam. O Papirus lembra das que ainda estão abertas quando um personagem ligado a elas volta à cena.' },
   { view: 'conhecimento', title: 'Quem sabe o quê', body: 'Cada fato numa frase: se é verdade, quem sabe, desde quando e se o leitor já viu. Útil para não deixar um personagem saber algo antes da hora.' },
   {
     view: 'organizar',
     target: '.scene-list, .story-map',
-    title: 'Estrutura',
-    body: 'A história vista de cima. Na Lista, uma linha por cena: arraste pelo número para mudar a ordem. No Mural, os cartões, os atos do modelo que você escolher e as promessas como linhas.',
+    title: 'Cenas',
+    body: 'Na ordem da história, uma linha por cena: arraste pelo número para mudar a ordem. Em “Ver por”, o Mural tem os cartões e os atos do modelo que você escolher.',
   },
   { view: 'livro', title: 'Publicar', body: 'Escolha capa, fonte e estilo: o Papirus diagrama e gera PDF, Word ou EPUB. Daqui o livro também vai para a sua estante, para amigos ou para todo mundo.' },
   { view: 'rpg', title: 'Mesa', body: 'Sessões, grupos, fichas de jogo, iniciativa, dados e o que o grupo já sabe, ao vivo no celular dos jogadores.' },
@@ -131,7 +132,7 @@ const CAMPAIGN: Step[] = [
 /** O tour completo da campanha: o da Mesa e, antes do fim, as partes do Mundo e da Trama. */
 const CAMPAIGN_DEEP: Step[] = [
   ...CAMPAIGN.slice(0, -1),
-  ...DEEP.filter((s) => s.view === 'relacoes' || s.view === 'timeline' || s.view === 'atlas' || s.view === 'tramas' || s.view === 'conhecimento' || s.view === 'inbox'),
+  ...DEEP.filter((s) => s.view === 'relacoes' || s.view === 'timeline' || s.view === 'atlas' || s.view === 'historia' || s.view === 'tramas' || s.view === 'conhecimento' || s.view === 'inbox'),
   { title: 'Pronto!', body: 'Agora você conhece tudo. Nada disso é obrigatório: use só o que ajudar a sua mesa. E em cada tela, o (?) explica só ela.' },
 ]
 

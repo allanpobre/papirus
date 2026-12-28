@@ -1,5 +1,5 @@
 import { devices } from '@playwright/test'
-import { momento } from './areas.ts'
+import { abrirCenas, momento } from './areas.ts'
 import { expect, test } from './fixtures.ts'
 
 const { defaultBrowserType: _ignored, ...pixel } = devices['Pixel 7']
@@ -62,8 +62,9 @@ test('Revisão no celular: a margem numa gaveta, sem cobrir o texto nem as abas'
   await expect(page.getByRole('complementary', { name: 'Margem viva' })).toHaveCount(0)
   await handle.tap()
   // As abas de cima continuam funcionando com a gaveta aberta.
-  await modes.getByRole('button', { name: 'Estrutura' }).tap()
-  await expect(page.getByRole('heading', { name: 'Estrutura' })).toBeAttached()
-  // Na Lista, a barra de baixo volta para o texto.
-  await expect(page.getByRole('tab', { name: 'Lista' })).toHaveAttribute('aria-selected', 'true')
+  await modes.getByRole('button', { name: 'Página' }).tap()
+  await expect(page.locator('.view.write.is-clean')).toBeVisible()
+  // As cenas moram na História; no celular, em ordem.
+  await abrirCenas(page)
+  await expect(page.getByRole('combobox', { name: 'Ver por' })).toHaveValue('lista')
 })

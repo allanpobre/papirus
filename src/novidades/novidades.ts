@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-03-04a',
+    when: '28 de dezembro',
+    title: 'A História abre na história',
+    items: [
+      'A História agora começa pela Visão: em que cena você está, a faixa do livro inteiro, uma pergunta de cada vez e o que ficou no ar. Se algo é de propósito, diga, e o Papirus não pergunta mais.',
+      'A Estrutura saiu de Escrever e virou a parte Cenas da História. O Mural, a Presença e o Ritmo estão todos em “Ver por”.',
+      'Quem usa o jeito Simples também vê a História na barra, com a Visão e as Cenas.',
+    ],
+  },
+  {
     id: '2027-03-03a',
     when: '28 de dezembro',
     title: 'Dados na barra, e a Mesa com as suas cores',

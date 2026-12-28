@@ -1,33 +1,34 @@
 import { expect, test, type Page } from './fixtures.ts'
 import AxeBuilder from '@axe-core/playwright'
-import { irPara, momento } from './areas.ts'
+import { abrirCenas, irPara, verPor } from './areas.ts'
 
 /*
- * A Estrutura no celular (390 px): arrastar um cartão pela alça com o dedo (a tela rola sozinha perto da borda),
+ * As Cenas da História no celular (390 px): arrastar um cartão pela alça com o dedo (a tela rola sozinha perto da borda),
  * a tabela de Presença (larga, com a coluna das cenas presa à esquerda) e o Ritmo (sem rolagem de lado).
  */
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 
-async function abrirEstrutura(page: Page) {
+async function abrir(page: Page) {
   await page.goto('/app/?exemplo')
-  await irPara(page, /^Escrever/)
-  await momento(page, 'Estrutura')
+  await abrirCenas(page)
   await expect(page.locator('.scene-row').first()).toBeVisible()
 }
 
 async function abrirMural(page: Page) {
-  await abrirEstrutura(page)
-  await page.getByRole('tab', { name: 'Mural' }).click()
+  await abrir(page)
+  await verPor(page, 'Mural')
   await expect(page.locator('.cork-card').first()).toBeVisible()
 }
 
 const semRolagemDeLado = async (page: Page, onde: string) => expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), onde).toBeLessThanOrEqual(1)
 
-test('a Lista: uma linha por cena, com "você está aqui"; arrastar pelo número muda a ordem, e "+ Cena entre…" põe uma nova no lugar', async ({ page }) => {
-  await abrirEstrutura(page)
+test('em ordem: uma linha por cena, por atos, com "você está aqui"; arrastar pelo número muda a ordem, e "+ Cena entre…" põe uma nova no lugar', async ({ page }) => {
+  await abrir(page)
   const linhas = page.locator('.scene-list').first().locator('.scene-row')
   await expect(page.locator('.scene-row.is-here')).toHaveCount(1)
   await expect(linhas.first()).toContainText('palavras')
+  await expect(page.locator('.scene-list').first().getByRole('heading')).toHaveText(['Partida', 'Iniciação', 'Retorno'])
+  await expect(linhas.nth(4)).toContainText('1 pista em aberto começa aqui')
   await semRolagemDeLado(page, 'Lista')
   // Sem movimento: no meio da entrada da tela, o texto ainda está claro e o contraste dá errado.
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -54,22 +55,21 @@ test('a Lista: uma linha por cena, com "você está aqui"; arrastar pelo número
 
   await page.getByRole('button', { name: 'Cena entre a 1 e a 2' }).click()
   await expect(page.locator('.view.write')).toBeVisible()
-  await irPara(page, /^Escrever/)
-  await momento(page, 'Estrutura')
+  await abrirCenas(page)
   await expect(linhas).toHaveCount(antes.length + 1)
   // A cena nova é onde a pessoa está agora, e ficou em segundo.
   await expect(linhas.nth(1)).toHaveClass(/is-here/)
 })
 
 test('Por lugar e Por pessoa: as cenas juntas de cada um, e a escolha fica guardada', async ({ page }) => {
-  await abrirEstrutura(page)
-  await page.getByRole('tab', { name: 'Por lugar' }).click()
+  await abrir(page)
+  await verPor(page, 'Lugar')
   await expect(page.locator('.scene-group', { hasText: 'Kansas' }).first()).toContainText('2 cenas')
-  await page.getByRole('tab', { name: 'Por pessoa' }).click()
+  await verPor(page, 'Pessoa')
   await expect(page.locator('.scene-group').first().locator('.scene-group-name')).toHaveText('Dorothy')
   await semRolagemDeLado(page, 'Por pessoa')
   await page.reload()
-  await expect(page.getByRole('tab', { name: 'Por pessoa' })).toHaveAttribute('aria-selected', 'true')
+  await expect(page.getByRole('combobox', { name: 'Ver por' })).toHaveValue('pessoa')
 })
 
 test('arrastar um cartão pela alça com o dedo: a tela rola sozinha perto da borda e a cena muda de lugar', async ({ page }) => {
@@ -111,8 +111,8 @@ test('arrastar um cartão pela alça com o dedo: a tela rola sozinha perto da bo
 })
 
 test('Presença: a tabela larga rola de lado e a coluna das cenas fica presa à esquerda', async ({ page }) => {
-  await abrirEstrutura(page)
-  await page.getByRole('tab', { name: 'Presença' }).click()
+  await abrir(page)
+  await verPor(page, 'Presença')
   const envolta = page.locator('.table-wrap').first()
   await expect(envolta).toBeVisible()
   const medidas = await envolta.evaluate((el) => ({ larga: el.scrollWidth, janela: el.clientWidth }))
@@ -130,8 +130,8 @@ test('Presença: a tabela larga rola de lado e a coluna das cenas fica presa à 
 })
 
 test('Ritmo: as cenas com o tamanho de cada uma cabem na tela', async ({ page }) => {
-  await abrirEstrutura(page)
-  await page.getByRole('tab', { name: 'Ritmo' }).click()
+  await abrir(page)
+  await verPor(page, 'Ritmo')
   await expect(page.getByRole('heading', { name: 'Tamanho das cenas' })).toBeVisible()
   await semRolagemDeLado(page, 'Ritmo')
 })
@@ -148,7 +148,7 @@ test('cartão da cena: rostos de quem está, a cor do lugar, as palavras e "voc�
 test('Quem sabe o quê: cada etiqueta de quem sabe leva o rosto da pessoa', async ({ page }) => {
   await page.goto('/app/?exemplo')
   await irPara(page, 'História', { exact: true })
-  await page.getByRole('button', { name: 'Quem sabe o quê' }).click()
+  await page.getByRole('button', { name: 'Quem sabe o quê', exact: true }).click()
   await expect(page.locator('.knows-chip .rosto').first()).toBeAttached()
   await semRolagemDeLado(page, 'quem sabe o quê')
 })
