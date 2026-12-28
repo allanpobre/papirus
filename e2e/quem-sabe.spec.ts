@@ -12,6 +12,8 @@ async function noLivro(page: Page, nome: RegExp) {
   await openPart(page, 'Quem sabe o quê')
 }
 const semBarreira = async (page: Page) => {
+  // O aviso com “Desfazer” entra clareando: medir só depois que ele assenta.
+  await page.waitForFunction(() => document.getAnimations().every((x) => x.playState !== 'running' || x.effect?.getTiming().iterations === Infinity))
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   expect(violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([])
 }
@@ -35,7 +37,7 @@ test('o ponto da história diz quem já sabe; a busca acha um segredo ou uma pes
   await busca.fill('dorothy')
   await page.getByRole('list', { name: 'Ver o que alguém sabe' }).getByRole('button', { name: 'Dorothy' }).click()
   const dela = page.getByRole('region', { name: 'O que Dorothy sabe' })
-  await expect(dela).toContainText('Sabe de 1 segredo até aqui')
+  await expect(dela).toContainText('Sabe de 1 até aqui')
   await semBarreira(page)
   await ponto(page).selectOption({ index: 10 })
   await expect(dela).toContainText('Nada marcado até aqui')
@@ -85,11 +87,22 @@ test.describe('no celular', () => {
     await expect(janela.getByRole('combobox', { name: 'Desde quando Kael sabe' })).toHaveValue(await janela.getByRole('combobox', { name: 'O leitor descobre em' }).inputValue())
     await janela.getByRole('combobox', { name: 'Desde quando Kael sabe' }).selectOption({ label: 'Desde sempre' })
     await janela.getByRole('combobox', { name: 'Como Kael sabe' }).selectOption({ label: 'Suspeita' })
+    // De novo a mesma pessoa: a marca nova vai para a cena seguinte, sem duas iguais.
+    await janela.getByRole('combobox', { name: 'Mais alguém sabe?' }).fill('Kael')
+    await janela.getByRole('option', { name: /^Kael/ }).first().click()
+    const desde = janela.getByRole('combobox', { name: 'Desde quando Kael sabe' })
+    await expect(desde).toHaveCount(2)
+    expect(await desde.first().inputValue()).not.toBe(await desde.last().inputValue())
+    await janela.getByRole('button', { name: 'Tirar Kael' }).last().click()
     await semBarreira(page)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     await janela.getByRole('button', { name: 'Pronto' }).click()
     await expect(cartao(page, 'A ponte foi cortada')).toContainText('Kael suspeita desde sempre.')
     await semBarreira(page)
+    // Suspeitar não é saber.
+    await page.getByRole('list', { name: 'Ver o que alguém sabe' }).getByRole('button', { name: 'Kael' }).click()
+    await expect(page.getByRole('region', { name: 'O que Kael sabe' })).toContainText(/Suspeita de \d até aqui/)
+    await page.getByRole('button', { name: 'Voltar a todos os segredos' }).click()
 
     await frase(page, 'A ponte foi cortada').click()
     await janela.getByRole('button', { name: 'Apagar' }).click()
@@ -97,6 +110,15 @@ test.describe('no celular', () => {
     await expect(cartao(page, 'A ponte foi cortada')).toHaveCount(0)
     await page.getByRole('button', { name: 'Desfazer' }).first().click()
     await expect(cartao(page, 'A ponte foi cortada')).toContainText('Kael suspeita desde sempre.')
+
+    // A busca geral abre o segredo com a tela já aberta, e de novo depois de fechar.
+    for (let i = 0; i < 2; i++) {
+      await page.keyboard.press('ControlOrMeta+k')
+      await page.getByRole('combobox', { name: 'Buscar no universo' }).fill('ponte foi cortada')
+      await page.getByRole('option', { name: /A ponte foi cortada/ }).first().click()
+      await expect(janela).toBeVisible()
+      await janela.getByRole('button', { name: 'Pronto' }).click()
+    }
   })
 })
 

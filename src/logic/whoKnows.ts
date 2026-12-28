@@ -1,5 +1,5 @@
 import type { Canon, Entity, Fact, Knowledge, KnowledgeState, Scene, Universe } from '../model/schema'
-import { bookScenes, entityName, manuscriptOrder } from '../model/universe'
+import { bookScenes, entityName, inBook, manuscriptOrder } from '../model/universe'
 import { factSentence } from './codex'
 import { sceneIndex } from './knowledge'
 import { bookTitle, sceneNumbers } from './looseEnds'
@@ -33,8 +33,16 @@ export interface SecretView {
 export function secretsAt(u: Universe, sceneId: string | null, bookId: string | null = null): SecretView[] {
   const index = sceneIndex(u)
   const scenes = manuscriptOrder(u)
-  const end = sceneId ?? (bookId ? bookScenes(u, bookId).at(-1)?.id : undefined)
-  const limit = (end ? index.get(end) : undefined) ?? Infinity
+  const limitOf = (): number => {
+    if (sceneId) return index.get(sceneId) ?? Infinity
+    if (!bookId) return Infinity
+    const last = bookScenes(u, bookId).at(-1)
+    if (last) return index.get(last.id)!
+    // Um livro ainda sem cenas: vale o que veio nos livros de antes dele, e não o que só vem depois.
+    const before = new Set(u.stories.slice(0, u.stories.findIndex((s) => inBook(bookId, s.id))).map((s) => s.id))
+    return scenes.findLastIndex((s) => !!s.storyId && before.has(s.storyId))
+  }
+  const limit = limitOf()
   const people = new Map(u.entities.map((e) => [e.id, e]))
   // Uma cena apagada não tem lugar: conta como "desde sempre", igual à ficha.
   const at = (id: string | null) => (id === null ? -1 : (index.get(id) ?? -1))

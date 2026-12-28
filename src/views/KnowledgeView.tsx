@@ -26,11 +26,18 @@ export default function KnowledgeView() {
   const { universe, update, bookId, readOnly, nav, go } = useWorkspace()
   const here = useHereScene()
   const [query, setQuery] = useState('')
-  const [canon, setCanon] = useState<'todos' | Canon>('todos')
+  const [canonPicked, setCanon] = useState<'todos' | Canon>('todos')
   const [picked, setPoint] = useState<string | null>(null)
-  const linked = nav.view === 'conhecimento' ? nav.id : undefined
-  const [who, setWho] = useState<string | null>(() => (linked && byId(universe, 'entities', linked) ? linked : null))
-  const [open, setOpen] = useState<string | null>(() => (linked && byId(universe, 'facts', linked) ? linked : null))
+  const [who, setWho] = useState<string | null>(null)
+  const [open, setOpen] = useState<string | null>(null)
+  // Quem chega por um link ou pela busca geral (mesmo com a tela já aberta) cai no segredo ou na pessoa.
+  const [came, setCame] = useState<typeof nav | null>(null)
+  if (nav !== came) {
+    setCame(nav)
+    const id = nav.view === 'conhecimento' ? nav.id : undefined
+    if (id && byId(universe, 'facts', id)) setOpen(id)
+    else if (id && byId(universe, 'entities', id)) setWho(id)
+  }
   const [adding, setAdding] = useState(false)
   const [text, setText] = useState('')
 
@@ -45,6 +52,8 @@ export default function KnowledgeView() {
   const views = useMemo(() => secretsAt(universe, point || null, bookId), [universe, point, bookId])
   const say = useMemo(() => sceneSayer(universe, pointScene?.storyId), [universe, pointScene?.storyId])
   const kinds = useMemo(() => CANON_ORDER.filter((c) => universe.facts.some((f) => f.canon === c)), [universe.facts])
+  // O último boato foi apagado: o filtro volta a mostrar tudo, em vez de esconder o resto.
+  const canon = canonPicked !== 'todos' && kinds.includes(canonPicked) ? canonPicked : 'todos'
   const people = useMemo(() => peopleToAsk(universe, query), [universe, query])
   const person = who && who !== READER ? byId(universe, 'entities', who) : undefined
   const asking = who === READER || !!person
@@ -291,6 +300,10 @@ function PersonPanel({ person, views, say, onOpen, onClose, onSheet }: { person?
   const later = (v: SecretView) => v.later.find((k) => k.entity.id === person?.id)
   const knows = views.filter((v) => (person ? now(v) && now(v)!.state !== 'esqueceu' : v.readerKnows))
   const missing = views.filter((v) => !knows.includes(v))
+  // Suspeitar ou acreditar não é saber: cada coisa com a sua conta.
+  const count = (state: string) => (person ? knows.filter((v) => now(v)!.state === state).length : state === 'sabe' ? knows.length : 0)
+  const parts = ([['sabe', 'sabe de'], ['suspeita', 'suspeita de'], ['acredita', 'acredita em']] as const).flatMap(([state, verb]) => (count(state) ? [`${verb} ${count(state)}`] : []))
+  const sum = parts.length ? `${parts.join(', ').replace(/^./, (c) => c.toUpperCase())} até aqui` : ''
   // A frase é sobre uma pessoa só: o nome já está no alto.
   const only = (v: SecretView): SecretView => ({ ...v, now: v.now.filter((k) => k.entity.id === person?.id), later: v.later.filter((k) => k.entity.id === person?.id) })
   const row = (v: SecretView): ReactNode => {
@@ -310,7 +323,7 @@ function PersonPanel({ person, views, say, onOpen, onClose, onSheet }: { person?
         <div>
           <h2>{name}</h2>
           <p className="small muted">
-            {knows.length === 0 ? 'Nada marcado até aqui' : knows.length === 1 ? 'Sabe de 1 segredo até aqui' : `Sabe de ${knows.length} segredos até aqui`}
+            {sum || 'Nada marcado até aqui'}
             {person && (
               <>
                 {' · '}

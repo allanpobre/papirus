@@ -47,6 +47,13 @@ describe('quem sabe o quê num ponto da história', () => {
     // A cena sumiu: vale desde sempre, sem quebrar.
     expect(secretsAt(remove(u, 'scenes', cena(u, 9).id), null).find((v) => v.fact.id === f.id)!.now).toHaveLength(1)
   })
+  it('num livro ainda sem cenas, vale o que veio antes dele, e não o que vem depois', () => {
+    const [um, dois] = oz.stories
+    const semDois = { ...oz, scenes: oz.scenes.filter((s) => s.storyId !== dois.id) }
+    const sabe = (u: Universe, book: string) => secretsAt(u, null, book).filter((v) => v.readerKnows).length
+    expect(sabe(semDois, dois.id)).toBe(sabe(semDois, um.id))
+    expect(sabe({ ...oz, scenes: oz.scenes.filter((s) => s.storyId !== um.id) }, um.id)).toBe(0)
+  })
   it('a cena de onde o fato veio sumiu: ele fica, e o leitor não descobre', () => {
     const semCenas = secretsAt({ ...oz, scenes: [] }, null)
     expect(semCenas).toHaveLength(oz.facts.length)

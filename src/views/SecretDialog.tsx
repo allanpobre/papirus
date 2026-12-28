@@ -16,13 +16,20 @@ import { Rosto } from '../ui/Rosto'
 
 /** Um segredo aberto: quem sabe e desde quando, e onde o leitor descobre. O resto do fato fica atrás de "Mudar". */
 export function SecretDialog({ fact, onPerson, onClose }: { fact: Fact; onPerson: (id: string) => void; onClose: () => void }) {
-  const { universe, update, undoable, go, readOnly } = useWorkspace()
+  const { universe, update, undoable, go, readOnly, toast } = useWorkspace()
   const [editing, setEditing] = useState(false)
   const scenes = useMemo(() => sceneOptions(universe), [universe])
   const place = useMemo(() => new Map(scenes.map((s, i) => [s.value, i])), [scenes])
   const at = (id: string | null) => (id ? (place.get(id) ?? -1) : -1)
   const entries = universe.knowledge.filter((k) => k.factId === fact.id && byId(universe, 'entities', k.holderId)).sort((a, b) => at(a.sinceSceneId) - at(b.sinceSceneId))
   const source = byId(universe, 'scenes', fact.sourceSceneId)
+  /** Quem descobre costuma descobrir na cena do segredo. Quem já está na lista muda depois disso: a marca nova vai para a cena seguinte. */
+  const add = (id: string) => {
+    const before = entries.filter((k) => k.holderId === id).map((k) => at(k.sinceSceneId))
+    const i = Math.max(at(source?.id ?? null), ...before.map((n) => n + 1))
+    if (before.length && i >= scenes.length) return toast(`${entityName(universe, id)} já está na lista.`)
+    update((u) => insert(u, 'knowledge', { ...draftKnowledge(id, fact.id), sinceSceneId: scenes[i]?.value ?? null })[0])
+  }
   if (editing) return <FactDialog initial={fact} factId={fact.id} title="Mudar o segredo" onClose={() => setEditing(false)} />
   return (
     <Modal
@@ -101,14 +108,13 @@ export function SecretDialog({ fact, onPerson, onClose }: { fact: Fact; onPerson
             })}
           </ul>
           {!readOnly && (
-            // Quem descobre costuma descobrir na cena em que o segredo aparece; dá para trocar ao lado do nome.
             <EntityPicker
               key={entries.length}
               label="Mais alguém sabe?"
               placeholder="O nome de quem sabe…"
               value={null}
               allowCreate={false}
-              onChange={(id) => id && update((u) => insert(u, 'knowledge', { ...draftKnowledge(id, fact.id), sinceSceneId: source?.id ?? null })[0])}
+              onChange={(id) => id && add(id)}
             />
           )}
         </section>
