@@ -13,6 +13,10 @@ describe('o som que combina com a cena', () => {
     // "Risos" não é "rio".
     expect(autoSound(scene('Risos na taverna', '', 'salao'), false)).toBe('vozes')
   })
+  it('expressões comuns não enganam', () => {
+    for (const t of ['Raios de sol na clareira', 'O sol nascente', 'A fenda temporal']) expect(autoSound(scene(t), false)).toBe('passaros')
+    for (const t of ['Raios sobre a torre', 'Um temporal', 'Temporal na serra']) expect(autoSound(scene(t), false)).toBe('tempestade')
+  })
   it('na luta, tambores', () => expect(autoSound(scene('Os campos', 'Chuva'), true)).toBe('tambores'))
 })
 

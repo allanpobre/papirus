@@ -94,7 +94,7 @@ export function AmbiencePanel({ som }: { som: Ambience }) {
           </li>
         ))}
       </ul>
-      <p className="muted small">Toca neste aparelho, e não no celular dos jogadores. Para a mesa ouvir, ligue uma caixa de som, ou a TV pelo cabo.</p>
+      <p className="muted small">Toca neste aparelho, e não no celular dos jogadores. Para a mesa ouvir, ligue uma caixa de som, ou a TV pelo cabo. Não ouviu nada? Veja o volume e o modo silencioso do aparelho.</p>
     </div>
   )
 }

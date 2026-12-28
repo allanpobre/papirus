@@ -39,12 +39,12 @@ const BY_SCENERY: Record<Scenery, Sound> = {
   espaco: 'misterio',
 }
 
-/** O que se diz da cena e o cenário não mostra: o tempo, o fogo, a água, o medo. */
+/** O que se diz da cena e o cenário não mostra: o tempo, o fogo, a água, o medo. "Raios de sol" e "fenda temporal" não são tempestade. */
 const WORDS: [Sound, RegExp][] = [
-  ['tempestade', /\b(tempestade|temporal|trovoada|trovao|trovoes|relampago|raios\b)/],
+  ['tempestade', /\b(tempestade|trovoada|trovao|trovoes|relampago|raios\b(?! (de|do|da) (sol|luz|lua)| solares))|(^|\b(o|um|do|no|ao|num|sob|forte) )temporal\b/],
   ['chuva', /\b(chuva|chuvos|chove|chovendo|garoa)/],
   ['fogueira', /\b(fogueira|acampamento|acampad|lareira|braseiro)/],
-  ['riacho', /\b(riacho|corrego|cachoeira|rios?\b|nascente)/],
+  ['riacho', /\b(riacho|corrego|cachoeira|rios?\b(?! de janeiro))/],
   ['misterio', /\b(misterio|assombr|fantasma|ritual|maldic|maldit|sussurro|sombri)/],
 ]
 

@@ -14,6 +14,8 @@ let now: { sound: Sound; gain: GainNode; source: AudioBufferSourceNode } | null 
 let wanted: Sound | null = null
 let rest: ReturnType<typeof setTimeout> | undefined
 const ready = new Map<Sound, AudioBuffer>()
+/** Os que estão sendo feitos: pedir de novo espera o mesmo, em vez de fazer duas vezes. */
+const making = new Map<Sound, ReturnType<typeof make>>()
 
 const curve = (v: number) => v * v
 
@@ -52,7 +54,13 @@ function make(sound: Sound): Promise<[Float32Array<ArrayBuffer>, Float32Array<Ar
 async function bufferOf(c: AudioContext, sound: Sound): Promise<AudioBuffer> {
   let buffer = ready.get(sound)
   if (!buffer) {
-    const sides = await make(sound)
+    let work = making.get(sound)
+    if (!work) {
+      work = make(sound)
+      making.set(sound, work)
+      void work.finally(() => making.delete(sound))
+    }
+    const sides = await work
     buffer = c.createBuffer(2, sides[0].length, RATE)
     sides.forEach((s, i) => buffer!.copyToChannel(s, i))
   }
@@ -65,7 +73,14 @@ async function bufferOf(c: AudioContext, sound: Sound): Promise<AudioBuffer> {
 
 /** Os navegadores só tocam depois de um toque ou tecla na página: chame dentro de um. */
 export function wakeAmbience() {
-  if (wanted && ctx?.state === 'suspended') void ctx.resume().catch(() => undefined)
+  // No iPhone, uma ligação ou a tela bloqueada deixam o áudio "interrompido", e não "suspenso": os dois precisam acordar.
+  if (wanted && ctx && ctx.state !== 'running' && ctx.state !== 'closed') void ctx.resume().catch(() => undefined)
+}
+
+/** No iPhone, a chave de silencioso cala o som das páginas; como tocador, ele sai. Os outros navegadores não têm isto. */
+function asPlayer(on: boolean) {
+  const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession
+  if (session) session.type = on ? 'playback' : 'auto'
 }
 
 function fadeOut(c: AudioContext) {
@@ -86,11 +101,15 @@ export async function playAmbience(sound: Sound | null): Promise<void> {
     if (!ctx) return
     fadeOut(ctx)
     // Em silêncio, o áudio dorme: não gasta bateria.
-    rest = setTimeout(() => void ctx?.suspend().catch(() => undefined), (FADE + 0.2) * 1000)
+    rest = setTimeout(() => {
+      void ctx?.suspend().catch(() => undefined)
+      asPlayer(false)
+    }, (FADE + 0.2) * 1000)
     return
   }
   const c = audio()
   if (!c || !master) return
+  asPlayer(true)
   wakeAmbience()
   if (now?.sound === sound) return
   const buffer = await bufferOf(c, sound)
