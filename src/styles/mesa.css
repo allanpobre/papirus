@@ -5226,3 +5226,7 @@ html:has(.modal) .is-caiu .tray-close {
 html:has(.dice-tray.is-caiu) .sm-phone.palco {
   padding-bottom: 0.5rem;
 }
+/* Na abertura, "Salvo" cairia em cima dos botões. */
+body:has(.session-opening.is-palco) .mobile-save {
+  display: none;
+}
