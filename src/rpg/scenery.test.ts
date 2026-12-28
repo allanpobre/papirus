@@ -13,6 +13,10 @@ describe('o cenário da cena', () => {
     expect(autoScenery('O castelo amarelo', 'neve caindo')).toBe('castelo')
     expect(autoScenery('O encontro', 'Neve caindo sem parar')).toBe('neve')
     expect(autoScenery('Conversa com Marina')).not.toBe('mar') // “Marina” não é mar
+    expect(autoScenery('Navegando até a ilha')).toBe('mar') // e não uma nave
+    expect(autoScenery('A nave cai')).toBe('espaco')
+    expect(autoScenery('Os camponeses da vila')).toBe('cidade')
+    expect(autoScenery('A torrente', 'sala escura')).toBe('salao')
     expect(autoScenery('Xis')).toBe(autoScenery('Xis'))
   })
 

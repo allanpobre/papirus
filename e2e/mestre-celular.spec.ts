@@ -118,6 +118,10 @@ test('mestre de primeira viagem no celular: da campanha ao fim da sessão', asyn
   await expect(page.locator('.dice-tray.is-caiu')).toHaveCount(0)
   await tap(faixa.getByRole('button', { name: /^Tirar \d+ PV/ }))
 
+  // Tirado o dano, a faixa espera mais que os 5 s do dado: o Desfazer ainda está lá.
+  await page.waitForTimeout(6000)
+  await expect(faixa.getByRole('button', { name: /^Desfazer o dano/ })).toBeVisible()
+
   // Fim do combate e da sessão.
   await tap(init.getByRole('button', { name: 'Encerrar combate' }))
   await tap(page.getByRole('button', { name: 'Mais da sessão' }))

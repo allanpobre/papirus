@@ -32,7 +32,7 @@ interface Moment {
   kicker: string
   title: string
   sub: string
-  /** "Da última vez…": o último resumo que o mestre publicou. Com ele, o quadro fica mais tempo. */
+  /** "Da última vez…": o resumo da sessão anterior, se o mestre o publicou. Com ele, o quadro fica mais tempo. */
   told?: string
 }
 
@@ -141,7 +141,7 @@ export default function PlayerApp({ id, server }: { id: string; server: ServerCo
       const was = prev?.session ?? null
       const is = r.data.session ?? null
       if (prev && is && (!was || was.number !== is.number)) {
-        push({ id: `comecou-${is.number}`, kind: 'comecou', kicker: 'A sessão começou', title: is.title || `Sessão ${is.number}`, sub: 'O mestre está na mesa. Boa sessão!', told: r.data.journal?.at(-1)?.text })
+        push({ id: `comecou-${is.number}`, kind: 'comecou', kicker: 'A sessão começou', title: is.title || `Sessão ${is.number}`, sub: 'O mestre está na mesa. Boa sessão!', told: r.data.journal?.find((j) => j.number === is.number - 1)?.text })
         navigator.vibrate?.([120, 80, 120])
       } else if (prev && was && !is) push({ id: `terminou-${was.number}`, kind: 'terminou', kicker: 'A sessão terminou', title: was.title || `Sessão ${was.number}`, sub: 'Até a próxima.' })
       // Avisos do mestre que ainda não apareceram (chegam também pelo canal, na hora).

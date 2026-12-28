@@ -102,6 +102,12 @@ function ThemePicker({ value, suggested, onChange, onClose, dark }: { value: str
 
 /** Quanto o dado fica na tela antes de sair sozinho. */
 const FALL_MS = 5000
+/** Depois de tirar a vida, a faixa espera mais: é nela que mora o Desfazer. */
+const UNDO_MS = 30_000
+
+/** Falta rolar o dano ou tirá-lo da vida. */
+const pending = ({ outcome, applied, followed }: TrayRoll) =>
+  Boolean(outcome.combat && !applied && ((!followed && landed(outcome) && outcome.combat.damage?.expression.trim()) || (outcome.combat.hurts && outcome.result.total > 0)))
 
 interface TrayRoll {
   id: string
@@ -235,14 +241,13 @@ function MesaView() {
   // No palco do celular, o dado cai no meio da tela e sai sozinho; com o dano por rolar ou por tirar, espera a pessoa.
   const last = tray[0]
   const falls = focused && phone && Boolean(last) && !last.quiet
-  const waiting = Boolean(last?.outcome.combat && !last.applied && ((!last.followed && landed(last.outcome) && last.outcome.combat.damage?.expression.trim()) || (last.outcome.combat.hurts && last.outcome.result.total > 0)))
+  // Sair da frente: o que tem dano por resolver ou por desfazer fica na faixa, com o botão ainda à mão.
+  const putAway = useCallback(() => setTray((t) => t.filter((x) => pending(x) || x.before).map((x) => ({ ...x, quiet: true }))), [])
   useEffect(() => {
-    if (!focused || !phone || !last || waiting) return
-    const t = setTimeout(() => setTray([]), FALL_MS)
+    if (!focused || !phone || !last || pending(last)) return
+    const t = last.before ? setTimeout(() => setTray((all) => all.filter(pending).map((x) => ({ ...x, quiet: true }))), UNDO_MS) : setTimeout(putAway, FALL_MS)
     return () => clearTimeout(t)
-  }, [focused, phone, last, waiting])
-  // Tocar fora tira o dado da frente; com o dano por resolver, ele só encolhe para a faixa, com o botão ainda à mão.
-  const putAway = useCallback(() => setTray((t) => (waiting ? t.map((x, i) => (i ? x : { ...x, quiet: true })) : [])), [waiting])
+  }, [focused, phone, last, putAway])
   useEffect(() => {
     if (!falls) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && putAway()
@@ -261,7 +266,7 @@ function MesaView() {
     update((u) => applyDamage(u, activeSession.id, target.id, amount)?.universe ?? u)
     const now = `${done.current}${done.max !== null ? `/${done.max}` : ''}`
     logText(`${done.name} perde ${amount} ${done.abbr} (fica com ${now})${done.down ? ' · derrotado' : ''}`)
-    setTray((t) => t.map((x) => (x.id === r.id ? { ...x, applied: `${done.name}: ${done.abbr} ${now}${done.down ? ' · derrotado' : ''}`, before, quiet: true } : x)))
+    setTray((t) => t.map((x) => ({ ...x, quiet: true, ...(x.id === r.id && { applied: `${done.name}: ${done.abbr} ${now}${done.down ? ' · derrotado' : ''}`, before }) })))
   }
 
   // Tirou o dano errado: a vida volta como estava, e o registro conta.

@@ -2,7 +2,7 @@ import { Copy, ExternalLink, Flag, Inbox, Play, Radio, Send, Settings, UserPlus,
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Group, Session } from '../../model/schema'
 import { patch } from '../../model/universe'
-import { durationLabel, partyOf, playedLog, sessionName, sessionSummary } from '../../rpg/sessionLife'
+import { draftRecap, durationLabel, partyOf, playedLog, sessionName, sessionSummary } from '../../rpg/sessionLife'
 import { autoScenery, beatScenery } from '../../rpg/scenery'
 import { sceneAhead } from '../../rpg/stage'
 import { useTablePresence } from '../../share/presence'
@@ -212,8 +212,8 @@ const customTitle = (s: Session) => sessionName(s.number, s.title)
 /** O que dá para contar da última vez: o resumo que o mestre escreveu ou as últimas notas. Nunca o preparo, que é segredo dele. */
 function lastTime(previous: Session | undefined): string {
   if (!previous) return ''
-  const notes = playedLog(previous).filter((l) => l.kind === 'nota' && !/^(Rodada \d+$|Cena: |Relógio )/.test(l.text))
-  return previous.recap.trim() || notes.slice(-3).map((l) => l.text.trim()).join(' ')
+  const notes = draftRecap(previous).split('\n').filter((l) => !/^(Cena: |Relógio )/.test(l))
+  return previous.recap.trim() || notes.slice(-3).join('\n')
 }
 
 /**

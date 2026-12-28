@@ -22,20 +22,23 @@ export const SCENERY_LABEL: Record<Scenery, string> = {
   espaco: 'Espaço',
 }
 
-/** Da mais certeira para a mais vaga: a primeira que aparece no nome da cena manda. */
+/**
+ * Da mais certeira para a mais vaga: a primeira que aparece no nome da cena manda. Palavra curta fecha com `s?\b`:
+ * "nave" não é "navegar", "torre" não é "torrente", "campo" não é "camponês", "mercado" não é "mercador".
+ */
 const WORDS: [Scenery, RegExp][] = [
-  ['espaco', /\b(espaconave|nave|espacial|orbita|planeta|galaxia|asteroide|estacao orbital)/],
-  ['caverna', /\b(cavern|gruta|mina\b|minas\b|tunel|tuneis|masmorra|subterran|cripta|tumba|esgoto|porao)/],
-  ['castelo', /\b(castel|torre|palacio|fortaleza|trono|muralha|templo|catedral)/],
-  ['desfiladeiro', /\b(desfiladeiro|ponte|abismo|cachoeira|ravina|precipicio)/],
-  ['mar', /\b(mar\b|praia|navio|barco|porto\b|ilha|cais\b|onda|rio\b|lago\b|oceano)/],
-  ['salao', /\b(tavern|estalag|bar\b|salao|sala\b|quarto\b|cozinha|biblioteca|loja|mansao|casa\b)/],
-  ['neve', /\b(neve|nevasca|gelo|gelad|inverno|glaci)/],
-  ['deserto', /\b(desert|duna|areia|oasis)/],
-  ['cidade', /\b(cidade|rua\b|ruas\b|praca|mercado|vila\b|bairro|beco|telhad|aldeia)/],
-  ['montanha', /\b(montanh|falesia|penhasco|serra\b|cume|pico\b)/],
-  ['floresta', /\b(florest|bosque|mata\b|arvore|selva|lobo|noite)/],
-  ['campo', /\b(campo|estrada|planicie|fazenda|flor\b|flores\b|trigo|viagem)/],
+  ['espaco', /\b(espaconave|naves?\b|espacial|orbita|planeta|galaxia|asteroide)/],
+  ['caverna', /\b(cavern|grutas?\b|minas?\b|tunel|tuneis|masmorra|subterran|criptas?\b|tumbas?\b|esgoto|porao)/],
+  ['castelo', /\b(castelos?\b|torres?\b|palacio|fortaleza|tronos?\b|muralha|templos?\b|catedral)/],
+  ['desfiladeiro', /\b(desfiladeiro|pontes?\b|abismo|cachoeira|ravina|precipicio)/],
+  ['mar', /\b(mar\b|mares\b|naveg|praias?\b|navios?\b|barcos?\b|porto\b|ilhas?\b|cais\b|ondas?\b|rios?\b|lagos?\b|oceano)/],
+  ['salao', /\b(tavern|tabern|estalag|bar\b|salao|sala\b|quarto\b|cozinha|biblioteca|lojas?\b|mansao|casa\b)/],
+  ['neve', /\b(neve\b|nevasca|nevando|gelo\b|gelad|inverno|glaci)/],
+  ['deserto', /\b(desertos?\b|dunas?\b|areias?\b|oasis)/],
+  ['cidade', /\b(cidade|ruas?\b|pracas?\b|mercados?\b|vilas?\b|bairro|becos?\b|telhad|aldeia)/],
+  ['montanha', /\b(montanh|falesia|penhasco|serra\b|cumes?\b|pico\b)/],
+  ['floresta', /\b(florest|bosque|mata\b|arvore|selvas?\b|lobos?\b|noite)/],
+  ['campo', /\b(campos?\b|estrada|planicie|fazenda|flor\b|flores\b|trigo\b|viagem)/],
 ]
 const PLAIN: Scenery[] = ['campo', 'floresta', 'montanha', 'desfiladeiro']
 
