@@ -1,11 +1,12 @@
-import type { FIGHT_VIEWS, Group, Scenery, Session, Universe } from '../model/schema'
-import { byId, patch } from '../model/universe'
+import { fold } from '../logic/text'
+import type { FIGHT_VIEWS, Group, SavedBoard, Scenery, Session, Universe } from '../model/schema'
+import { byId, insert, patch, remove } from '../model/universe'
 import { baseName } from './bestiary'
 import { isDown } from './combat'
 import { currentId, fightPhase, sideOf, sideTurn } from './fight'
-import { BLOCKS, cellOf, type Field, fits, type Floor, overlaps, type Piece, reachable, type Spot, type ThingKind } from './grid'
+import { BLOCKS, cellOf, type Field, fits, type Floor, overlaps, type Piece, reachable, type Spot, type ThingKind, walls } from './grid'
 import { beatScenery } from './scenery'
-import { currentBeat } from './stage'
+import { currentBeat, editBeat } from './stage'
 
 /*
  * O tabuleiro da luta: uma grade de quadrados com o chão da cena, obstáculos e uma peça por combatente. Nada é
@@ -47,12 +48,33 @@ const SCATTER: [number, number][] = [
   [6, 5],
 ]
 
+/** Só o terreno: o que se guarda de um tabuleiro. */
+const terrainOf = ({ w, h, floor, image, things, dark }: Pick<Board, 'w' | 'h' | 'floor' | 'image' | 'things' | 'dark'>) => ({ w, h, floor, image: image ?? null, things, dark: dark ?? [] })
+
+/** O tabuleiro guardado que uma cena usa: o que o mestre escolheu ou o do lugar dela (o cenário, ou o nome do lugar no título). */
+export function savedFor(u: Universe, beat: Session['beats'][number]): SavedBoard | undefined {
+  const chosen = byId(u, 'boards', beat.boardId)
+  if (chosen) return chosen
+  const placed = u.boards.filter((b) => b.placeId)
+  if (!placed.length) return undefined
+  const title = ` ${fold(beat.title).replace(/[^a-z0-9]+/g, ' ')} `
+  return (
+    placed.find((b) => b.placeId === beat.placeId) ??
+    placed.find((b) => {
+      const name = fold(byId(u, 'entities', b.placeId)?.name ?? '').replace(/[^a-z0-9]+/g, ' ').trim()
+      return name.length > 2 && title.includes(` ${name} `)
+    })
+  )
+}
+
 /** A cena da luta: a em que ela começou ou, fora dela, a de agora. */
 const fightBeat = (s: Session) => (s.fightBeatId === undefined ? currentBeat(s) : s.beats.find((b) => b.id === s.fightBeatId))
 
 /** O tabuleiro que combina com a cena da luta, no tamanho de quem luta. */
 export function freshBoard(u: Universe, s: Session): Board {
   const beat = fightBeat(s)
+  const saved = beat && savedFor(u, beat)
+  if (saved) return { ...terrainOf(saved), beatId: beat.id, at: {}, walk: {} }
   const scenery: Scenery = beat ? beatScenery(u, beat).scenery : 'campo'
   const n = s.initiative.length
   const [w, h] = n > 26 ? [12, 14] : n > 14 ? [9, 11] : [7, 7]
@@ -177,6 +199,42 @@ export function paintThing(u: Universe, sessionId: string, x: number, y: number,
   return editBoard(u, s.id, (b) => ({ things: [...b.things.filter((t) => t.x !== x || t.y !== y), ...(kind ? [{ x, y, kind, block }] : [])] }))
 }
 
+/** Com algo escondido, os quadrados novos também nascem escondidos: crescer não pode mostrar um pedaço do mapa sem querer. */
+function darkAfter(b: Board, w: number, h: number): Spot[] {
+  if (!b.dark?.length) return []
+  const kept = b.dark.filter((d) => d.x < w && d.y < h)
+  const fresh = Array.from({ length: w * h }, (_, i) => ({ x: i % w, y: Math.floor(i / w) })).filter((c) => c.x >= b.w || c.y >= b.h)
+  return [...kept, ...fresh]
+}
+
+/** Esconde (ou mostra) um quadrado dos jogadores. */
+export function hideCell(u: Universe, sessionId: string, x: number, y: number, hide: boolean): Universe {
+  const s = byId(u, 'sessions', sessionId)
+  if (!s) return u
+  const b = boardOf(u, s)
+  const was = (b.dark ?? []).some((d) => d.x === x && d.y === y)
+  if (x < 0 || y < 0 || x >= b.w || y >= b.h || was === hide) return u
+  return editBoard(u, s.id, (n) => ({ dark: hide ? [...(n.dark ?? []), { x, y }] : n.dark!.filter((d) => d.x !== x || d.y !== y) }))
+}
+
+/** Esconde tudo, menos onde os heróis estão; ou mostra tudo. */
+export function hideAll(u: Universe, sessionId: string, hide: boolean): Universe {
+  const s = byId(u, 'sessions', sessionId)
+  if (!s) return u
+  const heroes = piecesOf(u, s).filter((p) => p.hero && !p.lost)
+  return editBoard(u, s.id, (b) => ({
+    dark: hide ? Array.from({ length: b.w * b.h }, (_, i) => ({ x: i % b.w, y: Math.floor(i / b.w) })).filter((c) => !heroes.some((p) => overlaps(p, { ...c, size: 1 }))) : [],
+  }))
+}
+
+/** O inimigo que os jogadores não veem: a peça inteira está no escuro. */
+export function inTheDark(board: Pick<Board, 'dark'>, p: Pick<FightPiece, 'x' | 'y' | 'size' | 'hero'>): boolean {
+  if (p.hero || !board.dark?.length) return false
+  let seen = p.size * p.size
+  for (const d of board.dark) if (overlaps(p, { ...d, size: 1 })) seen--
+  return seen <= 0
+}
+
 /** Muda o tamanho. O que fica para fora sai; a peça que não cabe mais ganha outro lugar. */
 export function resizeBoard(u: Universe, sessionId: string, w: number, h: number): Universe {
   const clamp = (n: number) => Math.max(MIN_SIDE, Math.min(MAX_SIDE, Math.round(n)))
@@ -184,7 +242,7 @@ export function resizeBoard(u: Universe, sessionId: string, w: number, h: number
   const s = byId(u, 'sessions', sessionId)
   if (!s) return u
   const inside = new Set(piecesOf(u, s).filter((p) => !p.lost && p.x + p.size <= cw && p.y + p.size <= ch).map((p) => p.id))
-  return editBoard(u, s.id, (b) => ({ w: cw, h: ch, things: b.things.filter((t) => t.x < cw && t.y < ch), at: Object.fromEntries(Object.entries(b.at).filter(([id]) => inside.has(id))) }))
+  return editBoard(u, s.id, (b) => ({ w: cw, h: ch, things: b.things.filter((t) => t.x < cw && t.y < ch), dark: darkAfter(b, cw, ch), at: Object.fromEntries(Object.entries(b.at).filter(([id]) => inside.has(id))) }))
 }
 
 /** A cara das peças: cor, tamanho e quanto anda. Uma peça que cresce sai de cima das outras. */
@@ -214,7 +272,12 @@ export function playerStep(u: Universe, groupId: string, who: string, x: number,
   const me = s.initiative.find((e) => e.name === who && sideOf(u, e) === 'herois')
   if (!me || !heroTurn(u, s, me.id)) return u
   const { from } = stepsLeft(u, s, me.id)
-  return from && from.x === x && from.y === y ? stepBack(u, s.id, me.id) : movePiece(u, s.id, me.id, x, y, true)
+  if (from && from.x === x && from.y === y) return stepBack(u, s.id, me.id)
+  // O que o jogador não vê também não se atravessa: só o mestre leva alguém para o escuro.
+  const { left } = stepsLeft(u, s, me.id)
+  const f = fieldOf(u, s)
+  if (!reachable({ ...f, things: [...f.things, ...walls(boardOf(u, s).dark)] }, me.id, left, gridOf(byId(u, 'groups', groupId)).free).has(cellOf(f, x, y))) return u
+  return movePiece(u, s.id, me.id, x, y, true)
 }
 
 /** O retrato de quem luta: o da ficha de jogo, o do Mundo ou o da criatura de onde o inimigo veio. */
@@ -222,4 +285,74 @@ export function faceOf(u: Universe, e: Entry): string | null {
   const sheet = e.sheetId ? byId(u, 'sheets', e.sheetId) : undefined
   const entityId = sheet ? sheet.entityId : e.monsterId ? byId(u, 'monsters', e.monsterId)?.entityId : null
   return sheet?.image ?? (entityId ? byId(u, 'entities', entityId)?.image : null) ?? null
+}
+
+// ─── Os guardados ─────────────────────────────────────────────────────
+
+/** Guarda o terreno da luta de agora. Com o nome de um que já existe, atualiza esse. */
+export function saveBoard(u: Universe, sessionId: string, name: string): Universe {
+  const s = byId(u, 'sessions', sessionId)
+  const clean = name.trim().slice(0, 80)
+  if (!s || !clean) return u
+  const terrain = terrainOf(boardOf(u, s))
+  const same = u.boards.find((b) => fold(b.name) === fold(clean))
+  return same ? patch(u, 'boards', same.id, terrain) : insert(u, 'boards', { name: clean, ...terrain, placeId: null })[0]
+}
+
+/** Troca o terreno da luta de agora por um guardado. Cada um fica onde está, se ainda couber. */
+export function applySaved(u: Universe, sessionId: string, boardId: string): Universe {
+  const saved = byId(u, 'boards', boardId)
+  const s = byId(u, 'sessions', sessionId)
+  if (!saved || !s) return u
+  const next = editBoard(u, sessionId, terrainOf(saved))
+  const f = fieldOf(next, byId(next, 'sessions', sessionId)!)
+  const stuck = new Set(f.pieces.filter((p) => !fits(f, p.id, p.size, p.x, p.y)).map((p) => p.id))
+  return stuck.size ? patch(next, 'sessions', sessionId, { board: { ...byId(next, 'sessions', sessionId)!.board!, at: Object.fromEntries(Object.entries(byId(next, 'sessions', sessionId)!.board!.at).filter(([id]) => !stuck.has(id))) } }) : next
+}
+
+/** A cena passa a usar este tabuleiro (sem ele, volta o automático). O que estava montado para ela dá lugar a ele. */
+export function chooseBoard(u: Universe, sessionId: string, beatId: string, boardId: string | undefined): Universe {
+  const next = editBeat(u, sessionId, beatId, { boardId })
+  const s = byId(next, 'sessions', sessionId)
+  return s?.board?.beatId === beatId && fightPhase(s) === 'fora' ? patch(next, 'sessions', sessionId, { board: undefined }) : next
+}
+
+/** Um tabuleiro novo para a cena, a partir do que ela já teria. */
+export function boardForBeat(u: Universe, sessionId: string, beatId: string): [Universe, string | null] {
+  const s = byId(u, 'sessions', sessionId)
+  const beat = s?.beats.find((b) => b.id === beatId)
+  if (!s || !beat) return [u, null]
+  const names = new Set(u.boards.map((b) => fold(b.name)))
+  let name = beat.title
+  for (let n = 2; names.has(fold(name)); n++) name = `${beat.title} ${n}`
+  const [next, made] = insert(u, 'boards', { name, ...terrainOf(boardOf(u, { ...s, fight: '', initiative: [], fightBeatId: beatId })), placeId: null })
+  return [chooseBoard(next, sessionId, beatId, made.id), made.id]
+}
+
+export function removeBoard(u: Universe, boardId: string): Universe {
+  const next = remove(u, 'boards', boardId)
+  return next.sessions.some((s) => s.beats.some((b) => b.boardId === boardId))
+    ? { ...next, sessions: next.sessions.map((s) => (s.beats.some((b) => b.boardId === boardId) ? { ...s, beats: s.beats.map((b) => (b.boardId === boardId ? { ...b, boardId: undefined } : b)) } : s)) }
+    : next
+}
+
+/*
+ * Montar um guardado usa as mesmas regras da luta: ele vira o tabuleiro de uma sessão de faz de conta, sem ninguém,
+ * que nunca é gravada.
+ */
+const BENCH = 'tabuleiro:guardado'
+export function benchFor(u: Universe, boardId: string, like: Session): { universe: Universe; session: Session } | null {
+  const saved = byId(u, 'boards', boardId)
+  if (!saved) return null
+  const session: Session = { ...like, id: BENCH, status: 'planejada', initiative: [], fight: '', fightBeatId: null, beatId: null, beats: [], board: { ...terrainOf(saved), beatId: null, at: {}, walk: {} } }
+  return { universe: { ...u, sessions: [...u.sessions, session] }, session }
+}
+export function editSaved(u: Universe, boardId: string, like: Session, change: (u: Universe, sessionId: string) => Universe): Universe {
+  const bench = benchFor(u, boardId, like)
+  if (!bench) return u
+  const done = change(bench.universe, BENCH)
+  if (done === bench.universe) return u
+  const board = byId(done, 'sessions', BENCH)?.board
+  const back = { ...done, sessions: done.sessions.filter((s) => s.id !== BENCH) }
+  return board ? patch(back, 'boards', boardId, terrainOf(board)) : back
 }

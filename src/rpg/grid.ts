@@ -51,6 +51,9 @@ function stepCost(f: Field, id: string, size: number, x: number, y: number): num
 /** Aqui cabe a peça? */
 export const fits = (f: Field, id: string, size: number, x: number, y: number) => stepCost(f, id, size, x, y) !== null
 
+/** O escuro como parede: quem não vê um quadrado não passa por ele. */
+export const walls = (dark: Spot[] | undefined): Thing[] => (dark ?? []).map(({ x, y }) => ({ x, y, kind: 'parede', block: true }))
+
 export const cellOf = (f: Pick<Field, 'w'>, x: number, y: number) => y * f.w + x
 
 /** Até onde a peça vai com `steps` quadrados: cada lugar e quanto custa chegar. Sem limite (`free`), todo lugar em que ela cabe. */

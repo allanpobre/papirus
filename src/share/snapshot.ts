@@ -9,7 +9,7 @@ import { mesaTheme } from '../rpg/themes'
 import { conditionsOf, isDown, roundsLeft } from '../rpg/combat'
 import { attendanceOf, recentNotices } from '../rpg/sessionLife'
 import { openRequests, requestTargets } from '../rpg/requests'
-import { boardOf, gridOf, piecesOf, stepsLeft } from '../rpg/board'
+import { boardOf, gridOf, inTheDark, piecesOf, stepsLeft } from '../rpg/board'
 import { fightPhase, sideTurn, turnQueue } from '../rpg/fight'
 import { reachOf, type Floor, type Spot, type Thing } from '../rpg/grid'
 import { currentBeat, sharedClocks } from '../rpg/stage'
@@ -97,6 +97,8 @@ export interface CodexSnapshot {
       floor: Floor
       image?: string
       things: Thing[]
+      /** O que o grupo ainda não vê: o quadrado vai, o que há nele não. */
+      dark?: Spot[]
       /** Os heróis levam quantos quadrados ainda andam e de onde saíram nesta vez. */
       pieces: { id: string; x: number; y: number; size: number; color?: string; left?: number; from?: Spot }[]
       diagonal: boolean
@@ -197,8 +199,9 @@ function boardFor(u: Universe, s: Session): NonNullable<CodexSnapshot['combat']>
     h: board.h,
     floor: board.floor,
     ...(board.image ? { image: board.image } : {}),
-    things: board.things,
-    pieces: piecesOf(u, s, board).map((p) => {
+    things: board.dark?.length ? board.things.filter((t) => !board.dark!.some((d) => d.x === t.x && d.y === t.y)) : board.things,
+    ...(board.dark?.length ? { dark: board.dark } : {}),
+    pieces: piecesOf(u, s, board).filter((p) => !inTheDark(board, p)).map((p) => {
       const { left, from } = stepsLeft(u, s, p.id)
       // A mesma cor que o mestre vê.
       const sheet = p.hero ? byId(u, 'sheets', p.entry.sheetId) : undefined
@@ -218,12 +221,20 @@ function combatOf(universe: Universe, groupId: string): CodexSnapshot['combat'] 
   // Enquanto todos rolam a iniciativa, ainda não há ordem nem vez.
   if (!session || fightPhase(session) !== 'turnos') return null
   const turn = session.fightMode === 'lados' ? sideTurn(universe, session) : null
+  const onGrid = byId(universe, 'groups', groupId)?.fightView === 'grade'
+  // Quem está no escuro não aparece na fila com o nome, nem quantos são: vira um só "alguém", para a vez e a pipoca andarem.
+  // Vale também se o mestre passar para os rostos no meio da luta: trocar de vista não pode contar quem estava lá.
+  const board = onGrid || session.board?.dark?.length ? boardOf(universe, session) : null
+  const dark = new Set(board?.dark?.length ? piecesOf(universe, session, board).filter((p) => inTheDark(board, p)).map((p) => p.id) : [])
+  const queue = turnQueue(universe, session)
+  const someone = [...queue].filter((q) => dark.has(q.entry.id) && !isDown(universe, q.entry)).sort((a, b) => Number(b.state === 'agora') - Number(a.state === 'agora') || Number(a.state === 'agiu') - Number(b.state === 'agiu'))[0]?.entry.id
   return {
     round: session.round,
     mode: session.fightMode,
-    ...(byId(universe, 'groups', groupId)?.fightView === 'grade' ? { board: boardFor(universe, session) } : {}),
+    ...(onGrid ? { board: boardFor(universe, session) } : {}),
     ...(turn ? { side: turn.side } : {}),
-    order: turnQueue(universe, session).map(({ entry: e, state, side }) => {
+    order: queue.filter((q) => !dark.has(q.entry.id) || q.entry.id === someone).map(({ entry: e, state, side }) => {
+      if (dark.has(e.id)) return { id: e.id, name: 'Alguém escondido', pc: false, current: state === 'agora', ...(state === 'agiu' ? { acted: true } : {}), down: false }
       const conditions = conditionsOf(universe, e).map((c) => {
         const left = roundsLeft(session, e.id, c)
         return left === null ? c : `${c} (${left})`

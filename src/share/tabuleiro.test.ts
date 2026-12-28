@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { Universe } from '../model/schema'
 import { byId, createUniverse, draftGroup, insert, patch } from '../model/universe'
+import { editBoard, hideAll, saveBoard } from '../rpg/board'
 import { addMonsters, draftMonster } from '../rpg/bestiary'
 import { defineTurns, startFight } from '../rpg/fight'
 import { beginSession } from '../rpg/sessionLife'
 import { draftSheet } from '../rpg/sheets'
 import { makeSystem } from '../rpg/systems'
+import { readerCopy } from './readerCopy'
 import { readTableStep } from './server'
 import { codexSnapshot } from './snapshot'
 
@@ -42,5 +44,32 @@ describe('o tabuleiro no celular dos jogadores', () => {
   it('um passo malformado é ignorado', () => {
     expect(readTableStep({ id: 'a', who: 'Brisa', x: 2, y: 3 })).toEqual({ id: 'a', who: 'Brisa', x: 2, y: 3 })
     for (const p of [null, 'x', {}, { id: 'a', who: 'Brisa', x: 'dois', y: 3 }, { id: 'a', who: '', x: 1, y: 1 }]) expect(readTableStep(p)).toBeNull()
+  })
+
+  it('o que está no escuro não vai: nem o obstáculo, nem a peça, nem o nome ou quantos são', () => {
+    const { u, g } = luta()
+    const id = u.sessions[0].id
+    const things = [{ x: 0, y: 3, kind: 'pedra' as const, block: true }]
+    const dark = hideAll(editBoard(u, id, { things }), id, true)
+    const combat = codexSnapshot(dark, g).combat!
+    expect(combat.board!.things).toEqual([])
+    expect(combat.board!.pieces).toHaveLength(1)
+    expect(combat.order.map((e) => e.name).sort()).toEqual(['Alguém escondido', 'Brisa'])
+    expect(JSON.stringify(combat)).not.toContain('Lobo')
+    // Mostrado, volta tudo.
+    expect(codexSnapshot(hideAll(dark, id, false), g).combat!.order).toHaveLength(3)
+    // Passar para os rostos no meio da luta não conta quem estava escondido; sem nada escondido, a fila é a de sempre.
+    const faces = codexSnapshot(patch(dark, 'groups', g, { fightView: 'rostos' }), g).combat!
+    expect(faces.board).toBeUndefined()
+    expect(JSON.stringify(faces)).not.toContain('Lobo')
+    expect(codexSnapshot(patch(u, 'groups', g, { fightView: 'rostos' }), g).combat!.order).toHaveLength(3)
+  })
+
+  it('a cópia de leitura não leva tabuleiros nem os inimigos das cenas', () => {
+    const { u } = luta()
+    const id = u.sessions[0].id
+    const copy = readerCopy(saveBoard(hideAll(u, id, true), id, 'Covil do lobo'), true)
+    expect(copy.boards).toEqual([])
+    expect(copy.sessions[0].board).toBeUndefined()
   })
 })

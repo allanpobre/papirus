@@ -1,7 +1,7 @@
 import { Minus, Plus } from 'lucide-react'
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { Picture } from '../images/Picture'
-import { shortName, THING_LABEL, type Floor, type Thing, type ThingKind } from '../rpg/grid'
+import { shortName, THING_LABEL, type Floor, type Spot, type Thing, type ThingKind } from '../rpg/grid'
 
 /** Uma peça no tabuleiro: o rosto (ou a inicial) de quem luta. */
 export interface TabPiece {
@@ -20,6 +20,8 @@ export interface TabPiece {
   aim?: boolean
   /** O golpe de quem age alcança. */
   near?: boolean
+  /** Os jogadores não veem esta peça. */
+  hidden?: boolean
 }
 
 const DESENHO: Record<ThingKind, ReactNode> = {
@@ -75,6 +77,18 @@ export const Obstaculo = ({ kind }: { kind: ThingKind }) => (
   </svg>
 )
 
+/** Os quadrados escondidos em faixas, para não desenhar um por um. */
+function stripes(dark: Spot[] | undefined): (Spot & { n: number })[] {
+  if (!dark?.length) return []
+  const out: (Spot & { n: number })[] = []
+  for (const d of [...dark].sort((a, b) => a.y - b.y || a.x - b.x)) {
+    const last = out.at(-1)
+    if (last && last.y === d.y && last.x + last.n === d.x) last.n++
+    else out.push({ ...d, n: 1 })
+  }
+  return out
+}
+
 const MAX_CELL = 76
 const MIN_CELL = 16
 /** Abaixo disto o dedo erra o quadrado: o tabuleiro passa a rolar em vez de encolher. */
@@ -90,6 +104,8 @@ export function Tabuleiro({
   floor,
   image,
   things,
+  dark,
+  veil = false,
   pieces,
   label,
   reach,
@@ -106,6 +122,10 @@ export function Tabuleiro({
   floor: Floor
   image?: string | null
   things: Thing[]
+  /** Os quadrados que os jogadores não veem. */
+  dark?: Spot[]
+  /** No celular do jogador, o escuro tapa tudo; para o mestre, é só uma sombra. */
+  veil?: boolean
   pieces: TabPiece[]
   label: string
   /** Os quadrados até onde dá para andar, e quanto custa cada um. */
@@ -270,6 +290,9 @@ export function Tabuleiro({
               <Obstaculo kind={t.kind} />
             </span>
           ))}
+          {stripes(dark).map((d) => (
+            <span key={`e${d.x},${d.y}`} className={`tabu-escuro${veil ? ' is-fechado' : ''}`} style={{ ...place(d.x, d.y), width: d.n * q }} aria-hidden="true" />
+          ))}
           {!paint &&
             onStep &&
             [...(reach ?? [])].map(([cell, cost]) => {
@@ -279,14 +302,14 @@ export function Tabuleiro({
               return <button key={cell} type="button" className="tabu-pode" style={place(x, y)} aria-label={`Andar para a coluna ${x + 1}, linha ${y + 1}${stepLabel && cost ? `: ${stepLabel(cost)}` : ''}`} onClick={() => onStep(x, y)} />
             })}
           {pieces.map((p) => {
-            const cls = `tabu-peca is-${p.hero ? 'heroi' : 'inimigo'}${p.now ? ' is-vez' : ''}${p.aim ? ' is-alvo' : ''}${p.near ? ' is-perto' : ''}${p.down ? ' is-caida' : ''}`
+            const cls = `tabu-peca is-${p.hero ? 'heroi' : 'inimigo'}${p.now ? ' is-vez' : ''}${p.aim ? ' is-alvo' : ''}${p.near ? ' is-perto' : ''}${p.down ? ' is-caida' : ''}${p.hidden ? ' is-oculta' : ''}`
             const face = (
               <span className="tabu-rosto" style={p.color ? ({ '--peca': p.color } as CSSProperties) : undefined}>
                 {p.image ? <Picture value={p.image} /> : shortName(p.name)}
               </span>
             )
             return onPiece && !paint ? (
-              <button key={p.id} type="button" className={cls} style={place(p.x, p.y, p.size)} aria-pressed={p.aim ?? false} aria-label={`${p.name}${p.now ? ', na vez' : ''}${p.down ? ', fora da luta' : ''}${p.near ? ', ao alcance' : ''}`} onClick={() => onPiece(p.id)}>
+              <button key={p.id} type="button" className={cls} style={place(p.x, p.y, p.size)} aria-pressed={p.aim ?? false} aria-label={`${p.name}${p.now ? ', na vez' : ''}${p.down ? ', fora da luta' : ''}${p.near ? ', ao alcance' : ''}${p.hidden ? ', escondido dos jogadores' : ''}`} onClick={() => onPiece(p.id)}>
                 {face}
               </button>
             ) : (
@@ -305,7 +328,7 @@ export function Tabuleiro({
                   type="button"
                   className="tabu-quadro"
                   style={place(x, y)}
-                  aria-label={`Coluna ${x + 1}, linha ${y + 1}: ${pieceAt(x, y)?.name ?? (t ? THING_LABEL[t.kind] : 'livre')}`}
+                  aria-label={`Coluna ${x + 1}, linha ${y + 1}: ${pieceAt(x, y)?.name ?? (t ? THING_LABEL[t.kind] : 'livre')}${dark?.some((d) => d.x === x && d.y === y) ? ', escondido' : ''}`}
                   // O dedo e o mouse pintam pelo tabuleiro (dá para arrastar); aqui, só o teclado.
                   onClick={(e) => e.detail === 0 && paint(x, y)}
                 />

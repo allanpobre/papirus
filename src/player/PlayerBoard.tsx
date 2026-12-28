@@ -1,6 +1,6 @@
 import { Undo2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { cellOf, distanceLabel, type Field, gap, reachable } from '../rpg/grid'
+import { cellOf, distanceLabel, type Field, gap, reachable, walls } from '../rpg/grid'
 import type { CodexSnapshot } from '../share/snapshot'
 import { Tabuleiro, type TabPiece } from '../ui/Tabuleiro'
 
@@ -63,7 +63,7 @@ export function PlayerBoard({
 
   const field = useMemo<Field>(() => {
     const down = new Set(combat.order.filter((e) => e.down).map((e) => e.id))
-    return { w: board.w, h: board.h, things: board.things, diagonal: board.diagonal, pieces: board.pieces.map((p) => ({ ...p, ...(p.id === mine?.id && going ? going : {}), down: down.has(p.id) })) }
+    return { w: board.w, h: board.h, things: [...board.things, ...walls(board.dark)], diagonal: board.diagonal, pieces: board.pieces.map((p) => ({ ...p, ...(p.id === mine?.id && going ? going : {}), down: down.has(p.id) })) }
   }, [board, combat.order, going, mine?.id])
   const at = field.pieces.find((p) => p.id === mine?.id)
   const left = real?.left ?? 0
@@ -124,6 +124,8 @@ export function PlayerBoard({
         floor={board.floor}
         image={board.image}
         things={board.things}
+        dark={board.dark}
+        veil
         pieces={pieces}
         label="Tabuleiro da luta"
         focus={myTurn ? mine?.id : (acting?.id ?? mine?.id)}

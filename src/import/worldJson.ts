@@ -3,9 +3,11 @@ import { docText } from '../model/sceneText'
 import {
   CANON_STATES,
   ENTITY_KINDS,
+  FLOORS,
   KNOWLEDGE_STATES,
   SCENE_STATUSES,
   SEED_STATUSES,
+  THINGS,
   type Canon,
   type Entity,
   type KnowledgeState,
@@ -217,6 +219,19 @@ export interface WorldJsonMonstro {
   mods?: Record<string, number>
 }
 
+/** Um tabuleiro guardado (sem a imagem, que não cabe no arquivo). Coluna e linha contam do 0. */
+export interface WorldJsonTabuleiro {
+  nome: string
+  largura: number
+  altura: number
+  chao?: string
+  obstaculos?: { coluna: number; linha: number; tipo: string; fecha: boolean }[]
+  /** O que os jogadores ainda não veem: [coluna, linha]. */
+  escondido?: [number, number][]
+  /** O lugar do mundo (o nome da ficha). */
+  lugar?: string
+}
+
 export interface WorldJsonTabela {
   nome: string
   itens: string[]
@@ -242,6 +257,7 @@ export interface WorldJson {
   fatos?: WorldJsonFato[]
   bestiario?: WorldJsonMonstro[]
   tabelas?: WorldJsonTabela[]
+  tabuleiros?: WorldJsonTabuleiro[]
 }
 
 type Json = Record<string, unknown>
@@ -598,6 +614,18 @@ export function exportWorldJson(u: Universe): WorldJson {
       'tabelas',
       u.tables.map((t) => ({ nome: t.name, itens: t.entries })),
     ),
+    ...opt(
+      'tabuleiros',
+      u.boards.map((b) => ({
+        nome: b.name,
+        largura: b.w,
+        altura: b.h,
+        chao: b.floor,
+        ...opt('obstaculos', b.things.map((t) => ({ coluna: t.x, linha: t.y, tipo: t.kind, fecha: t.block }))),
+        ...opt('escondido', (b.dark ?? []).map((d): [number, number] => [d.x, d.y])),
+        ...opt('lugar', b.placeId ? name.get(b.placeId) : undefined),
+      })),
+    ),
   }
 }
 
@@ -616,6 +644,7 @@ export interface WorldPlan {
   fatos: WorldJsonFato[]
   bestiario: WorldJsonMonstro[]
   tabelas: WorldJsonTabela[]
+  tabuleiros: WorldJsonTabuleiro[]
   /** Veio de um backup do Papirus (outro universo inteiro). */
   fromBackup: boolean
 }
@@ -814,6 +843,25 @@ function readMonstro(o: Json): WorldJsonMonstro | null {
   }
 }
 
+function readTabuleiro(o: Json): WorldJsonTabuleiro | undefined {
+  const nome = str(pick(o, 'nome', 'name'))
+  if (!nome) return undefined
+  const side = (...keys: string[]) => Math.max(4, Math.min(24, Math.round(num(pick(o, ...keys)) ?? 7)))
+  const dark = pick(o, 'escondido', 'dark')
+  return {
+    nome,
+    largura: side('largura', 'width'),
+    altura: side('altura', 'height'),
+    chao: textOr(pick(o, 'chao', 'chão', 'floor')),
+    obstaculos: objects(pick(o, 'obstaculos', 'obstáculos', 'things')).flatMap((t) => {
+      const [coluna, linha] = [num(pick(t, 'coluna', 'x')), num(pick(t, 'linha', 'y'))]
+      return Number.isInteger(coluna) && Number.isInteger(linha) ? [{ coluna: coluna!, linha: linha!, tipo: str(pick(t, 'tipo', 'kind')) ?? '', fecha: pick(t, 'fecha', 'block') !== false }] : []
+    }),
+    escondido: (Array.isArray(dark) ? dark : []).filter((d): d is [number, number] => Array.isArray(d) && Number.isInteger(d[0]) && Number.isInteger(d[1])),
+    lugar: textOr(pick(o, 'lugar', 'place')),
+  }
+}
+
 function readTabela(o: Json): WorldJsonTabela | null {
   const nome = str(pick(o, 'nome', 'name', 'titulo', 'title'))
   const itens = list(pick(o, 'itens', 'entries', 'items', 'linhas'))
@@ -862,6 +910,7 @@ export function readWorldJson(data: unknown): WorldPlan | null {
     fatos: pick(o, 'fatos', 'facts'),
     bestiario: pick(o, 'bestiario', 'bestiário', 'monstros', 'monsters', 'bestiary'),
     tabelas: pick(o, 'tabelas', 'tables'),
+    tabuleiros: pick(o, 'tabuleiros', 'boards'),
   }
   if (o.formato !== WORLD_FORMAT && !Object.values(raw).some(Array.isArray)) return null
   const plan: WorldPlan = {
@@ -878,9 +927,10 @@ export function readWorldJson(data: unknown): WorldPlan | null {
     fatos: objects(raw.fatos).map(readFato).filter(defined),
     bestiario: objects(raw.bestiario).map(readMonstro).filter(defined),
     tabelas: objects(raw.tabelas).map(readTabela).filter(defined),
+    tabuleiros: objects(raw.tabuleiros).map(readTabuleiro).filter(defined),
     fromBackup: false,
   }
-  const parts = [plan.fichas, plan.ligacoes, plan.linhaDoTempo, plan.quemE, plan.historias, plan.cenasSoltas, plan.pistas, plan.fatos, plan.bestiario, plan.tabelas]
+  const parts = [plan.fichas, plan.ligacoes, plan.linhaDoTempo, plan.quemE, plan.historias, plan.cenasSoltas, plan.pistas, plan.fatos, plan.bestiario, plan.tabelas, plan.tabuleiros]
   return parts.some((l) => l.length) ? plan : null
 }
 
@@ -982,6 +1032,7 @@ export interface WorldReport {
   whoIs: number
   monsters: number
   tables: number
+  boards: number
   /** Outras coisas que já existiam e ganharam o que faltava (cenas, histórias, pistas, tabelas, o calendário). */
   filled: number
   /** Nomes citados (em ligações, "fica em", linha do tempo, cenas, fatos) que não são de nenhuma ficha: ficaram de fora (os mais citados primeiro). */
@@ -1007,6 +1058,7 @@ export const emptyWorldReport = (): WorldReport => ({
   whoIs: 0,
   monsters: 0,
   tables: 0,
+  boards: 0,
   filled: 0,
   unknown: [],
   bornEmpty: [],
@@ -1067,6 +1119,7 @@ function missingNames(plan: WorldPlan, known: (n: string) => string | undefined,
     for (const k of f.quemSabe ?? []) cite(k.quem, 'personagem')
   }
   for (const m of plan.bestiario) cite(m.ficha, 'outro')
+  for (const t of plan.tabuleiros) cite(t.lugar, 'lugar')
   const kindFor = (signals: Map<Signal, number>): string => {
     // O sinal mais forte; no empate, lugar e facção (mais certos) antes de personagem.
     const direct = (['lugar', 'faccao', 'personagem'] as const).map((s) => [s, signals.get(s) ?? 0] as const).filter(([, c]) => c > 0)
@@ -1648,6 +1701,23 @@ export function applyWorldJson(
       u = patch(u, 'tables', found.id, { entries: [...found.entries, ...more] })
       report.filled++
     }
+  }
+
+  // Tabuleiros (pelo nome): um que já existe fica como está.
+  for (const t of plan.tabuleiros) {
+    if (u.boards.some((x) => norm(x.name) === norm(t.nome))) continue
+    const inside = (x: number, y: number) => x >= 0 && y >= 0 && x < t.largura && y < t.altura
+    const placeId = ref(t.lugar)
+    u = insert(u, 'boards', {
+      name: t.nome,
+      w: t.largura,
+      h: t.altura,
+      floor: FLOORS.find((f) => f === t.chao) ?? 'grama',
+      things: (t.obstaculos ?? []).filter((o) => inside(o.coluna, o.linha)).map((o) => ({ x: o.coluna, y: o.linha, kind: THINGS.find((k) => k === o.tipo) ?? 'pedra', block: o.fecha })),
+      dark: (t.escondido ?? []).filter(([x, y]) => inside(x, y)).map(([x, y]) => ({ x, y })),
+      placeId: placeId ?? null,
+    })[0]
+    report.boards++
   }
 
   report.enriched = touched.size

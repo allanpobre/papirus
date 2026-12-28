@@ -578,6 +578,28 @@ export const randomTableSchema = z.object({
   ...timestamps,
 })
 
+/** O terreno de um tabuleiro: o da luta de agora e os guardados. */
+const terrain = {
+  w: z.number().int().min(4).max(24),
+  h: z.number().int().min(4).max(24),
+  floor: z.enum(FLOORS).catch('grama'),
+  /** Uma imagem no lugar do chão (o mapa desenhado no papel). */
+  image: z.string().nullable().optional(),
+  things: z.array(z.object({ x: z.number().int(), y: z.number().int(), kind: z.enum(THINGS).catch('pedra'), block: z.boolean() })),
+  /** Os quadrados que os jogadores ainda não veem. */
+  dark: z.array(z.object({ x: z.number().int(), y: z.number().int() })).optional().catch(undefined),
+}
+
+/** Um tabuleiro guardado, para usar de novo: montado no preparo ou guardado no meio da luta. */
+export const savedBoardSchema = z.object({
+  id,
+  name: z.string(),
+  ...terrain,
+  /** O lugar do mundo: a luta numa cena desse lugar já começa nele. */
+  placeId: z.string().nullable().optional(),
+  ...timestamps,
+})
+
 export const SESSION_STATUSES = ['planejada', 'em-andamento', 'encerrada'] as const
 /** Cada personagem de jogador numa sessão: joga, o mestre conduz ou fica de fora. */
 /** Os cenários pintados da sessão ao vivo (`ui/Cenario.tsx`). */
@@ -639,12 +661,7 @@ export const sessionSchema = z.object({
     .object({
       /** A cena em que foi montado: outra luta na mesma cena reaproveita o terreno. */
       beatId: z.string().nullable(),
-      w: z.number().int().min(4).max(24),
-      h: z.number().int().min(4).max(24),
-      floor: z.enum(FLOORS).catch('grama'),
-      /** Uma imagem no lugar do chão (o mapa desenhado no papel). */
-      image: z.string().nullable().optional(),
-      things: z.array(z.object({ x: z.number().int(), y: z.number().int(), kind: z.enum(THINGS).catch('pedra'), block: z.boolean() })),
+      ...terrain,
       /** Onde está cada um (pelo id na iniciativa). */
       at: z.record(z.string(), z.object({ x: z.number().int(), y: z.number().int() })),
       /** Quanto cada um já andou na rodada, e de onde saiu (para voltar o passo). */
@@ -675,6 +692,8 @@ export const sessionSchema = z.object({
         scenery: z.enum(SCENERIES).optional().catch(undefined),
         /** Um lugar do mundo com imagem, no lugar do cenário pintado. */
         placeId: z.string().optional().catch(undefined),
+        /** O tabuleiro guardado que esta cena usa (`boards`). Sem escolha, o do lugar dela ou o que combina com o cenário. */
+        boardId: z.string().optional().catch(undefined),
         /** Quem entra na luta desta cena: inimigos prontos, e quantos de cada. */
         foes: z.array(z.object({ monsterId: z.string(), count: z.number().int().positive() })).optional().catch(undefined),
         /** Já houve luta nesta cena: os inimigos marcados não entram de novo. */
@@ -1074,6 +1093,7 @@ export const universeSchema = z.object({
   sheets: z.array(sheetSchema).default([]),
   tables: z.array(randomTableSchema).default([]),
   monsters: z.array(monsterSchema).default([]),
+  boards: z.array(savedBoardSchema).default([]),
   trash: z.array(trashItemSchema).default([]),
   /** Formato antigo (um livro só). Ao mexer na estante, vira o primeiro de `books`. */
   book: bookDesignSchema.nullable().default(null),
@@ -1141,6 +1161,7 @@ export type GameSystem = z.infer<typeof gameSystemSchema>
 export type Sheet = z.infer<typeof sheetSchema>
 export type RandomTable = z.infer<typeof randomTableSchema>
 export type Monster = z.infer<typeof monsterSchema>
+export type SavedBoard = z.infer<typeof savedBoardSchema>
 export type InboxItem = z.infer<typeof inboxItemSchema>
 export type AtlasMap = z.infer<typeof atlasMapSchema>
 export type ContinuityAnswer = z.infer<typeof continuityAnswerSchema>
@@ -1166,6 +1187,7 @@ export type CollectionKey =
   | 'sheets'
   | 'tables'
   | 'monsters'
+  | 'boards'
   | 'books'
 export type TrashItem = z.infer<typeof trashItemSchema>
 export type TrashRef = z.infer<typeof trashRefSchema>

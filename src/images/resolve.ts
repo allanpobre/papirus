@@ -147,3 +147,33 @@ export async function imageThumbDataUrl(value: string | null | undefined, size =
     return null
   }
 }
+
+/**
+ * O mapa do tabuleiro como os jogadores podem ver: na forma do tabuleiro e com os quadrados escondidos pintados de
+ * preto na própria imagem. Se não der para pintar, a imagem não vai (o chão pintado fica no lugar).
+ */
+export async function darkenedImage(value: string, board: { w: number; h: number; dark?: { x: number; y: number }[] }, size = 1000): Promise<string | null> {
+  if (!board.dark?.length) return imageThumbDataUrl(value, size)
+  const full = await imageDataUrl(value)
+  if (!full) return null
+  try {
+    const bmp = await createImageBitmap(await (await fetch(full)).blob())
+    const q = Math.floor(size / Math.max(board.w, board.h))
+    const canvas = document.createElement('canvas')
+    canvas.width = board.w * q
+    canvas.height = board.h * q
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return null
+    // Como na tela: a imagem cobre o tabuleiro, centrada.
+    const scale = Math.max(canvas.width / bmp.width, canvas.height / bmp.height)
+    const [w, h] = [bmp.width * scale, bmp.height * scale]
+    ctx.drawImage(bmp, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h)
+    bmp.close()
+    ctx.fillStyle = '#05070c'
+    for (const d of board.dark) ctx.fillRect(d.x * q, d.y * q, q, q)
+    const webp = canvas.toDataURL('image/webp', 0.8)
+    return webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/jpeg', 0.82)
+  } catch {
+    return null
+  }
+}

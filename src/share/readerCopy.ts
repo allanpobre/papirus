@@ -66,6 +66,8 @@ export function readerCopy(universe: Universe, showSecrets: boolean): Universe {
       return e.refs || phases?.length !== e.phases?.length ? { ...e, refs: undefined, phases: phases?.length ? phases : undefined } : e
     }),
     inbox: [],
+    // Os tabuleiros são do mestre: podem ter partes que os jogadores ainda não viram.
+    boards: [],
     // Lixeira e histórico guardam versões antigas (inclusive o que era secreto).
     trash: [],
     // As versões guardadas de cada cena também: são rascunhos, e o nome delas pode dizer quem escreveu ("Versão de ana").
@@ -75,7 +77,7 @@ export function readerCopy(universe: Universe, showSecrets: boolean): Universe {
     derivedFrom: universe.derivedFrom ? { ...universe.derivedFrom, ownerEmail: '' } : universe.derivedFrom,
     groups: universe.groups.map((g) => ({ ...g, share: null })),
     // O que cada jogador disse ao mestre no fim da sessão fica com o mestre.
-    sessions: universe.sessions.map((s) => (s.voices ? { ...s, voices: undefined } : s)),
+    sessions: universe.sessions.map((s) => (s.voices || s.board || s.beats.some((b) => b.foes || b.boardId) ? { ...s, voices: undefined, board: undefined, beats: s.beats.map((b) => ({ ...b, foes: undefined, boardId: undefined })) } : s)),
   }
   if (showSecrets) return base
 

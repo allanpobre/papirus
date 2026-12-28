@@ -36,6 +36,8 @@ export function shelfTextOf(
     systems: [],
     sheets: [],
     tables: [],
+    monsters: [],
+    boards: [],
     continuity: [],
     book: null,
     // De que mundo este nasceu e quem pode criar AU não interessam a quem lê o livro.

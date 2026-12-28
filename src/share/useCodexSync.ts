@@ -3,7 +3,7 @@ import type { Universe } from '../model/schema'
 import type { Prefs } from '../state/prefs'
 import { BUILD_SERVER, isConfigured, publishCodex, type ServerConfig } from './server'
 import { codexSnapshot, sameContent, type CodexSnapshot } from './snapshot'
-import { imageDataUrl, imageThumbDataUrl } from '../images/resolve'
+import { darkenedImage, imageDataUrl, imageThumbDataUrl } from '../images/resolve'
 
 export type SyncState = { state: 'publicando' | 'ok' | 'erro'; at?: string; error?: string }
 
@@ -58,7 +58,7 @@ export async function publishNow(server: ServerConfig, groupId: string, share: {
     const sceneImage = snapshot.scene?.image ? await imageThumbDataUrl(snapshot.scene.image, 900) : null
     const scene = snapshot.scene && { title: snapshot.scene.title, mood: snapshot.scene.mood, scenery: snapshot.scene.scenery, ...(sceneImage ? { image: sceneImage } : {}) }
     // O mapa que o mestre pôs no chão do tabuleiro (sem ele, o chão pintado).
-    const combat = snapshot.combat?.board?.image ? { ...snapshot.combat, board: { ...snapshot.combat.board, image: (await imageThumbDataUrl(snapshot.combat.board.image, 1000)) ?? undefined } } : snapshot.combat
+    const combat = snapshot.combat?.board?.image ? { ...snapshot.combat, board: { ...snapshot.combat.board, image: (await darkenedImage(snapshot.combat.board.image, snapshot.combat.board)) ?? undefined } } : snapshot.combat
     const at = await publishCodex(server, share.id, share.key, { ...snapshot, maps, sections, party, shown, scene, combat })
     setState(groupId, { state: 'ok', at })
     return true

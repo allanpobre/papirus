@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Universe } from '../model/schema'
-import { byId, createUniverse, draftGroup, insert, patch } from '../model/universe'
+import { byId, createUniverse, draftEntity, draftGroup, insert, patch } from '../model/universe'
 import { addMonsters, draftMonster } from './bestiary'
-import { boardOf, editBoard, fieldOf, movePiece, paintThing, playerStep, resizeBoard, stepBack, stepsLeft, stylePiece } from './board'
+import { applySaved, benchFor, boardForBeat, boardOf, chooseBoard, editBoard, editSaved, fieldOf, hideAll, hideCell, inTheDark, movePiece, paintThing, playerStep, removeBoard, resizeBoard, saveBoard, savedFor, stepBack, stepsLeft, stylePiece } from './board'
 import { cellOf, distanceLabel, type Field, gap, reachable, reachOf } from './grid'
 import { currentId, defineTurns, endFight, passTo, startFight } from './fight'
 import { beginSession } from './sessionLife'
@@ -241,5 +241,59 @@ describe('os inimigos da cena', () => {
     expect(pieces().some((p) => p.lost)).toBe(false)
     const lobos = pieces().filter((p) => p.size === 4)
     expect(new Set(lobos.map((p) => `${p.x},${p.y}`)).size).toBe(3)
+  })
+
+  it('o escuro: o jogador não passa por ele, e crescer o tabuleiro não mostra nada sem querer', () => {
+    let { u, id, brisa } = fight()
+    const s = () => byId(u, 'sessions', id)!
+    const [x, y] = at(u, id, brisa)
+    u = hideAll(u, id, true)
+    expect(boardOf(u, s()).dark!.some((d) => d.x === x && d.y === y)).toBe(false)
+    expect(fieldOf(u, s()).pieces.filter((p) => inTheDark(boardOf(u, s()), p))).toHaveLength(3)
+    expect(playerStep(u, s().groupId!, 'Brisa', x, y - 1)).toBe(u)
+    u = hideCell(u, id, x, y - 1, false)
+    expect(at(playerStep(u, s().groupId!, 'Brisa', x, y - 1), id, brisa)).toEqual([x, y - 1])
+    // O mestre leva quem quiser para o escuro.
+    expect(at(movePiece(u, id, brisa, x, y - 2, true), id, brisa)).toEqual([x, y - 2])
+    const before = boardOf(u, s()).dark!.length
+    u = resizeBoard(u, id, 9, 9)
+    expect(boardOf(u, s()).dark!.length).toBe(before + 9 * 9 - 7 * 7)
+    u = hideAll(u, id, false)
+    expect(boardOf(u, s()).dark).toEqual([])
+  })
+
+  it('guardar, usar de novo, e a cena que começa no tabuleiro escolhido ou no do lugar dela', () => {
+    let { u, id, brisa } = fight()
+    const s = () => byId(u, 'sessions', id)!
+    u = saveBoard(editBoard(u, id, { floor: 'madeira' }), id, 'Taverna')
+    u = saveBoard(editBoard(u, id, { floor: 'pedra' }), id, 'taverna ')
+    expect(u.boards.map((b) => [b.name, b.floor])).toEqual([['Taverna', 'pedra']])
+    const lugar = at(u, id, brisa)
+    u = applySaved(editBoard(u, id, { floor: 'agua' }), id, u.boards[0].id)
+    expect(boardOf(u, s()).floor).toBe('pedra')
+    expect(at(u, id, brisa)).toEqual(lugar)
+
+    u = addBeat(endFight(u, id), id, 'Briga na Taverna do Porto')
+    let place
+    ;[u, place] = insert(u, 'entities', { ...draftEntity('lugar', 'Taverna do Porto') })
+    const beat = () => s().beats.at(-1)!
+    expect(savedFor(u, beat())).toBeUndefined()
+    u = patch(u, 'boards', u.boards[0].id, { placeId: place.id })
+    expect(savedFor(u, beat())?.name).toBe('Taverna')
+    expect(savedFor(u, { ...beat(), title: 'Tavernas do portão' })).toBeUndefined()
+
+    // Um montado para a cena, no preparo, vale mais que o do lugar; montar nele não mexe em nenhuma sessão.
+    let made
+    ;[u, made] = boardForBeat(u, id, beat().id)
+    u = editSaved(u, made!, s(), (v, bench) => paintThing(editBoard(v, bench, { floor: 'neve', things: [] }), bench, 3, 3, 'fogo'))
+    expect(u.sessions.map((x) => x.id)).toEqual([id])
+    expect(byId(u, 'boards', made)).toMatchObject({ floor: 'neve', things: [{ x: 3, y: 3, kind: 'fogo' }] })
+    expect(benchFor(u, made!, s())?.session.initiative).toEqual([])
+    u = startFight(playBeat(u, id, beat().id), id, undefined)
+    expect(boardOf(u, s()).floor).toBe('neve')
+    u = removeBoard(endFight(u, id), made!)
+    expect(beat().boardId).toBeUndefined()
+    expect(boardOf(u, s()).floor).toBe('pedra')
+    expect(chooseBoard(u, id, beat().id, undefined).sessions[0].beats.at(-1)!.boardId).toBeUndefined()
   })
 })

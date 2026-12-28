@@ -369,7 +369,7 @@ export function ForeignImport({ onDone, focoJson = false, page = false }: { onDo
 const n = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`
 
 const worldChanges = (r: WorldReport) =>
-  r.created + r.enriched + r.relations + r.events + r.stories + r.scenes + r.seeds + r.facts + r.knowledge + r.whoIs + r.monsters + r.tables + r.filled > 0
+  r.created + r.enriched + r.relations + r.events + r.stories + r.scenes + r.seeds + r.facts + r.knowledge + r.whoIs + r.monsters + r.tables + r.boards + r.filled > 0
 
 /** O que o mundo em JSON traz, em partes ("3 fichas novas", "2 cenas"…), antes (prévia) ou depois de trazer. */
 function worldParts(r: WorldReport, done: boolean, bare = true): string[] {
@@ -386,6 +386,7 @@ function worldParts(r: WorldReport, done: boolean, bare = true): string[] {
     r.knowledge && `${r.knowledge} em “Quem sabe o quê”`,
     r.monsters && n(r.monsters, 'inimigo no bestiário', 'inimigos no bestiário'),
     r.tables && n(r.tables, 'tabela', 'tabelas'),
+    r.boards && n(r.boards, 'tabuleiro', 'tabuleiros'),
     r.filled && n(r.filled, 'outra coisa completada', 'outras coisas completadas'),
   ].filter((x): x is string => Boolean(x))
 }
