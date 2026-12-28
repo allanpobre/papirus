@@ -1,4 +1,4 @@
-import { ChevronRight, Dices, Eye, Image, ListChecks, Megaphone, NotebookPen, Play, Plus, Search, Swords, Timer, Users, X, type LucideIcon } from 'lucide-react'
+import { ChevronRight, Dices, Eye, Image, ListChecks, Megaphone, NotebookPen, Play, Plus, Search, Swords, Timer, Users, Volume2, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { Session } from '../../model/schema'
 import { fightPhase, startFight } from '../../rpg/fight'
@@ -16,6 +16,7 @@ import { Modal } from '../../ui/Modal'
 import { MovedHint } from '../../ui/MovedHint'
 import { Rosto } from '../../ui/Rosto'
 import { useMediaQuery } from '../../ui/useMediaQuery'
+import { AmbiencePanel, useAmbience } from './Ambience'
 import { BuildBoard, FightViewSwitch } from './BattleBoard'
 import { FightStage } from './FightStage'
 import { InitiativeModes, InitiativeTracker } from './InitiativeTracker'
@@ -29,7 +30,7 @@ import { LogBox, PartyCards, QuickDice, TableRolls } from './TableTab'
 import { useRpg } from './rpgContext'
 
 /** O que abre por cima do palco. */
-export type Folha = 'dados' | 'revelar' | 'grupo' | 'roteiro' | 'registro' | 'relogios' | 'iniciativa'
+export type Folha = 'dados' | 'revelar' | 'grupo' | 'roteiro' | 'registro' | 'relogios' | 'iniciativa' | 'som'
 
 export const FOLHA: Record<Folha, [title: string, about: string]> = {
   dados: ['Dados', 'Todos os dados e as tabelas. O resultado cai na tela e entra no registro da sessão.'],
@@ -39,6 +40,7 @@ export const FOLHA: Record<Folha, [title: string, about: string]> = {
   registro: ['Registro', 'O que aconteceu nesta sessão, com a hora. As rolagens e as cenas entram sozinhas.'],
   relogios: ['Relógios', 'O que está para acontecer. Um toque enche um pedaço; o olho esconde dos jogadores.'],
   iniciativa: ['Iniciativa', 'Como a mesa decide quem age primeiro e como vê a luta: só os rostos ou o tabuleiro.'],
+  som: ['Som', 'O som de fundo da cena, feito pelo próprio Papirus. Funciona sem internet.'],
 }
 
 /** A régua do computador: o que se consulta jogando, a um clique, numa gaveta à direita da cena. */
@@ -48,6 +50,7 @@ const REGUA: [Folha, LucideIcon][] = [
   ['dados', Dices],
   ['relogios', Timer],
   ['iniciativa', Swords],
+  ['som', Volume2],
 ]
 
 /** O que ficou aberto da última vez neste aparelho ("" = nada). */
@@ -121,6 +124,10 @@ export function SessionStage({
     else abrirGaveta(drawer === f ? null : f)
   }
   const fechar = () => onFolha(null)
+  const title = sessionName(session.number, session.title) ?? ''
+  // O som segue a cena que já começou: a próxima é só do mestre, e o som a contaria.
+  const heard = beat ?? { title, mood: '' }
+  const som = useAmbience({ ...heard, scenery: beat ? beatScenery(universe, beat).scenery : autoScenery(title) }, fighting)
   // Uma janela por vez: a ficha entra no lugar da folha do grupo ou do roteiro.
   const trocar = (abrir: () => void) => {
     fechar()
@@ -175,8 +182,8 @@ export function SessionStage({
         <BuildBoard session={session} />
       </>
     ),
+    som: () => <AmbiencePanel som={som} />,
   }
-  const title = sessionName(session.number, session.title) ?? ''
   const back = shown ? beatScenery(universe, shown) : { scenery: autoScenery(title, session.strongStart), image: null }
 
   return (
@@ -239,7 +246,7 @@ export function SessionStage({
       {large && (
         <nav className="palco-regua" aria-label="À mão">
           {REGUA.map(([id, Icon]) => (
-            <button key={id} type="button" aria-expanded={drawer === id} onClick={() => abrir(id)}>
+            <button key={id} type="button" aria-expanded={drawer === id} className={id === 'som' && som.playing ? 'is-tocando' : undefined} onClick={() => abrir(id)}>
               <Icon size={20} aria-hidden="true" /> {FOLHA[id][0]}
             </button>
           ))}

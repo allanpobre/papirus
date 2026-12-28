@@ -299,7 +299,7 @@ export async function abrirRegras(page: Page) {
 }
 
 /** Na sessão ao vivo do computador: abre uma parte da régua da direita (Grupo, Registro, Dados, Relógios, Iniciativa). */
-export async function gaveta(page: Page, nome: 'Grupo' | 'Registro' | 'Dados' | 'Relógios' | 'Iniciativa') {
+export async function gaveta(page: Page, nome: 'Grupo' | 'Registro' | 'Dados' | 'Relógios' | 'Iniciativa' | 'Som') {
   const botao = page.getByRole('navigation', { name: 'À mão' }).getByRole('button', { name: nome })
   if ((await botao.getAttribute('aria-expanded')) !== 'true') await botao.click()
   const aberta = page.locator('.gaveta.is-direita')
