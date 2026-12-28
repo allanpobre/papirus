@@ -41,7 +41,7 @@ function FightFace({ entry: e, className = '' }: { entry: Entry; className?: str
 }
 
 /**
- * A luta no celular do mestre (protótipo "A sessão como palco"): um por vez, com o alvo e o golpe num toque, nos
+ * A luta na sessão ao vivo, no celular e no computador (protótipo "A sessão como palco"): um por vez, com o alvo e o golpe num toque, nos
  * rostos ou na grade. A vida de todos, as condições e quem mais entra ficam recolhidos embaixo.
  */
 export function FightStage({ session }: { session: Session }) {

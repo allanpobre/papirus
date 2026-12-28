@@ -297,3 +297,13 @@ export async function abrirRegras(page: Page) {
   await page.getByRole('button', { name: 'Mais da Mesa' }).click()
   await page.getByRole('button', { name: 'Regras do sistema' }).click()
 }
+
+/** Na sessão ao vivo do computador: abre uma parte da régua da direita (Grupo, Registro, Dados, Relógios, Iniciativa). */
+export async function gaveta(page: Page, nome: 'Grupo' | 'Registro' | 'Dados' | 'Relógios' | 'Iniciativa') {
+  const botao = page.getByRole('navigation', { name: 'À mão' }).getByRole('button', { name: nome })
+  if ((await botao.getAttribute('aria-expanded')) !== 'true') await botao.click()
+  const aberta = page.locator('.gaveta.is-direita')
+  await expect(aberta).toHaveAccessibleName(new RegExp(nome === 'Dados' ? 'Dados' : `^${nome}`))
+  return aberta
+}
+

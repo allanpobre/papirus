@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { irPara } from './areas.ts'
+import { irPara, gaveta } from './areas.ts'
 import { fakeRealtime } from './fakeRealtime.ts'
 import { expect, test, type Page } from './fixtures.ts'
 import { fakeCodex, ostria, SERVER } from './mesaServidor.ts'
@@ -194,8 +194,8 @@ test('na vez dele, o jogador anda com a própria peça pelo celular, e o mestre 
   await page.getByRole('button', { name: 'Começar agora' }).click()
   await page.getByRole('button', { name: 'Começar a jogar' }).click()
   const init = page.getByRole('region', { name: 'Iniciativa' })
-  await init.getByRole('radio', { name: 'Pipoca' }).click()
-  await init.getByRole('button', { name: 'Combate!' }).click()
+  await (await gaveta(page, 'Iniciativa')).getByRole('radio', { name: 'Pipoca' }).click()
+  await page.getByRole('button', { name: 'Luta!' }).click()
   await init.getByRole('button', { name: /^Grade/ }).click()
   await init.getByRole('textbox', { name: 'Nome' }).fill('Goblin')
   await init.getByRole('button', { name: 'Adicionar', exact: true }).click()
@@ -226,7 +226,7 @@ test('na vez dele, o jogador anda com a própria peça pelo celular, e o mestre 
   await expect(taren.locator('.luta-dica')).toContainText('Goblin está a')
   expect(await problemas(taren)).toEqual([])
   // O mestre esconde o mapa: o Goblin some do celular, e no lugar do nome fica "Alguém escondido".
-  await page.getByRole('button', { name: 'Montar o tabuleiro' }).click()
+  await init.getByRole('button', { name: 'Montar o tabuleiro' }).click()
   const janela = page.getByRole('dialog', { name: 'Montar o tabuleiro' })
   await janela.getByRole('tab', { name: 'Esconder' }).click()
   await janela.getByRole('button', { name: 'Esconder tudo' }).click()

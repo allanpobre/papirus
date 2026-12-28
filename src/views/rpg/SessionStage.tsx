@@ -1,4 +1,4 @@
-import { ChevronRight, Eye, Image, ListChecks, Megaphone, NotebookPen, Play, Plus, Search, Swords, Users } from 'lucide-react'
+import { ChevronRight, Dices, Eye, Image, ListChecks, Megaphone, NotebookPen, Play, Plus, Search, Swords, Timer, Users, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { Session } from '../../model/schema'
 import { fightPhase, startFight } from '../../rpg/fight'
@@ -8,16 +8,18 @@ import { attendanceOf, partyOf, sessionName } from '../../rpg/sessionLife'
 import { defenseResource, isPool } from '../../rpg/sheets'
 import { currentBeat, improviseBeat, playBeat, sceneAhead, toggleBeat } from '../../rpg/stage'
 import { makeSystem } from '../../rpg/systems'
+import { recall, remember } from '../../state/prefs'
 import { useWorkspace } from '../../state/workspace'
 import { Cenario, DadoOuro } from '../../ui/Cenario'
 import { ClockFace } from '../../ui/ClockFace'
 import { Modal } from '../../ui/Modal'
 import { MovedHint } from '../../ui/MovedHint'
 import { Rosto } from '../../ui/Rosto'
+import { useMediaQuery } from '../../ui/useMediaQuery'
 import { BuildBoard, FightViewSwitch } from './BattleBoard'
 import { FightStage } from './FightStage'
 import { InitiativeModes, InitiativeTracker } from './InitiativeTracker'
-import { Clocks } from './Palco'
+import { Clocks } from './Clocks'
 import { RequestsPanel } from './Requests'
 import { RevealDeck } from './RevealDeck'
 import { Roteiro } from './Roteiro'
@@ -39,12 +41,26 @@ export const FOLHA: Record<Folha, [title: string, about: string]> = {
   iniciativa: ['Iniciativa', 'Como a mesa decide quem age primeiro e como vê a luta: só os rostos ou o tabuleiro.'],
 }
 
+/** A régua do computador: o que se consulta jogando, a um clique, numa gaveta à direita da cena. */
+const REGUA: [Folha, LucideIcon][] = [
+  ['grupo', Users],
+  ['registro', NotebookPen],
+  ['dados', Dices],
+  ['relogios', Timer],
+  ['iniciativa', Swords],
+]
+
+/** O que ficou aberto da última vez neste aparelho ("" = nada). */
+const lembrada = (key: string, first: string) => recall(key) ?? first
+
 /**
- * A sessão no celular é um palco (protótipo "A sessão como palco"): a cena enche a tela, o grupo fica embaixo e três
- * botões cuidam do jogo: Revelar, o dado e a luta. O resto abre por cima, pelos tracinhos das cenas ou pelo ⋯ do alto.
+ * A sessão é um palco (protótipo "A sessão como palco"): a cena enche a tela, o grupo fica embaixo e três botões cuidam
+ * do jogo: Revelar, o dado e a luta. No celular, o resto abre por cima, pelos tracinhos das cenas ou pelo ⋯ do alto. No
+ * computador (`large`), o roteiro é uma gaveta à esquerda e o resto, outra à direita: ficam abertas enquanto se joga.
  */
-export function SessionPhone({
+export function SessionStage({
   session,
+  large,
   folha,
   onFolha,
   onSheet,
@@ -52,6 +68,7 @@ export function SessionPhone({
   onAnnounce,
 }: {
   session: Session
+  large: boolean
   folha: Folha | null
   onFolha: (f: Folha | null) => void
   onSheet: (sheetId: string) => void
@@ -74,6 +91,27 @@ export function SessionPhone({
     if (at?.parentElement && before.current !== phase && phase !== 'fora') at.parentElement.scrollTop += at.getBoundingClientRect().top - at.parentElement.getBoundingClientRect().top - 12
     before.current = phase
   }, [phase])
+  // As gavetas do computador: o roteiro já vem aberto onde sobra espaço ao lado da cena.
+  const wide = useMediaQuery('(min-width: 1181px)')
+  const [script, setScript] = useState(() => lembrada('sessao-roteiro', wide ? 'sim' : '') === 'sim')
+  const [drawer, setDrawer] = useState<Folha | null>(() => REGUA.find(([id]) => id === lembrada('sessao-gaveta', ''))?.[0] ?? null)
+  const abrirRoteiro = (on: boolean) => {
+    setScript(on)
+    remember('sessao-roteiro', on ? 'sim' : 'nao')
+    // Em tela média só cabe uma gaveta ao lado da cena.
+    if (on && !wide) setDrawer(null)
+  }
+  const abrirGaveta = (f: Folha | null) => {
+    setDrawer(f)
+    remember('sessao-gaveta', f ?? '')
+    if (f && !wide) setScript(false)
+  }
+  /** Abre uma parte do jeito desta tela: no celular, por cima; no computador, na gaveta dela. */
+  const abrir = (f: Folha) => {
+    if (!large || f === 'revelar') onFolha(f)
+    else if (f === 'roteiro') abrirRoteiro(!script)
+    else abrirGaveta(drawer === f ? null : f)
+  }
   const fechar = () => onFolha(null)
   // Uma janela por vez: a ficha entra no lugar da folha do grupo ou do roteiro.
   const trocar = (abrir: () => void) => {
@@ -86,7 +124,7 @@ export function SessionPhone({
       <>
         <QuickDice onRolled={fechar} />
         <TableRolls />
-        {!readOnly && (
+        {!readOnly && !large && (
           <div className="sp-acts">
             <button type="button" className="btn" onClick={() => trocar(onAsk)}>
               <ListChecks size={16} aria-hidden="true" /> Pedir teste
@@ -109,7 +147,11 @@ export function SessionPhone({
         </details>
       </>
     ),
-    grupo: () => <PartyCards onSheet={abrirFicha} />,
+    grupo: () => (
+      <section className="sp-grupo" aria-label="Personagens">
+        <PartyCards onSheet={abrirFicha} />
+      </section>
+    ),
     roteiro: () => <Roteiro session={session} onSheet={abrirFicha} inSheet onPlayed={fechar} />,
     registro: () => (
       <section className="sp-log" aria-label="Registro">
@@ -132,9 +174,14 @@ export function SessionPhone({
   return (
     <>
       <Cenario scenery={back.scenery} image={back.image} className={`palco-fundo${fighting ? ' is-luta' : ''}`} />
-      <div className="sm-phone palco">
-        <MovedHint id="sessao-palco">Mudou: o roteiro abre nos tracinhos aqui embaixo; Grupo, Registro, Pedir teste e Anunciar ficam no ⋯.</MovedHint>
-        {phase !== 'turnos' && <button type="button" className="palco-trilha" aria-label={`${beat ? `Cena ${session.beats.indexOf(beat) + 1} de ${session.beats.length}. ` : ''}Abrir o roteiro`} onClick={() => onFolha('roteiro')}>
+      <div className="sm-cena palco">
+        {large ? (
+          <MovedHint id="sessao-computador">Mudou: o roteiro abre e fecha nos tracinhos aqui embaixo; Grupo, Registro, Dados e Relógios ficam à direita.</MovedHint>
+        ) : (
+          <MovedHint id="sessao-palco">Mudou: o roteiro abre nos tracinhos aqui embaixo; Grupo, Registro, Pedir teste e Anunciar ficam no ⋯.</MovedHint>
+        )}
+        {(large || phase !== 'turnos') && <button type="button" className="palco-trilha" aria-expanded={large ? script : undefined} aria-label={`${beat ? `Cena ${session.beats.indexOf(beat) + 1} de ${session.beats.length}. ` : ''}${large && script ? 'Fechar' : 'Abrir'} o roteiro`} onClick={() => abrir('roteiro')}>
+          {large && <NotebookPen size={16} aria-hidden="true" />}
           {session.beats.length ? (
             session.beats.map((b) => <i key={b.id} className={b.id === beat?.id ? 'is-now' : b.done ? 'is-done' : ''} />)
           ) : (
@@ -143,11 +190,11 @@ export function SessionPhone({
             </span>
           )}
         </button>}
-        {phase !== 'turnos' && <SceneNow session={session} small={fighting} onScenery={() => setPainting(true)} onNote={() => onFolha('registro')} />}
+        {phase !== 'turnos' && <SceneNow session={session} small={fighting} onScenery={() => setPainting(true)} onNote={() => (large ? abrirGaveta('registro') : onFolha('registro'))} />}
         {group.clocks.length > 0 && (
           <div className="palco-relogios">
             {group.clocks.map((c) => (
-              <button key={c.id} type="button" aria-label={`Relógio ${c.name}: ${c.filled} de ${c.size}${c.hidden ? ', só você vê' : ''}`} onClick={() => onFolha('relogios')}>
+              <button key={c.id} type="button" aria-label={`Relógio ${c.name}: ${c.filled} de ${c.size}${c.hidden ? ', só você vê' : ''}`} onClick={() => (large ? abrirGaveta('relogios') : onFolha('relogios'))}>
                 <ClockFace size={c.size} filled={c.filled} /> <span>{c.name}</span>
               </button>
             ))}
@@ -159,15 +206,45 @@ export function SessionPhone({
             {phase === 'turnos' ? <FightStage session={session} /> : <InitiativeTracker session={session} compact />}
           </div>
         ) : (
-          <PartyStage session={session} onSheet={onSheet} />
+          !large && <PartyStage session={session} onSheet={onSheet} />
         )}
       </div>
+      {large && script && (
+        <aside className="gaveta is-roteiro" aria-label="Gaveta do roteiro">
+          <button type="button" className="btn-icon gaveta-x" aria-label="Fechar o roteiro" onClick={() => abrirRoteiro(false)}>
+            <X size={18} />
+          </button>
+          <Roteiro session={session} onSheet={onSheet} />
+        </aside>
+      )}
+      {large && drawer && (
+        <aside className="gaveta is-direita" aria-label={FOLHA[drawer][0]}>
+          <header className="shield-head">
+            <h2 className="shield-title">{FOLHA[drawer][0]}</h2>
+            <button type="button" className="btn-icon gaveta-x" aria-label={`Fechar: ${FOLHA[drawer][0]}`} onClick={() => abrirGaveta(null)}>
+              <X size={18} />
+            </button>
+          </header>
+          {corpo[drawer]()}
+        </aside>
+      )}
+      {large && (
+        <nav className="palco-regua" aria-label="À mão">
+          {REGUA.map(([id, Icon]) => (
+            <button key={id} type="button" aria-expanded={drawer === id} onClick={() => abrir(id)}>
+              <Icon size={20} aria-hidden="true" /> {FOLHA[id][0]}
+            </button>
+          ))}
+        </nav>
+      )}
       <nav className="palco-dock" aria-label="Partes da sessão">
+        {/* Com a gaveta do Grupo aberta, os rostos já estão nela. */}
+        {large && !fighting && drawer !== 'grupo' && <PartyStage session={session} onSheet={onSheet} />}
         <button type="button" className="palco-bt" aria-haspopup="dialog" onClick={() => onFolha('revelar')}>
           <Eye size={18} aria-hidden="true" /> Revelar
         </button>
-        <DieButton onOther={() => onFolha('dados')} />
-        {fighting || readOnly ? (
+        <DieButton onOther={() => (large ? abrirGaveta('dados') : onFolha('dados'))} />
+        {large && (fighting || readOnly) ? null : fighting || readOnly ? (
           <button type="button" className="palco-bt" aria-haspopup="dialog" onClick={() => onFolha('grupo')}>
             <Users size={18} aria-hidden="true" /> Grupo
           </button>

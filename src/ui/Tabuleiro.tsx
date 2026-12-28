@@ -93,6 +93,8 @@ const MAX_CELL = 76
 const MIN_CELL = 16
 /** Abaixo disto o dedo erra o quadrado: o tabuleiro passa a rolar em vez de encolher. */
 const COMFY = 34
+/** O que fica em volta do tabuleiro na tela larga: a fila, os botões e o alto. */
+const AROUND = 370
 
 /**
  * O tabuleiro da luta, igual no aparelho do mestre e no do jogador. Cabe na largura da tela; o grande rola, e dois
@@ -145,18 +147,27 @@ export function Tabuleiro({
   const box = useRef<HTMLDivElement>(null)
   const inner = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(0)
+  const [room, setRoom] = useState(Infinity)
   const [zoom, setZoom] = useState<number | null>(null)
-  const fit = Math.min(MAX_CELL, Math.floor(width / w))
+  // Na tela larga, o tabuleiro também cabe na altura: os botões da vez ficam à vista.
+  const fit = Math.min(MAX_CELL, Math.floor(width / w), Math.max(COMFY, Math.floor(room / h)))
   const q = zoom ?? (fit >= COMFY ? fit : 40)
 
   useEffect(() => {
     const el = box.current
     if (!el) return
-    const measure = () => setWidth(el.clientWidth)
+    const measure = () => {
+      setWidth(el.clientWidth)
+      setRoom(innerWidth > 760 ? innerHeight - AROUND : Infinity)
+    }
     measure()
     const seen = new ResizeObserver(measure)
     seen.observe(el)
-    return () => seen.disconnect()
+    addEventListener('resize', measure)
+    return () => {
+      seen.disconnect()
+      removeEventListener('resize', measure)
+    }
   }, [])
 
   // Quem age aparece no meio, no tabuleiro que não cabe inteiro.

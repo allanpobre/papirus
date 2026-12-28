@@ -1,47 +1,9 @@
 import { Eye, EyeOff, Minus, Plus, Timer, X } from 'lucide-react'
 import { useState } from 'react'
-import type { Session } from '../../model/schema'
-import { addClock, CLOCK_SIZES, currentBeat, editClock, removeClock, tickClock } from '../../rpg/stage'
+import { addClock, CLOCK_SIZES, editClock, removeClock, tickClock } from '../../rpg/stage'
 import { useWorkspace } from '../../state/workspace'
 import { ClockFace } from '../../ui/ClockFace'
-import { InitiativeTracker } from './InitiativeTracker'
-import { RequestsPanel } from './Requests'
 import { useRpg } from './rpgContext'
-
-/**
- * O palco (o painel do meio do escudo): o que está acontecendo e o que os jogadores veem.
- * A cena atual com o clima, os relógios, os testes pedidos e o combate.
- */
-export function Palco({ session }: { session: Session }) {
-  const beat = currentBeat(session)
-  return (
-    <section className="shield-panel shield-palco" aria-label="Palco">
-      <header className="shield-head">
-        <h2 className="shield-title">Palco</h2>
-        <span className="muted tiny">o que os jogadores veem</span>
-      </header>
-      <div className={`stage-card${beat ? '' : ' is-empty'}`} role="group" aria-label="Cena atual">
-        <span className="stage-kick">Cena atual</span>
-        {beat ? (
-          <>
-            <strong className="stage-title">{beat.title}</strong>
-            {beat.mood && <span className="stage-mood">{beat.mood}</span>}
-          </>
-        ) : (
-          <span className="stage-mood">
-            Nenhuma cena escolhida.{' '}
-            Toque numa cena do Roteiro para começar.
-          </span>
-        )}
-      </div>
-      <Clocks />
-      <RequestsPanel />
-      <div className="table-panel sm-combate">
-        <InitiativeTracker session={session} />
-      </div>
-    </section>
-  )
-}
 
 /** Os relógios da mesa: um toque enche um pedaço; o olho esconde dos jogadores. */
 export function Clocks() {

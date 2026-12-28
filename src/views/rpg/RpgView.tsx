@@ -238,16 +238,16 @@ function MesaView() {
     [groupKey, inFight],
   )
 
-  // No palco do celular, o dado cai no meio da tela e sai sozinho; com o dano por rolar ou por tirar, espera a pessoa.
+  // No palco, o dado cai no meio da tela e sai sozinho; com o dano por rolar ou por tirar, espera a pessoa.
   const last = tray[0]
-  const falls = focused && phone && Boolean(last) && !last.quiet
+  const falls = focused && Boolean(last) && !last.quiet
   // Sair da frente: o que tem dano por resolver ou por desfazer fica na faixa, com o botão ainda à mão.
   const putAway = useCallback(() => setTray((t) => t.filter((x) => pending(x) || x.before).map((x) => ({ ...x, quiet: true }))), [])
   useEffect(() => {
-    if (!focused || !phone || !last || pending(last)) return
+    if (!focused || !last || pending(last)) return
     const t = last.before ? setTimeout(() => setTray((all) => all.filter(pending).map((x) => ({ ...x, quiet: true }))), UNDO_MS) : setTimeout(putAway, FALL_MS)
     return () => clearTimeout(t)
-  }, [focused, phone, last, putAway])
+  }, [focused, last, putAway])
   useEffect(() => {
     if (!falls) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && putAway()

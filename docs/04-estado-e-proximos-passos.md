@@ -165,7 +165,7 @@ Vieram do quiz de opinião e das conversas, mais ou menos em ordem de valor:
 
 ## A sessão como palco (em pacotes)
 
-Desenho aprovado em 28/12: a cena enche a tela. **Feito:** abertura, cena com cenário, dado que cai e a cena no celular do jogador; a luta com um por vez e o tabuleiro que se personaliza (chão, tamanho, obstáculos, peças, regras; a mesa escolhe entre rostos e grade; o jogador move a própria peça); esconder partes do tabuleiro e guardar tabuleiros ligados a um lugar do mundo; revelar virando a carta, o celular do jogador quieto e o fim da noite. **Na fila, nesta ordem:** computador, TV sem segredos e som ambiente. **Não testado:** num celular de verdade, nem com um grupo jogando.
+Desenho aprovado em 28/12: a cena enche a tela. **Feito:** abertura, cena com cenário, dado que cai e a cena no celular do jogador; a luta com um por vez e o tabuleiro que se personaliza (chão, tamanho, obstáculos, peças, regras; a mesa escolhe entre rostos e grade; o jogador move a própria peça); esconder partes do tabuleiro e guardar tabuleiros ligados a um lugar do mundo; revelar virando a carta, o celular do jogador quieto e o fim da noite; o mesmo palco no computador, com gavetas. **Na fila, nesta ordem:** TV sem segredos e som ambiente. **Não testado:** num celular de verdade, nem com um grupo jogando.
 
 ## Cuidados que valem lembrar
 
