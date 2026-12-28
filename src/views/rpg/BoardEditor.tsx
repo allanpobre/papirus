@@ -3,7 +3,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { useImagePicker } from '../../images/useImagePicker'
 import { FLOORS, type Session, THINGS, type Universe } from '../../model/schema'
 import { byId, patch } from '../../model/universe'
-import { benchFor, boardOf, editBoard, editSaved, fieldOf, gridOf, type GridRules, hideAll, hideCell, MAX_SIDE, MIN_SIDE, movePiece, paintThing, resizeBoard, styleKey, stylePiece } from '../../rpg/board'
+import { benchFor, boardOf, editBoard, editSaved, fieldOf, gridOf, type GridRules, hideAll, hideCell, MAX_SIDE, MIN_SIDE, movePiece, paintThing, resetBoard, resizeBoard, styleKey, stylePiece } from '../../rpg/board'
 import { baseName } from '../../rpg/bestiary'
 import { BLOCKS, FLOOR_LABEL, THING_LABEL, type ThingKind } from '../../rpg/grid'
 import { useWorkspace } from '../../state/workspace'
@@ -168,6 +168,7 @@ export function BoardEditor({ session: live, savedId, onClose }: { session: Sess
           )}
         </div>
         {board.image && <p className="muted small">Os jogadores veem esta imagem, menos o que você cobrir em “Esconder”.</p>}
+        {board.image && Boolean(board.dark?.length) && <p className="muted small">Mudar o tamanho muda o recorte da imagem: por segurança, tudo volta a ficar escondido.</p>}
         <Conta label="Quadrados de largura" value={board.w} min={MIN_SIDE} max={MAX_SIDE} onChange={(n) => update((u) => resizeBoard(u, session.id, n, board.h))} />
         <Conta label="Quadrados de altura" value={board.h} min={MIN_SIDE} max={MAX_SIDE} onChange={(n) => update((u) => resizeBoard(u, session.id, board.w, n))} />
         {!saved && <SavedBoards session={live} />}
@@ -295,7 +296,7 @@ export function BoardEditor({ session: live, savedId, onClose }: { session: Sess
             {corpo[aba]()}
           </div>
           {!saved && session.board && (
-            <ConfirmButton className="btn btn-ghost btn-sm mt-zerar" question="Voltar ao tabuleiro da cena? O que você montou sai." confirmLabel="Voltar" onConfirm={() => update((u) => patch(u, 'sessions', session.id, { board: undefined }))}>
+            <ConfirmButton className="btn btn-ghost btn-sm mt-zerar" question="Voltar ao tabuleiro da cena? O que você montou sai." confirmLabel="Voltar" onConfirm={() => update((u) => resetBoard(u, session.id))}>
               <RotateCcw size={14} /> Voltar ao tabuleiro da cena
             </ConfirmButton>
           )}

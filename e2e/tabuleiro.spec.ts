@@ -121,6 +121,8 @@ test.describe('no celular do mestre', () => {
     await janela.getByRole('radio', { name: 'Parede' }).click()
     const quadro = (c: number, l: number) => tab.getByRole('button', { name: new RegExp(`^Coluna ${c}, linha ${l}:`) })
     // Arrastar pinta uma fila inteira.
+    // (A janela ainda subia quando o Playwright tocou na paleta: ele rola, e o tabuleiro pode ter saído da vista.)
+    await quadro(2, 2).scrollIntoViewIfNeeded()
     const de = (await quadro(2, 2).boundingBox())!
     const ate = (await quadro(5, 2).boundingBox())!
     await page.mouse.move(de.x + 10, de.y + 10)

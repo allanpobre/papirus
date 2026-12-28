@@ -1,11 +1,12 @@
 import { fold } from '../logic/text'
-import type { FIGHT_VIEWS, Group, SavedBoard, Scenery, Session, Universe } from '../model/schema'
+import type { FIGHT_VIEWS, Group, Scenery, Session, Universe } from '../model/schema'
 import { byId, insert, patch, remove } from '../model/universe'
 import { baseName } from './bestiary'
 import { isDown } from './combat'
 import { currentId, fightPhase, sideOf, sideTurn } from './fight'
 import { BLOCKS, cellOf, type Field, fits, type Floor, overlaps, type Piece, reachable, type Spot, type ThingKind, walls } from './grid'
 import { beatScenery } from './scenery'
+import { copyFor, savedFor, terrainOf } from './savedBoards'
 import { currentBeat, editBeat } from './stage'
 
 /*
@@ -48,25 +49,6 @@ const SCATTER: [number, number][] = [
   [6, 5],
 ]
 
-/** Só o terreno: o que se guarda de um tabuleiro. */
-const terrainOf = ({ w, h, floor, image, things, dark }: Pick<Board, 'w' | 'h' | 'floor' | 'image' | 'things' | 'dark'>) => ({ w, h, floor, image: image ?? null, things, dark: dark ?? [] })
-
-/** O tabuleiro guardado que uma cena usa: o que o mestre escolheu ou o do lugar dela (o cenário, ou o nome do lugar no título). */
-export function savedFor(u: Universe, beat: Session['beats'][number]): SavedBoard | undefined {
-  const chosen = byId(u, 'boards', beat.boardId)
-  if (chosen) return chosen
-  const placed = u.boards.filter((b) => b.placeId)
-  if (!placed.length) return undefined
-  const title = ` ${fold(beat.title).replace(/[^a-z0-9]+/g, ' ')} `
-  return (
-    placed.find((b) => b.placeId === beat.placeId) ??
-    placed.find((b) => {
-      const name = fold(byId(u, 'entities', b.placeId)?.name ?? '').replace(/[^a-z0-9]+/g, ' ').trim()
-      return name.length > 2 && title.includes(` ${name} `)
-    })
-  )
-}
-
 /** A cena da luta: a em que ela começou ou, fora dela, a de agora. */
 const fightBeat = (s: Session) => (s.fightBeatId === undefined ? currentBeat(s) : s.beats.find((b) => b.id === s.fightBeatId))
 
@@ -74,7 +56,7 @@ const fightBeat = (s: Session) => (s.fightBeatId === undefined ? currentBeat(s) 
 export function freshBoard(u: Universe, s: Session): Board {
   const beat = fightBeat(s)
   const saved = beat && savedFor(u, beat)
-  if (saved) return { ...terrainOf(saved), beatId: beat.id, at: {}, walk: {} }
+  if (saved) return copyFor(saved, beat.id)
   const scenery: Scenery = beat ? beatScenery(u, beat).scenery : 'campo'
   const n = s.initiative.length
   const [w, h] = n > 26 ? [12, 14] : n > 14 ? [9, 11] : [7, 7]
@@ -235,14 +217,41 @@ export function inTheDark(board: Pick<Board, 'dark'>, p: Pick<FightPiece, 'x' | 
   return seen <= 0
 }
 
-/** Muda o tamanho. O que fica para fora sai; a peça que não cabe mais ganha outro lugar. */
+/**
+ * Muda o tamanho. O que fica para fora sai; a peça que não cabe mais ganha outro lugar. Nada escondido aparece por isso:
+ * com uma imagem no chão, o recorte dela muda com o tamanho, e aí tudo volta para o escuro.
+ */
 export function resizeBoard(u: Universe, sessionId: string, w: number, h: number): Universe {
   const clamp = (n: number) => Math.max(MIN_SIDE, Math.min(MAX_SIDE, Math.round(n)))
   const [cw, ch] = [clamp(w), clamp(h)]
   const s = byId(u, 'sessions', sessionId)
   if (!s) return u
-  const inside = new Set(piecesOf(u, s).filter((p) => !p.lost && p.x + p.size <= cw && p.y + p.size <= ch).map((p) => p.id))
-  return editBoard(u, s.id, (b) => ({ w: cw, h: ch, things: b.things.filter((t) => t.x < cw && t.y < ch), dark: darkAfter(b, cw, ch), at: Object.fromEntries(Object.entries(b.at).filter(([id]) => inside.has(id))) }))
+  const was = boardOf(u, s)
+  if (was.w === cw && was.h === ch) return u
+  const before = piecesOf(u, s)
+  const inside = new Set(before.filter((p) => !p.lost && p.x + p.size <= cw && p.y + p.size <= ch).map((p) => p.id))
+  const next = editBoard(u, s.id, (b) => ({ w: cw, h: ch, things: b.things.filter((t) => t.x < cw && t.y < ch), dark: darkAfter(b, cw, ch), at: Object.fromEntries(Object.entries(b.at).filter(([id]) => inside.has(id))) }))
+  if (!was.dark?.length) return next
+  if (was.image) return hideAll(next, s.id, true)
+  // Quem estava no escuro e mudou de lugar leva o escuro junto.
+  const hidden = new Set(before.filter((p) => inTheDark(was, p)).map((p) => p.id))
+  return piecesOf(next, byId(next, 'sessions', s.id)!)
+    .filter((p) => hidden.has(p.id) && !p.lost)
+    .reduce((v, p) => Array.from({ length: p.size * p.size }).reduce<Universe>((z, _, i) => hideCell(z, s.id, p.x + (i % p.size), p.y + Math.floor(i / p.size), true), v), next)
+}
+
+/** Trocar entre rostos e grade. Ao abrir a grade no meio da luta, o tabuleiro dela já fica preso à luta. */
+export function setFightView(u: Universe, groupId: string, view: FightView): Universe {
+  const next = patch(u, 'groups', groupId, { fightView: view })
+  if (view !== 'grade') return next
+  return next.sessions.filter((s) => s.groupId === groupId && s.status === 'em-andamento' && fightPhase(s) !== 'fora').reduce((v, s) => editBoard(v, s.id, () => ({})), next)
+}
+
+/** Desfaz o que foi montado e volta ao tabuleiro da cena. */
+export function resetBoard(u: Universe, sessionId: string): Universe {
+  const next = patch(u, 'sessions', sessionId, { board: undefined })
+  const s = byId(next, 'sessions', sessionId)
+  return s && fightPhase(s) !== 'fora' ? editBoard(next, sessionId, () => ({})) : next
 }
 
 /** A cara das peças: cor, tamanho e quanto anda. Uma peça que cresce sai de cima das outras. */
@@ -354,5 +363,10 @@ export function editSaved(u: Universe, boardId: string, like: Session, change: (
   if (done === bench.universe) return u
   const board = byId(done, 'sessions', BENCH)?.board
   const back = { ...done, sessions: done.sessions.filter((s) => s.id !== BENCH) }
-  return board ? patch(back, 'boards', boardId, terrainOf(board)) : back
+  if (!board) return back
+  const saved = patch(back, 'boards', boardId, terrainOf(board))
+  // A cópia que sobrou da última luta nesta cena dá lugar ao que o mestre acabou de montar.
+  const home = byId(saved, 'sessions', like.id)
+  const beat = home?.board && home.beats.find((b) => b.id === home.board!.beatId)
+  return beat && fightPhase(home) === 'fora' && savedFor(saved, beat)?.id === boardId ? patch(saved, 'sessions', home.id, { board: undefined }) : saved
 }

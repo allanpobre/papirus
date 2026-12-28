@@ -27,8 +27,20 @@ export function useSyncState(groupId: string): SyncState | undefined {
 
 export const serverFrom = (prefs: Prefs): ServerConfig | null => (isConfigured(prefs.server) ? prefs.server : BUILD_SERVER)
 
-/** Publica de novo agora (botão "Tentar de novo" e início do compartilhamento). */
-export async function publishNow(server: ServerConfig, groupId: string, share: { id: string; key: string }, snapshot: CodexSnapshot) {
+/** Um envio por vez em cada mesa: um mais antigo, que demorou, não pode cair por cima do que o mestre acabou de esconder. */
+const lines = new Map<string, { asked: number; tail: Promise<unknown> }>()
+
+/** Publica de novo agora (botão "Tentar de novo" e início do compartilhamento). Se já houver um mais novo na fila, este nem sai. */
+export function publishNow(server: ServerConfig, groupId: string, share: { id: string; key: string }, snapshot: CodexSnapshot): Promise<boolean> {
+  const line = lines.get(share.id) ?? { asked: 0, tail: Promise.resolve() }
+  lines.set(share.id, line)
+  const mine = ++line.asked
+  const sent = line.tail.then(() => (mine === line.asked ? send(server, groupId, share, snapshot) : true))
+  line.tail = sent
+  return sent
+}
+
+async function send(server: ServerConfig, groupId: string, share: { id: string; key: string }, snapshot: CodexSnapshot) {
   setState(groupId, { state: 'publicando' })
   try {
     // Os jogadores não têm conta: as imagens dos mapas vão dentro do Codex.

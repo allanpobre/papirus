@@ -5,6 +5,7 @@ import { roll } from '../logic/dice'
 import { addMonsters } from './bestiary'
 import { expireEffects, initiativeOrder, isDown } from './combat'
 import { rollInitiative } from './rolls'
+import { copyFor, savedFor } from './savedBoards'
 import { attendanceOf, partyOf } from './sessionLife'
 
 type Entry = Session['initiative'][number]
@@ -81,13 +82,15 @@ export function startFight(u: Universe, sessionId: string, system: GameSystem | 
       ].slice(-20)
     : s.requests
   const beat = s.beats.find((b) => b.id === s.beatId)
+  const view = s.groupId ? byId(u, 'groups', s.groupId)?.fightView : undefined
+  const saved = beat && view === 'grade' ? savedFor(u, beat) : undefined
   const line = how === 'classica' ? 'Combate! Rolem a iniciativa.' : how === 'lados' ? 'Combate! Iniciativa por lados.' : 'Combate! Iniciativa pipoca.'
   const begun = patch(u, 'sessions', s.id, {
     fight: 'iniciativa',
     fightMode: how,
     fightBeatId: beat?.id ?? null,
-    // Na mesma cena, o tabuleiro montado continua; noutra, vale o que combina com ela.
-    board: s.board && s.board.beatId === (beat?.id ?? null) ? { ...s.board, at: {}, walk: {} } : undefined,
+    // Na mesma cena, o tabuleiro montado continua; noutra, vale uma cópia do guardado dela ou o que combina com ela.
+    board: s.board && s.board.beatId === (beat?.id ?? null) ? { ...s.board, at: {}, walk: {} } : saved ? copyFor(saved, beat!.id) : undefined,
     sides: null,
     turnId: null,
     acted: [],

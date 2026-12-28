@@ -1,8 +1,7 @@
 import { Eye, Footprints, Undo2, Wrench } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { FIGHT_VIEWS, type Session, type Universe } from '../../model/schema'
-import { patch } from '../../model/universe'
-import { boardOf, faceOf, fieldOf, type FightView, gridOf, hideCell, inTheDark, movePiece, stepBack, stepsLeft } from '../../rpg/board'
+import { boardOf, faceOf, fieldOf, type FightView, gridOf, hideCell, inTheDark, movePiece, setFightView, stepBack, stepsLeft } from '../../rpg/board'
 import { currentId, sideOf } from '../../rpg/fight'
 import { cellOf, distanceLabel, gap, reachable } from '../../rpg/grid'
 import { useWorkspace } from '../../state/workspace'
@@ -21,7 +20,7 @@ export function FightViewSwitch() {
   return (
     <div className="segmented luta-modo" role="radiogroup" aria-label="Como ver a luta">
       {FIGHT_VIEWS.map((v) => (
-        <button key={v} type="button" role="radio" aria-checked={now === v} disabled={readOnly} onClick={() => update((u) => patch(u, 'groups', group.id, { fightView: v }))}>
+        <button key={v} type="button" role="radio" aria-checked={now === v} disabled={readOnly} onClick={() => update((u) => setFightView(u, group.id, v))}>
           {VIEW_LABEL[v]}
         </button>
       ))}
@@ -34,7 +33,7 @@ export function FightViewAsk() {
   const { update, readOnly } = useWorkspace()
   const { group } = useRpg()
   if (group.fightView || readOnly) return null
-  const pick = (v: FightView) => update((u) => patch(u, 'groups', group.id, { fightView: v }))
+  const pick = (v: FightView) => update((u) => setFightView(u, group.id, v))
   return (
     <div className="luta-pergunta" role="group" aria-label="Rostos ou grade?">
       <strong>Como vocês veem a luta?</strong>
@@ -125,6 +124,8 @@ export function BattleBoard({
   // A distância que se perguntou vale até a vez mudar.
   const answer = asked && asked.actor === actorId ? asked.text : null
   const dark = board.dark?.length ?? 0
+  // Sem nada escondido, ou ao abrir o montador, o modo de mostrar acaba: senão o próximo toque mostraria sem querer.
+  if (showing && (dark === 0 || building)) setShowing(false)
   const peel = showing && dark > 0 && !readOnly
   const hint = peel ? 'Passe o dedo no que os jogadores passaram a ver.' :
     answer ??
