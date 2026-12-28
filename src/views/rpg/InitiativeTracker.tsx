@@ -442,7 +442,7 @@ function Combatant({ session, entry: c, current = false, onPhone = false, open, 
               ) : gm ? (
                 'o mestre conduz: role por ele'
               ) : (
-                'sem o Codex aberto: role ou digite o que saiu'
+                'sem o celular na mesa: role ou digite o que saiu'
               )}
             </span>
           </span>

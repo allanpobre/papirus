@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { createUniverse, draftEntity, draftFact, draftGroup, insert, patch } from '../model/universe'
+import { createUniverse, draftEntity, draftFact, draftGroup, draftRelation, draftSession, insert, patch } from '../model/universe'
 import { codexSnapshot, revealedSince } from '../share/snapshot'
-import { deeper, keptSecrets, revealHint, revealNow } from './reveal'
+import { deeper, depthKnown, hideKnown, keptSecrets, knownBySession, revealHint, revealNow, setKnown } from './reveal'
 
 function world() {
   let u = createUniverse('Ostria')
@@ -58,5 +58,40 @@ describe('segredos à mão na mesa', () => {
     u = revealNow(u, w.g, null, 'entidade', w.porto, 'nome')
     expect(revealedSince(mid, codexSnapshot(u, w.g))).toEqual(['mais sobre Homem Pálido', 'Porto'])
     expect(revealedSince(mid, mid)).toEqual([])
+  })
+})
+
+describe('o grupo sabe', () => {
+  it('por sessão: cada ficha uma vez, na descoberta mais nova, com as ligações dentro', () => {
+    const w = world()
+    let u = w.u
+    let s1, s2, rel, solta
+    ;[u, s1] = insert(u, 'sessions', draftSession(1, w.g))
+    ;[u, s2] = insert(u, 'sessions', draftSession(2, w.g))
+    ;[u, rel] = insert(u, 'relations', draftRelation(w.rhea, w.porto, 'conhece'))
+    ;[u, solta] = insert(u, 'relations', draftRelation(w.palido, w.porto, 'vigia'))
+    u = setKnown(u, w.g, s1.id, w.rhea, 'nome')
+    u = setKnown(u, w.g, s2.id, w.rhea, 'resumo')
+    u = insert(u, 'revelations', { ...revealNow(u, w.g, s1.id, 'fato', w.fact).revelations.at(-1)! })[0]
+    for (const r of [rel, solta]) u = insert(u, 'revelations', { groupId: w.g, target: 'relacao' as const, targetId: r.id, depth: 'completo' as const, sessionId: s1.id })[0]
+    const known = knownBySession(u, w.g)
+    expect(known.map((g) => g.session)).toEqual([2, 1])
+    expect(known[0]!.entities).toMatchObject([{ entity: { name: 'Rhea' }, depth: 'resumo', relations: [{ id: rel.id }] }])
+    // A ligação de quem o grupo não conhece fica à parte, com os fatos.
+    expect(known[1]!.others.map((r) => r.target).sort()).toEqual(['fato', 'relacao'])
+    // Voltar à sessão 1: só o nome continua valendo.
+    expect(codexSnapshot(u, w.g, 1).sections[0]!.entries[0]!.depth).toBe('nome')
+  })
+
+  it('contar menos tira só o que passava; fora de sessão, contar mais muda a que existe; esconder tira tudo', () => {
+    const w = world()
+    let [u, s] = insert(w.u, 'sessions', draftSession(1, w.g))
+    u = setKnown(u, w.g, null, w.rhea, 'nome')
+    u = setKnown(u, w.g, s.id, w.rhea, 'completo')
+    expect(depthKnown(setKnown(u, w.g, s.id, w.rhea, 'nome'), w.g, w.rhea)).toBe('nome')
+    expect(depthKnown(setKnown(u, w.g, s.id, w.rhea, 'resumo'), w.g, w.rhea)).toBe('resumo')
+    const fora = setKnown(setKnown(w.u, w.g, null, w.porto, 'nome'), w.g, null, w.porto, 'completo')
+    expect(fora.revelations).toMatchObject([{ targetId: w.porto, depth: 'completo' }])
+    expect(knownBySession(hideKnown(u, w.g, 'entidade', w.rhea), w.g)).toEqual([])
   })
 })

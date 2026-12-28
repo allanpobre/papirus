@@ -214,15 +214,15 @@ test('busca global encontra uma ficha pelo apelido, sem acento', async ({ page }
 test('RPG: revelar uma ficha a um grupo coloca no Codex dos jogadores', async ({ page }) => {
   await openSample(page)
   await irPara(page, 'Mesa')
-  await page.getByRole('tab', { name: 'Codex' }).click()
+  await page.getByRole('tab', { name: 'O grupo sabe' }).click()
 
-  const codex = page.getByRole('region', { name: 'Codex como os jogadores veem' })
+  const codex = page.getByRole('region', { name: 'Como os jogadores veem' })
   await expect(codex.getByRole('heading', { name: 'Ostria' })).toBeVisible()
   await expect(codex.getByRole('heading', { name: 'Ilsa' })).toHaveCount(0)
 
-  await page.getByRole('combobox', { name: 'Revelar ficha' }).fill('Ilsa')
+  await page.getByRole('combobox', { name: 'Revelar alguém ou algum lugar' }).fill('Ilsa')
   await page.getByRole('option', { name: /Ilsa/ }).click()
-  await page.getByRole('button', { name: 'Revelar', exact: true }).click()
+  await page.getByRole('group', { name: 'Quanto o grupo sabe de Ilsa' }).getByRole('button', { name: 'O resumo' }).click()
   await expect(codex.getByRole('heading', { name: 'Ilsa' })).toBeVisible()
   await expect(codex).toContainText('Guardiã da Torre de Marfim')
 })

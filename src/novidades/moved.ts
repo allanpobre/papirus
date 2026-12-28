@@ -42,6 +42,8 @@ export const MOVED = {
   'escrever-limpo': { since: '2027-01-31a', until: '2027-02-20' },
   /** A sessão do celular ficou numa tela só: Roteiro e Grupo viraram folhas, e Encerrar foi para o ⋯. */
   'sessao-uma-tela': { since: '2027-02-28a', until: '2027-02-28' },
+  /** O Codex da Mesa (e do celular do jogador) passou a se chamar “O grupo sabe”. */
+  'codex-nome': { since: '2027-03-02a', until: '2027-02-28' },
 } as const
 
 export type MovedId = keyof typeof MOVED

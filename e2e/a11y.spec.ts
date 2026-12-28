@@ -49,7 +49,7 @@ for (const scheme of ['light', 'dark'] as const) {
     for (const [part, tab] of [
       ['Preparar', 'Sessões'],
       ['Personagens', ''],
-      ['Codex', ''],
+      ['O grupo sabe', ''],
       ['Regras', 'Sistemas'],
       ['Regras', 'Dados e tabelas'],
     ]) {

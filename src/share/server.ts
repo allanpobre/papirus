@@ -37,7 +37,7 @@ export class ServerError extends Error {}
 
 const explain = (message: string): string => {
   if (/codex_(put|get|delete)/.test(message) && /(not find|does not exist|schema cache)/i.test(message)) return 'O servidor ainda não tem as funções do Papirus. Rode o script supabase/codex.sql no SQL Editor do Supabase.'
-  if (/chave errada/.test(message)) return 'Este Codex foi criado com outra chave. Pare de compartilhar e comece de novo.'
+  if (/chave errada/.test(message)) return 'Este link foi criado com outra chave. Pare de compartilhar e comece de novo.'
   if (/Invalid API key|JWT/i.test(message)) return 'A chave pública (anon key) não confere com este projeto.'
   if (/Failed to fetch|NetworkError|Load failed/i.test(message)) return 'Sem conexão com o servidor. Confira o endereço e a internet.'
   return message

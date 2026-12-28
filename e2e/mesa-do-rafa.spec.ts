@@ -56,7 +56,7 @@ test.describe('no computador', () => {
 test.describe('no celular', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 
-  test('o nome do sistema cabe na tela e o “×” do Codex fica na linha do nome', async ({ page }) => {
+  test('o nome do sistema cabe na tela, e “O grupo sabe” conta mais, esconde e mostra a tela do jogador', async ({ page }) => {
     await page.goto('/app/?exemplo')
     await abrirMenu(page)
     await page.getByRole('group', { name: 'Mesa', exact: true }).getByRole('button', { name: /^Regras/ }).click()
@@ -67,13 +67,20 @@ test.describe('no celular', () => {
     expect(caixa.x + caixa.width).toBeLessThanOrEqual(390)
     expect(caixa.width).toBeGreaterThan(300)
 
-    await page.getByRole('tab', { name: 'Codex' }).click()
-    const linha = page.locator('.reveal-row').first()
-    const rotulo = (await linha.locator('.reveal-label').boundingBox())!
-    const x = (await linha.getByRole('button', { name: /^Esconder/ }).boundingBox())!
-    // O “×” começa na altura da primeira linha do nome (e não numa linha só dele, embaixo).
-    expect(Math.abs(x.y - rotulo.y)).toBeLessThan(14)
-    expect(x.y).toBeLessThan(rotulo.y + rotulo.height)
+    await page.getByRole('tab', { name: 'O grupo sabe' }).click()
+    // Cada coisa num cartão: abre, conta mais e esconde de novo, com Desfazer.
+    const bruxa = page.getByRole('button', { name: /^Bruxa Má do Oeste/ })
+    await expect(bruxa).toContainText('só o nome')
+    await bruxa.click()
+    await page.getByRole('group', { name: 'Quanto o grupo sabe de Bruxa Má do Oeste' }).getByRole('button', { name: 'O resumo' }).click()
+    await expect(bruxa).toContainText('o resumo')
+    await page.getByRole('button', { name: 'Esconder Bruxa Má do Oeste de novo' }).click()
+    await expect(bruxa).toHaveCount(0)
+    await page.getByRole('button', { name: 'Desfazer' }).last().click()
+    await expect(bruxa).toContainText('o resumo')
+    // A tela dos jogadores abre por cima.
+    await page.getByRole('button', { name: 'Ver como o jogador vê' }).click()
+    await expect(page.getByRole('dialog', { name: 'Como o jogador vê' })).toContainText('Bruxa Má do Oeste')
   })
 })
 
@@ -105,7 +112,7 @@ test('ensaio: quatro jogadores abrem o link ao mesmo tempo e todos recebem a rev
   await fakeCodex(context)
   await page.goto('/app/?exemplo=ostria')
     await irPara(page, /^Mesa/)
-  await page.getByRole('tab', { name: 'Codex' }).click()
+  await page.getByRole('tab', { name: 'O grupo sabe' }).click()
   await page.getByRole('button', { name: 'Configurar servidor' }).click()
   await page.getByRole('textbox', { name: 'Endereço do projeto' }).fill(SERVER)
   await page.getByRole('textbox', { name: 'Chave pública (anon key)' }).fill('eyJ.chave-de-teste')
@@ -113,7 +120,7 @@ test('ensaio: quatro jogadores abrem o link ao mesmo tempo e todos recebem a rev
   await page.getByRole('button', { name: 'Testar conexão' }).click()
   await expect(page.getByText('Conectado. O servidor está pronto')).toBeVisible()
   await irPara(page, /^Mesa/)
-  await page.getByRole('tab', { name: 'Codex' }).click()
+  await page.getByRole('tab', { name: 'O grupo sabe' }).click()
   await page.getByRole('button', { name: 'Compartilhar ao vivo' }).click()
   const link = await page.getByRole('textbox', { name: 'Link para os jogadores' }).inputValue()
 
@@ -130,11 +137,12 @@ test('ensaio: quatro jogadores abrem o link ao mesmo tempo e todos recebem a rev
   const nomes = ['Brisa', 'Taren', 'Ilmar']
   for (const [i, p] of jogadores.entries()) {
     if (i < 3) await p.getByRole('region', { name: 'Qual é o seu personagem?' }).getByRole('button', { name: new RegExp(`^${nomes[i]}`) }).click()
-    await p.getByRole('navigation', { name: 'Partes do Codex' }).getByRole('button', { name: 'Codex' }).click()
-    await expect(p.getByRole('heading', { name: 'Codex' })).toBeVisible()
+    await p.getByRole('navigation', { name: 'Partes da mesa' }).getByRole('button', { name: 'O grupo sabe' }).click()
+    await expect(p.getByRole('heading', { name: 'O grupo sabe' })).toBeVisible()
   }
 
   // O mestre revela; todos recebem.
+  await page.getByRole('button', { name: 'Fato, pista, mapa…' }).click()
   await page.getByRole('combobox', { name: 'O que revelar' }).selectOption({ label: 'Evento' })
   const eventos = page.getByRole('combobox', { name: 'Escolher evento' })
   await eventos.selectOption({ label: (await eventos.locator('option', { hasText: 'A Queda' }).textContent())! })

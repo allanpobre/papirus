@@ -258,7 +258,7 @@ function CodexPhone({ me, mode, step, order }: { me: 'Kaya' | 'Taren'; mode: 'cl
           <span className="lp-tabs">
             <span>Eu</span>
             <span className="is-on">Mesa</span>
-            <span>Codex</span>
+            <span>O grupo sabe</span>
           </span>
         </div>
 

@@ -61,7 +61,7 @@ test('cada área do universo tem o seu (?), que destaca as partes da tela', asyn
     ['Preparar', 'Preparar'],
     ['Sessões', 'Sessões'],
     ['Personagens', 'Personagens'],
-    ['Codex', 'Codex'],
+    ['O grupo sabe', 'O grupo sabe'],
     ['Regras', 'Sistemas'],
     ['Dados e tabelas', 'Dados e tabelas'],
   ]) {

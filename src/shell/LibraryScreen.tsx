@@ -475,7 +475,7 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
           <Plus size={18} /> Criar campanha
         </button>
       </div>
-      <p className="tiny muted start-hint">A mesa já vem pronta: o sistema, a sessão 1 e uma tabela de rumores. Você joga com dados de verdade; o Papirus guarda as fichas e mostra o Codex aos jogadores.</p>
+      <p className="tiny muted start-hint">A mesa já vem pronta: o sistema, a sessão 1 e uma tabela de rumores. Você joga com dados de verdade; o Papirus guarda as fichas e mostra aos jogadores o que o grupo já sabe.</p>
     </form>
   )
 
@@ -1075,7 +1075,7 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
         <span className="small muted">
           {campaigns.length
             ? `${campaigns.length === 1 ? '1 campanha' : `${campaigns.length} campanhas`} · a última: ${coverName(campaigns[0])}`
-            : 'Mestre uma campanha: fichas, iniciativa, sessões e um Codex no celular dos jogadores.'}
+            : 'Mestre uma campanha: fichas, iniciativa, sessões e o que o grupo já sabe, no celular dos jogadores.'}
         </span>
       </span>
       <button type="button" className="btn btn-sm" onClick={() => setSector('rpg')}>
@@ -1164,7 +1164,7 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
           <Swords size={14} aria-hidden="true" /> Mesa
         </p>
         <h1>{campaigns.length ? 'Suas campanhas' : 'Mestre uma campanha'}</h1>
-        <p className="lede">Os dados são os de verdade. O Papirus guarda as fichas, a iniciativa e as sessões, e mostra aos jogadores um Codex no celular deles.</p>
+        <p className="lede">Os dados são os de verdade. O Papirus guarda as fichas, a iniciativa e as sessões, e mostra aos jogadores, no celular deles, o que o grupo já sabe.</p>
         {!campaigns.length && otherPath}
       </section>
       {tidyCard}
@@ -1212,7 +1212,7 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
         <h2 id="jogador-titulo" className="hub-h">
           <Crown size={17} aria-hidden="true" /> Vai jogar com outro mestre?
         </h2>
-        <p className="small muted">Peça ao mestre o link do Codex. Ele abre no navegador, sem conta, com a sua ficha, o mapa e o que o grupo já descobriu.</p>
+        <p className="small muted">Peça ao mestre o link da mesa. Ele abre no navegador, sem conta, com a sua ficha, o mapa e o que o grupo já descobriu.</p>
       </section>
     </>
   )

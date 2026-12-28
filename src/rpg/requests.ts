@@ -70,7 +70,7 @@ export function recordResult(u: Universe, sessionId: string, requestId: string, 
   const initiative = req.kind === 'iniciativa'
   const { pass, verdict } = initiative ? { pass: null, verdict: null } : judge(rules, o, req.dc)
   const result: RequestResult = { sheetId: sheet.id, total: o.result.total, verdict, pass, by, at: now.toISOString() }
-  const line = `${describeOutcome(o, sheet.name)}${pass === true ? ' · passou' : pass === false ? ' · falhou' : ''}${by === 'jogador' ? ' · pelo Codex' : ''}`
+  const line = `${describeOutcome(o, sheet.name)}${pass === true ? ' · passou' : pass === false ? ' · falhou' : ''}${by === 'jogador' ? ' · pelo celular' : ''}`
   const next = patch(u, 'sessions', s.id, {
     requests: s.requests.map((r) => (r.id === requestId ? { ...r, results: [...r.results.filter((x) => x.sheetId !== sheet.id), result] } : r)),
     log: [...s.log, { id: newId(), at: clock(now), text: line, kind: 'rolagem' }],

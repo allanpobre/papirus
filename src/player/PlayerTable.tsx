@@ -20,7 +20,7 @@ type Tab = 'eu' | 'mesa' | 'codex'
 const TABS: [Tab, string, LucideIcon][] = [
   ['eu', 'Eu', UserRound],
   ['mesa', 'Palco', Theater],
-  ['codex', 'Codex', BookOpen],
+  ['codex', 'O grupo sabe', BookOpen],
 ]
 
 const askLabel = (r: { kind: string; name: string }) => (r.kind === 'iniciativa' ? 'Combate: role a iniciativa' : `Teste pedido: ${r.name}`)
@@ -250,7 +250,7 @@ export function PlayerTable({
       </section>
     ),
     codex: (
-      <section key="codex" className="player-panel player-codex" aria-label="Codex" hidden={off('codex')}>
+      <section key="codex" className="player-panel player-codex" aria-label="O grupo sabe" hidden={off('codex')}>
         {codexView}
       </section>
     ),
@@ -278,7 +278,7 @@ export function PlayerTable({
               <Dices size={20} /> Rolar {ask.r.name} ({ask.r.kind === 'livre' ? ask.expression : bonusLabel(ask.expression)})
             </button>
           ) : (
-            <p className="player-moment-sub">Sua ficha no Codex não tem essa rolagem: role na mesa e diga o resultado ao mestre.</p>
+            <p className="player-moment-sub">Sua ficha no celular não tem essa rolagem: role na mesa e diga o resultado ao mestre.</p>
           )}
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => setLater((l) => [...l, ask.r.id])}>
             Depois
@@ -297,7 +297,7 @@ export function PlayerTable({
                 <Dices size={16} /> Rolar {a.r.name} ({a.r.kind === 'livre' ? a.expression : bonusLabel(a.expression)})
               </button>
             ) : (
-              <p className="muted small">Sua ficha no Codex não tem essa rolagem: role na mesa e diga o resultado ao mestre.</p>
+              <p className="muted small">Sua ficha no celular não tem essa rolagem: role na mesa e diga o resultado ao mestre.</p>
             )}
           </section>
         ))}
@@ -324,7 +324,7 @@ export function PlayerTable({
           </div>
         )}
         {!wide && (
-          <nav className="player-tabs" aria-label="Partes do Codex">
+          <nav className="player-tabs" aria-label="Partes da mesa">
             {TABS.map(([t, label, Icon]) => (
               <button key={t} type="button" aria-current={shown === t ? 'page' : undefined} onClick={() => choose(t)}>
                 <Icon size={19} aria-hidden="true" />

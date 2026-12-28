@@ -3,14 +3,12 @@ import { useState } from 'react'
 import { factSentence, revelationLabel } from '../../logic/codex'
 import { kindLabel } from '../../model/labels'
 import { remove } from '../../model/universe'
-import { deeper, keptSecrets, revealNow } from '../../rpg/reveal'
+import { deeper, DEPTH_NOW, keptSecrets, revealNow } from '../../rpg/reveal'
 import { useWorkspace } from '../../state/workspace'
 import { EntityPicker } from '../../ui/EntityPicker'
 import { Modal } from '../../ui/Modal'
 import { RevealForm } from './CodexTab'
 import { useRpg } from './rpgContext'
-
-const DEPTH_NOW = { nome: 'só o nome', resumo: 'o resumo', completo: 'tudo' } as const
 
 /**
  * Os segredos à mão durante o jogo: o que a mesa ainda não sabe, com um toque para revelar.
@@ -54,7 +52,7 @@ export function SecretsPanel({ searchFirst = false }: { /** Na folha do celular,
         <EyeOff size={17} aria-hidden="true" /> Segredos e pistas
       </h2>
       {searchFirst && any}
-      <p className="muted small">Um toque e a mesa fica sabendo: o Codex de cada celular mostra na hora.</p>
+      <p className="muted small">Um toque e a mesa fica sabendo: aparece na hora no celular de cada jogador.</p>
       {nothing && <p className="muted small">Nenhum segredo guardado. Fichas e fatos marcados como secretos aparecem aqui.</p>}
       {!nothing && (
         <ul className="secret-list" aria-label="Ainda guardados">
@@ -145,8 +143,8 @@ export function SecretsPanel({ searchFirst = false }: { /** Na folha do celular,
       )}
 
       {other && (
-        <Modal about="Mostre ao grupo algo que estava escondido. Entra no Codex dos jogadores, no celular deles." title="Revelar para o grupo" onClose={() => setOther(false)}>
-          <p className="muted small">Fica marcado como revelado nesta sessão e aparece no Codex dos jogadores na hora.</p>
+        <Modal about="Mostre ao grupo algo que estava escondido. Aparece no celular dos jogadores." title="Revelar para o grupo" onClose={() => setOther(false)}>
+          <p className="muted small">Fica marcado como revelado nesta sessão e aparece na hora no celular dos jogadores.</p>
           <RevealForm group={group} sessionId={sessionId} onDone={() => setOther(false)} />
         </Modal>
       )}

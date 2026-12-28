@@ -182,7 +182,7 @@ test('Codex ao vivo: o jogador rola pela ficha, o mestre confere e todos veem', 
   await expect(taren.getByRole('status').filter({ hasText: 'Sua vez, Taren!' })).toBeVisible()
   await expect(taren.locator('.player-live')).toHaveText(/ao vivo/)
   // O (?) do Codex explica o que o jogador vê e como rola.
-  const ajuda = await runPageTour(taren, 'Codex')
+  const ajuda = await runPageTour(taren, 'A mesa no seu celular')
   expect(ajuda.filter((s) => s.spot).map((s) => s.title)).toEqual(expect.arrayContaining(['Ao vivo', 'Combate', 'A sua ficha', 'Rolar']))
 
   // Ilmar, em outra aba (o mesmo aparelho lembra quem é: aqui ele troca), só acompanha.
@@ -210,8 +210,8 @@ test('Codex ao vivo: o jogador rola pela ficha, o mestre confere e todos veem', 
   // O mestre recebe, confere com a CA (que o jogador não vê) e devolve o veredito.
   await expect(tray(page)).toContainText('Taren · Espada longa contra Bandido')
   await expect(tray(page)).toContainText('Acerta')
-  await expect(tray(page)).toContainText('pelo Codex')
-  await expect(page.getByRole('region', { name: 'Registro' })).toContainText('Taren — Espada longa contra Bandido (CA 13): 19 (Acerta) · 1d20+5 [14] · dado físico · pelo Codex')
+  await expect(tray(page)).toContainText('pelo celular')
+  await expect(page.getByRole('region', { name: 'Registro' })).toContainText('Taren — Espada longa contra Bandido (CA 13): 19 (Acerta) · 1d20+5 [14] · dado físico · pelo celular')
   await expect(feed).toContainText('Acerta')
   await expect(feed.getByLabel('conferido pelo mestre')).toBeVisible()
   // Copiar para o chat do grupo: sem a CA, que os jogadores não veem, nem na cópia do mestre.
@@ -357,7 +357,7 @@ test('improvisar na mesa: quem não veio, anunciar e revelar na hora, e o celula
   // Bruno e Carla não vieram: Taren fica de fora e o mestre conduz Ilmar.
   await page.getByRole('button', { name: 'Começar agora' }).click()
   const abertura = page.getByRole('dialog', { name: 'A Torre' })
-  await expect(abertura.locator('.attendance-row', { hasText: 'Brisa' })).toContainText('no Codex agora')
+  await expect(abertura.locator('.attendance-row', { hasText: 'Brisa' })).toContainText('no celular agora')
   await abertura.getByRole('radiogroup', { name: 'Taren nesta sessão' }).getByRole('radio', { name: 'Fica de fora' }).click()
   await abertura.getByRole('radiogroup', { name: 'Ilmar nesta sessão' }).getByRole('radio', { name: 'Mestre conduz' }).click()
   await abertura.getByRole('button', { name: 'Começar a jogar' }).click()
@@ -667,8 +667,8 @@ test('o mestre pede um teste, põe inimigos prontos no combate e publica o diár
   const resumo = fim.getByRole('textbox', { name: 'Resumo da sessão' })
   await expect(resumo).toHaveValue('Os goblins fugiram pelas falésias.')
   await resumo.fill('Os goblins fugiram pelas falésias. Ilsa observava da Torre.')
-  await fim.getByText('Publicar no diário do Codex').click()
-  await expect(fim.getByRole('switch', { name: 'Publicar no diário do Codex' })).toBeChecked()
+  await fim.getByText('Mostrar aos jogadores, no diário').click()
+  await expect(fim.getByRole('switch', { name: 'Mostrar aos jogadores, no diário' })).toBeChecked()
   await fim.getByRole('button', { name: 'Fechar' }).click()
   const diario = brisa.locator('.codex-journal')
   await expect(diario).toContainText('Sessão 2 — A Torre')
@@ -745,10 +745,10 @@ test('escudo e cartão: roteiro e cena, relógio, pipoca pelo celular e por lado
   await expect(page.getByRole('region', { name: 'Registro' })).toContainText('Brisa passa a vez para Goblin das falésias.')
 
   // As abas do cartão: a ficha para jogar e o Codex em partes.
-  const abas = brisa.getByRole('navigation', { name: 'Partes do Codex' })
+  const abas = brisa.getByRole('navigation', { name: 'Partes da mesa' })
   await abas.getByRole('button', { name: 'Eu' }).click()
   await expect(brisa.getByRole('region', { name: 'Eu' }).getByRole('button', { name: /Rapieira/ })).toBeVisible()
-  await abas.getByRole('button', { name: 'Codex' }).click()
+  await abas.getByRole('button', { name: 'O grupo sabe' }).click()
   await expect(brisa.locator('.codex-sec').first()).toBeVisible()
   for (const scheme of ['light', 'dark'] as const) {
     await brisa.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })

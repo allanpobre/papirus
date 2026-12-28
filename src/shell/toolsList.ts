@@ -19,7 +19,7 @@ export const TOOL_HINTS: Partial<Record<View, string>> = {
   completar: 'As fichas em rascunho, uma por vez: uma frase, o tipo, onde fica, e marcar como pronta.',
   nomes: 'Nomes citados no texto que ainda não têm ficha, e fichas com nomes quase iguais.',
   trazer: 'Trazer um mundo de outro app ou em JSON, vendo a lista das fichas antes e desmarcando as que não quer.',
-  rpg: 'A Mesa de RPG: escudo do mestre, combate, dados e o Codex dos jogadores.',
+  rpg: 'A Mesa de RPG: escudo do mestre, combate, dados e o que o grupo já sabe.',
   inbox: 'Anote de qualquer lugar e decida depois: vira cena, ficha ou fica guardada.',
   archivist: 'Pergunte ao seu mundo com IA, usando a sua chave. Ela só lê, nunca muda nada.',
   oficina: 'Aprender escrevendo: trilhas curtas, exercícios, treino e o caderno.',

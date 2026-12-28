@@ -66,7 +66,7 @@ function ThemePicker({ value, suggested, onChange, onClose, dark }: { value: str
   const current = value ?? suggested
   return (
     <Modal about="A cara da Mesa: cores e clima para combinar com o seu jogo. Só muda a aparência." title="Tema da Mesa" onClose={onClose}>
-      <p className="muted small">Cada grupo tem o seu clima. Quem joga (aqui e no Codex) só escolhe claro ou escuro.</p>
+      <p className="muted small">Cada grupo tem o seu clima. Quem joga (aqui e no celular) só escolhe claro ou escuro.</p>
       <ul className="mesa-themes" role="radiogroup" aria-label="Tema da mesa">
         {MESA_THEMES.map((t) => {
           const [bg, card, accent] = dark ? t.dark : t.light
@@ -364,7 +364,7 @@ function MesaView() {
                     {r.outcome.verdict && <strong>{r.outcome.verdict} · </strong>}
                     {c && !c.hurts && c.target.defense !== null && `${c.target.defenseLabel} ${c.target.defense} · `}
                     {r.outcome.expression} {r.outcome.result.parts.filter((p) => p.rolls.length).map((p) => `[${p.rolls.join(', ')}]`).join(' ')}
-                    {r.remote && ' · pelo Codex'}
+                    {r.remote && ' · pelo celular'}
                     {r.logged && ' · no registro'}
                   </span>
                   {c && !r.followed && landed(r.outcome) && c.damage?.expression.trim() && (

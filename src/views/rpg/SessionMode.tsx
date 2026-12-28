@@ -94,8 +94,8 @@ export function SessionMode({ session, diceMode, onTheme, onLeave }: { session: 
           <PartyCards onSheet={setSheetId} />
         </section>
         {!readOnly && (
-          <Fold id="sm-codex" title={`Codex: mostrar aos jogadores${revealedHere.length ? ` (${revealedHere.length} hoje)` : ''}`} defaultOpen={false}>
-            <section className="sm-panel sm-codex" aria-label="Codex da sessão">
+          <Fold id="sm-codex" title={`Mostrar aos jogadores${revealedHere.length ? ` (${revealedHere.length} hoje)` : ''}`} defaultOpen={false}>
+            <section className="sm-panel sm-codex" aria-label="Mostrar aos jogadores">
               {revealedHere.length > 0 && (
                 <ul className="sm-codex-list tiny">
                   {revealedHere.map((r) => (

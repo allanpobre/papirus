@@ -120,7 +120,7 @@ export function useTableRolls(universe: Universe, prefs: Prefs, update: (change:
           }
           if (logged) {
             const at = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
-            const text = `${describeOutcome(outcome, r.who)} · pelo Codex`
+            const text = `${describeOutcome(outcome, r.who)} · pelo celular`
             write((v) => {
               const s = v.sessions.find((x) => x.id === session!.id)
               return s ? patch(v, 'sessions', s.id, { log: [...s.log, { id: newId(), at, text, kind: 'rolagem' }] }) : v
