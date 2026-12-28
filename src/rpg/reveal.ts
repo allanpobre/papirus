@@ -69,9 +69,31 @@ export function setKnown(u: Universe, groupId: string, sessionId: string | null,
   return stays ? patch(cut, 'revelations', stays.id, { depth }) : cut
 }
 
-/** Esconde de novo: o grupo deixa de saber disso, em qualquer sessão. */
+/** As ligações já reveladas que citam uma ficha. */
+export const knownRelations = (u: Universe, groupId: string, entityId: string): Relation[] => {
+  const ids = new Set(u.revelations.filter((r) => r.groupId === groupId && r.target === 'relacao').map((r) => r.targetId))
+  return u.relations.filter((r) => ids.has(r.id) && (r.fromId === entityId || r.toId === entityId))
+}
+
+/** Esconde de novo: o grupo deixa de saber disso, em qualquer sessão. Uma ficha leva junto as ligações, que diriam o nome dela. */
 export function hideKnown(u: Universe, groupId: string, target: Revelation['target'], targetId: string): Universe {
-  return targetRevs(u, groupId, target, targetId).reduce((acc, r) => remove(acc, 'revelations', r.id), u)
+  const links = target === 'entidade' ? knownRelations(u, groupId, targetId).flatMap((r) => targetRevs(u, groupId, 'relacao', r.id)) : []
+  return [...targetRevs(u, groupId, target, targetId), ...links].reduce((acc, r) => remove(acc, 'revelations', r.id), u)
+}
+
+/**
+ * Desfaz só o que mudou nas revelações entre `before` e `after`, no universo de agora: com o link ligado, os jogadores
+ * podem ter mandado rolagens e fichas nesse meio-tempo, e elas ficam.
+ */
+export function undoReveals(current: Universe, before: Universe, after: Universe): Universe {
+  const old = new Map(before.revelations.map((r) => [r.id, r]))
+  const made = new Map(after.revelations.map((r) => [r.id, r]))
+  const changed = new Set([...old.keys(), ...made.keys()].filter((id) => old.get(id) !== made.get(id)))
+  return {
+    ...current,
+    revelations: [...current.revelations.filter((r) => !changed.has(r.id)), ...before.revelations.filter((r) => changed.has(r.id))],
+    updatedAt: new Date().toISOString(),
+  }
 }
 
 export interface KnownEntity {
@@ -89,8 +111,8 @@ export interface KnownGroup {
 }
 
 /**
- * O que o grupo sabe, por sessão (a da descoberta mais nova de cada coisa): primeiro o que foi revelado fora de sessão, depois
- * da sessão mais nova para a mais antiga. Cada ficha aparece uma vez, com as ligações dela dentro.
+ * O que o grupo sabe, por sessão (a da descoberta mais nova de cada coisa), da mais nova para a mais antiga. O que foi revelado
+ * fora de sessão vem no fim, ou no alto se for o mais recente de tudo. Cada ficha aparece uma vez, com as ligações dela dentro.
  */
 export function knownBySession(u: Universe, groupId: string): KnownGroup[] {
   const latest = new Map<string, { rev: Revelation; session: number | null }>()
@@ -117,5 +139,7 @@ export function knownBySession(u: Universe, groupId: string): KnownGroup[] {
     groups.set(session, g)
   }
   for (const g of groups.values()) g.entities.sort((a, b) => a.entity.name.localeCompare(b.entity.name, 'pt'))
-  return [...groups.values()].sort((a, b) => (b.session ?? Infinity) - (a.session ?? Infinity))
+  const last = (inSession: boolean) => all.reduce((max, x) => ((x.session !== null) === inSession && x.rev.createdAt > max ? x.rev.createdAt : max), '')
+  const outside = last(false) > last(true) ? Infinity : -Infinity
+  return [...groups.values()].sort((a, b) => (b.session ?? outside) - (a.session ?? outside))
 }

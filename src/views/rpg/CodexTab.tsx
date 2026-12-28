@@ -18,6 +18,7 @@ import { codexSnapshot } from '../../share/snapshot'
 import { CodexDoc } from './CodexDoc'
 import { useRpg } from './rpgContext'
 import { SharePanel } from './SharePanel'
+import { useReveal } from './useReveal'
 
 const TARGET_LABEL: Record<Revelation['target'], string> = {
   entidade: 'Ficha',
@@ -44,12 +45,13 @@ export function CodexTab({ group }: { group: Group }) {
   const [seeing, setSeeing] = useState(false)
   const known = useMemo(() => knownBySession(universe, group.id), [universe, group.id])
 
-  // As mais novas à vista; passou de MANY coisas, o resto fica recolhido.
+  // As mais novas à vista (a última sessão, sempre); passou de MANY coisas, o resto fica recolhido.
   const size = (gs: KnownGroup[]) => gs.reduce((n, g) => n + g.entities.length + g.others.length, 0)
-  const cut = known.findIndex((_, i) => size(known.slice(0, i)) >= MANY)
+  const newest = known.find((g) => g.session !== null)
+  const newestAt = newest ? known.indexOf(newest) : 0
+  const cut = known.findIndex((_, i) => i > newestAt && size(known.slice(0, i)) >= MANY)
   const recent = cut < 0 ? known : known.slice(0, cut)
   const older = cut < 0 ? [] : known.slice(cut)
-  const newest = known.find((g) => g.session !== null)
 
   return (
     <div className="codex-layout">
@@ -62,7 +64,7 @@ export function CodexTab({ group }: { group: Group }) {
           <KnownSession key={g.session ?? 'fora'} group={group} known={g} first={g === newest} />
         ))}
         {older.length > 0 && (
-          <Fold id="codex-antigas" title={older.length === 1 ? 'A sessão mais antiga' : `As ${older.length} sessões mais antigas`} defaultOpen={false}>
+          <Fold id="codex-antigas" title={`Descobertas mais antigas (${size(older)})`} defaultOpen={false}>
             {older.map((g) => (
               <KnownSession key={g.session ?? 'fora'} group={group} known={g} />
             ))}
@@ -135,7 +137,8 @@ function RevealSearch({ group }: { group: Group }) {
 
 /** Só o nome, o resumo ou tudo: um toque já vale, com Desfazer. */
 function DepthChoice({ group, entity, onDone }: { group: Group; entity: Entity; onDone?: () => void }) {
-  const { universe, undoable } = useWorkspace()
+  const { universe } = useWorkspace()
+  const reveal = useReveal()
   const { activeSession } = useRpg()
   const now = depthKnown(universe, group.id, entity.id)
   return (
@@ -147,7 +150,7 @@ function DepthChoice({ group, entity, onDone }: { group: Group; entity: Entity; 
           className="btn btn-sm"
           aria-pressed={now === d}
           onClick={() => {
-            if (now !== d) undoable(`O grupo sabe ${DEPTH_NOW[d]} de ${entity.name}`, (u) => setKnown(u, group.id, activeSession?.id ?? null, entity.id, d))
+            if (now !== d) reveal(`O grupo sabe ${DEPTH_NOW[d]} de ${entity.name}`, (u) => setKnown(u, group.id, activeSession?.id ?? null, entity.id, d))
             onDone?.()
           }}
         >
@@ -159,7 +162,8 @@ function DepthChoice({ group, entity, onDone }: { group: Group; entity: Entity; 
 }
 
 function KnownSession({ group, known: g, first = false }: { group: Group; known: KnownGroup; first?: boolean }) {
-  const { universe, undoable, readOnly } = useWorkspace()
+  const { universe, readOnly } = useWorkspace()
+  const reveal = useReveal()
   // Tudo o que estava nela já aparece dentro da ficha de alguém.
   if (!g.entities.length && !g.others.length) return null
   const title = g.session === null ? 'Fora de sessão' : first ? `Descoberto na sessão ${g.session}` : `Sessão ${g.session}`
@@ -182,7 +186,7 @@ function KnownSession({ group, known: g, first = false }: { group: Group; known:
                 <span className="reveal-label">{label}</span>
                 {/* Pista, mapa, marcador e ligação já trazem o tipo no nome. */}
                 {(r.target === 'fato' || r.target === 'evento') && <span className="muted tiny">{TARGET_LABEL[r.target]}</span>}
-                {!readOnly && <HideButton label={label} onClick={() => undoable(`Escondido de novo: ${label}`, (u) => hideKnown(u, group.id, r.target, r.targetId))} />}
+                {!readOnly && <HideButton label={label} onClick={() => reveal(`Escondido de novo: ${label}`, (u) => hideKnown(u, group.id, r.target, r.targetId))} />}
               </li>
             )
           })}
@@ -200,7 +204,8 @@ const HideButton = ({ label, onClick }: { label: string; onClick: () => void }) 
 
 /** Uma ficha que o grupo conhece: o rosto e o quanto se sabe; aberta, muda o quanto, mostra as ligações e esconde de novo. */
 function KnownCard({ group, known: { entity, depth, relations } }: { group: Group; known: KnownEntity }) {
-  const { universe, undoable, peek, readOnly } = useWorkspace()
+  const { universe, peek, readOnly } = useWorkspace()
+  const reveal = useReveal()
   const [open, setOpen] = useState(false)
   const bodyId = useId()
   return (
@@ -226,7 +231,7 @@ function KnownCard({ group, known: { entity, depth, relations } }: { group: Grou
                 return (
                   <li key={r.id} className="reveal-row">
                     <span className="reveal-label">{label}</span>
-                    {!readOnly && <HideButton label={label} onClick={() => undoable(`Escondido de novo: ${label}`, (u) => hideKnown(u, group.id, 'relacao', r.id))} />}
+                    {!readOnly && <HideButton label={label} onClick={() => reveal(`Escondido de novo: ${label}`, (u) => hideKnown(u, group.id, 'relacao', r.id))} />}
                   </li>
                 )
               })}
@@ -237,7 +242,7 @@ function KnownCard({ group, known: { entity, depth, relations } }: { group: Grou
               Ver a ficha
             </button>
             {!readOnly && (
-              <button type="button" className="btn btn-ghost btn-sm" aria-label={`Esconder ${entity.name} de novo`} onClick={() => undoable(`Escondido de novo: ${entity.name}`, (u) => hideKnown(u, group.id, 'entidade', entity.id))}>
+              <button type="button" className="btn btn-ghost btn-sm" aria-label={`Esconder ${entity.name} de novo`} onClick={() => reveal(`Escondido de novo: ${entity.name}${relations.length ? ', com as ligações' : ''}`, (u) => hideKnown(u, group.id, 'entidade', entity.id))}>
                 <EyeOff size={15} aria-hidden="true" /> Esconder de novo
               </button>
             )}

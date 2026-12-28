@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createUniverse, draftEntity, draftFact, draftGroup, draftRelation, draftSession, insert, patch } from '../model/universe'
 import { codexSnapshot, revealedSince } from '../share/snapshot'
-import { deeper, depthKnown, hideKnown, keptSecrets, knownBySession, revealHint, revealNow, setKnown } from './reveal'
+import { deeper, depthKnown, hideKnown, keptSecrets, knownBySession, revealHint, revealNow, setKnown, undoReveals } from './reveal'
 
 function world() {
   let u = createUniverse('Ostria')
@@ -93,5 +93,28 @@ describe('o grupo sabe', () => {
     const fora = setKnown(setKnown(w.u, w.g, null, w.porto, 'nome'), w.g, null, w.porto, 'completo')
     expect(fora.revelations).toMatchObject([{ targetId: w.porto, depth: 'completo' }])
     expect(knownBySession(hideKnown(u, w.g, 'entidade', w.rhea), w.g)).toEqual([])
+  })
+
+  it('esconder uma ficha leva as ligações dela; desfazer repõe só as revelações, sem apagar o que chegou depois', () => {
+    const w = world()
+    let u = setKnown(setKnown(w.u, w.g, null, w.rhea, 'resumo'), w.g, null, w.palido, 'nome')
+    let rel
+    ;[u, rel] = insert(u, 'relations', draftRelation(w.rhea, w.palido, 'protege'))
+    ;[u] = insert(u, 'revelations', { groupId: w.g, target: 'relacao', targetId: rel.id, depth: 'completo', sessionId: null })
+    const hidden = hideKnown(u, w.g, 'entidade', w.palido)
+    expect(JSON.stringify(codexSnapshot(hidden, w.g))).not.toContain('Homem Pálido')
+    const [chegou] = insert(hidden, 'entities', draftEntity('personagem', 'Mandado pelo jogador'))
+    const back = undoReveals(chegou, u, hidden)
+    expect(back.revelations).toHaveLength(3)
+    expect(back.entities.some((e) => e.name === 'Mandado pelo jogador')).toBe(true)
+  })
+
+  it('fora de sessão: no fim, ou no alto quando é o mais recente', () => {
+    const w = world()
+    const [u, s] = insert(w.u, 'sessions', draftSession(1, w.g))
+    const both = setKnown(setKnown(u, w.g, null, w.rhea, 'nome'), w.g, s.id, w.porto, 'nome')
+    const at = (fora: string) => ({ ...both, revelations: both.revelations.map((r) => ({ ...r, createdAt: r.sessionId ? '2026-02-01' : fora })) })
+    expect(knownBySession(at('2026-01-01'), w.g).map((g) => g.session)).toEqual([1, null])
+    expect(knownBySession(at('2026-03-01'), w.g).map((g) => g.session)).toEqual([null, 1])
   })
 })
