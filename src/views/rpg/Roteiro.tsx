@@ -1,4 +1,4 @@
-import { Check, Image, Play, Plus, ScrollText, Skull, Users, X } from 'lucide-react'
+import { Check, Image, Play, Plus, ScrollText, Skull, Swords, Users, X } from 'lucide-react'
 import { useState } from 'react'
 import type { Session } from '../../model/schema'
 import { patch } from '../../model/universe'
@@ -9,6 +9,7 @@ import { useWorkspace } from '../../state/workspace'
 import { Fold } from '../../ui/Fold'
 import { monsterLine } from './monsterLine'
 import { useRpg } from './rpgContext'
+import { foesLabel, SceneFoes } from './SceneFoes'
 import { SceneryPicker } from './SceneryPicker'
 import { SecretsPanel } from './Secrets'
 
@@ -34,6 +35,7 @@ export function Roteiro({
   const { group, system } = useRpg()
   const [title, setTitle] = useState('')
   const [painting, setPainting] = useState<string | null>(null)
+  const [foesOf, setFoesOf] = useState<string | null>(null)
   const set = (c: Partial<Session>) => update((u) => patch(u, 'sessions', session.id, c))
   const npcs = universe.sheets.filter((s) => s.groupId === group.id && s.role === 'npc')
   const monsters = sortedMonsters(universe)
@@ -76,6 +78,7 @@ export function Roteiro({
         <ul className="beat-list">
           {session.beats.map((b) => {
             const now = b.id === session.beatId
+            const foes = foesLabel((id) => monsters.find((m) => m.id === id)?.name, b.foes)
             return (
               <li key={b.id} className={`beat${b.done ? ' is-done' : ''}${now ? ' is-now' : ''}`}>
                 <button type="button" className="beat-check" aria-pressed={b.done} aria-label={`${b.done ? 'Desriscar' : 'Riscar'} ${b.title}`} disabled={readOnly} onClick={() => update((u) => toggleBeat(u, session.id, b.id))}>
@@ -105,6 +108,11 @@ export function Roteiro({
                   )}
                 </button>
                 {!readOnly && (
+                  <button type="button" className="btn-icon btn-xs" aria-label={`Inimigos de ${b.title}`} title="Inimigos" onClick={() => setFoesOf(b.id)}>
+                    <Swords size={13} />
+                  </button>
+                )}
+                {!readOnly && (
                   <button type="button" className="btn-icon btn-xs" aria-label={`Cenário de ${b.title}`} title="Cenário" onClick={() => setPainting(b.id)}>
                     <Image size={13} />
                   </button>
@@ -112,6 +120,11 @@ export function Roteiro({
                 {!readOnly && (
                   <button type="button" className="btn-icon btn-xs" aria-label={`Tirar a cena ${b.title}`} onClick={() => update((u) => removeBeat(u, session.id, b.id))}>
                     <X size={12} />
+                  </button>
+                )}
+                {foes && !readOnly && (
+                  <button type="button" className="beat-foes" onClick={() => setFoesOf(b.id)}>
+                    <Swords size={13} aria-hidden="true" /> {foes}
                   </button>
                 )}
                 {now && !readOnly && (
@@ -148,6 +161,7 @@ export function Roteiro({
         )}
       </div>
 
+      {foesOf && <SceneFoes session={session} beatId={foesOf} onClose={() => setFoesOf(null)} />}
       {painting && <SceneryPicker session={session} beatId={painting} onClose={() => setPainting(null)} />}
       {!inSheet && <SecretsPanel />}
 

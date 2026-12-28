@@ -96,7 +96,7 @@ interface Table {
 const tables = new Map<string, Table>()
 /** Canais saindo: um canal novo no mesmo tópico espera o antigo sair de vez (o cliente devolveria o velho). */
 const leaving = new Map<string, Promise<unknown>>()
-const TABLE_EVENTS = ['atualizado', 'rolagem', 'conferida', 'presenca', 'saiu', 'quem', 'aviso', 'vez', 'ficha', 'voz'] as const
+const TABLE_EVENTS = ['atualizado', 'rolagem', 'conferida', 'presenca', 'saiu', 'quem', 'aviso', 'vez', 'passo', 'ficha', 'voz'] as const
 
 /** Põe o canal da mesa no cliente: os eventos vão aos `handlers` e o estado vai aos `statuses`. */
 function attachChannel(t: Table, sb: SupabaseClient, id: string, settle: (ok: boolean) => void): RealtimeChannel {
@@ -276,6 +276,24 @@ export function readTableTurn(p: unknown): TableTurn | null {
   return { id, who, ...(to ? { to } : {}) }
 }
 
+/** Um jogador andou com a peça dele no tabuleiro. O Papirus do mestre confere se é a vez dele e se dá para chegar. */
+export interface TableStep {
+  id: string
+  who: string
+  x: number
+  y: number
+}
+
+export function readTableStep(p: unknown): TableStep | null {
+  if (!p || typeof p !== 'object') return null
+  const r = p as Record<string, unknown>
+  const id = text(r.id, 64)
+  const who = text(r.who, 60)
+  const x = int(r.x)
+  const y = int(r.y)
+  return id && who && x !== undefined && y !== undefined ? { id, who, x, y } : null
+}
+
 /** Quem está com a mesa aberta agora: o mestre ou um jogador (com o personagem, se já escolheu). */
 export interface TablePresence {
   /** Um por aparelho aberto (some quando ele fecha ou para de avisar). */
@@ -391,6 +409,8 @@ export function joinTable(
     notice?: (n: TableNotice) => void
     /** Um jogador terminou a vez pelo celular. */
     turn?: (t: TableTurn) => void
+    /** Um jogador andou com a peça dele. */
+    step?: (s: TableStep) => void
     /** Um jogador criou o próprio personagem pelo convite. */
     sheet?: (s: TableSheet) => void
     /** Um jogador mandou a estrela e o desejo da sessão. */
@@ -413,6 +433,10 @@ export function joinTable(
     else if (event === 'vez') {
       const v = readTableTurn(payload)
       if (v) on.turn?.(v)
+    }
+    else if (event === 'passo') {
+      const p = readTableStep(payload)
+      if (p) on.step?.(p)
     }
     else if (event === 'ficha') {
       const f = readTableSheet(payload)
@@ -448,6 +472,7 @@ export function joinTable(
     ask: () => sendOn(t, 'quem', {}),
     sendNotice: (n: TableNotice) => sendOn(t, 'aviso', n),
     sendTurn: (v: TableTurn) => sendOn(t, 'vez', v),
+    sendStep: (s: TableStep) => sendOn(t, 'passo', s),
     sendSheet: (s: TableSheet) => sendOn(t, 'ficha', s),
     sendVoice: (v: TableVoice) => sendOn(t, 'voz', v),
     leave: () => {

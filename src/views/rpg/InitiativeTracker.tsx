@@ -30,12 +30,14 @@ import {
   waitingFor,
 } from '../../rpg/fight'
 import { attendanceOf } from '../../rpg/sessionLife'
+import { turnOf } from '../../rpg/turnAttacks'
 import { adjustResource, defenseLabel, defenseResource, isPool } from '../../rpg/sheets'
 import { useTablePresence } from '../../share/presence'
 import { useWorkspace } from '../../state/workspace'
 import { ConfirmButton } from '../../ui/ConfirmButton'
 import { RollingDie } from '../../ui/RollingDie'
 import { MonsterDialog } from './Bestiary'
+import { BattleBoard, BuildBoard, FightViewAsk, FightViewSwitch } from './BattleBoard'
 import { TurnPanel } from './Combat'
 import { useRpg } from './rpgContext'
 
@@ -51,7 +53,7 @@ type Entry = Session['initiative'][number]
 export function InitiativeTracker({ session, compact = false }: { session: Session; /** Na sessão do celular: só o essencial à vista. */ compact?: boolean }) {
   const phase = fightPhase(session)
   if (phase === 'fora') return <FightStart session={session} />
-  return phase === 'iniciativa' ? <RollingInitiative session={session} compact={compact} /> : <Turns session={session} compact={compact} />
+  return phase === 'iniciativa' ? <RollingInitiative session={session} compact={compact} /> : <Turns session={session} />
 }
 
 /** Os três jeitos de iniciativa; a mesa lembra o último. */
@@ -138,6 +140,8 @@ function RollingInitiative({ session, compact }: { session: Session; compact: bo
         <span className="round-pill">{MODE_LABEL[mode]}</span>
       </div>
 
+      <FightViewAsk />
+      <BuildBoard session={session} />
       <h3 className="section-label">Heróis</h3>
       {pcs.length === 0 && <p className="muted small">Nenhum personagem de jogador nesta sessão.</p>}
       <ol className="fight-list">
@@ -225,7 +229,7 @@ function RollingInitiative({ session, compact }: { session: Session; compact: bo
 }
 
 /** A fila de turnos, como num jogo: os retratos em fila, quem age em destaque, a vida embaixo. */
-function Queue({ session, onPick }: { session: Session; onPick: (id: string) => void }) {
+export function Queue({ session, onPick }: { session: Session; onPick: (id: string) => void }) {
   const { universe } = useWorkspace()
   const queue = turnQueue(universe, session)
   return (
@@ -264,9 +268,13 @@ const initials = (name: string) => {
   return (name.trim()[0] ?? '?').toUpperCase() + n
 }
 
-function Turns({ session, compact }: { session: Session; compact: boolean }) {
+function Turns({ session }: { session: Session }) {
   const { universe, update, readOnly } = useWorkspace()
+  const { group, system } = useRpg()
   const [open, setOpen] = useState<string | null>(null)
+  // O alvo tocado no tabuleiro: o ataque sai sem perguntar em quem.
+  const [aim, setAim] = useState<string | null>(null)
+  const onBoard = group.fightView === 'grade'
   // Por lados, na vez dos heróis, o mestre toca em quem vai agir para ver os ataques dele.
   const [acting, setActing] = useState<string | null>(null)
   const mode = session.fightMode
@@ -277,6 +285,8 @@ function Turns({ session, compact }: { session: Session; compact: boolean }) {
   const next = mode === 'classica' ? turnQueue(universe, nextTurnSession(universe, session)).at(0)?.entry : undefined
   const choices = mode === 'pipoca' ? popcornChoices(universe, session) : null
   const actor = heroesTurn ? (side.pending.some((e) => e.id === acting) ? acting : null) : now
+  const acts = session.initiative.find((e) => e.id === actor)
+  const at = onBoard && aim !== actor ? aim : null
 
   return (
     <section className="initiative fight" aria-label="Iniciativa">
@@ -291,6 +301,8 @@ function Turns({ session, compact }: { session: Session; compact: boolean }) {
         )}
       </div>
 
+      <FightViewAsk />
+      {group.fightView && <FightViewSwitch />}
       <Queue session={session} onPick={(id) => (heroesTurn && side.pending.some((e) => e.id === id) ? setActing(id) : setOpen(open === id ? null : id))} />
 
       {heroesTurn && (
@@ -331,7 +343,16 @@ function Turns({ session, compact }: { session: Session; compact: boolean }) {
           )}
         </div>
       )}
-      {actor && <TurnPanel session={session} entryId={actor} onLife={compact ? () => setOpen(open === actor ? null : actor) : undefined} />}
+      {onBoard && (
+        <BattleBoard
+          session={session}
+          actorId={actor}
+          targetId={at}
+          reach={acts ? Math.max(1, ...turnOf(universe, system, acts).attacks.map((a) => a.reach)) : 1}
+          onPick={(id) => (heroesTurn && side.pending.some((e) => e.id === id) ? setActing(id) : setAim(aim === id ? null : id))}
+        />
+      )}
+      {actor && <TurnPanel session={session} entryId={actor} at={at} />}
 
       {!readOnly && mode === 'classica' && (
         <div className="fight-step">
@@ -384,13 +405,13 @@ function Turns({ session, compact }: { session: Session; compact: boolean }) {
 }
 
 /** Como fica a sessão depois de "Próxima vez" (para mostrar quem vem). */
-const nextTurnSession = (u: Universe, s: Session): Session => byId(nextTurn(u, s.id), 'sessions', s.id) ?? s
+export const nextTurnSession = (u: Universe, s: Session): Session => byId(nextTurn(u, s.id), 'sessions', s.id) ?? s
 
 /**
  * Uma linha do combate: a iniciativa no d20, o nome e a vida. Um toque abre o resto
  * (vida, Defesa, condições, tirar do combate). Quem ainda está rolando pede o valor.
  */
-function Combatant({ session, entry: c, current = false, onPhone = false, open, onToggle }: { session: Session; entry: Entry; current?: boolean; onPhone?: boolean; open: boolean; onToggle: () => void }) {
+export function Combatant({ session, entry: c, current = false, onPhone = false, open, onToggle }: { session: Session; entry: Entry; current?: boolean; onPhone?: boolean; open: boolean; onToggle: () => void }) {
   const { universe, update, readOnly } = useWorkspace()
   const { system } = useRpg()
   const [typed, setTyped] = useState('')
@@ -662,7 +683,7 @@ function Conditions({ session, entry: c }: { session: Session; entry: Entry }) {
 }
 
 /** Pôr gente no combate: inimigos prontos (vários de uma vez), NPCs da mesa, quem ficou de fora e avulsos. */
-function AddCombatants({ session }: { session: Session }) {
+export function AddCombatants({ session }: { session: Session }) {
   const { universe, update } = useWorkspace()
   const { system, group } = useRpg()
   const [name, setName] = useState('')

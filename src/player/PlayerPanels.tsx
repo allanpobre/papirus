@@ -282,45 +282,36 @@ export function Feed({ feed }: { feed: FeedRoll[] }) {
   )
 }
 
-/**
- * A sua vez, no meio da tela: os seus ataques a um toque e "Terminei". Na pipoca, quem
- * terminou escolhe quem vem depois.
- */
-export function YourTurn({
+/** O que se faz na vez: os ataques a um toque, outra rolagem e "Terminei". */
+export function TurnActs({
   me,
   combat,
   attacks,
+  warn,
   onAttack,
   onOther,
   onDone,
-  onClose,
 }: {
   me: string
   combat: Combat
   attacks: CodexRoll[]
+  /** Na grade: o alvo está fora do alcance deste ataque. */
+  warn?: (a: CodexRoll) => string | null
   onAttack: (r: CodexRoll) => void
   onOther: () => void
   onDone: (to?: string) => void
-  onClose: () => void
 }) {
   const popcorn = combat.mode === 'pipoca'
   const left = combat.order.filter((e) => !e.current && !e.acted && !e.down)
   const next = left.length ? left : combat.order.filter((e) => !e.down)
   return (
-    <div className="player-moment player-ask player-turn-now" role="dialog" aria-modal="true" aria-label={`Sua vez, ${me}`}>
-      <button type="button" className="btn-icon player-ask-close" aria-label="Fechar" onClick={onClose}>
-        <X size={18} />
-      </button>
-      <p className="player-moment-kicker">
-        <Swords size={15} aria-hidden="true" /> Rodada {combat.round}
-        {combat.mode === 'lados' ? ' · vez dos heróis' : ''}
-      </p>
-      <p className="player-moment-title">Sua vez, {me}!</p>
+    <>
       {attacks.length > 0 && (
         <div className="player-turn-acts">
           {attacks.map((a) => (
             <button key={a.name} type="button" className="btn btn-primary player-ask-roll" disabled={!a.expression} onClick={() => onAttack(a)}>
               <Crosshair size={18} /> {a.name} {a.expression && <span className="tabular">{bonusLabel(a.expression)}</span>}
+              {warn?.(a) && <small>{warn(a)}</small>}
             </button>
           ))}
         </div>
@@ -344,6 +335,42 @@ export function YourTurn({
           <Check size={16} /> Terminei
         </button>
       )}
+    </>
+  )
+}
+
+/**
+ * A sua vez, no meio da tela: os seus ataques a um toque e "Terminei". Na pipoca, quem
+ * terminou escolhe quem vem depois.
+ */
+export function YourTurn({
+  me,
+  combat,
+  attacks,
+  onAttack,
+  onOther,
+  onDone,
+  onClose,
+}: {
+  me: string
+  combat: Combat
+  attacks: CodexRoll[]
+  onAttack: (r: CodexRoll) => void
+  onOther: () => void
+  onDone: (to?: string) => void
+  onClose: () => void
+}) {
+  return (
+    <div className="player-moment player-ask player-turn-now" role="dialog" aria-modal="true" aria-label={`Sua vez, ${me}`}>
+      <button type="button" className="btn-icon player-ask-close" aria-label="Fechar" onClick={onClose}>
+        <X size={18} />
+      </button>
+      <p className="player-moment-kicker">
+        <Swords size={15} aria-hidden="true" /> Rodada {combat.round}
+        {combat.mode === 'lados' ? ' · vez dos heróis' : ''}
+      </p>
+      <p className="player-moment-title">Sua vez, {me}!</p>
+      <TurnActs me={me} combat={combat} attacks={attacks} onAttack={onAttack} onOther={onOther} onDone={onDone} />
     </div>
   )
 }

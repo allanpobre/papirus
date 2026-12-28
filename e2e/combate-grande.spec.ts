@@ -74,6 +74,8 @@ test('combate de 15 no celular com a CPU 4× mais lenta: passar o turno, dano, d
   // Cada gesto é medido 3 vezes e vale a mediana: uma medida só oscila com a carga do servidor do CI (já deu 3065 ms num
   // limite de 3000, e na repetição passou). Uma trava de verdade continua passando do limite nas três.
   const mediana = (xs: number[]) => [...xs].sort((x, y) => x - y)[Math.floor(xs.length / 2)]
+  // O alvo se escolhe no rosto dele; os golpes seguintes saem nele.
+  await page.locator('.luta-alvos').getByRole('radio', { name: new RegExp(`^${alvo}\\b`) }).click()
   const danos: number[] = []
   const desfeitos: number[] = []
   for (let i = 0; i < 3; i++) {
@@ -83,8 +85,7 @@ test('combate de 15 no celular com a CPU 4× mais lenta: passar o turno, dano, d
       if (await rapido.count()) {
         await rapido.fill('3')
         await page.locator('.turn-panel').getByRole('button', { name: 'Dano', exact: true }).click()
-      } else await page.locator('.turn-panel .turn-attack').first().click()
-      await page.getByRole('dialog').getByRole('button', { name: new RegExp(`^${alvo}\\b`) }).click()
+      } else await page.locator('.luta-golpe').first().click()
       // A mesa usa dado de verdade: "Rolar no app" faz a rolagem aqui mesmo.
       await page.getByRole('button', { name: 'Rolar no app' }).click()
       // A bandeja guarda as rolagens anteriores: a mais recente é a última.
