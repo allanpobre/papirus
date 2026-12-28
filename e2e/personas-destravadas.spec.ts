@@ -17,11 +17,11 @@ test.describe('no computador', () => {
     await page.locator('#nova-ficha-jogo').fill('Corvo Velho')
     await page.getByRole('button', { name: 'Criar personagem' }).click()
 
-    await page.getByRole('tab', { name: 'Codex' }).click()
-    await page.getByPlaceholder('Buscar ficha…').fill('Corvo')
+    await page.getByRole('tab', { name: 'O grupo sabe' }).click()
+    await page.getByPlaceholder('Revelar alguém ou algum lugar…').fill('Corvo')
     await page.getByRole('option', { name: /Corvo Velho/ }).first().click()
-    await page.getByRole('button', { name: 'Revelar', exact: true }).click()
-    await expect(page.getByRole('region', { name: /Como a mesa vê/i }).or(page.locator('.codex-preview, .codex')).first()).toContainText('Corvo Velho')
+    await page.getByRole('group', { name: 'Quanto o grupo sabe de Corvo Velho' }).getByRole('button', { name: 'O resumo' }).click()
+    await expect(page.getByRole('region', { name: 'Como os jogadores veem' })).toContainText('Corvo Velho')
   })
 
   test('Duda: “Já tenho um mundo em outro app” abre o importador, e as ligações escritas viram propostas', async ({ page }) => {

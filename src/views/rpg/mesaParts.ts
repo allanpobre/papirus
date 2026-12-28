@@ -9,7 +9,7 @@ export const MESA_PARTS: [RpgPart, string, LucideIcon, RpgTab[]][] = [
   ['preparar', 'Preparar', Crown, ['mestre', 'sessoes']],
   // “Personagens” (feedback das personas, Rafa): “Grupo” aparecia três vezes na Mesa (aba, cartão e lista de grupos).
   ['grupo', 'Personagens', Users, ['personagens']],
-  ['codex', 'Codex', Eye, ['codex']],
+  ['codex', 'O grupo sabe', Eye, ['codex']],
   ['regras', 'Regras', Settings2, ['sistemas', 'dados']],
 ]
 
@@ -21,7 +21,7 @@ export const MESA_TABS: Record<RpgTab, { label: string; words: string }> = {
   mestre: { label: 'Painel', words: 'preparar próxima sessão escudo do mestre segredos grupo' },
   sessoes: { label: 'Sessões', words: 'preparar sessão diário resumo jogo anotações' },
   personagens: { label: 'Personagens', words: 'grupo fichas de jogo jogadores pc' },
-  codex: { label: 'Codex', words: 'jogadores celular revelar link o que o grupo sabe' },
+  codex: { label: 'O grupo sabe', words: 'codex jogadores celular revelar link o que o grupo sabe' },
   sistemas: { label: 'Sistemas', words: 'regras sistema atributos perícias rolagem modelo' },
   dados: { label: 'Dados e tabelas', words: 'regras rolar dados tabela aleatória encontros rumores bestiário monstros inimigos' },
 }

@@ -12,7 +12,7 @@ export type Perfil = 'escrever' | 'mundo' | 'mesa' | 'nenhum'
 export const PERFIS: { id: Exclude<Perfil, 'nenhum'>; label: string; short: string; hint: string }[] = [
   { id: 'escrever', label: 'Escrever uma história', short: 'Escrevo histórias', hint: 'Um livro, contos ou uma série. Fichas e mapas aparecem quando você precisar.' },
   { id: 'mundo', label: 'Criar um mundo', short: 'Crio mundos', hint: 'Personagens, lugares, povos e linha do tempo, com tudo à mostra. Dá para trazer de outro app.' },
-  { id: 'mesa', label: 'Mestrar RPG', short: 'Mestro RPG', hint: 'Campanha, sessões, fichas de jogo e o Codex no celular dos jogadores.' },
+  { id: 'mesa', label: 'Mestrar RPG', short: 'Mestro RPG', hint: 'Campanha, sessões, fichas de jogo e o que o grupo já sabe, no celular dos jogadores.' },
 ]
 
 /** Lê o perfil guardado sem quebrar: um valor de outra versão vira "sem resposta". */

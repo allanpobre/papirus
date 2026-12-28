@@ -155,7 +155,7 @@ export default function PlayerApp({ id, server }: { id: string; server: ServerCo
           kind: 'revelou',
           kicker: 'O mestre revelou',
           title: learned[0],
-          sub: learned.length > 1 ? `e mais ${learned.length - 1} ${learned.length > 2 ? 'novidades' : 'novidade'} no Codex` : 'Está no Codex.',
+          sub: learned.length > 1 ? `e mais ${learned.length - 1} ${learned.length > 2 ? 'novidades' : 'novidade'} em “O grupo sabe”` : 'Está em “O grupo sabe”.',
         })
       // O personagem que este jogador criou chegou: o Codex já o tem, e o celular passa a ser ele.
       const arrived = waiting.current && r.data.party.find((p) => fold(p.name) === fold(waiting.current!.name))
@@ -289,7 +289,7 @@ export default function PlayerApp({ id, server }: { id: string; server: ServerCo
   }
 
   useEffect(() => {
-    document.title = codex ? `Codex · ${codex.group}` : 'Codex'
+    document.title = codex ? `${codex.group} · Mesa` : 'Mesa'
   }, [codex])
 
   const toggleTheme = () => {
@@ -301,7 +301,7 @@ export default function PlayerApp({ id, server }: { id: string; server: ServerCo
   return (
     <div className={`player${codex ? ' has-dock' : ''}`}>
       <header className="player-top">
-        <span className="player-brand">{codex ? codex.universe : 'Codex'}</span>
+        <span className="player-brand">{codex ? codex.universe : 'Mesa'}</span>
         {codex?.session && (
           <span className="player-session" title={codex.session.title}>
             <span className="live-dot" aria-hidden="true" /> Sessão {codex.session.number}
@@ -323,12 +323,12 @@ export default function PlayerApp({ id, server }: { id: string; server: ServerCo
         {!server ? (
           <p className="notice notice-error">Este link está incompleto: falta o endereço do servidor. Peça um link novo ao mestre.</p>
         ) : state === 'carregando' ? (
-          <p className="muted">Abrindo o Codex…</p>
+          <p className="muted">Abrindo a mesa…</p>
         ) : state === 'sumiu' ? (
-          <p className="notice">Este Codex não está mais compartilhado. Peça um link novo ao mestre.</p>
+          <p className="notice">Este link não funciona mais. Peça um novo ao mestre.</p>
         ) : state === 'erro' && !codex ? (
           <p className="notice notice-error" role="alert">
-            Não foi possível abrir o Codex: {error}
+            Não foi possível abrir a mesa: {error}
           </p>
         ) : codex ? (
           <>

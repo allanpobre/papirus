@@ -24,7 +24,7 @@ const log = (...a) => console.log(...a)
   await p.goto(BASE + '/app/?exemplo=ostria'); await p.waitForTimeout(1200)
   await step('Mesa → começar sessão', async () => { await p.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: /^Mesa/ }).first().click(); await p.waitForTimeout(600); await shot('rafa-3-mesa-ostria'); await p.getByRole('button', { name: 'Começar agora' }).click(); await p.getByRole('button', { name: 'Começar a jogar' }).click() })
   await p.waitForTimeout(1200); await shot('rafa-4-sessao')
-  await step('Codex no Grupo', async () => { await p.getByRole('region', { name: 'Grupo', exact: true }).getByText(/^Codex: mostrar aos jogadores/).click(); await p.waitForTimeout(400); await shot('rafa-5-codex') })
+  await step('Codex no Grupo', async () => { await p.getByRole('region', { name: 'Grupo', exact: true }).getByText(/^Mostrar aos jogadores/).click(); await p.waitForTimeout(400); await shot('rafa-5-codex') })
   await step('rolagem rápida', async () => { const r = p.getByRole('button', { name: /^d20$/ }).first(); log('  d20 existe?', await r.count()) })
   // Celular no modo sessão
   await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(800); await shot('rafa-6-sessao-celular')

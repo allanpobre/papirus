@@ -38,7 +38,7 @@ function Sec({ title, count, fresh = 0, folded, className, labelledBy, children 
 export function CodexDoc({ codex, me, folded = false }: { codex: CodexSnapshot; me?: string; folded?: boolean }) {
   return (
     <div className="codex-doc">
-      <h2 className="codex-title">Codex</h2>
+      <h2 className="codex-title">O grupo sabe</h2>
       <p className="codex-sub">{codex.group}</p>
       {isEmptySnapshot(codex) && !codex.combat && <p className="muted">Nada foi revelado ainda.</p>}
 

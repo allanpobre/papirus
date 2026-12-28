@@ -88,7 +88,7 @@ const DEEP: Step[] = [
     body: 'A história vista de cima. Na Lista, uma linha por cena: arraste pelo número para mudar a ordem. No Mural, os cartões, os atos do modelo que você escolher e as promessas como linhas.',
   },
   { view: 'livro', title: 'Publicar', body: 'Escolha capa, fonte e estilo: o Papirus diagrama e gera PDF, Word ou EPUB. Daqui o livro também vai para a sua estante, para amigos ou para todo mundo.' },
-  { view: 'rpg', title: 'Mesa', body: 'Sessões, grupos, fichas de jogo, iniciativa, dados e o Codex: o que os jogadores já descobriram, ao vivo no celular deles.' },
+  { view: 'rpg', title: 'Mesa', body: 'Sessões, grupos, fichas de jogo, iniciativa, dados e o que o grupo já sabe, ao vivo no celular dos jogadores.' },
   { target: '[data-tour="nav-oficina"]', title: 'Oficina', body: 'Uma página à parte com dicas de escrita por gênero, livros para estudar, curiosidades e exercícios. Cada exercício vira uma cena para você praticar.' },
   { view: 'inbox', title: 'Ideias', body: `Ideias rápidas esperam aqui até você decidir o que fazer. Anote de qualquer lugar com ${modKey} Shift I.` },
   {
@@ -112,7 +112,7 @@ const CAMPAIGN: Step[] = [
     target: '.rpg-view [data-tour="partes"], .rail-mesa-parts',
     view: 'rpg',
     title: 'A Mesa',
-    body: 'Quatro partes: Preparar (o painel e as sessões), Grupo (o personagem de cada jogador), Codex (o que o grupo já sabe) e Regras (sistemas, dados e tabelas).',
+    body: 'Quatro partes: Preparar (o painel e as sessões), Grupo (o personagem de cada jogador), O grupo sabe (o que os jogadores já descobriram) e Regras (sistemas, dados e tabelas).',
   },
   { target: '.mesa-invite', view: 'rpg', title: 'Convidar', body: 'Os jogadores entram por um link no celular, sem conta, e escolhem o personagem.' },
   { target: '.gm-hero .entry-today', view: 'rpg', title: 'A sessão', body: '“Começar agora” abre a sessão na tela inteira: roteiro, palco e grupo. No fim, “Encerrar” pergunta o que aconteceu.' },
@@ -120,7 +120,7 @@ const CAMPAIGN: Step[] = [
   {
     target: '[data-tour="nav-fichas"], [data-tour="modo-mundo"], [data-tour="secao"]',
     title: 'Mundo',
-    body: 'Lugares, facções e personagens, inclusive os dos jogadores (com a aba Jogo). O que você revelar aparece no Codex do grupo.',
+    body: 'Lugares, facções e personagens, inclusive os dos jogadores (com a aba Jogo). O que você revelar aparece no celular dos jogadores.',
   },
   QUICK[10],
   QUICK[11],

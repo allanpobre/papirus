@@ -66,7 +66,7 @@ export function ShownCard({ shown }: { shown: NonNullable<CodexSnapshot['shown']
       <div className="player-shown-text">
         <h2>{shown.name}</h2>
         {shown.summary && <p>{shown.summary}</p>}
-        <p className="player-shown-foot">Entrou no seu Codex</p>
+        <p className="player-shown-foot">Agora o grupo sabe</p>
       </div>
     </section>
   )

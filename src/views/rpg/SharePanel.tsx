@@ -17,7 +17,7 @@ export function SharePanel({ group }: { group: Group }) {
     return (
       <section className="share-panel">
         <h3 className="section-label">
-          <Radio size={14} aria-hidden="true" /> Codex ao vivo
+          <Radio size={14} aria-hidden="true" /> Link dos jogadores
         </h3>
         <p className="small">Os jogadores abrem um link no celular e veem cada revelação na hora. Precisa de um servidor (Supabase, plano grátis), configurado uma vez.</p>
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => go('config', 'servidor')}>
@@ -28,16 +28,16 @@ export function SharePanel({ group }: { group: Group }) {
   }
 
   const start = async () => {
-    if (await startLink()) toast('Codex ao vivo. Mande o link para o grupo.')
+    if (await startLink()) toast('Link ligado. Mande para o grupo.')
   }
 
   if (!share) {
     return (
       <section className="share-panel">
         <h3 className="section-label">
-          <Radio size={14} aria-hidden="true" /> Codex ao vivo
+          <Radio size={14} aria-hidden="true" /> Link dos jogadores
         </h3>
-        <p className="small">Gera um link para a mesa. Os jogadores só veem o que está na prévia ao lado, e cada nova revelação chega na hora. Pelo link, cada um rola pela própria ficha: a rolagem aparece para você e para o grupo.</p>
+        <p className="small">Gera um link para a mesa. Os jogadores só veem o que você revelou, e cada nova revelação chega na hora. Pelo link, cada um rola pela própria ficha: a rolagem aparece para você e para o grupo.</p>
         <button type="button" className="btn btn-primary btn-sm" disabled={starting} onClick={() => void start()}>
           <Radio size={14} /> {starting ? 'Ligando…' : 'Compartilhar ao vivo'}
         </button>
@@ -53,7 +53,7 @@ export function SharePanel({ group }: { group: Group }) {
   return (
     <section className="share-panel share-on">
       <h3 className="section-label">
-        <span className={`live-dot${sync?.state === 'erro' ? ' live-error' : ''}`} aria-hidden="true" /> Codex ao vivo
+        <span className={`live-dot${sync?.state === 'erro' ? ' live-error' : ''}`} aria-hidden="true" /> Link dos jogadores
       </h3>
       <p className="small share-status" aria-live="polite">
         {sync?.state === 'publicando'
@@ -83,12 +83,12 @@ export function SharePanel({ group }: { group: Group }) {
         <a className="btn btn-ghost btn-sm" href={link} target="_blank" rel="noreferrer">
           <ExternalLink size={14} /> Abrir como jogador
         </a>
-        <ConfirmButton className="btn btn-ghost btn-sm" title="Parar de compartilhar" question="Parar e apagar o Codex do servidor? O link deixa de funcionar." confirmLabel="Parar" onConfirm={() => void stop()}>
+        <ConfirmButton className="btn btn-ghost btn-sm" title="Parar de compartilhar" question="Parar e tirar do servidor o que o grupo sabe? O link deixa de funcionar." confirmLabel="Parar" onConfirm={() => void stop()}>
           <Square size={14} /> Parar
         </ConfirmButton>
       </div>
       <p className="muted tiny">
-        Quem tiver o link vê este Codex e pode rolar na mesa. Em combate, aparece a ordem da iniciativa (a vida e a Defesa dos inimigos, não). Para trocar o link, pare e compartilhe de novo.
+        Quem tiver o link vê o que o grupo sabe e pode rolar na mesa. Em combate, aparece a ordem da iniciativa (a vida e a Defesa dos inimigos, não). Para trocar o link, pare e compartilhe de novo.
       </p>
     </section>
   )

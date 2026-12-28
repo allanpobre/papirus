@@ -172,9 +172,10 @@ test('tabela aleatória sorteia uma das opções', async ({ page }) => {
 test('Codex: revelar uma ligação coloca no mapa dos jogadores, marcada como nova', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
   await irPara(page, 'Mesa')
-  await page.getByRole('tab', { name: 'Codex' }).click()
+  await page.getByRole('tab', { name: 'O grupo sabe' }).click()
   const codex = page.locator('.codex-doc').first()
   await expect(codex.getByRole('img', { name: /^Mapa com 5 fichas e 3 ligações/ })).toBeVisible()
+  await page.getByRole('button', { name: 'Fato, pista, mapa…' }).click()
   await page.getByRole('combobox', { name: 'O que revelar' }).selectOption({ label: 'Ligação' })
   await page.getByRole('combobox', { name: 'Escolher ligação' }).selectOption({ label: 'Kael protege Homem Pálido' })
   await page.getByRole('button', { name: 'Revelar', exact: true }).click()
@@ -336,7 +337,7 @@ test('o jogador vê a ficha completa no Codex, só para consultar', async ({ pag
   await page.getByRole('button', { name: 'Menos 1 PV' }).click()
   await page.getByRole('textbox', { name: 'Novo item' }).fill('2 poções')
   await page.keyboard.press('Enter')
-  await page.getByRole('tab', { name: 'Codex' }).click()
+  await page.getByRole('tab', { name: 'O grupo sabe' }).click()
   await page.getByRole('button', { name: 'Compartilhar ao vivo' }).click()
   const link = await page.getByRole('textbox', { name: 'Link para os jogadores' }).inputValue()
 

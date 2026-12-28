@@ -111,7 +111,7 @@ export function AnnounceDialog({ onClose }: { onClose: () => void }) {
             <label className="toggle">
               <input type="checkbox" role="switch" checked={known || reveal} disabled={known} onChange={(e) => setReveal(e.target.checked)} />
               <span className="toggle-track" aria-hidden="true" />
-              <span>{known ? 'O grupo já conhece' : 'Mostrar o nome no Codex'}</span>
+              <span>{known ? 'O grupo já conhece' : 'Contar o nome ao grupo'}</span>
             </label>
             <label className="toggle">
               <input type="checkbox" role="switch" checked={fight} onChange={(e) => setFight(e.target.checked)} />

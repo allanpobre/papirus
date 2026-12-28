@@ -37,11 +37,11 @@ export function RecapEditor({ session: s }: { session: Session }) {
         <label className="toggle">
           <input type="checkbox" role="switch" checked={s.recapShared} disabled={readOnly || !s.recap.trim()} onChange={(e) => set({ recapShared: e.target.checked })} />
           <span className="toggle-track" aria-hidden="true" />
-          <span>Publicar no diário do Codex</span>
+          <span>Mostrar aos jogadores, no diário</span>
         </label>
       </div>
       <p className="muted tiny">
-        <BookOpen size={12} aria-hidden="true" /> {s.recapShared && s.recap.trim() ? 'No Codex dos jogadores, no diário da campanha.' : 'Só você vê, até publicar.'}
+        <BookOpen size={12} aria-hidden="true" /> {s.recapShared && s.recap.trim() ? 'Os jogadores leem no celular, no diário da campanha.' : 'Só você vê, até publicar.'}
       </p>
     </div>
   )

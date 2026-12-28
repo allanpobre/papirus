@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-03-02a',
+    when: '28 de dezembro',
+    title: 'O Codex agora é “O grupo sabe”',
+    items: [
+      'Na Mesa, a busca para revelar fica no alto: ache alguém ou algum lugar e escolha contar só o nome, o resumo ou tudo.',
+      'O que o grupo já descobriu aparece por sessão, com o rosto de cada um e as ligações dentro da ficha. No celular, “Ver como o jogador vê” mostra a tela deles.',
+      'No celular dos jogadores, só o nome mudou. O que você já revelou e o link continuam os mesmos.',
+    ],
+  },
+  {
     id: '2027-03-01a',
     when: '28 de dezembro',
     title: 'O grupo com rostos',

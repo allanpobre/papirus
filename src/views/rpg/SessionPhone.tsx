@@ -20,6 +20,7 @@ import { Roteiro } from './Roteiro'
 import { SecretsPanel } from './Secrets'
 import { LogBox, PartyCards, QuickDice, TableRolls } from './TableTab'
 import { useRpg } from './rpgContext'
+import { useReveal } from './useReveal'
 
 type Folha = 'rolar' | 'revelar' | 'grupo' | 'roteiro'
 
@@ -219,7 +220,8 @@ function PartyStrip({ session, onSheet }: { session: Session; onSheet: (id: stri
 
 /** Alguém desta sessão que o grupo ainda não conhece por inteiro: um toque mostra um pouco mais. */
 function RevealCard({ session }: { session: Session }) {
-  const { universe, undoable } = useWorkspace()
+  const { universe } = useWorkspace()
+  const reveal = useReveal()
   // Revelou: o cartão fica no lugar por um instante, sem botão. Assim um toque duplo não revela mais nem cai no que está em volta.
   const [told, setTold] = useState<{ entity: Entity; text: string } | null>(null)
   useEffect(() => {
@@ -253,7 +255,7 @@ function RevealCard({ session }: { session: Session }) {
         <span className="muted small">{depth === 'nome' ? 'O grupo só sabe o nome' : depth === 'resumo' ? 'O grupo sabe o resumo' : `${kindLabel(entity.kind)} que o grupo não conhece`}</span>
       </span>
       <button type="button" className="btn btn-sm" aria-label={`Mostrar ${what} de ${entity.name}`} onClick={() => {
-          undoable(`O grupo agora sabe ${what} de ${entity.name}`, (u) => revealNow(u, group.id, session.id, 'entidade', entity.id, next))
+          reveal(`O grupo agora sabe ${what} de ${entity.name}`, (u) => revealNow(u, group.id, session.id, 'entidade', entity.id, next))
           setTold({ entity, text: `O grupo agora sabe ${what}` })
         }}>
         <Eye size={14} aria-hidden="true" /> Mostrar {what}

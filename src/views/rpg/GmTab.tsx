@@ -251,7 +251,7 @@ export function GmTab({ onGo, onSession }: { onGo: (t: RpgTab) => void; /** Abre
               <Plus size={14} /> Grupo
             </button>
           </form>
-          <p className="muted tiny">Cada grupo tem o próprio sistema, personagens e Codex: dois grupos no mesmo mundo podem saber coisas diferentes.</p>
+          <p className="muted tiny">Cada grupo tem o próprio sistema, personagens e descobertas: dois grupos no mesmo mundo podem saber coisas diferentes.</p>
         </div>
       </details>
     </div>

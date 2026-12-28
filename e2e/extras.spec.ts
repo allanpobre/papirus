@@ -145,17 +145,18 @@ test('Codex mostra eventos revelados e nunca os segredos da ficha', async ({ pag
   await expect(page.getByText(/1 trecho secreto/)).toBeVisible()
 
   await irPara(page, /^Mesa/)
-  await page.getByRole('tab', { name: 'Codex' }).click()
+  await page.getByRole('tab', { name: 'O grupo sabe' }).click()
+  await page.getByRole('button', { name: 'Fato, pista, mapa…' }).click()
   await page.getByRole('combobox', { name: 'O que revelar' }).selectOption({ label: 'Evento' })
   const events = page.getByRole('combobox', { name: 'Escolher evento' })
   await events.selectOption({ label: (await events.locator('option', { hasText: 'A Queda' }).textContent())! })
   await page.getByRole('button', { name: 'Revelar', exact: true }).click()
-  const preview = page.getByRole('region', { name: 'Codex como os jogadores veem' })
+  const preview = page.getByRole('region', { name: 'Como os jogadores veem' })
   await expect(preview.getByRole('heading', { name: 'Linha do tempo' })).toBeVisible()
   await expect(preview).toContainText('A Queda')
   await expect(preview).toContainText('Cidade portuária')
   await expect(preview).not.toContainText('contrabandistas')
-  await expect(preview.getByRole('heading', { name: 'O grupo' })).toBeVisible()
+  await expect(preview.getByRole('heading', { name: 'O grupo', exact: true })).toBeVisible()
 })
 
 test('Na mesa: começa a sessão, anota, rola e ajusta recursos', async ({ page }) => {
@@ -416,7 +417,7 @@ test.describe('no celular', () => {
     // O Menu tem os grupos dos modos: a Mesa com as quatro partes dela.
     await mais.getByRole('group', { name: 'Mesa' }).getByRole('button', { name: /^Preparar/ }).click()
     // Na Mesa: as quatro partes dela na barra, e o clima da Mesa.
-    await expect(bar.getByRole('tab')).toHaveText(['Início', 'Personagens', 'Codex', 'Regras'])
+    await expect(bar.getByRole('tab')).toHaveText(['Início', 'Personagens', 'O grupo sabe', 'Regras'])
     await expect(page.locator('body')).toHaveAttribute('data-sector', 'mesa')
     // Saindo da Mesa, o clima volta ao do livro, e a barra mostra as partes do Mundo.
     await irPara(page, 'Mundo', { exact: true })

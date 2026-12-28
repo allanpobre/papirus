@@ -10,7 +10,7 @@ export function ServerCard() {
   const { prefs, setPref } = useWorkspace()
   return (
     <section className="settings-card">
-      <h2 className="section-title">Servidor: contas e Codex ao vivo</h2>
+      <h2 className="section-title">Servidor: contas e mesa ao vivo</h2>
       <ServerFields prefs={prefs} setPref={setPref} />
     </section>
   )
@@ -28,7 +28,7 @@ export function ServerFields({ prefs, setPref }: { prefs: Prefs; setPref: <K ext
     setResult(null)
     try {
       await testServer(effective)
-      setResult({ ok: true, text: 'Conectado. O servidor está pronto para o Codex ao vivo.' })
+      setResult({ ok: true, text: 'Conectado. O servidor está pronto para a mesa ao vivo.' })
     } catch (err) {
       setResult({ ok: false, text: err instanceof Error ? err.message : String(err) })
     } finally {
@@ -39,7 +39,7 @@ export function ServerFields({ prefs, setPref }: { prefs: Prefs; setPref: <K ext
   return (
     <div className="server-fields">
       <p className="muted small">
-        Contas, compartilhar e o Codex ao vivo usam um projeto Supabase (plano grátis). Crie o projeto, rode no SQL Editor os scripts <code>supabase/codex.sql</code>, <code>supabase/contas.sql</code>, <code>supabase/compartilhar.sql</code>, <code>supabase/social.sql</code>, <code>supabase/comunidade.sql</code>, <code>supabase/idade.sql</code> e <code>supabase/imagens.sql</code> do
+        Contas, compartilhar e a mesa ao vivo usam um projeto Supabase (plano grátis). Crie o projeto, rode no SQL Editor os scripts <code>supabase/codex.sql</code>, <code>supabase/contas.sql</code>, <code>supabase/compartilhar.sql</code>, <code>supabase/social.sql</code>, <code>supabase/comunidade.sql</code>, <code>supabase/idade.sql</code> e <code>supabase/imagens.sql</code> do
         repositório e cole aqui o endereço e a chave pública (em Project Settings → API Keys: a "publishable", que começa com sb_publishable_, ou a antiga "anon public", que começa com eyJ).
         {BUILD_SERVER && ' Esta publicação já vem com um servidor; preencha só se quiser usar outro.'}
       </p>

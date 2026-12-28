@@ -265,7 +265,7 @@ test('imagens: no Codex dos jogadores, a ficha revelada mostra o retrato (miniat
   await page.getByRole('textbox', { name: 'Chave pública (anon key)' }).fill('eyJ.chave-de-teste')
   await page.getByRole('textbox', { name: 'Endereço público do Papirus' }).fill(baseURL + '/')
   await irPara(page, /^Mesa/)
-  await page.getByRole('tab', { name: 'Codex' }).click()
+  await page.getByRole('tab', { name: 'O grupo sabe' }).click()
   await page.getByRole('button', { name: 'Compartilhar ao vivo' }).click()
   const link = await page.getByRole('textbox', { name: 'Link para os jogadores' }).inputValue()
   await expect.poll(() => JSON.stringify(puts.at(-1) ?? '')).toContain('data:image/')

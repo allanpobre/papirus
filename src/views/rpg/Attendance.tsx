@@ -24,7 +24,7 @@ export function AttendanceList({ session, group }: { session: Session; group: Gr
               <span className="muted small">{p.player || 'sem jogador'}</span>
               {online.has(p.name) && (
                 <span className="attendance-online">
-                  <span className="presence-dot" aria-hidden="true" /> no Codex agora
+                  <span className="presence-dot" aria-hidden="true" /> no celular agora
                 </span>
               )}
             </span>

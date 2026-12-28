@@ -348,7 +348,7 @@ export function Landing() {
                   <Palette size={18} aria-hidden="true" /> Cada mesa com o clima do gênero, escolhido pelo mestre; cada jogador escolhe claro ou escuro
                 </li>
                 <li>
-                  <Radio size={18} aria-hidden="true" /> Codex ao vivo: cada jogador rola pela própria ficha no celular, e a mesa toda vê. Revelações, mapa e a vez no combate chegam na hora
+                  <Radio size={18} aria-hidden="true" /> Mesa ao vivo: cada jogador rola pela própria ficha no celular, e a mesa toda vê. Revelações, mapa e a vez no combate chegam na hora
                 </li>
                 <li>
                   <EyeOff size={18} aria-hidden="true" /> Segredos ficam com você; uma mentira aparece só como “segundo fulano”
@@ -705,7 +705,7 @@ function Manuscript() {
   }
 
   return (
-    <figure className={`lp-page lp-${phase}`} aria-label="Exemplo: uma cena com nomes reconhecidos, um fato guardado e o Codex da mesa">
+    <figure className={`lp-page lp-${phase}`} aria-label="Exemplo: uma cena com nomes reconhecidos, um fato guardado e o que o grupo da mesa sabe">
       <div className="lp-sheet">
         <p className="lp-scene">A chegada · 12 de Neblina de 359 DC</p>
         {SCENE.map((para, i) => (

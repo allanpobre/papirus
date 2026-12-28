@@ -27,9 +27,9 @@ for (const appScale of ['normal', 'maior'])
   test(`celular de 360 px, letra ${appScale}: nada abaixo de 12 px, e os nomes da barra cabem`, async ({ page }) => {
     await comPrefs(page, { appScale })
     await page.goto('/app/?exemplo')
-    for (const area of ['Mundo', 'Fichas', 'Ligações', 'Mapas', 'Mesa', 'Personagens', 'Codex', 'Organizar', 'História', 'Publicar']) {
+    for (const area of ['Mundo', 'Fichas', 'Ligações', 'Mapas', 'Mesa', 'Personagens', 'O grupo sabe', 'Organizar', 'História', 'Publicar']) {
       // As partes da Mesa são abas da barra, não áreas.
-      if (area === 'Personagens' || area === 'Codex') await page.getByRole('navigation', { name: 'Áreas' }).getByRole('tab', { name: area }).click()
+      if (area === 'Personagens' || area === 'O grupo sabe') await page.getByRole('navigation', { name: 'Áreas' }).getByRole('tab', { name: area }).click()
       else await irPara(page, area)
       await page.waitForTimeout(500)
       // Com a letra maior, a barra tem o limite dela (as outras letras só crescem).

@@ -131,7 +131,7 @@ export function factSentence(universe: Universe, f: Fact): string {
 export function codexMarkdown(universe: Universe, groupId: string, untilSession?: number): string {
   const group = byId(universe, 'groups', groupId)
   const { entries, facts, events, clues, maps, sheets, relations } = codexFor(universe, groupId, untilSession)
-  const lines = [`# Codex — ${group?.name ?? 'Jogadores'}`, '']
+  const lines = [`# O que o grupo sabe — ${group?.name ?? 'Jogadores'}`, '']
 
   const kinds = [...new Set(entries.map((e) => e.entity.kind))]
   for (const kind of kinds) {

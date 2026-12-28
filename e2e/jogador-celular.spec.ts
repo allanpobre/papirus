@@ -59,7 +59,7 @@ test('o celular do jogador a 360 px: a ficha, o Codex, os avisos do mestre e vol
 
   // A barra de baixo: três partes, cada uma um alvo de toque inteiro (≥ 44 px).
   const partes = taren.getByRole('navigation').last()
-  for (const nome of ['Eu', 'Palco', 'Codex']) {
+  for (const nome of ['Eu', 'Palco', 'O grupo sabe']) {
     const b = (await partes.getByRole('button', { name: nome }).boundingBox())!
     expect(b.height, nome).toBeGreaterThanOrEqual(44)
     expect(b.width, nome).toBeGreaterThanOrEqual(44)
@@ -74,7 +74,7 @@ test('o celular do jogador a 360 px: a ficha, o Codex, os avisos do mestre e vol
   expect(rolar.y + rolar.height).toBeLessThanOrEqual(740)
 
   // O Codex: rola até o fim, sem rolagem de lado, e cada parte abre.
-  await partes.getByRole('button', { name: 'Codex' }).click()
+  await partes.getByRole('button', { name: 'O grupo sabe' }).click()
   await taren.evaluate(() => scrollTo(0, document.documentElement.scrollHeight))
   expect(await semRolagemDeLado(taren)).toBe(true)
 
@@ -163,7 +163,7 @@ test('o mestre mostra, a sessão termina, e a estrela do jogador chega na estrad
   await taren.setViewportSize({ width: 360, height: 740 })
   await taren.goto(link)
   await taren.getByRole('region', { name: 'Qual é o seu personagem?' }).getByRole('button', { name: 'Taren' }).click()
-  await taren.getByRole('navigation', { name: 'Partes do Codex' }).getByRole('button', { name: 'Palco' }).click()
+  await taren.getByRole('navigation', { name: 'Partes da mesa' }).getByRole('button', { name: 'Palco' }).click()
 
   // O mestre revela uma ficha (só o nome): o Palco mostra só isso, sem o resumo.
   await page.locator('.sm-bar').getByRole('button', { name: /^Mais/ }).click()
@@ -174,7 +174,7 @@ test('o mestre mostra, a sessão termina, e a estrela do jogador chega na estrad
   await page.getByRole('option', { name: /Ilsa/ }).first().click()
   await page.locator('.session-reveal').getByRole('button', { name: 'Revelar', exact: true }).first().click()
   const mostrou = taren.getByRole('region', { name: /O mestre mostrou: .*Ilsa/ })
-  await expect(mostrou).toContainText('Entrou no seu Codex', { timeout: 30_000 })
+  await expect(mostrou).toContainText('Agora o grupo sabe', { timeout: 30_000 })
   await taren.locator('.player-moment').first().click({ timeout: 3000 }).catch(() => undefined)
 
   // Encerrou: o celular pergunta. A resposta vai para o mestre, e o celular sabe que chegou.
@@ -235,7 +235,7 @@ test('o mestre mostrou, com retrato: a imagem viaja dentro do Codex e aparece no
   await tila.setViewportSize({ width: 360, height: 740 })
   await tila.goto(link)
   await tila.getByRole('region', { name: 'Qual é o seu personagem?' }).getByRole('button', { name: /Tila/ }).click()
-  await tila.getByRole('navigation', { name: 'Partes do Codex' }).getByRole('button', { name: 'Palco' }).click()
+  await tila.getByRole('navigation', { name: 'Partes da mesa' }).getByRole('button', { name: 'Palco' }).click()
   await page.locator('.sm-bar').getByRole('button', { name: /^Mais/ }).click()
   await page.getByRole('button', { name: 'Sair do modo sessão' }).click()
   await page.getByRole('tab', { name: 'Sessões' }).click()

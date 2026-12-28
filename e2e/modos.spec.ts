@@ -46,8 +46,8 @@ test.describe('no celular', () => {
     await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /^Ajustes/ }).click()
     await expect((await verModos(page)).getByRole('button', { name: 'Mesa' })).toHaveAttribute('aria-current', 'true')
     await fecharModos(page)
-    await barra.getByRole('group', { name: 'Partes da Mesa' }).getByRole('button', { name: 'Codex' }).click()
-    await expect(barra.getByRole('tab', { name: 'Codex' })).toHaveAttribute('aria-selected', 'true')
+    await barra.getByRole('group', { name: 'Partes da Mesa' }).getByRole('button', { name: 'O grupo sabe' }).click()
+    await expect(barra.getByRole('tab', { name: 'O grupo sabe' })).toHaveAttribute('aria-selected', 'true')
   })
 })
 
