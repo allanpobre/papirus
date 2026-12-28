@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-03-15a',
+    when: '29 de dezembro',
+    title: 'Acertos no celular e mundos grandes mais leves',
+    items: [
+      'Com centenas de fichas, a lista, a ficha e o Início do Mundo abrem bem mais rápido, e o “Grafo completo” deixou de travar por mais de um minuto.',
+      'Cena sem título aparece como “Cena 1” para quem lê e no livro, e não como “Nova cena”.',
+      'Menu “Baixar”, botões da luta, nomes compridos e os dados da ficha cabem na tela.',
+    ],
+  },
+  {
     id: '2027-03-14a',
     when: '29 de dezembro',
     title: 'A História desde o primeiro livro',
