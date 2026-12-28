@@ -26,6 +26,13 @@ const CORNER_MS = 9000
 /** Parado este tempo, o mouse e o botão de tela cheia somem. */
 const IDLE_MS = 4000
 
+/** O resumo da última vez se lê junto, em voz alta (umas 14 letras por segundo): fica o tempo de ler, parado no começo e no fim. */
+const TOLD_PAUSE = 6000
+const toldMs = (text: string) => Math.max(30_000, Math.min(180_000, (text.length / 14) * 1000 + 2 * TOLD_PAUSE))
+
+/** Quantos a fila mostra; numa luta maior, o resto vira "e mais 3". */
+const QUEUE_MAX = 16
+
 type Combat = NonNullable<CodexSnapshot['combat']>
 type Pc = CodexSnapshot['party'][number]
 
@@ -87,7 +94,14 @@ export default function TvApp({ link }: { link: TvLink }) {
       try {
         const r = await fetchCodex(server, id)
         if (r) receive(r.data, r.updatedAt)
-        else setState('sumiu')
+        else {
+          // O mestre desligou o link: a TV não pode continuar mostrando a mesa.
+          current.current = null
+          setCodex(null)
+          setMoments([])
+          setFeed([])
+          setState('sumiu')
+        }
       } catch {
         setState((s) => (s === 'ok' ? s : 'erro'))
       }
@@ -119,9 +133,20 @@ export default function TvApp({ link }: { link: TvLink }) {
 
   useEffect(() => {
     if (!moment) return
-    // Na TV se lê junto, em voz alta: o resumo da última vez fica mais tempo.
-    const t = setTimeout(dismiss, moment.told ? 30_000 : moment.card ? 12_000 : 6000)
-    return () => clearTimeout(t)
+    const ms = moment.told ? toldMs(moment.told) : moment.card ? 12_000 : 6000
+    const t = setTimeout(dismiss, ms)
+    // O resumo que não cabe na tela sobe sozinho, no passo de quem lê: na TV ninguém rola.
+    const began = Date.now()
+    const roll = moment.told
+      ? setInterval(() => {
+          const el = document.querySelector('.tv .player-moment-told')
+          if (el) el.scrollTop = Math.max(0, Math.min(1, (Date.now() - began - TOLD_PAUSE) / (ms - 2 * TOLD_PAUSE))) * (el.scrollHeight - el.clientHeight)
+        }, 60)
+      : undefined
+    return () => {
+      clearTimeout(t)
+      clearInterval(roll)
+    }
   }, [moment, dismiss])
 
   useMesaSector(codex?.theme ?? null, true, { night: true })
@@ -275,6 +300,11 @@ function Fight({ combat, party }: { combat: Combat; party: Pc[] }) {
   const sides = combat.mode === 'lados'
   const acting = combat.order.find((e) => e.current)
   const board = combat.board
+  // A fila encolhe para caber: a TV não rola. Começa sempre em quem age.
+  const queue = combat.order.length > QUEUE_MAX ? combat.order.slice(0, QUEUE_MAX - 1) : combat.order
+  const more = combat.order.length - queue.length
+  const rows = queue.length + (more ? 1 : 0)
+  const two = rows > 8
   const turn = sides ? (combat.side === 'inimigos' ? 'Vez dos inimigos' : 'Vez dos heróis') : acting ? `Vez de ${acting.name}` : 'Luta!'
   const pieces = (board?.pieces ?? []).flatMap((p): TabPiece[] => {
     const e = combat.order.find((x) => x.id === p.id)
@@ -297,8 +327,8 @@ function Fight({ combat, party }: { combat: Combat; party: Pc[] }) {
       ) : (
         !sides && acting && <Face key={acting.id} pc={pcOf(acting)} name={acting.name} />
       )}
-      <ol className={`tv-fila plain-list${combat.order.length > 7 ? ' is-many' : ''}`} aria-label="Fila de turnos">
-        {combat.order.map((e) => {
+      <ol className={`tv-fila plain-list${two ? ' is-many' : ''}`} style={{ '--n': two ? Math.ceil(rows / 2) : rows } as CSSProperties} aria-label="Fila de turnos">
+        {queue.map((e) => {
           const pc = pcOf(e)
           return (
             <li key={e.id} className={`${e.current ? 'is-now' : ''}${e.acted ? ' is-done' : ''}${e.down ? ' is-down' : ''}`} aria-current={e.current ? 'step' : undefined}>
@@ -310,6 +340,7 @@ function Fight({ combat, party }: { combat: Combat; party: Pc[] }) {
             </li>
           )
         })}
+        {more > 0 && <li className="tv-mais">e mais {more}</li>}
       </ol>
     </main>
   )

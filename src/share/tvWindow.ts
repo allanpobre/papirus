@@ -44,8 +44,11 @@ function forTv(s: CodexSnapshot): CodexSnapshot {
 /** Sem notícia da TV por este tempo, ela fechou (uma janela escondida avisa só de minuto em minuto). */
 const CLOSED_MS = 180_000
 
-/** No Papirus do mestre: enquanto houver uma TV aberta num grupo, manda o retrato dele a cada mudança. */
-export function useTvFeed(universe: Universe) {
+/**
+ * No Papirus do mestre: enquanto houver uma TV aberta num grupo, manda o retrato dele a cada mudança. Parado (`on` falso:
+ * o mundo foi aberto em outra janela), fica quieto, e a TV passa a ouvir a janela que está em uso.
+ */
+export function useTvFeed(universe: Universe, on: boolean) {
   const now = useRef(universe)
   /** As TVs abertas, por grupo: quando deram sinal, o último retrato e se há um a caminho. */
   const tvs = useRef(new Map<string, { seen: number; last: CodexSnapshot | null; turn: number; busy: boolean }>())
@@ -69,7 +72,7 @@ export function useTvFeed(universe: Universe) {
   })
 
   useEffect(() => {
-    if (!canOpenTvWindow()) return
+    if (!on || !canOpenTvWindow()) return
     const c = new BroadcastChannel(CHANNEL)
     const me = tvSender()
     post.current = (m) => c.postMessage(m)
@@ -86,7 +89,7 @@ export function useTvFeed(universe: Universe) {
       post.current = () => undefined
       c.close()
     }
-  }, [])
+  }, [on])
 
   useEffect(() => {
     now.current = universe

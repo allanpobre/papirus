@@ -6662,40 +6662,60 @@ html.is-tv.is-parada * {
   box-shadow: 0 0 0 2px #0006;
 }
 .tv-fila {
-  display: flex;
-  flex-direction: column;
+  /* A altura que sobra, dividida entre as linhas. */
+  --linha: min(var(--maior, 4.6rem), (100vh - var(--alto, 7rem)) / var(--n) - 0.5rem);
+  display: grid;
   grid-area: 1 / 2 / 3 / 3;
+  grid-auto-rows: calc(var(--linha));
   gap: 0.5rem;
+  align-content: start;
   min-height: 0;
   overflow: hidden;
+}
+.has-tabu > .tv-fila {
+  --alto: 15rem;
+}
+/* Em duas colunas, letra menor: os nomes cabem. */
+.tv-fila.is-many {
+  --maior: 3.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .tv-fila li {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
-  padding: 0.4rem 0.8rem;
+  gap: 0.7em;
+  min-width: 0;
+  padding: 0 0.6em;
   border-radius: 1rem;
   background: #0a0f19b8;
+  font-size: calc(var(--linha) * 0.27);
 }
 .tv-fila li > span:last-child {
   display: grid;
   min-width: 0;
+  line-height: 1.25;
 }
-.tv-fila strong {
+.tv-fila strong,
+.tv-fila .tv-cond {
   overflow: hidden;
-  font-size: 1.25rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.tv-fila :is(.tabular, .tv-cond, small) {
+  font-size: 0.85em;
+}
 .tv-fila .aro {
-  width: 3.4rem;
-  height: 3.4rem;
+  width: calc(var(--linha) * 0.74);
+  height: calc(var(--linha) * 0.74);
   margin: 0;
-  padding: 0.22rem;
+  padding: 0.18em;
 }
 .tv-fila .aro .rosto {
   border-width: 2px;
-  font-size: 1.3rem;
+  font-size: 1.05em;
+}
+.tv-fila .tv-mais {
+  justify-content: center;
 }
 .tv-fila .is-now {
   background: #f2c14e;
@@ -6709,16 +6729,6 @@ html.is-tv.is-parada * {
 }
 .tv-fila .is-down {
   opacity: 0.45;
-}
-.tv-fila.is-many {
-  gap: 0.3rem;
-}
-.tv-fila.is-many li {
-  padding-block: 0.15rem;
-}
-.tv-fila.is-many .aro {
-  width: 2.6rem;
-  height: 2.6rem;
 }
 .tv-canto {
   position: absolute;
@@ -6795,12 +6805,12 @@ html.is-tv.is-parada * {
   font-size: 1.4rem;
 }
 .tv .player-moment.is-told {
-  animation-duration: 30s;
+  animation: palco-entra 0.6s ease-out both;
 }
 .tv .player-moment-told {
   max-width: 44rem;
   max-height: 60vh;
-  overflow: hidden;
+  scrollbar-width: none;
   font-size: 1.5rem;
 }
 .tv .is-carta .player-moment-kicker {
@@ -6836,6 +6846,7 @@ html.is-tv.is-parada * {
   }
   .tv-fila,
   .tv-luta.has-tabu > .tv-fila {
+    --alto: 70vh;
     grid-area: 3 / 1;
   }
 }

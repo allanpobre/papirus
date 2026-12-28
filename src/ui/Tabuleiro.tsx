@@ -157,7 +157,7 @@ export function Tabuleiro({
   const [zoom, setZoom] = useState<number | null>(null)
   // Com `around`, na tela larga, o tabuleiro também cabe na altura: os botões da vez ficam à vista.
   const fit = whole ? Math.max(1, Math.floor(Math.min(width / w, room / h))) : Math.min(MAX_CELL, Math.floor(width / w), Math.max(COMFY, Math.floor(room / h)))
-  const q = zoom ?? (whole || fit >= COMFY ? fit : 40)
+  const q = whole ? fit : (zoom ?? (fit >= COMFY ? fit : 40))
   const tight = !whole && (fit < COMFY || (fit < SMALL && fit < Math.floor(width / w)))
 
   useEffect(() => {
@@ -199,7 +199,7 @@ export function Tabuleiro({
   const pinching = useRef(false)
   useEffect(() => {
     const el = box.current
-    if (!el) return
+    if (!el || whole) return
     let from: { gap: number; q: number; x: number; y: number } | null = null
     const read = (t: TouchList) => {
       const r = el.getBoundingClientRect()
@@ -235,7 +235,7 @@ export function Tabuleiro({
       el.removeEventListener('touchend', end)
       el.removeEventListener('touchcancel', end)
     }
-  }, [])
+  }, [whole])
 
   const cellAt = (e: { clientX: number; clientY: number }): [number, number] | null => {
     const r = inner.current!.getBoundingClientRect()

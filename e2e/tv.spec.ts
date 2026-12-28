@@ -65,6 +65,10 @@ test('na TV ligada ao computador: a cena, a carta e a luta aparecem sem servidor
   await init.getByRole('button', { name: /^Grade/ }).click()
   await init.getByRole('textbox', { name: 'Nome' }).fill('Goblin')
   await init.getByRole('button', { name: 'Adicionar', exact: true }).click()
+  for (let i = 0; i < 7; i++) {
+    await init.getByRole('textbox', { name: 'Nome' }).fill(`Lobo da neve ${'abcdefg'[i]}`)
+    await init.getByRole('button', { name: 'Adicionar', exact: true }).click()
+  }
   await init.getByRole('button', { name: /Rolar pelos/ }).click()
   await init.getByRole('button', { name: 'Definir turnos' }).click()
   const tab = tv.getByRole('group', { name: 'Tabuleiro da luta' })
@@ -75,6 +79,13 @@ test('na TV ligada ao computador: a cena, a carta e a luta aparecem sem servidor
   const fila = tv.getByRole('list', { name: 'Fila de turnos' })
   await expect(fila.getByRole('listitem').filter({ hasText: 'Taren' })).toContainText(/PV \d+ de \d+/)
   await expect(fila.getByRole('listitem').filter({ hasText: 'Goblin' })).not.toContainText(/\d/)
+  // Todos os da fila cabem: na TV ninguém rola.
+  await expect(fila.getByRole('listitem')).toHaveCount(11)
+  for (const li of await fila.getByRole('listitem').all()) {
+    const b = (await li.boundingBox())!
+    expect(b.height).toBeGreaterThan(40)
+    expect(b.y + b.height).toBeLessThanOrEqual(720)
+  }
   expect(await problemas(tv)).toEqual([])
 
   const chegou = (await tv.evaluate(() => (window as unknown as { chegou: string[] }).chegou)).join('\n')
@@ -123,4 +134,38 @@ test('pelo link, em outro aparelho: a TV recebe a cena e o dado do jogador, e n�
   await page.locator('.sm-bar').getByRole('button', { name: 'Encerrar sessão' }).click()
   await page.getByRole('button', { name: 'Encerrar', exact: true }).click()
   await expect(tv.getByRole('heading', { name: 'Até a próxima.' })).toBeVisible({ timeout: 25_000 })
+
+  // O mestre desligou o link: a TV deixa de mostrar a mesa.
+  await context.route(`${SERVER}/rest/v1/rpc/codex_get*`, (route) => route.fulfill({ contentType: 'application/json', body: '[]', headers: { 'access-control-allow-origin': '*' } }))
+  await tv.evaluate(() => dispatchEvent(new Event('online')))
+  await expect(tv.getByRole('heading', { name: 'Este link não funciona mais.' })).toBeVisible()
+  await expect(tv.getByRole('list', { name: 'Grupo' })).toHaveCount(0)
+})
+
+test('o mundo aberto em outra aba: a TV passa a ouvir a que está em uso', async ({ page, context }) => {
+  test.setTimeout(75_000)
+  await page.goto('/app/')
+  await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Duas abas')
+  await page.getByRole('button', { name: 'Criar universo' }).click()
+  await page.getByRole('button', { name: 'Jogar neste mundo' }).click()
+  await page.getByRole('textbox', { name: 'Nome do grupo' }).fill('Mesa de domingo')
+  await page.getByRole('button', { name: 'Criar grupo' }).click()
+  await page.getByRole('button', { name: /Planejar sessão 1/ }).click()
+  await page.getByRole('button', { name: 'Começar', exact: true }).click()
+  await page.getByRole('button', { name: 'Começar a jogar' }).click()
+  const janela = await mostrarNaTv(page)
+  const [tv] = await Promise.all([page.waitForEvent('popup'), janela.getByRole('button', { name: 'Abrir a janela da TV' }).click()])
+  await expect(tv.locator('.tv-mesa')).toContainText('Mesa de domingo')
+  await expect(page.getByText('Salvo').first()).toBeAttached()
+
+  const b = await context.newPage()
+  await b.goto('/app/')
+  await b.getByRole('button', { name: /Ver as campanhas/ }).click()
+  await b.getByRole('button', { name: /Duas abas/ }).first().click()
+  await expect(page.getByRole('alert').filter({ hasText: 'aberto em outra aba' })).toBeVisible()
+  await b.getByRole('textbox', { name: 'Nova cena' }).fill('Só na aba nova')
+  await b.getByRole('button', { name: 'Cena', exact: true }).click()
+  await b.getByRole('button', { name: 'Começar a cena: Só na aba nova' }).click()
+  await expect(tv.getByRole('heading', { name: 'Só na aba nova' })).toBeVisible({ timeout: 30_000 })
+  await expect(tv.locator('.tv-perdeu')).toHaveCount(0)
 })
