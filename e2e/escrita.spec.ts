@@ -198,9 +198,9 @@ test('captura um fato a partir de uma fala, como afirmação de personagem', asy
   await dialog.getByRole('button', { name: 'Registrar' }).click()
 
   await openPart(page, 'Quem sabe o quê')
-  // Cada fato numa frase: o que é, se é verdade, e o trecho de onde veio.
-  const fact = page.locator('.fact-card').filter({ hasText: 'Vaelor tem olhos cinzentos.' }).filter({ hasText: 'É boato.' })
-  await expect(fact).toContainText('“Vaelor tem olhos cinzentos”')
+  // Cada segredo numa frase: o que é e se é verdade; aberto, o trecho de onde veio.
+  await page.getByRole('button', { name: /^Vaelor tem olhos cinzentos É boato/ }).click()
+  await expect(page.getByRole('dialog', { name: 'Vaelor tem olhos cinzentos' })).toContainText('“Vaelor tem olhos cinzentos”')
 })
 
 test('busca global encontra uma ficha pelo apelido, sem acento', async ({ page }) => {

@@ -1,307 +1,339 @@
-import { Lightbulb, Pencil, Plus, Trash2 } from 'lucide-react'
-import { tabListKeys } from '../ui/keys'
-import { useMemo, useState } from 'react'
+import { BookOpen, Lightbulb, Plus, Search, X } from 'lucide-react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { factSentence } from '../logic/codex'
-import { holdersOf, knowledgeAt, readerKnowsAt, revealedInBook, revealWhere } from '../logic/knowledge'
-import { fold } from '../logic/text'
-import { CANON_LABEL, CANON_ORDER, KNOWLEDGE_LABEL } from '../model/labels'
-import type { Canon, KnowledgeState } from '../model/schema'
-import { bookScenes, byId, entityName, manuscriptOrder, removeFact, chosenBook } from '../model/universe'
+import { sceneOptions } from '../logic/looseEnds'
+import { divergences, knowerLines, peopleToAsk, readerLine, sceneSayer, secretMatches, secretsAt, TRUTH, type SayScene, type SecretView } from '../logic/whoKnows'
+import { CANON_LABEL, CANON_ORDER } from '../model/labels'
+import type { Canon, Entity } from '../model/schema'
+import { bookScenes, byId, chosenBook, draftFact, entityName, inBook as storyInBook, insert } from '../model/universe'
 import { useWorkspace } from '../state/workspace'
-import { CanonBadge, Empty, Field, Select } from '../ui/bits'
-import { ConfirmButton } from '../ui/ConfirmButton'
-import { EntityPicker } from '../ui/EntityPicker'
-import { FactDialog } from '../ui/FactDialog'
-import { AreaHead } from './AreaModes'
+import { CanonBadge, Empty, Select } from '../ui/bits'
+import { MovedHint } from '../ui/MovedHint'
 import { Rosto } from '../ui/Rosto'
+import { AreaHead } from './AreaModes'
+import { useHereScene } from './hereScene'
+import { SecretDialog } from './SecretDialog'
 
-type Tab = 'fatos' | 'leitor' | 'pov' | 'divergencias'
+/** O leitor é mais um que sabe ou não sabe. */
+const READER = 'leitor'
+const FACES = 5
 
-/** Cada fato numa frase: o que é verdade, dito do jeito mais simples. */
-const TRUTH: Record<Canon, string> = {
-  estabelecido: 'É verdade.',
-  secreto: 'É verdade, mas é segredo.',
-  rumor: 'É boato.',
-  lenda: 'É lenda.',
-  disputado: 'As fontes discordam.',
-  falso: 'É mentira.',
-  desconhecido: 'Você ainda não decidiu se é verdade.',
-}
-
-const KNOWLEDGE_VERB: Record<KnowledgeState, string> = { sabe: 'sabe', suspeita: 'suspeita', acredita: 'acredita', esqueceu: 'esqueceu' }
-
+/**
+ * Quem sabe o quê: cada segredo com o rosto de quem sabe e desde qual cena, até o ponto escolhido (começa na cena em que
+ * se está). A busca acha um segredo ou uma pessoa; escolher uma pessoa mostra o que ela sabe e o que ainda não.
+ */
 export default function KnowledgeView() {
-  const [tab, setTab] = useState<Tab>('fatos')
+  const { universe, update, bookId, readOnly, nav, go } = useWorkspace()
+  const here = useHereScene()
+  const [query, setQuery] = useState('')
+  const [canon, setCanon] = useState<'todos' | Canon>('todos')
+  const [picked, setPoint] = useState<string | null>(null)
+  const linked = nav.view === 'conhecimento' ? nav.id : undefined
+  const [who, setWho] = useState<string | null>(() => (linked && byId(universe, 'entities', linked) ? linked : null))
+  const [open, setOpen] = useState<string | null>(() => (linked && byId(universe, 'facts', linked) ? linked : null))
+  const [adding, setAdding] = useState(false)
+  const [text, setText] = useState('')
+
+  // O ponto: as cenas do livro escolhido no alto; "" é o fim dele (ou de tudo).
+  const points = useMemo(() => bookScenes(universe, bookId), [universe, bookId])
+  // Quem ainda não escreveu está "na primeira cena", e ali ninguém sabe de nada: melhor ver tudo.
+  const chosen = picked ?? (here && here.id !== points[0]?.id ? here.id : '')
+  const point = points.some((s) => s.id === chosen) ? chosen : ''
+  const pointScene = byId(universe, 'scenes', point) ?? points.at(-1)
+  const book = chosenBook(universe, bookId)
+
+  const views = useMemo(() => secretsAt(universe, point || null, bookId), [universe, point, bookId])
+  const say = useMemo(() => sceneSayer(universe, pointScene?.storyId), [universe, pointScene?.storyId])
+  const kinds = useMemo(() => CANON_ORDER.filter((c) => universe.facts.some((f) => f.canon === c)), [universe.facts])
+  const people = useMemo(() => peopleToAsk(universe, query), [universe, query])
+  const person = who && who !== READER ? byId(universe, 'entities', who) : undefined
+  const asking = who === READER || !!person
+
+  // O que está num livro que não é o escolhido fica dobrado embaixo; o que não vem de cena nenhuma continua à vista.
+  const matching = views.filter((v) => (canon === 'todos' || v.fact.canon === canon) && (asking || secretMatches(universe, v, query)))
+  const mine = matching.filter((v) => !bookId || !v.scene || storyInBook(bookId, v.scene.storyId))
+  const others = matching.filter((v) => !mine.includes(v))
+
+  const ask = (id: string) => {
+    setWho(id)
+    setQuery('')
+    setOpen(null)
+  }
+  const create = () => {
+    const value = text.trim()
+    if (!value) return
+    const [, made] = insert(universe, 'facts', draftFact({ value, canon: 'secreto' }))
+    update((u) => ({ ...u, facts: [...u.facts, made] }))
+    setText('')
+    setAdding(false)
+    // Um filtro ligado esconderia o que acabou de nascer.
+    setQuery('')
+    setCanon('todos')
+    setWho(null)
+    setOpen(made.id)
+  }
+  // Os que têm rosto primeiro, em cartões; os que ninguém marcou, numa lista curta.
+  const cards = (list: SecretView[]) => {
+    const marked = list.filter((v) => v.now.length + v.later.length > 0)
+    const blank = list.filter((v) => !marked.includes(v))
+    return (
+      <>
+        {marked.length > 0 && (
+          <ul className="secret-cards">
+            {marked.map((v) => (
+              <SecretCard key={v.fact.id} view={v} say={say} onOpen={() => setOpen(v.fact.id)} />
+            ))}
+          </ul>
+        )}
+        {blank.length > 0 && (
+          <section className="secret-blank">
+            <h2 className="end-title">Sem ninguém marcado, {blank.length}</h2>
+            <ul className="secret-rows">
+              {blank.map((v) => (
+                <li key={v.fact.id}>
+                  <SecretTitle view={v} onOpen={() => setOpen(v.fact.id)}>
+                    {readerLine(v, say)}
+                  </SecretTitle>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </>
+    )
+  }
+  const opened = open ? byId(universe, 'facts', open) : undefined
+  const split = useMemo(() => divergences(universe), [universe])
+
   return (
     <div className="view knowledge-view">
       <AreaHead current="conhecimento" tour="conhecimento" />
-      <header className="view-head view-head-wide area-tools">
-        <div className="tabs tabs-inline" role="tablist" onKeyDown={tabListKeys}>
-          {(
-            [
-              ['fatos', 'Fatos'],
-              ['pov', 'Por personagem'],
-              ['leitor', 'O que o leitor sabe'],
-              ['divergencias', 'Versões que divergem'],
-            ] as const
-          ).map(([t, label]) => (
-            <button key={t} type="button" role="tab" className="tab" aria-selected={tab === t} tabIndex={tab === t ? 0 : -1} onClick={() => setTab(t)}>
-              {label}
-            </button>
-          ))}
-        </div>
-      </header>
-      <p className="muted small view-lede">
-        A verdade do autor, o que personagens sabem ou acreditam, e o que o leitor já viu são coisas separadas — e ficam separadas aqui.
-      </p>
-      {tab === 'fatos' && <FactsTab />}
-      {tab === 'pov' && <PovTab />}
-      {tab === 'leitor' && <ReaderTab />}
-      {tab === 'divergencias' && <DivergenceTab />}
-    </div>
-  )
-}
-
-/** Em que livro e cena o leitor fica sabendo do fato, em relação ao livro escolhido. */
-function RevealLine({ where, manyBooks }: { where: ReturnType<typeof revealWhere>; manyBooks: boolean }) {
-  if (where.kind === 'sem-cena') return <p className="fact-where muted small">O leitor ainda não fica sabendo: o fato não vem de nenhuma cena (é só do autor).</p>
-  const scene = `“${where.scene.title || 'Sem título'}”`
-  const book = `“${where.book?.title || 'Sem título'}”`
-  const text =
-    where.kind === 'neste'
-      ? `O leitor fica sabendo neste livro, em ${scene}.`
-      : where.kind === 'antes'
-        ? `O leitor já sabia desde o livro ${book}, em ${scene}.`
-        : where.kind === 'depois'
-          ? `O leitor só fica sabendo no livro ${book}, em ${scene}.`
-          : `O leitor fica sabendo em ${scene}${manyBooks && where.book ? `, no livro ${book}` : ''}.`
-  return <p className={`fact-where small${where.kind === 'depois' ? ' is-later' : ''}`}>{text}</p>
-}
-
-function FactsTab() {
-  const { universe, undoable, go, bookId } = useWorkspace()
-  const [query, setQuery] = useState('')
-  // Com um livro escolhido no alto, começa pelos fatos que o leitor fica sabendo nele (dá para ver os de todo o universo).
-  const book = chosenBook(universe, bookId)
-  const [scope, setScope] = useState<'livro' | 'todos'>('livro')
-  const inBook = useMemo(() => (book ? new Set(revealedInBook(universe, book.id).map((f) => f.id)) : null), [universe, book])
-  const onlyBook = inBook !== null && scope === 'livro'
-  const manyBooks = universe.stories.length > 1
-  const [canon, setCanon] = useState<'todos' | Canon>('todos')
-  const [editing, setEditing] = useState<string | 'novo' | null>(null)
-
-  const facts = useMemo(() => {
-    const q = fold(query.trim())
-    return universe.facts
-      .filter((f) => !onlyBook || inBook!.has(f.id))
-      .filter((f) => canon === 'todos' || f.canon === canon)
-      .filter((f) => !q || fold(factSentence(universe, f) + ' ' + f.quote + ' ' + f.note).includes(q))
-  }, [universe, query, canon, onlyBook, inBook])
-  // O que o leitor já viu ao fim do que está escrito (ou ao fim do livro escolhido).
-  const lastScene = (book ? bookScenes(universe, book.id) : manuscriptOrder(universe)).at(-1)?.id
-  const hasScenes = Boolean(lastScene)
-  const readerSaw = useMemo(() => new Set(lastScene ? readerKnowsAt(universe, lastScene).map((f) => f.id) : []), [universe, lastScene])
-
-  const fact = editing && editing !== 'novo' ? byId(universe, 'facts', editing) : undefined
-
-  return (
-    <>
-      <div className="filters-row">
-        <input className="input" data-livre aria-label="Filtrar fatos" placeholder="Filtrar…" value={query} onChange={(e) => setQuery(e.target.value)} />
-        <Select label="É verdade?" value={canon} onChange={setCanon} options={[{ value: 'todos', label: 'Verdade ou não' }, ...CANON_ORDER.map((c) => ({ value: c, label: CANON_LABEL[c] }))]} />
-        <button type="button" className="btn btn-primary" onClick={() => setEditing('novo')}>
-          <Plus size={16} /> Fato
-        </button>
+      <MovedHint id="quem-sabe">Mudou: em vez das abas, procure um segredo ou toque no rosto de alguém. “O leitor” está entre eles.</MovedHint>
+      <div className="secret-tools">
+        <label className="secret-search">
+          <Search size={18} aria-hidden="true" />
+          <input
+            type="search"
+            className="input"
+            aria-label="Procurar um segredo ou uma pessoa"
+            placeholder="Um segredo ou uma pessoa…"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value)
+              setWho(null)
+            }}
+          />
+        </label>
+        {!readOnly && (
+          <button type="button" className="btn btn-primary secret-new" aria-label="Anotar um segredo" aria-expanded={adding} onClick={() => setAdding(!adding)}>
+            <Plus size={18} aria-hidden="true" /> <span>Anotar um segredo</span>
+          </button>
+        )}
       </div>
-      {book && universe.facts.length > 0 && (
-        <div className="filter-chips" role="radiogroup" aria-label="Quais fatos">
-          <button type="button" role="radio" aria-checked={scope === 'livro'} className="chip" onClick={() => setScope('livro')}>
-            Revelados neste livro <span className="chip-count">{inBook!.size}</span>
+      {(adding || (!readOnly && universe.facts.length === 0)) && (
+        <form
+          className="quick-create secret-form"
+          onSubmit={(e) => {
+            e.preventDefault()
+            create()
+          }}
+        >
+          <input className="input" aria-label="O segredo, numa frase" placeholder="A rainha não é filha do rei" value={text} onChange={(e) => setText(e.target.value)} autoFocus={adding} />
+          <button type="submit" className="btn btn-primary" disabled={!text.trim()}>
+            Anotar
           </button>
-          <button type="button" role="radio" aria-checked={scope === 'todos'} className="chip" onClick={() => setScope('todos')}>
-            Todos os fatos <span className="chip-count">{universe.facts.length}</span>
-          </button>
-        </div>
+        </form>
       )}
-      {onlyBook && facts.length === 0 && universe.facts.length > 0 ? (
-        <Empty icon={<Lightbulb size={32} />} title={`Nenhum fato é revelado em “${book!.title || 'Sem título'}”.`}>
-          <p>
-            O leitor só fica sabendo de um fato quando ele vem de uma cena do livro.{' '}
-            <button type="button" className="link-btn" onClick={() => setScope('todos')}>
-              Ver os fatos de todo o universo
-            </button>
-          </p>
-        </Empty>
-      ) : universe.facts.length === 0 ? (
-        <Empty icon={<Lightbulb size={32} />} title="Nenhum fato registrado.">
-          <p>No editor, selecione um trecho e escolha “Fato”. O trecho fica guardado como fonte.</p>
+
+      {universe.facts.length === 0 ? (
+        <Empty icon={<Lightbulb size={32} />} title="Nenhum segredo anotado.">
+          <p>Anote o que só alguns sabem, e o Papirus mostra quem já descobriu em cada cena. No Escrever, também dá para selecionar um trecho e escolher “Fato”.</p>
         </Empty>
       ) : (
-        <ul className="fact-cards">
-          {facts.map((f) => {
-            const holders = holdersOf(universe, f.id)
-            const scene = byId(universe, 'scenes', f.sourceSceneId)
-            const sceneLink = scene && (
-              <button type="button" className="link-btn" onClick={() => go('escrever', scene.id)}>
-                {scene.title || 'Sem título'}
-              </button>
-            )
-            return (
-              <li key={f.id} className={`fact-card fact-${f.canon}`}>
-                <p className="fact-card-text">
-                  <strong>{factSentence(universe, f)}.</strong> {TRUTH[f.canon]}{' '}
-                  {f.speakerId ? (
-                    <>
-                      {entityName(universe, f.speakerId)} disse{sceneLink && <> em {sceneLink}</>}.
-                    </>
-                  ) : (
-                    sceneLink && <>Aparece em {sceneLink}.</>
-                  )}
-                </p>
-                {f.quote && <p className="fact-quote">“{f.quote}”</p>}
-                <RevealLine where={revealWhere(universe, f, book?.id ?? null)} manyBooks={manyBooks} />
-                <div className="fact-who">
-                  {holders.map((k) => (
-                    <span key={k.id} className={`chip knows-chip knows-${k.state}`}>
-                      {byId(universe, 'entities', k.holderId) && <Rosto ficha={byId(universe, 'entities', k.holderId)!} size="p" />}
-                      {entityName(universe, k.holderId)} {KNOWLEDGE_VERB[k.state]}
-                    </span>
-                  ))}
-                  {hasScenes && <span className={`chip reader-chip${readerSaw.has(f.id) ? ' is-seen' : ''}`}>{readerSaw.has(f.id) ? 'o leitor viu' : 'o leitor ainda não'}</span>}
-                </div>
-                <span className="row-actions">
-                  <button type="button" className="btn-icon btn-sm" aria-label="Editar fato" onClick={() => setEditing(f.id)}>
-                    <Pencil size={14} />
+        <>
+          {!asking && (
+            <ul className="secret-people" aria-label="Ver o que alguém sabe">
+              {(!query.trim() || 'leitor'.startsWith(query.trim().toLowerCase())) && points.length > 0 && (
+                <li>
+                  <button type="button" onClick={() => ask(READER)}>
+                    <ReaderFace /> O leitor
                   </button>
-                  <ConfirmButton className="btn-icon btn-sm" title="Apagar fato" question="Apagar?" confirmLabel="Apagar" onConfirm={() => undoable('Fato apagado', (u) => removeFact(u, f.id))}>
-                    <Trash2 size={14} aria-label="Apagar fato" />
-                  </ConfirmButton>
-                </span>
-              </li>
-            )
-          })}
-        </ul>
+                </li>
+              )}
+              {people.map((e) => (
+                <li key={e.id}>
+                  <button type="button" onClick={() => ask(e.id)}>
+                    <Rosto ficha={e} size="p" /> {e.name || 'Sem nome'}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="secret-where">
+            {points.length > 0 && (
+              <Select
+                label="Até onde da história"
+                value={point}
+                onChange={setPoint}
+                options={[
+                  ...sceneOptions(universe, points).map((o) => ({ value: o.value, label: `Até a cena ${o.label}${o.value === here?.id ? ' (você está aqui)' : ''}` })),
+                  { value: '', label: bookId ? 'Ao final deste livro' : 'Ao final de tudo' },
+                ]}
+              />
+            )}
+            {kinds.length > 1 && <Select label="É verdade?" value={canon} onChange={setCanon} options={[{ value: 'todos', label: 'Verdade ou não' }, ...kinds.map((c) => ({ value: c, label: CANON_LABEL[c] }))]} />}
+          </div>
+          {asking ? (
+            <PersonPanel person={person} views={matching} say={say} onOpen={setOpen} onClose={() => setWho(null)} onSheet={() => go('fichas', person!.id)} />
+          ) : (
+            <>
+              {mine.length > 0 && cards(mine)}
+              {mine.length === 0 && (
+                <p className="empty-inline" role="status">
+                  {query.trim() ? 'Nenhum segredo com essas palavras.' : canon !== 'todos' ? 'Nenhum deste tipo aqui.' : `Nada anotado em “${book?.title ?? ''}” ainda.`}
+                </p>
+              )}
+              {others.length > 0 && (
+                <details className="end-folded" open={!!query.trim() || undefined}>
+                  <summary>De outros livros, {others.length}</summary>
+                  {cards(others)}
+                </details>
+              )}
+              {split.length > 0 && !query.trim() && canon === 'todos' && (
+                <section className="secret-split" aria-labelledby="divergem">
+                  <h2 id="divergem" className="end-title">
+                    Versões que divergem
+                  </h2>
+                  <div className="divergences">
+                    {split.map((fs) => (
+                      <section key={fs[0].id} className="divergence">
+                        <h3 className="section-title">
+                          {entityName(universe, fs[0].subjectId)} {fs[0].predicate}…
+                        </h3>
+                        <ul className="plain-list">
+                          {fs.map((f) => (
+                            <li key={f.id}>
+                              <button type="button" className="link-btn" onClick={() => setOpen(f.id)}>
+                                {f.objectId ? entityName(universe, f.objectId) : f.value}
+                              </button>
+                              , segundo {f.speakerId ? entityName(universe, f.speakerId) : 'o narrador'} <CanonBadge canon={f.canon} />
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    ))}
+                  </div>
+                </section>
+              )}
+            </>
+          )}
+        </>
       )}
-      {editing === 'novo' && <FactDialog initial={{}} onClose={() => setEditing(null)} />}
-      {fact && <FactDialog initial={fact} factId={fact.id} title="Editar fato" onClose={() => setEditing(null)} />}
-    </>
-  )
-}
-
-function PovTab() {
-  const { universe, bookId } = useWorkspace()
-  // Os pontos da história são as cenas do livro escolhido no alto ("ao final" = fim desse livro).
-  const order = bookScenes(universe, bookId)
-  const [holder, setHolder] = useState<string | null>((order.find((s) => s.povId) ?? universe.scenes.find((s) => s.povId))?.povId ?? null)
-  const [picked, setSceneId] = useState('')
-  const sceneId = order.some((s) => s.id === picked) ? picked : ''
-  const known = holder ? knowledgeAt(universe, holder, sceneId || (bookId ? (order.at(-1)?.id ?? null) : null)) : []
-
-  return (
-    <>
-      <div className="filters-row">
-        <EntityPicker label="Personagem ou grupo" value={holder} onChange={setHolder} allowCreate={false} />
-        <Field label="No ponto da história">
-          {(id) => <Select id={id} value={sceneId} onChange={setSceneId} options={[{ value: '', label: bookId ? 'Ao final deste livro' : 'Ao final de tudo' }, ...order.map((s) => ({ value: s.id, label: `Em “${s.title || 'Sem título'}”` }))]} />}
-        </Field>
-      </div>
-      {!holder ? (
-        <p className="empty-inline">Escolha um personagem para ver o que ele sabe, suspeita ou acredita.</p>
-      ) : known.length === 0 ? (
-        <p className="empty-inline">Nada registrado para {entityName(universe, holder)} até aqui. Registre na ficha, em “O que sabe”.</p>
-      ) : (
-        <ul className="know-cards">
-          {known.map(({ fact, entry }) => (
-            <li key={entry.id} className={`know-card knows-${entry.state}`}>
-              <span className={`knows knows-${entry.state}`}>{KNOWLEDGE_LABEL[entry.state]}</span>
-              <span>{factSentence(universe, fact)}</span>
-              <CanonBadge canon={fact.canon} />
-              {entry.state === 'acredita' && fact.canon !== 'falso' && <span className="muted tiny">Atenção: crença registrada sobre algo que não está marcado como falso.</span>}
-            </li>
-          ))}
-        </ul>
-      )}
-    </>
-  )
-}
-
-function ReaderTab() {
-  const { universe, bookId } = useWorkspace()
-  // As cenas do livro escolhido no alto; o leitor também já viu os livros de antes dele.
-  const order = bookScenes(universe, bookId)
-  const [picked, setSceneId] = useState(order[0]?.id ?? '')
-  const sceneId = order.some((s) => s.id === picked) ? picked : (order[0]?.id ?? '')
-  const knows = sceneId ? readerKnowsAt(universe, sceneId) : []
-  const knownIds = new Set(knows.map((f) => f.id))
-  const hidden = universe.facts.filter((f) => !knownIds.has(f.id) && (f.canon === 'secreto' || f.canon === 'estabelecido'))
-
-  if (!order.length) return <p className="empty-inline">Escreva algumas cenas primeiro.</p>
-
-  return (
-    <>
-      <div className="filters-row">
-        <Field label="Ao terminar a cena">
-          {(id) => <Select id={id} value={sceneId} onChange={setSceneId} options={order.map((s, i) => ({ value: s.id, label: `${i + 1}. ${s.title || 'Sem título'}` }))} />}
-        </Field>
-      </div>
-      <div className="two-cols">
-        <section>
-          <h2 className="section-title">O leitor já viu ({knows.length})</h2>
-          <ul className="plain-list">
-            {knows.map((f) => (
-              <li key={f.id}>
-                {factSentence(universe, f)} <CanonBadge canon={f.canon} />
-              </li>
-            ))}
-          </ul>
-        </section>
-        <section>
-          <h2 className="section-title">Ainda escondido do leitor ({hidden.length})</h2>
-          <p className="muted small">Fatos que você conhece mas que nenhuma cena até aqui mostrou.</p>
-          <ul className="plain-list">
-            {hidden.map((f) => (
-              <li key={f.id}>
-                {factSentence(universe, f)} <CanonBadge canon={f.canon} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
-    </>
-  )
-}
-
-function DivergenceTab() {
-  const { universe } = useWorkspace()
-  const groups = useMemo(() => {
-    const map = new Map<string, typeof universe.facts>()
-    for (const f of universe.facts) {
-      if (!f.subjectId || !f.predicate.trim()) continue
-      const k = `${f.subjectId}|${fold(f.predicate.trim())}`
-      map.set(k, [...(map.get(k) ?? []), f])
-    }
-    return [...map.values()].filter((fs) => new Set(fs.map((f) => f.objectId ?? fold(f.value.trim()))).size > 1)
-  }, [universe])
-
-  if (!groups.length) return <p className="empty-inline">Nenhuma versão divergente. Quando fontes discordarem, elas aparecem lado a lado aqui.</p>
-
-  return (
-    <div className="divergences">
-      {groups.map((fs) => (
-        <section key={fs[0].id} className="divergence">
-          <h2 className="section-title">
-            {entityName(universe, fs[0].subjectId)} {fs[0].predicate}…
-          </h2>
-          <ul className="plain-list">
-            {fs.map((f) => (
-              <li key={f.id}>
-                <strong>{f.objectId ? entityName(universe, f.objectId) : f.value}</strong> — segundo {f.speakerId ? entityName(universe, f.speakerId) : 'o narrador'} <CanonBadge canon={f.canon} />
-              </li>
-            ))}
-          </ul>
-          <p className="muted tiny">O Papirus não decide qual versão é verdadeira. Ajuste o canon de cada fato quando quiser.</p>
-        </section>
-      ))}
+      {opened && <SecretDialog key={opened.id} fact={opened} onPerson={ask} onClose={() => setOpen(null)} />}
     </div>
+  )
+}
+
+const ReaderFace = ({ size = 'p' }: { size?: 'p' | 'g' }) => (
+  <span className={`rosto rosto-${size} rosto-leitor`} aria-hidden="true">
+    <BookOpen size={size === 'g' ? 28 : 14} />
+  </span>
+)
+
+/** Os rostos de quem está metido nisso: os que já sabem em cor cheia, os que ainda vão saber, apagados. */
+function Faces({ view }: { view: SecretView }) {
+  const seen = new Set<string>()
+  const all = [...view.now.map((k) => ({ ...k, soon: false })), ...view.later.map((k) => ({ ...k, soon: true }))].filter((k) => !seen.has(k.entity.id) && seen.add(k.entity.id))
+  if (!all.length) return null
+  return (
+    <span className="secret-faces" aria-hidden="true">
+      {all.slice(0, FACES).map((k) => (
+        <Rosto key={k.entity.id} ficha={k.entity} size="m" className={k.soon ? 'is-soon' : ''} />
+      ))}
+      {all.length > FACES && <span className="secret-more">+{all.length - FACES}</span>}
+    </span>
+  )
+}
+
+/** A frase do segredo, que abre a janela dele; embaixo, se é boato ou segredo, quem diz e mais o que a tela tiver a dizer. */
+function SecretTitle({ view: { fact }, onOpen, children }: { view: SecretView; onOpen: () => void; children?: ReactNode }) {
+  const { universe } = useWorkspace()
+  const speaker = entityName(universe, fact.speakerId)
+  return (
+    <button type="button" className="end-open" onClick={onOpen}>
+      <strong>{factSentence(universe, fact) || 'Sem texto'}</strong>
+      {(TRUTH[fact.canon] || speaker || children) && (
+        <span className="small muted">
+          {TRUTH[fact.canon]} {speaker && `Quem diz é ${speaker}.`} {children}
+        </span>
+      )}
+    </button>
+  )
+}
+
+function SecretCard({ view, say, onOpen }: { view: SecretView; say: SayScene; onOpen: () => void }) {
+  return (
+    <li className="secret-card">
+      <SecretTitle view={view} onOpen={onOpen} />
+      <div className="secret-know">
+        <Faces view={view} />
+        <p>{knowerLines(view, say).join(' ')}</p>
+      </div>
+      <p className="small muted">{readerLine(view, say, true)}</p>
+    </li>
+  )
+}
+
+/** O que uma pessoa (ou o leitor) sabe até o ponto escolhido; o resto fica dobrado, com a hora em que descobre. */
+function PersonPanel({ person, views, say, onOpen, onClose, onSheet }: { person?: Entity; views: SecretView[]; say: SayScene; onOpen: (factId: string) => void; onClose: () => void; onSheet: () => void }) {
+  const name = person ? person.name || 'Sem nome' : 'O leitor'
+  const now = (v: SecretView) => v.now.find((k) => k.entity.id === person?.id)
+  const later = (v: SecretView) => v.later.find((k) => k.entity.id === person?.id)
+  const knows = views.filter((v) => (person ? now(v) && now(v)!.state !== 'esqueceu' : v.readerKnows))
+  const missing = views.filter((v) => !knows.includes(v))
+  // A frase é sobre uma pessoa só: o nome já está no alto.
+  const only = (v: SecretView): SecretView => ({ ...v, now: v.now.filter((k) => k.entity.id === person?.id), later: v.later.filter((k) => k.entity.id === person?.id) })
+  const row = (v: SecretView): ReactNode => {
+    const about = person ? (now(v) || later(v) ? knowerLines(only(v), say).join(' ') : '') : v.scene ? readerLine(v, say) : 'Nenhuma cena conta ainda.'
+    return (
+      <li key={v.fact.id}>
+        <SecretTitle view={v} onOpen={() => onOpen(v.fact.id)}>
+          {about}
+        </SecretTitle>
+      </li>
+    )
+  }
+  return (
+    <section className="secret-person" aria-label={`O que ${person ? name : 'o leitor'} sabe`}>
+      <header>
+        {person ? <Rosto ficha={person} size="g" /> : <ReaderFace size="g" />}
+        <div>
+          <h2>{name}</h2>
+          <p className="small muted">
+            {knows.length === 0 ? 'Nada marcado até aqui' : knows.length === 1 ? 'Sabe de 1 segredo até aqui' : `Sabe de ${knows.length} segredos até aqui`}
+            {person && (
+              <>
+                {' · '}
+                <button type="button" className="link-btn" onClick={onSheet}>
+                  Abrir a ficha
+                </button>
+              </>
+            )}
+          </p>
+        </div>
+        <button type="button" className="btn-icon" aria-label="Voltar a todos os segredos" onClick={onClose}>
+          <X size={20} />
+        </button>
+      </header>
+      {knows.length > 0 && <ul className="secret-rows">{knows.map(row)}</ul>}
+      {missing.length > 0 && (
+        <details className="end-folded" open={knows.length === 0 || undefined}>
+          <summary>
+            {person ? 'Não sabe, ou você não marcou' : 'Ainda não descobriu'}, {missing.length}
+          </summary>
+          <ul className="secret-rows">{missing.map(row)}</ul>
+        </details>
+      )}
+    </section>
   )
 }

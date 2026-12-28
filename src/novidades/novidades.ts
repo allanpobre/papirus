@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-03-13a',
+    when: '29 de dezembro',
+    title: 'Quem sabe o quê, com rosto',
+    items: [
+      'Na História, cada segredo mostra os rostos de quem sabe e desde qual cena. Escolha até onde da história, e a tela mostra quem já sabia ali.',
+      'A busca acha um segredo ou uma pessoa. Toque num rosto para ver tudo o que ela sabe; “O leitor” é mais um deles.',
+      '“Anotar um segredo” pede só uma frase. Tudo o que você já tinha marcado continua igual.',
+    ],
+  },
+  {
     id: '2027-03-12a',
     when: '29 de dezembro',
     title: 'Som de ambiente na sessão',

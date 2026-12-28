@@ -94,7 +94,6 @@ test.describe('o livro escolhido no alto', () => {
 
     // Quem sabe o quê: o fim é o fim deste livro.
     await openPart(page, 'Quem sabe o quê')
-    await page.getByRole('tab', { name: 'Por personagem' }).click()
     await expect(page.locator('option', { hasText: 'Ao final deste livro' })).toBeAttached()
 
     // Trama: a tela abre com o livro (as tramas sem cena continuam).

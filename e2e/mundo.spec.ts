@@ -82,21 +82,6 @@ test('ficha nova abre em Editar com perguntas do tipo dela, em palavras simples'
   await expect(page.getByRole('region', { name: 'Para começar' })).toBeVisible()
 })
 
-test('Quem sabe o quê em frases: verdade, segredo, quem sabe e o que o leitor viu', async ({ page }) => {
-  await page.goto('/app/?exemplo=ostria')
-  await openPart(page, 'Quem sabe o quê')
-  const secret = page.locator('.fact-card').filter({ hasText: 'Vaelor sobreviveu à Queda.' })
-  await expect(secret).toContainText('É verdade, mas é segredo.')
-  await expect(secret.locator('.fact-who')).toContainText('Ilsa sabe')
-  await expect(secret.locator('.fact-who')).toContainText('o leitor ainda não')
-  const eyes = page.locator('.fact-card').filter({ hasText: 'Vaelor tem olhos cinzentos.' })
-  await expect(eyes).toContainText('Mira disse em A chegada.')
-  await expect(eyes.locator('.fact-who')).toContainText('o leitor viu')
-  // "É verdade?" filtra pelas palavras simples.
-  await page.getByRole('combobox', { name: 'É verdade?' }).selectOption({ label: 'Segredo' })
-  await expect(page.locator('.fact-card').filter({ hasText: 'Vaelor tem olhos cinzentos.' })).toHaveCount(0)
-})
-
 test.describe('no celular', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 

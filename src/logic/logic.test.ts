@@ -7,7 +7,8 @@ import { codexFor, codexMarkdown, factSentence } from './codex'
 import { continuityQuestions, isOpen } from './continuity'
 import { DiceError, roll } from './dice'
 import { forceLayout, neighborhood } from './graph'
-import { knowledgeAt, readerKnowsAt } from './knowledge'
+import { knowledgeAt } from './knowledge'
+import { secretsAt } from './whoKnows'
 import { searchUniverse } from './search'
 import { longestAbsence, presenceMatrix } from './stats'
 
@@ -64,10 +65,11 @@ describe('conhecimento', () => {
   })
 
   it('o leitor só sabe fatos com fonte em cenas já lidas', () => {
+    const readerKnowsAt = (sceneId: string) => secretsAt(u, sceneId).filter((v) => v.readerKnows).map((v) => v.fact)
     // O mesmo trecho sustenta dois fatos (sobre o estranho e, em segredo, sobre Vaelor).
-    expect(new Set(readerKnowsAt(u, scenes[0].id).map((f) => f.quote))).toEqual(new Set(['Mira jurou que o homem tinha olhos cinzentos']))
-    expect(readerKnowsAt(u, scenes[1].id)).toHaveLength(3)
-    expect(readerKnowsAt(u, scenes[7].id).length).toBeGreaterThan(readerKnowsAt(u, scenes[3].id).length)
+    expect(new Set(readerKnowsAt(scenes[0].id).map((f) => f.quote))).toEqual(new Set(['Mira jurou que o homem tinha olhos cinzentos']))
+    expect(readerKnowsAt(scenes[1].id)).toHaveLength(3)
+    expect(readerKnowsAt(scenes[7].id).length).toBeGreaterThan(readerKnowsAt(scenes[3].id).length)
   })
 })
 
