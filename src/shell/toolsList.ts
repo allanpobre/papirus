@@ -5,7 +5,7 @@ import { ALL_ITEMS, type NavItem } from './nav'
 export const TOOL_HINTS: Partial<Record<View, string>> = {
   inicio: 'O ponto de partida: continuar escrevendo, a meta do dia e o que falta no mundo.',
   escrever: 'Onde se escreve: a Página e a Revisão (nomes novos e perguntas).',
-  historia: 'A história vista de cima: onde você está, o que vale olhar e o que ficou no ar.',
+  historia: 'A história vista de cima e o que ficou no ar.',
   organizar: 'As cenas em ordem, no mural, por lugar ou por pessoa, com o ritmo e quem aparece.',
   livro: 'Montar o livro: capa, PDF, EPUB, Word, livro 3D e leitores beta.',
   mundo: 'O começo do Mundo: a última ficha, o que falta nele, o atlas e a semente.',

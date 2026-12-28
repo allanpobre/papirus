@@ -238,8 +238,8 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
           <div className="level-choice" role="radiogroup" aria-labelledby="nivel-mundo">
             {(
               [
-                ['simples', 'Simples', 'Para começar ou para mundos leves. A ficha mostra o essencial: resumo, Quem é, descrição, campos e ligações. A História (pistas e quem sabe o quê) sai do menu.'],
-                ['completo', 'Completo', 'Tudo à mostra: o que é verdade, boato ou segredo, quão pronta está cada ficha, listas, “No jogo” e a História (pistas e quem sabe o quê).'],
+                ['simples', 'Simples', 'Para começar ou para mundos leves. A ficha mostra o essencial: resumo, Quem é, descrição, campos e ligações. Na História ficam a Visão e as Cenas; as pistas e o Quem sabe o quê saem.'],
+                ['completo', 'Completo', 'Tudo à mostra: o que é verdade, boato ou segredo, quão pronta está cada ficha, listas, “No jogo” e, na História, as pistas e o Quem sabe o quê.'],
               ] as const
             ).map(([k, label, desc]) => (
               <button key={k} type="button" role="radio" aria-label={label} aria-describedby={`nivel-${k}`} aria-checked={worldLevel(universe) === k} className="level-option" onClick={() => setSetting('worldLevel', k)}>
@@ -268,7 +268,7 @@ export default function SettingsView({ onOpenOther }: { onOpenOther: (u: Univers
                   <li>“É verdade no mundo?” (verdade, boato, segredo)</li>
                   <li>“Quão pronta” está a ficha</li>
                   <li>Listas e “No jogo”</li>
-                  <li>A História no menu (pistas e quem sabe o quê)</li>
+                  <li>As pistas e o Quem sabe o quê, na História</li>
                 </ul>
               </div>
             </div>

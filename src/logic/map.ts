@@ -127,6 +127,24 @@ export function storyMap(universe: Universe, storyId: string | null, structure: 
   })
 }
 
+/**
+ * Onde cada ponto do livro cai na faixa. Uma cena sem texto (a que acabou de nascer) não tem tamanho nenhum: na faixa ela
+ * ganha um mínimo, para aparecer e dar para tocar, e as outras cedem um pouco. `starts` tem o começo de cada cena e o fim.
+ */
+export function stripScale(map: MapScene[]): ((x: number) => number) & { starts: number[] } {
+  const min = map.length ? Math.min(0.02, 0.5 / map.length) : 0
+  const sizes = map.map((m) => Math.max(m.to - m.from, min))
+  const total = sizes.reduce((a, b) => a + b, 0) || 1
+  const starts = [0]
+  for (const s of sizes) starts.push(starts[starts.length - 1] + s / total)
+  const at = (x: number) => {
+    const i = map.findIndex((m) => x >= m.from && x < m.to)
+    if (i < 0) return x <= 0 ? 0 : 1
+    return starts[i] + ((x - map[i].from) / (map[i].to - map[i].from)) * (starts[i + 1] - starts[i])
+  }
+  return Object.assign(at, { starts })
+}
+
 /** Uma promessa (pista ou mistério) como linha: onde foi plantada, onde avançou e onde foi paga. */
 export interface PromiseLine {
   seed: Seed

@@ -70,7 +70,7 @@ import { mesaTheme } from '../rpg/themes'
 import { syncWorldBonuses } from '../rpg/worldBonuses'
 import { syncMonstersFromWorld } from '../rpg/bestiary'
 import { newlyReady, waitingViews } from '../logic/firstSteps'
-import { firstView, hiddenViewsFor, universeKind } from '../model/kind'
+import { firstView, hiddenViewsFor, menuToSave, universeKind } from '../model/kind'
 import { ALL_ITEMS, CONFIG_ITEM, TOOLS, type NavItem } from './nav'
 import { OtherUniverses } from './OtherUniverses'
 import { menuFacts } from './menuFacts'
@@ -626,7 +626,7 @@ export function WorkspaceShell({ library, initial, askedView, recovered, prefsAp
       },
       kind,
       hiddenViews: hidden,
-      setHiddenViews: (views: View[]) => setPref('menus', { ...prefs.menus, [kind]: views }),
+      setHiddenViews: (views: View[]) => setPref('menus', { ...prefs.menus, [kind]: menuToSave(universe, prefs.menus, prefs.hiddenViews, views, hidden) }),
       waitingViews: waiting,
       showAllParts: () => setPref('firstSteps', { active: false, revealed: prefs.firstSteps?.revealed ?? [] }),
       bookId,

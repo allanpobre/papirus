@@ -132,7 +132,7 @@ const CAMPAIGN: Step[] = [
 /** O tour completo da campanha: o da Mesa e, antes do fim, as partes do Mundo e da Trama. */
 const CAMPAIGN_DEEP: Step[] = [
   ...CAMPAIGN.slice(0, -1),
-  ...DEEP.filter((s) => s.view === 'relacoes' || s.view === 'timeline' || s.view === 'atlas' || s.view === 'historia' || s.view === 'tramas' || s.view === 'conhecimento' || s.view === 'inbox'),
+  ...DEEP.filter((s) => s.view === 'relacoes' || s.view === 'timeline' || s.view === 'atlas' || s.view === 'tramas' || s.view === 'conhecimento' || s.view === 'inbox'),
   { title: 'Pronto!', body: 'Agora você conhece tudo. Nada disso é obrigatório: use só o que ajudar a sua mesa. E em cada tela, o (?) explica só ela.' },
 ]
 

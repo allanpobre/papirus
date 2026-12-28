@@ -440,7 +440,7 @@ export const PAGE_TOURS = {
     title: 'Pistas e mistérios',
     steps: [
       LIVRO_ATUAL,
-      { target: '[data-tour="partes"]', title: 'As partes da História', body: 'A Visão, as Cenas, as Pistas e Quem sabe o quê: a história de cima, cena por cena, o que ficou no ar e o que cada um sabe. Toque para trocar de parte.', optional: true },
+      { target: '[data-tour="partes"]', title: 'As partes da História', body: 'As promessas ao leitor, o que cada um sabe e as outras partes da história. Toque para trocar.', optional: true },
       { target: '.seeds-view .quick-create, .seeds-view .quick-create-open', title: 'Plantar', body: 'Uma promessa ao leitor ou uma pergunta. Semente liga uma preparação a um pagamento futuro; Mistério junta pistas.' },
       { target: '.seeds-view .filter-chips', title: 'Mostrar', body: 'Todas, só as sementes ou só os mistérios.' },
       { target: '.board', title: 'O quadro', body: 'Colunas por estado: aberta, parcial, resolvida, abandonada. Toque num cartão para ligar as fichas envolvidas, a cena em que foi preparada, a cena em que se paga e as pistas. Para mudar o estado, arraste o cartão para outra coluna ou toque em “Mover para…”. No celular, uma lista só: os botões do alto escolhem o estado. Nenhuma precisa ser resolvida.', optional: true },
@@ -451,7 +451,7 @@ export const PAGE_TOURS = {
     title: 'Quem sabe o quê',
     steps: [
       LIVRO_ATUAL,
-      { target: '[data-tour="partes"]', title: 'As partes da História', body: 'A Visão, as Cenas, as Pistas e Quem sabe o quê: a história de cima, cena por cena, o que ficou no ar e o que cada um sabe. Toque para trocar de parte.', optional: true },
+      { target: '[data-tour="partes"]', title: 'As partes da História', body: 'As promessas ao leitor, o que cada um sabe e as outras partes da história. Toque para trocar.', optional: true },
       {
         target: '.knowledge-view .tabs',
         title: 'Quatro jeitos de ver',

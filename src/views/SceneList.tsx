@@ -163,15 +163,15 @@ export function SceneRow({ scene: s, n, here, grip, after, act, className = '' }
   )
 }
 
-/** Uma cena nova no fim do último livro à vista. */
-export function useNewScene() {
+/** Uma cena nova no fim do livro pedido (`storyId`); sem ele, do último livro à vista. */
+export function useNewScene(storyId?: string | null) {
   const { update, go, bookId } = useWorkspace()
   const book = useBookUniverse()
   return () => {
     let id = ''
     update((u) => {
       const last = manuscriptOrder(book).at(-1)
-      const [next, s] = addScene(u, last?.storyId ?? book.stories.at(-1)?.id ?? bookId)
+      const [next, s] = addScene(u, storyId !== undefined ? storyId : last?.storyId ?? book.stories.at(-1)?.id ?? bookId)
       id = s.id
       return next
     })

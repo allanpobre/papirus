@@ -2,7 +2,7 @@ import { ChevronRight, PanelsTopLeft } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { mapNotices, openNotices, promiseLines, storyMap, type MapNotice, type PromiseLine } from '../logic/map'
 import { hasWriting } from '../shell/modes'
-import { byId, inBook, sceneTitle } from '../model/universe'
+import { byId, sceneTitle } from '../model/universe'
 import type { Entity } from '../model/schema'
 import { remember } from '../state/prefs'
 import { useBookUniverse, useWorkspace } from '../state/workspace'
@@ -30,8 +30,9 @@ export default function StoryView() {
 function Overview() {
   const { universe: whole, go, readOnly, hiddenViews } = useWorkspace()
   const universe = useBookUniverse()
-  const newScene = useNewScene()
   const here = useHereScene()
+  // No livro que a Visão mostra, e não no último do universo.
+  const newScene = useNewScene(here?.storyId)
   const story = here?.storyId ? byId(universe, 'stories', here.storyId) : undefined
   const structure = story?.structure ?? 'livre'
   const map = useMemo(() => (here ? storyMap(universe, here.storyId, structure) : []), [universe, here, structure])
@@ -96,7 +97,7 @@ function Overview() {
             )}
           </section>
           <Look key={here.storyId ?? 'soltas'} notices={notices} onOpen={open} />
-          {!hiddenViews.includes('tramas') && <Clues lines={lines} total={map.length} />}
+          {!hiddenViews.includes('tramas') && <Clues lines={lines} total={map.length} storyId={here.storyId} />}
           {!hiddenViews.includes('conhecimento') && whole.facts.length > 0 && <Knowing />}
         </div>
       )}
@@ -155,15 +156,15 @@ function Look({ notices, onOpen }: { notices: MapNotice[]; onOpen: (sceneId: str
 }
 
 /** As pistas em aberto primeiro, com o caminho de cada uma pelo livro; as resolvidas, dobradas. */
-function Clues({ lines, total }: { lines: PromiseLine[]; total: number }) {
-  const { universe, bookId, go, readOnly } = useWorkspace()
+function Clues({ lines, total, storyId }: { lines: PromiseLine[]; total: number; storyId: string | null }) {
+  const { universe, go, readOnly } = useWorkspace()
   const isOpen = (status: string) => status === 'aberta' || status === 'parcial'
   // As em aberto deste livro, e as que ainda não estão em cena nenhuma (como na lista das pistas).
   const books = new Map(universe.scenes.map((s) => [s.id, s.storyId]))
   const open = universe.seeds.filter((s) => {
     if (!isOpen(s.status)) return false
     const ids = [s.setupSceneId, s.payoffSceneId, ...s.clues.map((c) => c.sceneId)].filter((id): id is string => !!id && books.has(id))
-    return !bookId || !ids.length || ids.some((id) => inBook(bookId, books.get(id)!))
+    return !ids.length || ids.some((id) => books.get(id) === storyId)
   })
   const openLines = lines.filter((l) => isOpen(l.seed.status))
   const loose = open.filter((s) => !openLines.some((l) => l.seed.id === s.id))

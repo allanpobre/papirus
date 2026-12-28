@@ -44,13 +44,25 @@ export function hiddenViewsFor(u: Universe, menus: Partial<Record<UniverseKind, 
 const writes = (hidden: View[]) => !hidden.includes('escrever') || !hidden.includes('livro')
 
 /**
- * Menus guardados antes de a Estrutura morar na História: "tramas" escondia a História. Numa campanha continua
- * escondendo; em quem escreve ela volta, porque agora é o caminho das Cenas (que nunca ficam sem porta).
+ * A História e as pistas andam juntas: escondida uma, a outra também sai (o Início não sugere pistas). Menus guardados
+ * antes de a Estrutura morar na História só tinham "tramas": numa campanha isso continua escondendo a História; em quem
+ * escreve ela volta, porque agora é o caminho das Cenas (que nunca ficam sem porta).
  */
 function storyInMenu(hidden: View[]): View[] {
   const writing = writes(hidden)
-  const out = hidden.flatMap((v): View[] => (v === 'tramas' ? (writing ? [] : ['historia']) : v === 'organizar' && writing ? [] : [v]))
-  return [...new Set(out)]
+  const story = hidden.includes('historia') || (!writing && hidden.includes('tramas'))
+  const rest = hidden.filter((v) => v !== 'historia' && v !== 'tramas' && !(v === 'organizar' && writing))
+  return story ? [...rest, 'historia', 'tramas'] : rest
+}
+
+/**
+ * O que guardar quando a pessoa mexe na lista de áreas dos Ajustes: só as escolhas dela. O que está escondido agora por
+ * outro motivo (o Simples, as partes que esperam o uso) não entra, senão continuaria escondido depois.
+ */
+export function menuToSave(u: Universe, menus: Partial<Record<UniverseKind, View[]>>, legacy: View[], views: View[], hiddenNow: View[]): View[] {
+  const own = storyInMenu(menuHidden(u, menus, legacy))
+  const kept = views.filter((v) => own.includes(v) || !hiddenNow.includes(v))
+  return kept.includes('historia') ? kept : kept.filter((v) => v !== 'tramas')
 }
 
 function menuHidden(u: Universe, menus: Partial<Record<UniverseKind, View[]>>, legacy: View[]): View[] {

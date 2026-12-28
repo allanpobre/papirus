@@ -74,3 +74,16 @@ test('no computador, o Escrever tem Página e Revisão, e [ e ] andam pelas part
   await page.keyboard.press('[')
   await expect(page.locator('.story-here')).toBeVisible()
 })
+
+test('com vários livros à vista, a Visão fala só do livro em que se parou; a cena sem texto aparece marcada na faixa', async ({ page }) => {
+  await page.goto('/app/?exemplo')
+  await abrirCenas(page)
+  // Entra no fim do último livro: é lá que a pessoa está agora.
+  await page.getByRole('button', { name: 'Nova cena no fim' }).click()
+  await expect(page.locator('.view.write')).toBeVisible()
+  await irPara(page, /^História/)
+  await expect(page.getByRole('region', { name: 'Onde você está' }).getByRole('heading')).toHaveText('Você está na cena 3 de 3')
+  expect((await page.locator('.story-here .map-seg.is-here').boundingBox())!.width).toBeGreaterThan(3)
+  // A pista em aberto é do primeiro livro: aqui não entra na conta.
+  await expect(page.getByRole('region', { name: 'Pistas', exact: true }).getByRole('heading', { level: 2 })).toHaveText('Nada ficou no ar')
+})

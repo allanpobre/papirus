@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import type { Universe } from '../model/schema'
+import type { Scene, Universe } from '../model/schema'
 import { addScene, addStory, createUniverse, draftEntity, draftSeed, insert, patch, updateScene } from '../model/universe'
-import { mapNotices, openNotices, promiseLines, storyMap, withoutCard } from './map'
+import { mapNotices, openNotices, promiseLines, storyMap, stripScale, withoutCard } from './map'
 
 const words = (n: number) => Array.from({ length: n }, () => 'palavra').join(' ')
 
@@ -81,5 +81,15 @@ describe('o Mapa', () => {
     ]
     const u = { ...createUniverse('X'), continuity: [{ key: 'mapa:igual:a', answer: 'intencional' as const, note: '', at: '' }] }
     expect(openNotices(u, notices)).toEqual({ open: [notices[1]], answered: ['mapa:igual:a'] })
+  })
+
+  it('na faixa, a cena ainda sem texto ganha um pedaço, e os atos continuam no lugar das cenas', () => {
+    const cena = (from: number, to: number) => ({ scene: {} as Scene, words: 0, from, to, act: -1, beats: [] })
+    const at = stripScale([cena(0, 0.5), cena(0.5, 1), cena(1, 1)])
+    expect(at.starts[3]).toBeCloseTo(1)
+    expect(at.starts[3] - at.starts[2]).toBeGreaterThan(0.015)
+    expect(at(0.5)).toBeCloseTo(at.starts[1])
+    expect(at(1)).toBe(1)
+    expect(stripScale([]).starts).toEqual([0])
   })
 })

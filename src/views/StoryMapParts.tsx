@@ -1,4 +1,4 @@
-import { STRUCTURES, type MapScene, type PromiseLine, type Structure } from '../logic/map'
+import { STRUCTURES, stripScale, type MapScene, type PromiseLine, type Structure } from '../logic/map'
 import { byId, sceneTitle } from '../model/universe'
 import { useWorkspace } from '../state/workspace'
 import { SHIFT_LABEL } from './write/writingModeStore'
@@ -10,6 +10,7 @@ const pct = (x: number) => `${(x * 100).toFixed(2)}%`
 /** A faixa da história: cada cena do tamanho que tem, na cor de como termina, com atos e momentos. */
 export function MapStrip({ map, structure, onPick, hereId, plain = false }: { map: MapScene[]; structure: Structure; onPick: (sceneId: string) => void; hereId?: string | null; plain?: boolean }) {
   const { acts, beats } = STRUCTURES[structure]
+  const at = stripScale(map)
   // Só os nomes que cabem sem encostar no anterior; os outros ficam como traço (e aparecem nos cartões).
   const named = new Set(beats.reduce<typeof beats>((shown, b) => (shown.length && b.at - shown[shown.length - 1].at < 0.14 ? shown : [...shown, b]), []).map((b) => b.name))
   return (
@@ -17,32 +18,32 @@ export function MapStrip({ map, structure, onPick, hereId, plain = false }: { ma
       {acts.length > 0 && (
         <div className="map-acts" aria-hidden="true">
           {acts.map((a) => (
-            <span key={a.name} style={{ left: pct(a.from), width: pct(a.to - a.from) }}>
+            <span key={a.name} style={{ left: pct(at(a.from)), width: pct(at(a.to) - at(a.from)) }}>
               {a.name}
             </span>
           ))}
         </div>
       )}
       <div className="map-strip">
-        {map.map((m) => (
+        {map.map((m, i) => (
           <button
             key={m.scene.id}
             type="button"
             className={`map-seg shift-${m.scene.shift || 'sem'}${m.scene.id === hereId ? ' is-here' : ''}`}
-            style={{ left: pct(m.from), width: pct(m.to - m.from) }}
+            style={{ left: pct(at.starts[i]), width: pct(at.starts[i + 1] - at.starts[i]) }}
             aria-label={`${sceneTitle(m.scene)}: ${m.scene.id === hereId ? 'você está aqui, ' : ''}${m.scene.shift ? `termina ${m.scene.shift}` : 'sem marca'}`}
             title={`${sceneTitle(m.scene)}${m.scene.shift ? ` · ${SHIFT_LABEL[m.scene.shift]}` : ''}`}
             onClick={() => onPick(m.scene.id)}
           />
         ))}
         {acts.slice(1).map((a) => (
-          <i key={a.name} className="map-act-line" style={{ left: pct(a.from) }} aria-hidden="true" />
+          <i key={a.name} className="map-act-line" style={{ left: pct(at(a.from)) }} aria-hidden="true" />
         ))}
       </div>
       {!plain && beats.length > 0 && (
         <div className="map-beats" aria-hidden="true">
           {beats.map((b) => (
-            <span key={b.name} className={b.at >= 0.85 ? 'is-end' : undefined} style={{ left: pct(b.at) }} title={b.name}>
+            <span key={b.name} className={b.at >= 0.85 ? 'is-end' : undefined} style={{ left: pct(at(b.at)) }} title={b.name}>
               {named.has(b.name) && <em>{b.name}</em>}
             </span>
           ))}
