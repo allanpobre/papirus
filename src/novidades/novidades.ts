@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-02-28a',
+    when: '27 de dezembro',
+    title: 'No celular, o jogo cabe numa tela',
+    items: [
+      'A sessão ao vivo do mestre junta a cena, o grupo com a vida de cada um, a luta e as anotações. Rolar, Revelar, Grupo e Roteiro abrem por cima, sem sair do jogo.',
+      'Na luta, a vida e a Defesa de quem age ficam ao lado do nome, e um botão rola a iniciativa de todos os que faltam.',
+      '“Encerrar sessão” foi para o ⋯ do alto. No computador, nada mudou.',
+    ],
+  },
+  {
     id: '2027-02-27a',
     when: '26 de dezembro',
     title: 'Compartilhar ficou mais simples',

@@ -672,7 +672,7 @@ export const PAGE_TOURS = {
   sessao: {
     title: 'Modo sessão',
     steps: [
-      { target: '.sm-title', title: 'A sessão ao vivo', body: 'Com a sessão começada, o app vira o escudo do mestre: Roteiro, Palco e Grupo. Aqui, o nome da sessão.' },
+      { target: '.sm-title', title: 'A sessão ao vivo', body: 'Com a sessão começada, o app vira a mesa do mestre: a cena, o grupo, a luta e o roteiro. Aqui, o nome da sessão.' },
       { target: '.sm-clock', title: 'Tempo de jogo', body: 'Quanto tempo desde que a sessão começou.', optional: true },
       { target: '.sm-bar .mesa-presence', title: 'Quem está conectado', body: 'Os jogadores com o Codex aberto no celular. “Convidar” mostra o QR code e o link.', optional: true },
       { target: '.sm-ask', title: 'Pedir teste', body: '“Todos rolem Percepção”: escolha o quê, para quem e a dificuldade (só você vê). Aparece no meio da tela de cada celular com o botão que rola pela ficha.', optional: true },
@@ -680,7 +680,7 @@ export const PAGE_TOURS = {
       { target: '.shield-start', title: 'Roteiro: início forte', body: 'A primeira cena, já com algo acontecendo. O roteiro é a sua folha de preparação: só você vê.', optional: true },
       { target: '.beat-list', title: 'Cenas', body: 'As cenas que podem acontecer. Tocar numa cena começa ela (os celulares mostram); riscar a atual passa para a próxima.', optional: true },
       { target: '.table-secrets', title: 'Segredos e pistas', body: 'O que o grupo ainda não sabe, com “Revelar” a um toque: vai na hora para o Codex dos jogadores.', optional: true },
-      { target: '.stage-card', title: 'Palco: a cena atual', body: 'O que está acontecendo agora, com o clima. É o que aparece no alto do celular de cada jogador.', optional: true },
+      { target: '.stage-card', title: 'Palco: a cena atual', body: 'O que está acontecendo agora, com o clima. Começada a cena, é o que aparece no alto do celular de cada jogador.', optional: true },
       { target: '.clocks', title: 'Relógios', body: 'O que está para acontecer (“A guarda chega”, 1 de 4). Um toque enche um pedaço; o olho esconde dos jogadores.', optional: true },
       {
         target: '.sm-combate',
@@ -691,9 +691,9 @@ export const PAGE_TOURS = {
       { target: '.sm-panel[aria-label="Personagens"]', title: 'Grupo: os personagens', body: 'A vida de cada um; um toque abre as rolagens, as condições e quem joga hoje. “Ficha” abre a ficha completa.', optional: true },
       { target: '.shield-mesa details:has(.sm-codex)', title: 'Codex sem trocar de aba', body: 'Mostre aos jogadores um mapa, um marcador, um evento ou uma ligação na hora. O título conta o que já foi mostrado hoje.', optional: true },
       { target: '.sm-panel[aria-label="Registro"]', title: 'Registro', body: 'O que aconteceu, com a hora (as rolagens e as cenas entram sozinhas).', optional: true },
-      { target: '.sm-dock', title: 'Os painéis', body: 'No celular, um painel por vez: Roteiro, Palco e Grupo. Arrastar para o lado também troca.', optional: true },
-      { target: '.sm-end', title: 'Encerrar', body: 'No fim do jogo, o app pergunta “O que aconteceu?”: o resumo entra no “Aparece em” das fichas citadas e, com o ano no mundo, na Linha do tempo. O registro vai para Ideias.' },
-      { target: '.sm-acts .more-menu', title: 'Mais', body: 'Dados (de verdade ou do app), o tema, a tela cheia e “Sair do modo sessão” (a sessão continua, e “Sessão ao vivo” traz você de volta).' },
+      { target: '.sm-dock', title: 'À mão, sem sair do jogo', body: 'Rolar, Revelar, Grupo e Roteiro abrem por cima da sessão. Feche e o jogo continua onde estava.', optional: true },
+      { target: '.sm-end', title: 'Encerrar', body: 'No fim do jogo, o app pergunta “O que aconteceu?”: o resumo entra no “Aparece em” das fichas citadas e, com o ano no mundo, na Linha do tempo. O registro vai para Ideias.', optional: true },
+      { target: '.sm-acts .more-menu', title: 'Mais', body: 'Dados (de verdade ou do app), o tema, a tela cheia e “Sair do modo sessão” (a sessão continua, e “Sessão ao vivo” traz você de volta). No celular, “Encerrar sessão” também fica aqui.' },
     ],
   },
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createUniverse, draftEntity, draftFact, draftGroup, insert, patch } from '../model/universe'
 import { codexSnapshot, revealedSince } from '../share/snapshot'
-import { deeper, keptSecrets, revealNow } from './reveal'
+import { deeper, keptSecrets, revealHint, revealNow } from './reveal'
 
 function world() {
   let u = createUniverse('Ostria')
@@ -17,6 +17,16 @@ function world() {
 }
 
 describe('segredos à mão na mesa', () => {
+  it('a sugestão de revelar: quem está na sessão, ou quem o grupo conhece só de nome; nunca um segredo solto', () => {
+    const w = world()
+    expect(revealHint(w.u, w.g, [])).toBeNull()
+    expect(revealHint(w.u, w.g, [w.palido])).toMatchObject({ entity: { name: 'Homem Pálido' }, depth: null })
+    const nome = revealNow(w.u, w.g, null, 'entidade', w.rhea, 'nome')
+    expect(revealHint(nome, w.g, [])).toMatchObject({ entity: { name: 'Rhea' }, depth: 'nome' })
+    const tudo = revealNow(w.u, w.g, null, 'entidade', w.rhea, 'completo')
+    expect(revealHint(tudo, w.g, [w.rhea])).toBeNull()
+  })
+
   it('guardados: fichas e fatos secretos que a mesa não sabe; e quem ela conhece só em parte', () => {
     const w = world()
     let u = revealNow(w.u, w.g, null, 'entidade', w.rhea, 'nome')

@@ -16,7 +16,7 @@ const DEPTH_NOW = { nome: 'só o nome', resumo: 'o resumo', completo: 'tudo' } a
  * Os segredos à mão durante o jogo: o que a mesa ainda não sabe, com um toque para revelar.
  * Vai na hora para o Codex de cada celular, marcado como revelado nesta sessão.
  */
-export function SecretsPanel() {
+export function SecretsPanel({ searchFirst = false }: { /** Na folha do celular, a busca vem no alto: é o que se faz no meio do jogo. */ searchFirst?: boolean } = {}) {
   const { universe, update, peek, readOnly } = useWorkspace()
   const { group, activeSession } = useRpg()
   const [other, setOther] = useState(false)
@@ -27,11 +27,33 @@ export function SecretsPanel() {
   const reveal = (target: 'entidade' | 'fato', id: string, depth?: 'nome' | 'resumo' | 'completo') => update((u) => revealNow(u, group.id, sessionId, target, id, depth))
   const nothing = !kept.entities.length && !kept.facts.length
 
+  const any = !readOnly && (
+    <div className="secret-any">
+      <EntityPicker label="Revelar outra ficha" hideLabel placeholder="Revelar outra ficha…" value={entityId} onChange={setEntityId} allowCreate={false} />
+      <button
+        type="button"
+        className="btn btn-sm"
+        disabled={!entityId}
+        onClick={() => {
+          if (!entityId) return
+          reveal('entidade', entityId, 'resumo')
+          setEntityId(null)
+        }}
+      >
+        Revelar
+      </button>
+      <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOther(true)}>
+        Fato, pista, mapa…
+      </button>
+    </div>
+  )
+
   return (
     <section className="table-panel table-secrets" aria-label="Segredos">
       <h2 className="section-title">
         <EyeOff size={17} aria-hidden="true" /> Segredos e pistas
       </h2>
+      {searchFirst && any}
       <p className="muted small">Um toque e a mesa fica sabendo: o Codex de cada celular mostra na hora.</p>
       {nothing && <p className="muted small">Nenhum segredo guardado. Fichas e fatos marcados como secretos aparecem aqui.</p>}
       {!nothing && (
@@ -101,26 +123,7 @@ export function SecretsPanel() {
         </details>
       )}
 
-      {!readOnly && (
-        <div className="secret-any">
-          <EntityPicker label="Revelar outra ficha" hideLabel placeholder="Revelar outra ficha…" value={entityId} onChange={setEntityId} allowCreate={false} />
-          <button
-            type="button"
-            className="btn btn-sm"
-            disabled={!entityId}
-            onClick={() => {
-              if (!entityId) return
-              reveal('entidade', entityId, 'resumo')
-              setEntityId(null)
-            }}
-          >
-            Revelar
-          </button>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOther(true)}>
-            Fato, pista, mapa…
-          </button>
-        </div>
-      )}
+      {!searchFirst && any}
 
       {revealed.length > 0 && (
         <>

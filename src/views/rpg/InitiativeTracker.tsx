@@ -48,44 +48,60 @@ type Entry = Session['initiative'][number]
  *    o mestre põe os inimigos, e "Definir turnos" fecha a ordem quando todos rolaram;
  * 3. os turnos: de quem é a vez, a ordem enxuta (um toque abre vida, Defesa e condições) e a próxima vez.
  */
-export function InitiativeTracker({ session }: { session: Session }) {
+export function InitiativeTracker({ session, compact = false }: { session: Session; /** Na sessão do celular: só o essencial à vista. */ compact?: boolean }) {
   const phase = fightPhase(session)
-  if (phase === 'fora') return <FightStart session={session} />
-  return phase === 'iniciativa' ? <RollingInitiative session={session} /> : <Turns session={session} />
+  if (phase === 'fora') return <FightStart session={session} compact={compact} />
+  return phase === 'iniciativa' ? <RollingInitiative session={session} compact={compact} /> : <Turns session={session} compact={compact} />
 }
 
-function FightStart({ session }: { session: Session }) {
+function FightStart({ session, compact }: { session: Session; compact: boolean }) {
   const { update, readOnly } = useWorkspace()
   const { system, group } = useRpg()
   const mode = group.initiativeMode
+  // No celular, o jeito de iniciativa (o último usado) fica numa linha; trocar é um toque.
+  const [choosing, setChoosing] = useState(false)
+  const modes = !compact || choosing
   return (
     <section className="initiative fight-start" aria-label="Iniciativa">
-      <span className="fight-start-icon" aria-hidden="true">
-        <Swords size={26} />
-      </span>
-      <h2 className="section-title">Nenhum combate agora</h2>
+      {!compact && (
+        <>
+          <span className="fight-start-icon" aria-hidden="true">
+            <Swords size={26} />
+          </span>
+          <h2 className="section-title">Nenhum combate agora</h2>
+        </>
+      )}
       {!readOnly && (
         <>
-          <div className="segmented fight-modes" role="radiogroup" aria-label="Jeito de iniciativa">
-            {INITIATIVE_MODES.map((m) => (
-              <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => update((u) => patch(u, 'groups', group.id, { initiativeMode: m }))}>
-                {MODE_LABEL[m]}
-              </button>
-            ))}
-          </div>
-          <p className="muted small">
-            {MODE_HINT[mode]} {mode === 'classica' && (group.share ? 'Os jogadores rolam no celular.' : 'Você rola ou digita por eles.')}
-          </p>
+          {modes && (
+            <>
+              <div className="segmented fight-modes" role="radiogroup" aria-label="Jeito de iniciativa">
+                {INITIATIVE_MODES.map((m) => (
+                  <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => update((u) => patch(u, 'groups', group.id, { initiativeMode: m }))}>
+                    {MODE_LABEL[m]}
+                  </button>
+                ))}
+              </div>
+              <p className="muted small">
+                {MODE_HINT[mode]} {mode === 'classica' && (group.share ? 'Os jogadores rolam no celular.' : 'Você rola ou digita por eles.')}
+              </p>
+            </>
+          )}
           <button type="button" className="btn btn-primary fight-go" onClick={() => update((u) => startFight(u, session.id, system, new Date(), undefined, mode))}>
             <Swords size={17} /> Combate!
           </button>
+          {compact && (
+            <button type="button" className="link-btn small fight-mode-pick" aria-expanded={choosing} onClick={() => setChoosing(!choosing)}>
+              {choosing ? 'Pronto' : `Iniciativa: ${MODE_LABEL[mode].toLowerCase()} · trocar`}
+            </button>
+          )}
         </>
       )}
     </section>
   )
 }
 
-function RollingInitiative({ session }: { session: Session }) {
+function RollingInitiative({ session, compact }: { session: Session; compact: boolean }) {
   const { universe, update, readOnly } = useWorkspace()
   const { system, group } = useRpg()
   const [open, setOpen] = useState<string | null>(null)
@@ -134,6 +150,12 @@ function RollingInitiative({ session }: { session: Session }) {
           <Combatant key={e.id} session={session} entry={e} onPhone={online.has(e.name)} open={open === e.id} onToggle={() => setOpen(open === e.id ? null : e.id)} />
         ))}
       </ol>
+
+      {compact && !readOnly && mode === 'classica' && waiting.length > 1 && (
+        <button type="button" className="btn btn-sm fight-roll-all" onClick={() => update((u) => waiting.reduce((v, e) => setInitiative(v, session.id, e.id, autoInitiative(v, system, e.sheetId)), u))}>
+          <Dices size={14} aria-hidden="true" /> Rolar pelos {waiting.length} que faltam
+        </button>
+      )}
 
       <h3 className="section-label">Inimigos</h3>
       {others.length === 0 && (
@@ -247,7 +269,7 @@ const initials = (name: string) => {
   return (name.trim()[0] ?? '?').toUpperCase() + n
 }
 
-function Turns({ session }: { session: Session }) {
+function Turns({ session, compact }: { session: Session; compact: boolean }) {
   const { universe, update, readOnly } = useWorkspace()
   const [open, setOpen] = useState<string | null>(null)
   // Por lados, na vez dos heróis, o mestre toca em quem vai agir para ver os ataques dele.
@@ -314,7 +336,7 @@ function Turns({ session }: { session: Session }) {
           )}
         </div>
       )}
-      {actor && <TurnPanel session={session} entryId={actor} />}
+      {actor && <TurnPanel session={session} entryId={actor} onLife={compact ? () => setOpen(open === actor ? null : actor) : undefined} />}
 
       {!readOnly && mode === 'classica' && (
         <div className="fight-step">
@@ -412,7 +434,7 @@ function Combatant({ session, entry: c, current = false, onPhone = false, open, 
           <RollingDie value={null} label={`${c.name} ainda não rolou`} />
           <span className="fight-name">
             <strong>{c.name}</strong>
-            <span className="muted tiny">
+            <span className={`muted tiny${onPhone || gm ? '' : ' fight-hint'}`}>
               {onPhone && !gm ? (
                 <>
                   <Smartphone size={11} aria-hidden="true" /> rolando no celular…

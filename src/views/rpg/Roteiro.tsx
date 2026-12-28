@@ -16,7 +16,19 @@ import { SecretsPanel } from './Secrets'
  * Início forte, as cenas possíveis (tocar começa a cena; riscar passa para a próxima) e os
  * segredos e pistas, para revelar num toque. O resto fica recolhido.
  */
-export function Roteiro({ session, onSheet }: { session: Session; onSheet: (sheetId: string) => void }) {
+export function Roteiro({
+  session,
+  onSheet,
+  inSheet = false,
+  onPlayed,
+}: {
+  session: Session
+  onSheet: (sheetId: string) => void
+  /** Na folha do celular: o título já está na janela, e os segredos moram em Revelar. */
+  inSheet?: boolean
+  /** Uma cena começou (a folha do celular se fecha). */
+  onPlayed?: () => void
+}) {
   const { universe, update, readOnly } = useWorkspace()
   const { group, system } = useRpg()
   const [title, setTitle] = useState('')
@@ -27,10 +39,12 @@ export function Roteiro({ session, onSheet }: { session: Session; onSheet: (shee
 
   return (
     <section className="shield-panel shield-roteiro" aria-label="Roteiro">
-      <header className="shield-head">
-        <h2 className="shield-title">Roteiro</h2>
-        <span className="muted tiny">só você vê</span>
-      </header>
+      {!inSheet && (
+        <header className="shield-head">
+          <h2 className="shield-title">Roteiro</h2>
+          <span className="muted tiny">só você vê</span>
+        </header>
+      )}
 
       <div className="shield-card">
         <label className="shield-label" htmlFor="sm-inicio">
@@ -71,7 +85,10 @@ export function Roteiro({ session, onSheet }: { session: Session; onSheet: (shee
                   aria-current={now ? 'step' : undefined}
                   aria-label={now ? `${b.title} (agora)` : `Começar a cena: ${b.title}`}
                   disabled={readOnly || now}
-                  onClick={() => update((u) => playBeat(u, session.id, b.id))}
+                  onClick={() => {
+                    update((u) => playBeat(u, session.id, b.id))
+                    onPlayed?.()
+                  }}
                 >
                   {b.title}
                   {now ? (
@@ -124,7 +141,7 @@ export function Roteiro({ session, onSheet }: { session: Session; onSheet: (shee
         )}
       </div>
 
-      <SecretsPanel />
+      {!inSheet && <SecretsPanel />}
 
       <Fold id="sm-preparacao" title="Preparação livre" defaultOpen={Boolean(session.prep.trim())}>
         <label htmlFor="sm-prep" className="sr-only">

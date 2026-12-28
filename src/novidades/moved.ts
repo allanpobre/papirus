@@ -40,6 +40,8 @@ export const MOVED = {
   'nomes-em-lista': { since: '2027-02-05a', until: '2027-02-25' },
   /** O Escrever do celular ficou só com o texto: os momentos, o Sprint e as ações da cena foram para o ⋯ do alto. */
   'escrever-limpo': { since: '2027-01-31a', until: '2027-02-20' },
+  /** A sessão do celular ficou numa tela só: Roteiro e Grupo viraram folhas, e Encerrar foi para o ⋯. */
+  'sessao-uma-tela': { since: '2027-02-28a', until: '2027-02-28' },
 } as const
 
 export type MovedId = keyof typeof MOVED
