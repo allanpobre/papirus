@@ -22,6 +22,8 @@ const FALLBACK_SYSTEM = makeSystem('narrativo')
 interface Shown {
   id: string
   result: DiceRoll
+  /** Como o sistema lê o resultado: “3 sucessos”, “20 natural”. */
+  verdict?: string | null
   copy: string
 }
 
@@ -53,7 +55,7 @@ export function DiceTab({ onRules, mode }: { /** Abre as regras do sistema. */ o
     }
   }
 
-  const history: Shown[] = rpg ? rpg.rolls.map(({ id, outcome, who }) => ({ id, result: outcome.result, copy: chatOutcome(outcome, who) })) : loose
+  const history: Shown[] = rpg ? rpg.rolls.map(({ id, outcome, who }) => ({ id, result: outcome.result, verdict: outcome.verdict, copy: chatOutcome(outcome, who) })) : loose
   const last = history[0]
 
   const form = (
@@ -106,6 +108,7 @@ export function DiceTab({ onRules, mode }: { /** Abre as regras do sistema. */ o
       {last ? (
         <>
           <span className="dice-total tabular">{last.result.total}</span>
+          {last.verdict && <strong className="dice-verdict">{last.verdict}</strong>}
           <span className="dice-expr">{last.result.expression}</span>
           {/* Um dado só: o total já diz tudo. */}
           <span className="dice-parts" hidden={last.result.parts.length === 1 && last.result.parts[0].rolls.length === 1}>
@@ -142,7 +145,10 @@ export function DiceTab({ onRules, mode }: { /** Abre as regras do sistema. */ o
     <ol className="plain-list small">
       {past.map((r) => (
         <li key={r.id}>
-          <span className="tabular">{r.result.total}</span> <span className="muted">{r.result.expression}</span>
+          <span className="tabular">{r.result.total}</span> <span className="muted">
+            {r.result.expression}
+            {r.verdict && ` · ${r.verdict}`}
+          </span>
         </li>
       ))}
     </ol>

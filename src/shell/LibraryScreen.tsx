@@ -598,7 +598,7 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
 
   /** No setor RPG, cada mesa aparece nas cores do tema que o mestre escolheu para ela. */
   const themeStyle = (e: LibraryEntry): React.CSSProperties | undefined => {
-    const t = sector === 'rpg' ? MESA_THEMES.find((x) => x.id === e.theme) : undefined
+    const t = sector === 'rpg' ? MESA_THEMES.find((x) => x.id === e.clima) : undefined
     if (!t) return undefined
     const [bg, card, accent] = dark ? t.dark : t.light
     return {

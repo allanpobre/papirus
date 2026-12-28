@@ -221,6 +221,16 @@ test('Dados no celular: um toque rola, o que saiu no dado de verdade aparece em 
   await page.getByRole('textbox', { name: 'Rolagem' }).fill('2d6+100')
   await page.getByRole('button', { name: 'Rolar', exact: true }).first().click()
   await expect(page.locator('.dice-total')).toHaveText(/^1(0[2-9]|1[0-2])$/)
+  // Com a sessão aberta por cima, a bandeja volta a mostrar o que se rola nela.
+  await page.getByRole('tab', { name: 'Início' }).click()
+  await page.getByRole('button', { name: 'Começar agora' }).click()
+  await page.getByRole('button', { name: 'Começar a jogar' }).click()
+  await page.evaluate(() => dispatchEvent(new CustomEvent('papirus:mesa-aba', { detail: 'dados' })))
+  await page.getByRole('button', { name: 'Rolar', exact: true }).last().click()
+  await page.getByRole('dialog').getByRole('button', { name: 'd20', exact: true }).click()
+  await expect(page.getByRole('complementary', { name: 'Últimas rolagens' })).toBeVisible()
+  await page.getByRole('button', { name: 'Mais da sessão' }).click()
+  await page.getByRole('button', { name: 'Sair do modo sessão' }).click()
   // A tela segue o escuro do tema da pessoa e devolve o claro ao sair.
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await irPara(page, /^Mundo/)

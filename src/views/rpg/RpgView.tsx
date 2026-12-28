@@ -140,7 +140,7 @@ function MesaView() {
   const [groupName, setGroupName] = useState('')
   const [tray, setTray] = useState<TrayRoll[]>([])
   // Tudo o que se rolou por aqui (com o que saiu no dado de verdade), da mais nova para a mais antiga: a parte Dados mostra.
-  const [rolls, setRolls] = useState<RpgState['rolls']>([])
+  const [rolls, setRolls] = useState<(RpgState['rolls'][number] & { groupId?: string })[]>([])
   const group = universe.groups.find((g) => g.id === groupId) ?? universe.groups[0]
   const system = group?.systemId ? universe.systems.find((s) => s.id === group.systemId) : undefined
   const activeSession = group ? universe.sessions.find((s) => s.groupId === group.id && s.status === 'em-andamento') : undefined
@@ -187,17 +187,22 @@ function MesaView() {
     [activeSession, update],
   )
 
-  // No celular, a parte Dados já mostra em grande o que se rolou nela: a bandeja fica para o resto.
-  const inDice = phone && tab === 'dados'
+  // O modo sessão: com a sessão ao vivo, o app vira a mesa. "Sair" guarda de qual sessão se saiu.
+  const outside = useOutsideSession()
+  const focused = Boolean(activeSession && group && outside !== activeSession.id)
+  // No celular, a parte Dados já mostra em grande o que se rolou nela: a bandeja fica para o resto (e para a sessão, que cobre a tela).
+  const inDice = phone && tab === 'dados' && !focused
+  const groupKey = group?.id
+  const ofGroup = useMemo(() => rolls.filter((r) => r.groupId === groupKey), [rolls, groupKey])
   const show = useCallback(
     (outcome: RollOutcome, who?: string) => {
       const shouldLog = system ? system.features.rollLog : true
       const logged = shouldLog ? logText(describeOutcome(outcome, who), 'rolagem') : false
       const id = newId()
       if (!inDice) setTray((t) => [{ id, outcome, who, logged }, ...t].slice(0, 4))
-      setRolls((r) => [{ id, outcome, who }, ...r].slice(0, 30))
+      setRolls((r) => [{ id, outcome, who, groupId: groupKey }, ...r].slice(0, 30))
     },
-    [system, logText, inDice],
+    [system, logText, inDice, groupKey],
   )
   // Dados na mesa (físicos) ou no app: com dados físicos, cada rolagem pergunta o que saiu.
   const [physical, setPhysical] = useState(() => recall('rpg-dados') !== 'app')
@@ -211,7 +216,6 @@ function MesaView() {
   )
 
   // Rolagens dos jogadores pelo Codex: já estão no registro; aqui só aparecem na bandeja.
-  const groupKey = group?.id
   useEffect(
     () =>
       onIncomingRoll((r) => {
@@ -273,20 +277,17 @@ function MesaView() {
     [group, update],
   )
   const invite = useCallback(() => setInviting(true), [])
-  // O modo sessão: com a sessão ao vivo, o app vira a mesa. "Sair" guarda de qual sessão se saiu.
-  const outside = useOutsideSession()
   const leaveSession = useCallback(() => {
     if (activeSession) setOutsideSession(activeSession.id)
   }, [activeSession])
   const enterSession = useCallback(() => setOutsideSession(null), [])
-  const focused = Boolean(activeSession && group && outside !== activeSession.id)
   // Ao vivo (a nova cara, plano 11): a sessão aberta fica sempre no escuro, como a mesa à noite; fora dela, o tema de sempre.
   // No celular, a Mesa inteira fica no escuro, como nos desenhos. Para desfazer: tirar o `|| phone` das duas.
   useMesaSector(theme, dark || focused || phone, { night: focused || phone })
 
   const ctx: RpgState | null = useMemo(
-    () => (group ? { group, system, activeSession, report, rolls, logText, startSession, endSession, invite, enterSession } : null),
-    [group, system, activeSession, report, rolls, logText, startSession, endSession, invite, enterSession],
+    () => (group ? { group, system, activeSession, report, rolls: ofGroup, logText, startSession, endSession, invite, enterSession } : null),
+    [group, system, activeSession, report, ofGroup, logText, startSession, endSession, invite, enterSession],
   )
   const opened = opening ? universe.sessions.find((s) => s.id === opening) : undefined
   const openedGroup = opened && universe.groups.find((g) => g.id === opened.groupId)

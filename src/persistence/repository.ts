@@ -384,8 +384,11 @@ export interface LibraryEntry {
   sessions?: number
   /** Personagens de jogadores (fichas de jogo). */
   sheets?: number
-  /** Tema da mesa (o do primeiro grupo), para o cartão no setor RPG. "nenhum" = cores do app. */
-  theme?: string
+  /**
+   * O clima que o mestre escolheu (o do primeiro grupo), para o cartão no setor RPG. "nenhum" = cores do app.
+   * Antes o campo era `theme`, com o clima posto sozinho pelo sistema: com o nome novo, as entradas antigas são refeitas.
+   */
+  clima?: string
   /** É uma versão guardada de outro universo (o id dele): fica dentro dele na lista e não sobe para a nuvem. */
   cloudCopyOf?: string
   /** De onde veio a versão guardada. */
@@ -426,7 +429,7 @@ export class Library {
     await this.adoptLegacy()
     const list = ((await this.store.get(LIBRARY_KEY)) as LibraryEntry[] | undefined) ?? []
     // Entradas de antes dos setores: descobre uma vez se cada universo é escrita ou campanha.
-    const missing = list.filter((e) => !e.kind || (e.sessions !== undefined && e.theme === undefined))
+    const missing = list.filter((e) => !e.kind || (e.sessions !== undefined && e.clima === undefined))
     if (missing.length) {
       for (const e of missing) {
         try {
@@ -434,8 +437,10 @@ export class Library {
           e.kind = u ? universeKind(u) : 'escrita'
           if (u?.groups.length) Object.assign(e, tableInfo(u))
         } catch {
-          e.kind = 'escrita'
+          e.kind ??= 'escrita'
         }
+        // Mesmo sem conseguir ler, não tenta de novo a cada abertura da Casa.
+        e.clima ??= NO_THEME
       }
       await this.store.set(LIBRARY_KEY, list)
     }
@@ -579,9 +584,9 @@ export class Library {
 const sceneWords = new WeakMap<Universe['scenes'][number], number>()
 
 /** O que o cartão de uma mesa mostra: sessões, personagens e o tema do primeiro grupo. */
-function tableInfo(u: Universe): Pick<LibraryEntry, 'sessions' | 'sheets' | 'theme'> {
+function tableInfo(u: Universe): Pick<LibraryEntry, 'sessions' | 'sheets' | 'clima'> {
   const g = u.groups[0]
-  return { sessions: u.sessions.length, sheets: u.sheets.length, theme: mesaTheme(g?.theme) ?? NO_THEME }
+  return { sessions: u.sessions.length, sheets: u.sheets.length, clima: mesaTheme(g?.theme) ?? NO_THEME }
 }
 
 export function countWords(universe: Universe): number {

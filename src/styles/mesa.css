@@ -4575,3 +4575,6 @@ html:has(.dice-tray) .is-mesa-folha .modal-body {
 .dice-drawer-body > :is(.tables, .bestiary) > .section-title {
   display: none;
 }
+.dice-verdict {
+  font-size: 1rem;
+}

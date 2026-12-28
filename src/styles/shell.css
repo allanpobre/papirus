@@ -686,7 +686,7 @@
 .rail-item[data-parte='preparar'] svg { color: var(--area-rpg); }
 .rail-item[data-parte='grupo'] svg { color: var(--area-fichas); }
 .rail-item[data-parte='codex'] svg { color: var(--area-archivist); }
-.rail-item[data-parte='regras'] svg { color: var(--area-tramas); }
+.rail-item[data-parte='dados'] svg { color: var(--area-tramas); }
 
 .rail-badge {
   margin-left: auto;
