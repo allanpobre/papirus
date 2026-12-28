@@ -85,6 +85,7 @@ export function startFight(u: Universe, sessionId: string, system: GameSystem | 
   const begun = patch(u, 'sessions', s.id, {
     fight: 'iniciativa',
     fightMode: how,
+    fightBeatId: beat?.id ?? null,
     // Na mesma cena, o tabuleiro montado continua; noutra, vale o que combina com ela.
     board: s.board && s.board.beatId === (beat?.id ?? null) ? { ...s.board, at: {}, walk: {} } : undefined,
     sides: null,
@@ -279,7 +280,8 @@ export function endFight(u: Universe, sessionId: string): Universe {
     effects: [],
     ...(s.board ? { board: { ...s.board, at: {}, walk: {} } } : {}),
     // Cancelada antes dos turnos, a luta da cena ainda não aconteceu.
-    ...(fightPhase(s) === 'turnos' && s.beatId ? { beats: s.beats.map((b) => (b.id === s.beatId ? { ...b, fought: true } : b)) } : {}),
+    ...(fightPhase(s) === 'turnos' && s.fightBeatId ? { beats: s.beats.map((b) => (b.id === s.fightBeatId ? { ...b, fought: true } : b)) } : {}),
+    fightBeatId: undefined,
     requests: s.requests.map((r) => (r.kind === 'iniciativa' ? { ...r, open: false } : r)),
   })
 }

@@ -273,7 +273,7 @@ function Turns({ session }: { session: Session }) {
   const { group, system } = useRpg()
   const [open, setOpen] = useState<string | null>(null)
   // O alvo tocado no tabuleiro: o ataque sai sem perguntar em quem.
-  const [aim, setAim] = useState<string | null>(null)
+  const [aim, setAim] = useState<{ actor: string | null; id: string } | null>(null)
   const onBoard = group.fightView === 'grade'
   // Por lados, na vez dos heróis, o mestre toca em quem vai agir para ver os ataques dele.
   const [acting, setActing] = useState<string | null>(null)
@@ -286,7 +286,8 @@ function Turns({ session }: { session: Session }) {
   const choices = mode === 'pipoca' ? popcornChoices(universe, session) : null
   const actor = heroesTurn ? (side.pending.some((e) => e.id === acting) ? acting : null) : now
   const acts = session.initiative.find((e) => e.id === actor)
-  const at = onBoard && aim !== actor ? aim : null
+  // Vale só na vez de quem mirou: na seguinte, escolhe-se de novo.
+  const at = onBoard && aim && aim.actor === actor && aim.id !== actor ? aim.id : null
 
   return (
     <section className="initiative fight" aria-label="Iniciativa">
@@ -349,7 +350,7 @@ function Turns({ session }: { session: Session }) {
           actorId={actor}
           targetId={at}
           reach={acts ? Math.max(1, ...turnOf(universe, system, acts).attacks.map((a) => a.reach)) : 1}
-          onPick={(id) => (heroesTurn && side.pending.some((e) => e.id === id) ? setActing(id) : setAim(aim === id ? null : id))}
+          onPick={(id) => (heroesTurn && side.pending.some((e) => e.id === id) ? setActing(id) : setAim(at === id ? null : { actor, id }))}
         />
       )}
       {actor && <TurnPanel session={session} entryId={actor} at={at} />}

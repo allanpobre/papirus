@@ -632,6 +632,8 @@ export const sessionSchema = z.object({
   fight: z.enum(['', 'iniciativa', 'turnos']).default(''),
   /** O jeito de iniciativa deste combate (fica fixo até ele acabar). */
   fightMode: z.enum(INITIATIVE_MODES).default('classica'),
+  /** A cena em que a luta de agora começou: trocar de cena no meio não muda o terreno nem de quem são os inimigos. */
+  fightBeatId: z.string().nullable().optional(),
   /** O tabuleiro da luta (`rpg/board.ts`). Sem ele, vale o que combina com a cena; a posição que falta, o app escolhe. */
   board: z
     .object({

@@ -191,4 +191,55 @@ describe('os inimigos da cena', () => {
     u = startFight(endFight(u, id), id, system)
     expect(wolves()).toBe(0)
   })
+
+  it('trocar de cena no meio da luta não muda o terreno nem marca a cena errada como lutada', () => {
+    let u = createUniverse('Ostria')
+    let system, g, wolf, id
+    ;[u, system] = insert(u, 'systems', makeSystem('d20-5e'))
+    ;[u, g] = insert(u, 'groups', { ...draftGroup('Mesa', system.id), fightView: 'grade', initiativeMode: 'pipoca' })
+    ;[u] = insert(u, 'sheets', draftSheet('Brisa', system, { groupId: g.id }))
+    ;[u, wolf] = insert(u, 'monsters', draftMonster('Lobo'))
+    ;[u, id] = beginSession(u, g.id, null)
+    u = addBeat(addBeat(u, id, 'Neve na serra'), id, 'O castelo')
+    const s = () => byId(u, 'sessions', id)!
+    const [a, b] = s().beats.slice(-2)
+    u = editBeat(u, id, b.id, { foes: [{ monsterId: wolf.id, count: 3 }] })
+    u = startFight(playBeat(u, id, a.id), id, system)
+    u = defineTurns(u, id, new Date(), s().initiative[0].id)
+    const chao = boardOf(u, s()).floor
+    u = playBeat(u, id, b.id)
+    expect(boardOf(u, s()).floor).toBe(chao)
+    u = endFight(u, id)
+    expect(s().beats.find((x) => x.id === a.id)?.fought).toBe(true)
+    expect(s().beats.find((x) => x.id === b.id)?.fought).toBeFalsy()
+    // Montar antes da luta vale para a cena de agora, e a luta dela começa com o que se montou.
+    u = editBoard(u, id, { floor: 'agua' })
+    u = startFight(u, id, system)
+    expect(boardOf(u, s()).floor).toBe('agua')
+    expect(s().initiative.filter((e) => e.monsterId)).toHaveLength(3)
+  })
+
+  it('um combate que não começou por "Luta!" não gasta os inimigos da cena', () => {
+    let { u, id } = fight(0)
+    u = patch(u, 'sessions', id, { fight: '', fightBeatId: undefined })
+    const beats = byId(u, 'sessions', id)!.beats
+    expect(byId(endFight(u, id), 'sessions', id)!.beats.map((b) => Boolean(b.fought))).toEqual(beats.map(() => false))
+  })
+
+  it('passo para fora do tabuleiro não vale', () => {
+    const { u, id, brisa } = fight()
+    for (const [x, y] of [[-1, 3], [7, 3], [8, 4], [2, 7], [2, -1]]) for (const spend of [true, false]) expect(movePiece(u, id, brisa, x, y, spend)).toBe(u)
+  })
+
+  it('quem não coube ganha um lugar quando o tabuleiro cresce', () => {
+    let { u, id } = fight(3)
+    const lobo = byId(u, 'sessions', id)!.initiative.find((e) => e.monsterId)!.id
+    u = stylePiece(resizeBoard(u, id, 7, 7), id, lobo, { size: 4 })
+    const pieces = () => fieldOf(u, byId(u, 'sessions', id)!).pieces
+    expect(pieces().some((p) => p.lost)).toBe(true)
+    u = resizeBoard(u, id, 20, 20)
+    expect(pieces().some((p) => p.lost)).toBe(false)
+    const lobos = pieces().filter((p) => p.size === 4)
+    expect(new Set(lobos.map((p) => `${p.x},${p.y}`)).size).toBe(3)
+  })
 })

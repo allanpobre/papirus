@@ -5323,7 +5323,9 @@ body:has(.session-opening.is-palco) .mobile-save {
 .tabu-coisa.is-passa:is(.is-arvore, .is-pedra, .is-parede) {
   opacity: 0.55;
 }
+/* Acima das peças: a grande anda um quadrado para dentro de onde ela já está. */
 .tabu-pode {
+  z-index: 2;
   background: #f2c14e38;
   box-shadow: inset 0 0 0 1px #f2c14e8c;
   cursor: pointer;
@@ -5386,7 +5388,7 @@ button.tabu-peca {
   filter: grayscale(1);
 }
 .tabu :is(button):focus-visible {
-  z-index: 2;
+  z-index: 3;
   outline: 3px solid #fff;
   outline-offset: -3px;
 }
@@ -5528,6 +5530,12 @@ button.tabu-peca {
 }
 .luta-alvo.is-amigo {
   background: #0a0f1966;
+}
+.luta-alvo.is-caido {
+  opacity: 0.75;
+}
+.luta-alvo.is-nenhum {
+  justify-content: center;
 }
 .luta-alvo .aro {
   width: 50px;

@@ -52,6 +52,8 @@ export function FightStage({ session }: { session: Session }) {
   const [acting, setActing] = useState<string | null>(null)
   // Cada lado guarda em quem estava mirando: o grupo costuma bater no mesmo inimigo.
   const [aims, setAims] = useState<Record<string, string>>({})
+  // O caído que o mestre escolheu de propósito. Quem cai durante a luta deixa de ser o alvo sozinho.
+  const [fallen, setFallen] = useState<string | null>(null)
   const mode = session.fightMode
   const now = currentId(session)
   const side = mode === 'lados' ? sideTurn(universe, session) : null
@@ -67,8 +69,10 @@ export function FightStage({ session }: { session: Session }) {
 
   // Em quem: o último alvo deste lado, se ainda está de pé; senão, o inimigo mais perto (na grade) ou o primeiro.
   const mine = actor && sideOf(universe, actor)
-  const others = queue.filter((e) => e.id !== actorId && !isDown(universe, e))
-  const foes = others.filter((e) => sideOf(universe, e) !== mine)
+  // Quem caiu também pode ser alvo, mas só se o mestre escolher.
+  const others = queue.filter((e) => e.id !== actorId)
+  const up = others.filter((e) => !isDown(universe, e))
+  const foes = up.filter((e) => sideOf(universe, e) !== mine)
   const field = onBoard ? fieldOf(universe, session) : null
   const grid = gridOf(group)
   const me = field?.pieces.find((p) => p.id === actorId)
@@ -76,13 +80,20 @@ export function FightStage({ session }: { session: Session }) {
     const p = field?.pieces.find((x) => x.id === id)
     return me && p ? gap(me, p, grid.diagonal) : 1
   }
-  const target = others.find((e) => mine && e.id === aims[mine]) ?? [...foes].sort((a, b) => away(a.id) - away(b.id))[0]
-  const aimAt = (id: string) => mine && setAims({ ...aims, [mine]: id })
+  const aimed = mine ? aims[mine] : undefined
+  const picked = others.find((e) => e.id === aimed && (up.includes(e) || fallen === e.id))
+  const target = aimed === '' ? undefined : picked ?? [...foes].sort((a, b) => away(a.id) - away(b.id))[0]
+  const aimAt = (id: string) => {
+    if (mine) setAims({ ...aims, [mine]: id })
+    setFallen(others.some((e) => e.id === id) && !up.some((e) => e.id === id) ? id : null)
+  }
   const pick = (id: string) => {
     if (pending.some((e) => e.id === id)) setActing(id)
-    else if (others.some((e) => e.id === id)) aimAt(id)
+    else if (up.some((e) => e.id === id)) aimAt(id)
     else setOpen(open === id ? null : id)
   }
+  // No tabuleiro, tocar de novo no alvo que se escolheu deixa o golpe sem alvo (o sugerido, o primeiro toque confirma).
+  const pickOnBoard = (id: string) => (pending.some((e) => e.id === id) ? setActing(id) : aimAt(picked?.id === id ? '' : id))
 
   const keep = (a: { bonus: number; damage: string } | null) => {
     update((u) => insert(u, 'monsters', monsterFromEntry(actor!, a))[0])
@@ -118,13 +129,14 @@ export function FightStage({ session }: { session: Session }) {
               {life}
             </p>
           )}
-          {onBoard && <BattleBoard session={session} actorId={actor.id} targetId={target?.id} onPick={pick} reach={Math.max(1, ...turn.attacks.map((a) => a.reach))} />}
+          {onBoard && <BattleBoard session={session} actorId={actor.id} targetId={target?.id} onPick={pickOnBoard} reach={Math.max(1, ...turn.attacks.map((a) => a.reach))} />}
           {!onBoard && others.length > 0 && (
             <div className="luta-alvos" role="radiogroup" aria-label="Em quem">
-              {[...foes, ...others.filter((e) => !foes.includes(e))].map((e) => {
+              {[...foes, ...up.filter((e) => !foes.includes(e)), ...others.filter((e) => !up.includes(e))].map((e) => {
                 const life = lifeOf(universe, e)
+                const down = !up.includes(e)
                 return (
-                  <button key={e.id} type="button" role="radio" aria-checked={e.id === target?.id} aria-label={`${e.name}${life ? `, ${life.abbr} ${life.current}${life.max ? ` de ${life.max}` : ''}` : ''}`} className={`luta-alvo${foes.includes(e) ? '' : ' is-amigo'}`} onClick={() => aimAt(e.id)}>
+                  <button key={e.id} type="button" role="radio" aria-checked={e.id === target?.id} aria-label={`${e.name}${life ? `, ${life.abbr} ${life.current}${life.max ? ` de ${life.max}` : ''}` : ''}${down ? ', fora da luta' : ''}`} className={`luta-alvo${foes.includes(e) ? '' : ' is-amigo'}${down ? ' is-caido' : ''}`} onClick={() => aimAt(e.id)}>
                     <FightFace entry={e} />
                     <span className="luta-nome">{e.name}</span>
                     {life && (
@@ -136,6 +148,9 @@ export function FightStage({ session }: { session: Session }) {
                   </button>
                 )
               })}
+              <button type="button" role="radio" aria-checked={!target} className="luta-alvo is-amigo is-nenhum" onClick={() => aimAt('')}>
+                <span className="luta-nome">Sem alvo</span>
+              </button>
             </div>
           )}
           {turn.attacks.length > 0 ? (
@@ -151,7 +166,7 @@ export function FightStage({ session }: { session: Session }) {
                     className={`luta-golpe${far ? ' is-longe' : ''}`}
                     disabled={readOnly}
                     aria-label={`${turn.usesD20 ? 'Atacar com' : 'Dano de'} ${a.name} (${what})${target ? ` contra ${target.name}` : ''}${far ? `. ${far}` : ''}`}
-                    onClick={() => strike(a, target?.id)}
+                    onClick={() => strike(a, target?.id ?? '')}
                   >
                     <DadoOuro />
                     <span>
@@ -163,7 +178,7 @@ export function FightStage({ session }: { session: Session }) {
               })}
             </div>
           ) : (
-            <QuickAttack key={actor.id} usesD20={turn.usesD20} onAttack={(spec) => strike(spec, target?.id)} onKeep={!turn.sheet && !saved && !readOnly ? keep : undefined} />
+            <QuickAttack key={actor.id} usesD20={turn.usesD20} onAttack={(spec) => strike(spec, target?.id ?? '')} onKeep={!turn.sheet && !saved && !readOnly ? keep : undefined} />
           )}
           {!turn.sheet && !saved && turn.attacks.length > 0 && !readOnly && (
             <button type="button" className="btn btn-ghost btn-xs turn-keep" onClick={() => keep(null)}>

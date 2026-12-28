@@ -47,9 +47,12 @@ const SCATTER: [number, number][] = [
   [6, 5],
 ]
 
-/** O tabuleiro que combina com a cena de agora, no tamanho de quem luta. */
+/** A cena da luta: a em que ela começou ou, fora dela, a de agora. */
+const fightBeat = (s: Session) => (s.fightBeatId === undefined ? currentBeat(s) : s.beats.find((b) => b.id === s.fightBeatId))
+
+/** O tabuleiro que combina com a cena da luta, no tamanho de quem luta. */
 export function freshBoard(u: Universe, s: Session): Board {
-  const beat = currentBeat(s)
+  const beat = fightBeat(s)
   const scenery: Scenery = beat ? beatScenery(u, beat).scenery : 'campo'
   const n = s.initiative.length
   const [w, h] = n > 26 ? [12, 14] : n > 14 ? [9, 11] : [7, 7]
@@ -57,8 +60,9 @@ export function freshBoard(u: Universe, s: Session): Board {
   return { beatId: beat?.id ?? null, w, h, floor: FLOOR_OF[scenery], things: kind ? SCATTER.map(([x, y]) => ({ x, y, kind, block: BLOCKS[kind] })) : [], at: {}, walk: {} }
 }
 
-/** O montado pelo mestre ou, sem ele, o que combina com a cena. */
-export const boardOf = (u: Universe, s: Session): Board => s.board ?? freshBoard(u, s)
+/** O montado pelo mestre para esta cena ou, sem ele, o que combina com ela. Com peças já no lugar, o terreno não muda. */
+export const boardOf = (u: Universe, s: Session): Board =>
+  s.board && (s.board.beatId === (fightBeat(s)?.id ?? null) || (fightPhase(s) !== 'fora' && Object.keys(s.board.at).length > 0)) ? s.board : freshBoard(u, s)
 
 export const gridOf = (g: Group | undefined): GridRules => g?.grid ?? DEFAULT_GRID
 
@@ -71,6 +75,8 @@ export interface FightPiece extends Piece {
   hero: boolean
   down: boolean
   color?: string
+  /** Não coube: espera um lugar, sem guardar nenhum. */
+  lost?: boolean
 }
 
 /** Do meio para as pontas, com espaço entre um e outro primeiro. */
@@ -100,7 +106,7 @@ export function piecesOf(u: Universe, s: Session, board: Board = boardOf(u, s)):
     const f: Field = { w: board.w, h: board.h, things: board.things, pieces: [...placed.values()].map((x) => ({ ...x, down: false })), diagonal: true }
     const rows = Array.from({ length: board.h }, (_, i) => (p.hero ? board.h - 1 - i : i))
     const spot = rows.flatMap((y) => cols.map((x) => ({ x, y: p.hero ? y - (p.size - 1) : y }))).find(({ x, y }) => fits(f, e.id, p.size, x, y))
-    placed.set(e.id, { ...p, ...(spot ?? { x: 0, y: 0 }) })
+    placed.set(e.id, { ...p, ...(spot ?? { x: 0, y: 0, lost: true }) })
   }
   return s.initiative.map((e) => placed.get(e.id)!)
 }
@@ -125,7 +131,7 @@ export function editBoard(u: Universe, sessionId: string, change: Partial<Board>
   const s = byId(u, 'sessions', sessionId)
   if (!s) return u
   const now = boardOf(u, s)
-  const board: Board = { ...now, at: Object.fromEntries(piecesOf(u, s, now).map((p) => [p.id, { x: p.x, y: p.y }])) }
+  const board: Board = { ...now, at: Object.fromEntries(piecesOf(u, s, now).filter((p) => !p.lost).map((p) => [p.id, { x: p.x, y: p.y }])) }
   return patch(u, 'sessions', s.id, { board: { ...board, ...(typeof change === 'function' ? change(board) : change) } })
 }
 
@@ -135,7 +141,7 @@ export function movePiece(u: Universe, sessionId: string, entryId: string, x: nu
   if (!s) return u
   const f = fieldOf(u, s)
   const me = f.pieces.find((p) => p.id === entryId)
-  if (!me || (me.x === x && me.y === y)) return u
+  if (!me || (me.x === x && me.y === y && !me.lost) || x < 0 || y < 0 || x + me.size > f.w || y + me.size > f.h) return u
   if (!spend) return fits(f, me.id, me.size, x, y) ? editBoard(u, s.id, (b) => ({ at: { ...b.at, [me.id]: { x, y } } })) : u
   const { left, from } = stepsLeft(u, s, me.id)
   const free = gridOf(s.groupId ? byId(u, 'groups', s.groupId) : undefined).free
@@ -177,7 +183,7 @@ export function resizeBoard(u: Universe, sessionId: string, w: number, h: number
   const [cw, ch] = [clamp(w), clamp(h)]
   const s = byId(u, 'sessions', sessionId)
   if (!s) return u
-  const inside = new Set(piecesOf(u, s).filter((p) => p.x + p.size <= cw && p.y + p.size <= ch).map((p) => p.id))
+  const inside = new Set(piecesOf(u, s).filter((p) => !p.lost && p.x + p.size <= cw && p.y + p.size <= ch).map((p) => p.id))
   return editBoard(u, s.id, (b) => ({ w: cw, h: ch, things: b.things.filter((t) => t.x < cw && t.y < ch), at: Object.fromEntries(Object.entries(b.at).filter(([id]) => inside.has(id))) }))
 }
 

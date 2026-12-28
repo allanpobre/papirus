@@ -99,6 +99,7 @@ export function Tabuleiro({
   onPiece,
   onGround,
   paint,
+  carry,
 }: {
   w: number
   h: number
@@ -118,6 +119,8 @@ export function Tabuleiro({
   onGround?: (x: number, y: number) => void
   /** Montar: um toque ou o dedo arrastado põe algo em cada quadrado. */
   paint?: (x: number, y: number) => void
+  /** Em vez de pintar, arrastar leva: de onde o dedo pegou até onde soltou. */
+  carry?: (from: [number, number], to: [number, number]) => void
 }) {
   const box = useRef<HTMLDivElement>(null)
   const inner = useRef<HTMLDivElement>(null)
@@ -201,12 +204,12 @@ export function Tabuleiro({
   }
 
   // Pintar com o dedo. O primeiro quadrado espera o dedo andar ou soltar: pode ser o começo de um gesto de dois dedos.
-  const stroke = useRef<{ last: string; waiting: [number, number] | null } | null>(null)
+  const stroke = useRef<{ first: [number, number]; at: [number, number]; last: string; waiting: [number, number] | null } | null>(null)
   const brush = paint && {
     onPointerDown: (e: PointerEvent) => {
       const c = cellAt(e)
       if (!c || !e.isPrimary || e.button > 0) return
-      stroke.current = { last: c.join(), waiting: c }
+      stroke.current = { first: c, at: c, last: c.join(), waiting: c }
     },
     onPointerMove: (e: PointerEvent) => {
       const s = stroke.current
@@ -217,14 +220,20 @@ export function Tabuleiro({
       }
       const c = cellAt(e)
       if (!c || c.join() === s.last) return
+      if (carry) {
+        stroke.current = { ...s, at: c, last: c.join() }
+        return
+      }
       if (s.waiting) paint(...s.waiting)
-      stroke.current = { last: c.join(), waiting: null }
+      stroke.current = { first: s.first, at: c, last: c.join(), waiting: null }
       paint(...c)
     },
     onPointerUp: () => {
       const s = stroke.current
       stroke.current = null
-      if (s?.waiting && !pinching.current) paint(...s.waiting)
+      if (!s || pinching.current) return
+      if (carry && s.at.join() !== s.first.join()) carry(s.first, s.at)
+      else if (s.waiting) paint(...s.waiting)
     },
     onPointerCancel: () => {
       stroke.current = null
@@ -265,6 +274,8 @@ export function Tabuleiro({
             onStep &&
             [...(reach ?? [])].map(([cell, cost]) => {
               const [x, y] = [cell % w, Math.floor(cell / w)]
+              // Por cima de quem caiu dá para passar, mas o toque ali é na peça.
+              if (pieces.some((p) => p.id !== focus && x >= p.x && y >= p.y && x < p.x + p.size && y < p.y + p.size)) return null
               return <button key={cell} type="button" className="tabu-pode" style={place(x, y)} aria-label={`Andar para a coluna ${x + 1}, linha ${y + 1}${stepLabel && cost ? `: ${stepLabel(cost)}` : ''}`} onClick={() => onStep(x, y)} />
             })}
           {pieces.map((p) => {

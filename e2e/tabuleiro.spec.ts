@@ -121,6 +121,14 @@ test.describe('no celular do mestre', () => {
     await tab.getByRole('button', { name: /: Brisa$/ }).click()
     await quadro(1, 1).click()
     await expect(quadro(1, 1)).toHaveAccessibleName(/Brisa$/)
+    // Ou arrastar: ela vai até onde o dedo solta, e não para no caminho.
+    const pega = (await quadro(1, 1).boundingBox())!
+    const solta = (await quadro(6, 1).boundingBox())!
+    await page.mouse.move(pega.x + 10, pega.y + 10)
+    await page.mouse.down()
+    await page.mouse.move(solta.x + 10, solta.y + 10, { steps: 10 })
+    await page.mouse.up()
+    await expect(quadro(6, 1)).toHaveAccessibleName(/Brisa$/)
     expect(await problemas(page)).toEqual([])
 
     await janela.getByRole('tab', { name: 'Chão' }).click()
@@ -134,6 +142,31 @@ test.describe('no celular do mestre', () => {
     await janela.getByRole('textbox', { name: 'Quanto vale cada quadrado' }).fill('2,5')
     await janela.getByRole('checkbox', { name: /Sem limite/ }).check()
     expect(await problemas(page)).toEqual([])
+
+    // Uma peça de 2 × 2 anda um quadrado só, para dentro de onde ela já está.
+    await page.keyboard.press('Escape')
+    const init = page.getByRole('region', { name: 'Iniciativa' })
+    for (const [nome, valor] of [
+      ['Brisa', '30'],
+      ['Taren', '2'],
+      ['Ilmar', '1'],
+    ]) {
+      await init.getByRole('textbox', { name: `Iniciativa de ${nome}` }).fill(valor)
+      await init.getByRole('textbox', { name: `Iniciativa de ${nome}` }).press('Enter')
+    }
+    await init.getByRole('button', { name: 'Definir turnos' }).click()
+    const luta = page.getByRole('group', { name: 'Tabuleiro da luta' })
+    const [c, l] = await lugar(page, 'Brisa')
+    await luta.getByRole('button', { name: new RegExp(`^Andar para a coluna ${c}, linha ${l + 1}$`) }).click()
+    expect(await lugar(page, 'Brisa')).toEqual([c, l + 1])
+    // Sem inimigo na luta, o golpe sai sem alvo; nos rostos, dá para escolher um colega e voltar atrás.
+    await page.getByRole('radio', { name: 'Rostos' }).click()
+    const alvos = page.getByRole('radiogroup', { name: 'Em quem' })
+    await alvos.getByRole('radio', { name: /^Taren/ }).click()
+    await expect(page.getByRole('button', { name: /^Atacar com Rapieira .* contra Taren/ })).toBeVisible()
+    await alvos.getByRole('radio', { name: 'Sem alvo' }).click()
+    await page.getByRole('button', { name: /^Atacar com Rapieira/ }).click()
+    await expect(page.getByRole('dialog', { name: 'Quanto saiu no dado?' })).toBeVisible()
   })
 })
 

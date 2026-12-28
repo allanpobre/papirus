@@ -87,10 +87,18 @@ export function BoardEditor({ session, onClose }: { session: Session; onClose: (
     }
   }
 
+  // Arrastar uma peça: ela vai de onde o dedo pegou até onde ele soltou.
+  const carry = ([x, y]: [number, number], [tx, ty]: [number, number]) => {
+    const p = field.pieces.find((q) => x >= q.x && y >= q.y && x < q.x + q.size && y < q.y + q.size)
+    if (p) update((u) => movePiece(u, session.id, p.id, tx - (x - p.x), ty - (y - p.y)))
+    setHeld(null)
+  }
+  const cramped = field.pieces.some((p) => p.lost)
+
   // Cada cara vale para todos iguais: "Goblin 1", "Goblin 2"… aparecem uma vez.
   const kinds = [...new Map(session.initiative.map((e) => [styleKey(e), e])).values()]
   const dica: Record<Aba, string> = {
-    por: tool === 'mover' ? (holding ? `Agora toque para onde ${holding.entry.name} vai.` : 'Toque numa peça e depois no lugar dela.') : tool === 'limpar' ? 'Toque ou arraste para tirar.' : 'Toque ou arraste o dedo para pôr.',
+    por: tool === 'mover' ? (holding ? `Agora toque para onde ${holding.entry.name} vai.` : 'Arraste a peça, ou toque nela e depois no lugar.') : tool === 'limpar' ? 'Toque ou arraste para tirar.' : 'Toque ou arraste o dedo para pôr.',
     chao: 'O chão, o tamanho e, se quiser, a foto do seu mapa.',
     pecas: 'A cor e o tamanho ficam guardados para as próximas lutas.',
     regras: 'Valem para todas as lutas deste grupo.',
@@ -229,7 +237,7 @@ export function BoardEditor({ session, onClose }: { session: Session; onClose: (
   return (
     <Modal title="Montar o tabuleiro" about="Tudo vale na hora, também no celular dos jogadores." className="is-mesa-folha is-montar" size="lg" onClose={onClose}>
       <div data-autofocus tabIndex={-1} className="mt">
-        <Tabuleiro w={board.w} h={board.h} floor={board.floor} image={board.image} things={board.things} pieces={pieces} label="Tabuleiro para montar" paint={aba === 'por' ? touch : undefined} />
+        <Tabuleiro w={board.w} h={board.h} floor={board.floor} image={board.image} things={board.things} pieces={pieces} label="Tabuleiro para montar" paint={aba === 'por' ? touch : undefined} carry={tool === 'mover' ? carry : undefined} />
         <div className="mt-lado">
           <div className="segmented mt-abas" role="tablist" aria-label="O que montar">
             {ABAS.map(([id, label]) => (
@@ -238,7 +246,7 @@ export function BoardEditor({ session, onClose }: { session: Session; onClose: (
               </button>
             ))}
           </div>
-          <p className="muted small">{dica[aba]}</p>
+          <p className="muted small">{cramped ? 'Nem todos cabem: aumente o tabuleiro em “Chão”.' : dica[aba]}</p>
           <div className="mt-corpo" role="tabpanel" aria-label={ABAS.find(([id]) => id === aba)![1]}>
             {corpo[aba]()}
           </div>
