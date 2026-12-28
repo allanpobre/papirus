@@ -23,7 +23,7 @@ export const KIND_NAME: Record<string, string> = {
   groups: 'o grupo',
   sessions: 'a sessão',
   maps: 'o mapa',
-  seeds: 'a trama',
+  seeds: 'a ponta solta',
   events: 'o evento',
   facts: 'o fato',
   relations: 'a ligação',

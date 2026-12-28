@@ -234,7 +234,7 @@ export function Landing() {
             <li>
               <span className="lp-step-n">1</span>
               <h3>História: o livro visto de cima</h3>
-              <p>Cada cena do tamanho que tem no livro, na cor de como termina: melhor ou pior para quem a vive. Escolha um modelo (três atos, Save the Cat, Jornada do herói) e veja as pistas como linhas: plantada, avançou, paga.</p>
+              <p>Cada cena do tamanho que tem no livro, na cor de como termina: melhor ou pior para quem a vive. Escolha um modelo (três atos, Save the Cat, Jornada do herói) e veja as pontas soltas como linhas: onde começam, onde aparecem, onde se amarram.</p>
               <StepScreen n={1} />
             </li>
             <li>

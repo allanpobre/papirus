@@ -59,7 +59,7 @@ export function searchUniverse(universe: Universe, query: string, limit = 30): S
   }
   for (const sd of universe.seeds) {
     const s = score(sd.title, sd.description)
-    if (s > 0) results.push({ kind: 'semente', id: sd.id, title: sd.title, detail: sd.kind === 'misterio' ? 'Mistério' : 'Semente', score: s })
+    if (s > 0) results.push({ kind: 'semente', id: sd.id, title: sd.title, detail: 'Ponta solta', score: s })
   }
   for (const se of universe.sessions) {
     const s = score(se.title, se.prep, se.log.map((l) => l.text).join(' '))

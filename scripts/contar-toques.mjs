@@ -44,7 +44,7 @@ const TODAS = [
   ['Ligações', parte('Ligações')],
   ['Mapas', parte('Mapas')],
   ['Linha do tempo', parteHistoria('Linha do tempo')],
-  ['Pistas e mistérios', parteHistoria('Pistas e mistérios')],
+  ['Pontas soltas', parteHistoria('Pontas soltas')],
   ['Quem sabe o quê', parteHistoria('Quem sabe o quê')],
   ['Mesa', modo('Mesa')],
   ['Menu', menu],

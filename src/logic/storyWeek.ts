@@ -50,7 +50,7 @@ export function storyWeek(u: Universe, scenes: Scene[] = u.scenes, now = new Dat
 
   const steps: StoryStep[] = []
   if (done.length) steps.push({ id: 'prontas', text: done.length === 1 ? `Cena pronta: “${sceneTitle(done[0])}”` : `${done.length} cenas prontas`, itemId: done[0].id })
-  if (clues.length) steps.push({ id: 'pistas', text: plural(clues.length, 'pista resolvida', 'pistas resolvidas'), itemId: clues[0].id })
+  if (clues.length) steps.push({ id: 'pistas', text: plural(clues.length, 'ponta amarrada', 'pontas amarradas'), itemId: clues[0].id })
   if (fresh.length) steps.push({ id: 'novas', text: plural(fresh.length, 'cena nova', 'cenas novas'), itemId: fresh[0].id })
   if (played.length) steps.push({ id: 'sessoes', text: plural(played.length, 'sessão jogada', 'sessões jogadas'), itemId: played[0].id })
   return steps

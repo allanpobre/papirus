@@ -34,7 +34,7 @@ for (const scheme of ['light', 'dark'] as const) {
       found.push(...(await audit(page, area)))
     }
     // As outras partes do Mundo e da Trama.
-    for (const part of ['Ligações', 'Linha do tempo', 'Mapas', 'Visão', 'Cenas', 'Pistas e mistérios', 'Quem sabe o quê'] as const) {
+    for (const part of ['Ligações', 'Linha do tempo', 'Mapas', 'Visão', 'Cenas', 'Pontas soltas', 'Quem sabe o quê'] as const) {
       await openPart(page, part)
       await page.waitForTimeout(400)
       found.push(...(await audit(page, part)))

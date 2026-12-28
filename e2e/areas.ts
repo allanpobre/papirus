@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 
-export type Part = 'Fichas' | 'Ligações' | 'Linha do tempo' | 'Mapas' | 'Visão' | 'Cenas' | 'Pistas e mistérios' | 'Quem sabe o quê'
+export type Part = 'Fichas' | 'Ligações' | 'Linha do tempo' | 'Mapas' | 'Visão' | 'Cenas' | 'Pontas soltas' | 'Quem sabe o quê'
 
 /**
  * Abre uma parte do Mundo ou da História: a entrada do menu (a barra de baixo no celular, o menu lateral no
@@ -8,7 +8,7 @@ export type Part = 'Fichas' | 'Ligações' | 'Linha do tempo' | 'Mapas' | 'Visã
  * é sempre escolhida pelo nome.
  */
 export async function openPart(page: Page, part: Part) {
-  const area = part === 'Visão' || part === 'Cenas' || part === 'Pistas e mistérios' || part === 'Quem sabe o quê' ? 'História' : 'Mundo'
+  const area = part === 'Visão' || part === 'Cenas' || part === 'Pontas soltas' || part === 'Quem sabe o quê' ? 'História' : 'Mundo'
   await irPara(page, new RegExp(`^${area}`))
   const botao = page.locator('[data-tour="partes"]').getByRole('button', { name: part })
   // A Linha do tempo mora no Mundo (plano 08, D3); na campanha, ela é uma parte da História.

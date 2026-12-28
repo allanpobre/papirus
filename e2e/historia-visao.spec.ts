@@ -26,12 +26,12 @@ test('a Visão cabe numa tela; "É de propósito" cala a pergunta, dá para desf
   await expect(olhar).toContainText('1 de 4')
 
   // As resolvidas ficam dobradas; a em aberto leva à pista.
-  const pistas = page.getByRole('region', { name: 'Pistas', exact: true })
-  await expect(pistas.getByRole('heading', { level: 2 })).toHaveText('1 pista em aberto')
-  await pistas.getByText('3 resolvidas').click()
-  await expect(pistas.getByRole('region', { name: 'Resolvidas' }).getByRole('listitem')).toHaveCount(3)
+  const pistas = page.getByRole('region', { name: 'Pontas soltas', exact: true })
+  await expect(pistas.getByRole('heading', { level: 2 })).toHaveText('1 ponta solta')
+  await pistas.getByText('3 amarradas').click()
+  await expect(pistas.getByRole('region', { name: 'Amarradas' }).getByRole('listitem')).toHaveCount(3)
   await pistas.getByRole('button', { name: 'A moça Munchkin que espera' }).click()
-  await expect(page.getByRole('dialog').getByRole('textbox', { name: 'Título' })).toHaveValue('A moça Munchkin que espera')
+  await expect(page.getByRole('dialog', { name: 'A moça Munchkin que espera' })).toBeVisible()
 })
 
 test('um livro com duas cenas mostra as cenas no lugar da faixa, e a Visão acompanha onde se parou', async ({ page }) => {
@@ -43,7 +43,7 @@ test('um livro com duas cenas mostra as cenas no lugar da faixa, e a Visão acom
   await expect(page.getByRole('textbox', { name: 'Texto da cena' })).toBeVisible()
   await irPara(page, /^História/)
   await expect(page.getByRole('heading', { name: 'Uma cena até agora' })).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Pistas' })).toContainText('Deixou algo no ar?')
+  await expect(page.getByRole('region', { name: 'Pontas soltas' })).toContainText('Deixou algo no ar?')
   await page.getByRole('button', { name: 'Nova cena', exact: true }).click()
   await expect(page.getByRole('textbox', { name: 'Texto da cena' })).toBeVisible()
   await irPara(page, /^História/)
@@ -84,6 +84,6 @@ test('com vários livros à vista, a Visão fala só do livro em que se parou; a
   await irPara(page, /^História/)
   await expect(page.getByRole('region', { name: 'Onde você está' }).getByRole('heading')).toHaveText('Você está na cena 3 de 3')
   expect((await page.locator('.story-here .map-seg.is-here').boundingBox())!.width).toBeGreaterThan(3)
-  // A pista em aberto é do primeiro livro: aqui não entra na conta.
-  await expect(page.getByRole('region', { name: 'Pistas', exact: true }).getByRole('heading', { level: 2 })).toHaveText('Deixou algo no ar?')
+  // A ponta solta é do primeiro livro: aqui não entra na conta.
+  await expect(page.getByRole('region', { name: 'Pontas soltas', exact: true }).getByRole('heading', { level: 2 })).toHaveText('Deixou algo no ar?')
 })

@@ -166,7 +166,9 @@ export function promiseLines(universe: Universe, map: MapScene[]): PromiseLine[]
       points.sort((a, b) => a.at - b.at)
       const planted = points.find((p) => p.kind === 'plantada')
       const later = planted ? points.filter((p) => p.at > planted.at) : []
-      const stalled = Boolean(planted && !later.length && seed.status !== 'resolvida' && end - planted.at >= 0.25)
+      // Noutro livro da série ela continua: aqui a linha acaba, mas a ponta não parou.
+      const elsewhere = [seed.payoffSceneId, ...seed.clues.map((c) => c.sceneId)].some((id) => id && !where.has(id))
+      const stalled = Boolean(planted && !later.length && !elsewhere && seed.status !== 'resolvida' && end - planted.at >= 0.25)
       return { seed, points, stalled }
     })
     .filter((l) => l.points.length > 0)
@@ -218,7 +220,7 @@ export function mapNotices(universe: Universe, map: MapScene[], structure: Struc
   flush()
   for (const p of promises.filter((l) => l.stalled)) {
     const planted = map.find((m) => m.scene.id === p.points[0].sceneId)
-    out.push({ key: `mapa:parada:${p.seed.id}`, text: `“${p.seed.title}” foi plantada em ${planted ? title(planted.scene) : 'uma cena'} e nenhuma pista dela aparece depois. Ela ainda vai avançar?`, sceneId: p.points[0].sceneId })
+    out.push({ key: `mapa:parada:${p.seed.id}`, text: `“${p.seed.title}” começa em ${planted ? title(planted.scene) : 'uma cena'} e não aparece mais. Ela ainda volta?`, sceneId: p.points[0].sceneId })
   }
   // Quem some: um personagem que aparece e depois fica quatro cenas ou mais sem aparecer.
   const ids = new Set(map.map((m) => m.scene.id))

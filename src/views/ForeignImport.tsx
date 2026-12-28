@@ -381,7 +381,7 @@ function worldParts(r: WorldReport, done: boolean, bare = true): string[] {
     r.whoIs && `${r.whoIs} no “Quem é”`,
     r.stories && n(r.stories, 'história', 'histórias'),
     r.scenes && n(r.scenes, 'cena', 'cenas'),
-    r.seeds && n(r.seeds, 'pista ou mistério', 'pistas e mistérios'),
+    r.seeds && n(r.seeds, 'ponta solta', 'pontas soltas'),
     r.facts && n(r.facts, 'fato', 'fatos'),
     r.knowledge && `${r.knowledge} em “Quem sabe o quê”`,
     r.monsters && n(r.monsters, 'inimigo no bestiário', 'inimigos no bestiário'),

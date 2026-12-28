@@ -71,8 +71,8 @@ test('o mestre vai da campanha ao fim da primeira sessão', async ({ page }) => 
   const rolar = page.getByRole('dialog', { name: 'Rolar no mundo' })
   await tap(rolar.getByRole('radio', { name: /^Bo/ }))
   await tap(rolar.getByRole('button', { name: /^Rolar:/ }))
-  await expect(rolar.getByRole('button', { name: 'Virar pista' })).toBeVisible()
-  await tap(rolar.getByRole('button', { name: 'Virar pista' }))
+  await expect(rolar.getByRole('button', { name: 'Virar ponta solta' })).toBeVisible()
+  await tap(rolar.getByRole('button', { name: 'Virar ponta solta' }))
   await page.keyboard.press('Escape')
   mark('4 boato rolado')
 

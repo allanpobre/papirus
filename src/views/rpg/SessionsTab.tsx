@@ -158,7 +158,7 @@ function SessionDetail({ session: s, group, showInitiative, onDeleted, onBack }:
         <h2 id="sessao-cast" className="section-title">
           Nesta sessão
         </h2>
-        <p className="muted small">Os NPCs, lugares e pistas que devem aparecer, à mão. Um toque abre a ficha ou a pista.</p>
+        <p className="muted small">Os NPCs, lugares e pontas soltas que devem aparecer, à mão. Um toque abre.</p>
         {(cast.length > 0 || seedsHere.length > 0) && (
           <ul className="chips session-cast-list">
             {cast.map((id) => {
@@ -180,7 +180,7 @@ function SessionDetail({ session: s, group, showInitiative, onDeleted, onBack }:
                 <button type="button" className="chip" onClick={() => go('tramas', seed.id)}>
                   <Sprout size={12} aria-hidden="true" /> {seed.title || 'Sem título'}
                 </button>
-                <button type="button" className="chip" aria-label={`Tirar a pista ${seed.title} desta sessão`} onClick={() => set({ seedIds: (s.seedIds ?? []).filter((x) => x !== seed.id) })}>
+                <button type="button" className="chip" aria-label={`Tirar a ponta ${seed.title} desta sessão`} onClick={() => set({ seedIds: (s.seedIds ?? []).filter((x) => x !== seed.id) })}>
                   <X size={12} aria-hidden="true" />
                 </button>
               </li>
@@ -191,10 +191,10 @@ function SessionDetail({ session: s, group, showInitiative, onDeleted, onBack }:
           <EntityPicker label="Pôr uma ficha nesta sessão" value={null} onChange={(id) => id && set({ cast: [...cast.filter((x) => x !== id), id] })} placeholder="NPC, lugar, facção…" />
           {openSeeds.length > 0 && (
             <Select
-              label="Pôr uma pista nesta sessão"
+              label="Pôr uma ponta solta nesta sessão"
               value=""
               onChange={(id) => id && set({ seedIds: [...(s.seedIds ?? []).filter((x) => x !== id), id] })}
-              options={[{ value: '', label: 'Pôr uma pista…' }, ...openSeeds.map((x) => ({ value: x.id, label: x.title || 'Sem título' }))]}
+              options={[{ value: '', label: 'Pôr uma ponta solta…' }, ...openSeeds.map((x) => ({ value: x.id, label: x.title || 'Sem título' }))]}
             />
           )}
         </div>

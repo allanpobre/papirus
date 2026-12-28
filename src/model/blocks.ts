@@ -28,7 +28,7 @@ export const BLOCK_LABEL: Record<BlockType, string> = {
   sabe: 'O que sabe',
   fases: 'Ao longo da história',
   tempo: 'Linha do tempo',
-  pistas: 'Pistas e mistérios',
+  pistas: 'Pontas soltas',
   referencias: 'Referências',
   aparece: 'Aparece em',
   nota: 'Nota',

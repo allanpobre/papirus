@@ -80,7 +80,7 @@ const AREAS: Area[] = [
     parts: [
       { title: 'Visão', what: 'A história vista de cima: em que cena você está, a faixa do livro, uma pergunta por vez e o que ficou no ar.', tour: 'historia', view: 'historia' },
       { title: 'Cenas', what: 'As cenas em ordem, por lugar ou por pessoa, e o Mural com o modelo (três atos, Save the Cat…), a presença e o ritmo.', tour: 'organizar', view: 'organizar' },
-      { title: 'Pistas e mistérios', what: 'Sementes (uma preparação e o pagamento) e mistérios (as pistas de uma pergunta).', tour: 'tramas', view: 'tramas' },
+      { title: 'Pontas soltas', what: 'O que ficou no ar: algo que vai voltar ou uma pergunta sem resposta, com o caminho de cada uma pelas cenas.', tour: 'tramas', view: 'tramas' },
       { title: 'Quem sabe o quê', what: 'Cada fato numa frase: se é verdade, quem sabe e se o leitor já viu.', tour: 'conhecimento', view: 'conhecimento' },
     ],
   },

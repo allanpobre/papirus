@@ -177,7 +177,7 @@ export function LiveMargin({ scene, paragraph, matcher, questions, candidates, o
 
       {seeds.length > 0 && (
         <section className="margin-section">
-          <h3 className="section-label">Tramas por perto</h3>
+          <h3 className="section-label">Pontas soltas por perto</h3>
           <ul className="plain-list small">
             {seeds.map((s) => (
               <li key={s.id}>
@@ -185,8 +185,8 @@ export function LiveMargin({ scene, paragraph, matcher, questions, candidates, o
                   {s.title}
                 </button>{' '}
                 <span className={`seed-status seed-${s.status}`}>{SEED_STATUS_LABEL[s.status]}</span>
-                {s.setupSceneId === scene.id && <span className="muted"> · preparada aqui</span>}
-                {s.payoffSceneId === scene.id && <span className="muted"> · paga aqui</span>}
+                {s.setupSceneId === scene.id && <span className="muted"> · começa aqui</span>}
+                {s.payoffSceneId === scene.id && <span className="muted"> · {s.status === 'resolvida' ? 'amarrada' : 'volta'} aqui</span>}
               </li>
             ))}
           </ul>

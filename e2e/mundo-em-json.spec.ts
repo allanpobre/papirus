@@ -39,7 +39,7 @@ test('trazer um mundo em JSON cria fichas, ligações, datas, a cena e o mistér
 
   let janela = await abrirTrazer(page)
   await janela.locator('input[type=file]').setInputFiles(arquivo)
-  await expect(janela.getByText('Mundo em JSON: 4 fichas novas (1 só com o nome), 2 ligações, 1 data na linha do tempo, 1 história, 1 cena, 1 pista ou mistério.')).toBeVisible()
+  await expect(janela.getByText('Mundo em JSON: 4 fichas novas (1 só com o nome), 2 ligações, 1 data na linha do tempo, 1 história, 1 cena, 1 ponta solta.')).toBeVisible()
   // "Kael" é citado e não tem ficha: o padrão é criar (só com o nome); desmarcando, a tela diz o que fica de fora.
   const criar = janela.getByRole('checkbox', { name: /Criar a ficha que o arquivo cita e não traz: Kael/ })
   await expect(criar).toBeChecked()
@@ -50,7 +50,7 @@ test('trazer um mundo em JSON cria fichas, ligações, datas, a cena e o mistér
   await janela.getByRole('button', { name: 'Trazer o mundo' }).click()
   // Com o Organizar à mão, cai no Para arrumar: o aviso é curto e o resumo do que chegou fica num cartão.
   await expect(page.getByText('Mundo trazido. Veja o que arrumar.')).toBeVisible()
-  await expect(page.getByRole('status', { name: 'Chegou do arquivo' })).toContainText('4 fichas novas, 2 ligações, 1 data, 1 história, 1 cena, 1 pista ou mistério.')
+  await expect(page.getByRole('status', { name: 'Chegou do arquivo' })).toContainText('4 fichas novas, 2 ligações, 1 data, 1 história, 1 cena, 1 ponta solta.')
   // As ligações novas estão nas Ligações.
   await openPart(page, 'Ligações')
   await expect(page.getByText('membro de').first()).toBeVisible()

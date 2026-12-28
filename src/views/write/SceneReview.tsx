@@ -15,7 +15,7 @@ export function SceneReview({ scene, questions, onPrev, onNext }: { scene: Scene
   const card = [scene.want, scene.obstacle, scene.outcome].filter((x) => x.trim()).length
   const open = questions.filter(isOpen).length
   const seeds = universe.seeds.flatMap((s) => {
-    const roles = [s.setupSceneId === scene.id && 'planta', s.clues.some((c) => c.sceneId === scene.id) && 'avança', s.payoffSceneId === scene.id && 'paga'].filter(Boolean)
+    const roles = [s.setupSceneId === scene.id && 'começa', s.clues.some((c) => c.sceneId === scene.id) && 'aparece', s.payoffSceneId === scene.id && (s.status === 'resolvida' ? 'amarrada' : 'volta')].filter(Boolean)
     return roles.length ? [{ seed: s, role: roles.join(' e ') }] : []
   })
 
@@ -52,7 +52,7 @@ export function SceneReview({ scene, questions, onPrev, onNext }: { scene: Scene
               row(
                 true,
                 <>
-                  {role[0].toUpperCase() + role.slice(1)}{' '}
+                  {role[0].toUpperCase() + role.slice(1)} aqui:{' '}
                   <button type="button" className="link-btn" onClick={() => go('tramas', seed.id)}>
                     {seed.title}
                   </button>
@@ -60,7 +60,7 @@ export function SceneReview({ scene, questions, onPrev, onNext }: { scene: Scene
                 seed.id,
               ),
             )
-          : row(null, 'Nenhuma pista ou mistério ligado a esta cena')}
+          : row(null, 'Nenhuma ponta solta passa por esta cena')}
         {row(open ? false : true, open ? `${open} ${open === 1 ? 'pergunta aberta' : 'perguntas abertas'} (abaixo)` : 'Nenhuma pergunta aberta')}
       </ul>
       <details className="scene-review-card">

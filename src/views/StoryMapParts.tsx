@@ -70,41 +70,51 @@ export function MapStrip({ map, structure, onPick, hereId, plain = false }: { ma
   )
 }
 
-const POINT_LABEL: Record<PromiseLine['points'][number]['kind'], string> = { plantada: 'plantada', pista: 'pista', paga: 'paga' }
+type Point = PromiseLine['points'][number]
 
-/** As promessas (pistas e mistérios) como linhas: onde foram plantadas, avançaram e foram pagas. */
-export function PromiseTracks({ lines, label }: { lines: PromiseLine[]; label: string }) {
-  const { universe, go } = useWorkspace()
-  const titleOf = (id: string) => {
-    const scene = byId(universe, 'scenes', id)
-    return scene ? sceneTitle(scene) : 'Sem título'
+/** Uma linha só: onde a ponta começa, onde aparece e onde volta (ou foi amarrada). */
+export function PromiseTrack({ line: l }: { line: PromiseLine }) {
+  const { universe } = useWorkspace()
+  const first = l.points[0].at
+  const end = l.points[l.points.length - 1].at
+  const tied = l.seed.status === 'resolvida'
+  // A volta marcada numa ponta ainda solta é só um plano: o ponto fica vazado.
+  const label = (p: Point) => {
+    const scene = byId(universe, 'scenes', p.sceneId)
+    return `${{ plantada: 'começa', pista: 'aparece', paga: tied ? 'amarrada' : 'volta' }[p.kind]} em “${scene ? sceneTitle(scene) : 'Sem título'}”`
   }
+  return (
+    <>
+      <span className={`map-track${l.stalled ? ' is-stalled' : ''}`} aria-hidden="true">
+        <span className="map-track-line" style={{ left: pct(first), width: pct(end - first) }} />
+        {l.stalled && <span className="map-track-stall" style={{ left: pct(end), width: pct(1 - end) }} />}
+        {l.points.map((p, i) => (
+          <i key={i} className={`map-pt map-pt-${p.kind === 'paga' && !tied ? 'volta' : p.kind}`} style={{ left: pct(p.at) }} title={label(p)} />
+        ))}
+      </span>
+      <span className="sr-only">{l.points.map(label).join(', ')}</span>
+    </>
+  )
+}
+
+/** As pontas (soltas ou amarradas) como linhas, com o nome de cada uma. */
+export function PromiseTracks({ lines, label }: { lines: PromiseLine[]; label: string }) {
+  const { go } = useWorkspace()
   return (
     <section className="map-promises" aria-label={label}>
       <h3 className="section-label">
-        <span className="tiny muted map-promises-key">○ plantada · • pista · ● paga</span>
+        <span className="tiny muted map-promises-key">○ começa · • aparece · ● amarrada</span>
       </h3>
       <ul>
-        {lines.map((l) => {
-          const first = l.points[0].at
-          const end = l.points[l.points.length - 1].at
-          return (
-            <li key={l.seed.id} className={l.stalled ? 'is-stalled' : undefined}>
-              <button type="button" className="link-btn map-promise-name" onClick={() => go('tramas', l.seed.id)}>
-                {l.seed.title}
-              </button>
-              {l.stalled && <span className="tiny map-stalled">parada</span>}
-              <span className="map-track" aria-hidden="true">
-                <span className="map-track-line" style={{ left: pct(first), width: pct(end - first) }} />
-                {l.stalled && <span className="map-track-stall" style={{ left: pct(end), width: pct(1 - end) }} />}
-                {l.points.map((p, i) => (
-                  <i key={i} className={`map-pt map-pt-${p.kind}`} style={{ left: pct(p.at) }} title={`${POINT_LABEL[p.kind]} em “${titleOf(p.sceneId)}”`} />
-                ))}
-              </span>
-              <span className="sr-only">{l.points.map((p) => `${POINT_LABEL[p.kind]} em “${titleOf(p.sceneId)}”`).join(', ')}</span>
-            </li>
-          )
-        })}
+        {lines.map((l) => (
+          <li key={l.seed.id}>
+            <button type="button" className="link-btn map-promise-name" onClick={() => go('tramas', l.seed.id)}>
+              {l.seed.title || 'Sem título'}
+            </button>
+            {l.stalled && <span className="tiny map-stalled">parada</span>}
+            <PromiseTrack line={l} />
+          </li>
+        ))}
       </ul>
     </section>
   )

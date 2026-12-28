@@ -80,7 +80,7 @@ const DEEP: Step[] = [
   { view: 'timeline', title: 'Linha do tempo', body: 'Os eventos do mundo, com calendário próprio (meses e eras inventados). As cenas com data entram aqui, e o Papirus avisa datas impossíveis.' },
   { view: 'atlas', title: 'Mapas', body: 'Suba a imagem de um mapa e marque os lugares. Em “Caminho de”, escolha um personagem: o trajeto dele pelas cenas é desenhado sobre o mapa.' },
   { view: 'historia', title: 'A História', body: 'Começa pela Visão: em que cena você está, a faixa do livro inteiro, uma pergunta que vale olhar e o que ficou no ar.' },
-  { view: 'tramas', title: 'Pistas e mistérios', body: 'Pistas plantadas e onde elas se pagam. O Papirus lembra das que ainda estão abertas quando um personagem ligado a elas volta à cena.' },
+  { view: 'tramas', title: 'Pontas soltas', body: 'O que você deixou no ar e onde isso volta. O Papirus lembra das que ainda estão soltas quando um personagem ligado a elas volta à cena.' },
   { view: 'conhecimento', title: 'Quem sabe o quê', body: 'Cada fato numa frase: se é verdade, quem sabe, desde quando e se o leitor já viu. Útil para não deixar um personagem saber algo antes da hora.' },
   {
     view: 'organizar',

@@ -113,7 +113,7 @@ export function PrepQuick({ session, onClose }: { session: Session; onClose: () 
           <>
             {chips(seedIds, (id) => universe.seeds.find((x) => x.id === id)?.title || 'Sem título', (id) => set({ seedIds: seedIds.filter((x) => x !== id) }))}
             {openSeeds.filter((x) => !seedIds.includes(x.id)).length === 0 ? (
-              <p className="muted small">Nenhuma pista em aberto. Elas nascem em História › Pistas e mistérios.</p>
+              <p className="muted small">Nenhuma ponta solta por aqui. Elas nascem em História › Pontas soltas.</p>
             ) : (
               <ul className="prep15-pick">
                 {openSeeds

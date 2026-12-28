@@ -46,6 +46,8 @@ export const MOVED = {
   'regras-dados': { since: '2027-03-03a', until: '2027-02-28' },
   /** A Estrutura saiu de Escrever e virou a parte Cenas da História, que agora abre na Visão. */
   'estrutura-cenas': { since: '2027-03-04a', until: '2027-02-28' },
+  /** “Pistas e mistérios” (trama, semente, mistério, promessa) virou um nome só: “Pontas soltas”. */
+  'pontas-soltas': { since: '2027-03-05a', until: '2027-02-28' },
 } as const
 
 export type MovedId = keyof typeof MOVED

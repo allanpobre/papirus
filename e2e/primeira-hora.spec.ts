@@ -93,7 +93,7 @@ test('quem chega começa no Simples: o essencial à vista, e "Mostrar tudo" traz
   // (O Início abre sempre com a barra da Escrita, mesmo vindo do Mundo.)
   await page.reload()
   await barra(page).getByRole('button', { name: 'História' }).click()
-  await expect(partes.filter({ hasText: 'Pistas' })).toBeVisible()
+  await expect(partes.filter({ hasText: 'Pontas' })).toBeVisible()
 })
 
 test('no Simples, o formulário da ficha fica sem Fatos e sem "o que sabe" (são da Trama)', async ({ page }) => {
@@ -123,7 +123,7 @@ test('quem já usava cria no Completo, como antes', async ({ page }) => {
   await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Segundo')
   await page.getByRole('button', { name: 'Criar universo' }).click()
   await barra(page).getByRole('button', { name: 'História' }).click()
-  await expect(page.getByRole('navigation', { name: 'Partes da história' }).getByRole('button', { name: 'Pistas e mistérios' })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Partes da história' }).getByRole('button', { name: 'Pontas soltas' })).toBeVisible()
   await barra(page).getByRole('button', { name: 'Início' }).click()
   await expect(page.getByText('No Simples: só o essencial à vista.')).toHaveCount(0)
 })
