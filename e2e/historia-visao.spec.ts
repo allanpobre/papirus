@@ -85,5 +85,5 @@ test('com vários livros à vista, a Visão fala só do livro em que se parou; a
   await expect(page.getByRole('region', { name: 'Onde você está' }).getByRole('heading')).toHaveText('Você está na cena 3 de 3')
   expect((await page.locator('.story-here .map-seg.is-here').boundingBox())!.width).toBeGreaterThan(3)
   // A pista em aberto é do primeiro livro: aqui não entra na conta.
-  await expect(page.getByRole('region', { name: 'Pistas', exact: true }).getByRole('heading', { level: 2 })).toHaveText('Nada ficou no ar')
+  await expect(page.getByRole('region', { name: 'Pistas', exact: true }).getByRole('heading', { level: 2 })).toHaveText('Deixou algo no ar?')
 })
