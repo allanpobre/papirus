@@ -34,11 +34,11 @@ test('no celular, a busca leva direto a uma aba da Mesa e a uma categoria dos Aj
     await page.locator('#menu-mais').getByRole('button', { name: 'Buscar', exact: true }).click()
   }
   const input = page.getByRole('combobox', { name: 'Buscar no universo' })
-  // "tabelas": Mesa › Regras › Dados e tabelas, sem passar por Regras.
+  // "tabelas": Mesa › Dados.
   await page.getByRole('button', { name: 'Buscar em tudo' }).first().click()
   await input.fill('tabelas')
-  await page.getByRole('option', { name: /Mesa › Regras › Dados e tabelas/ }).click()
-  await expect(page.getByRole('tab', { name: 'Dados e tabelas', exact: true })).toHaveAttribute('aria-selected', 'true')
+  await page.getByRole('option', { name: /Mesa › Dados/ }).click()
+  await expect(page.getByRole('tab', { name: 'Dados', exact: true })).toHaveAttribute('aria-selected', 'true')
   // "sessões": Mesa › Preparar › Sessões.
   await buscarDaMesa()
   await input.fill('sessoes')

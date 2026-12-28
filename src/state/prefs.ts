@@ -5,6 +5,7 @@ import { cleanPerfil, type Perfil } from '../logic/perfil'
 import type { View } from './workspace'
 import { cleanPlan, type WritePlan } from '../logic/writePlan'
 import { type UniverseKind } from '../model/kind'
+import { setAppTheme } from '../ui/appTheme'
 
 /** Preferências deste navegador (não fazem parte do universo). */
 export interface Prefs {
@@ -209,8 +210,7 @@ export function usePrefs() {
       window.setTimeout(() => root.classList.remove('theme-fade'), 320)
     }
     themeSeen.current = true
-    if (prefs.theme === 'sistema') root.removeAttribute('data-theme')
-    else root.setAttribute('data-theme', prefs.theme === 'escuro' ? 'dark' : 'light')
+    setAppTheme(now)
     // A letra do app inteiro cresce junto (tudo que é medido em rem): para quem lê de longe ou com letra grande.
     root.style.fontSize = prefs.appScale === 'maior' ? '125%' : prefs.appScale === 'grande' ? '112.5%' : ''
     if (prefs.tabsBottom) root.setAttribute('data-abas', 'baixo')

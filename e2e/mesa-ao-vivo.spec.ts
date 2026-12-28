@@ -680,8 +680,7 @@ test('o mestre pede um teste, põe inimigos prontos no combate e publica o diár
   }
 
   // O bestiário fica em Dados e tabelas, para criar e acertar os inimigos.
-  await page.getByRole('tab', { name: 'Regras' }).click()
-  await page.getByRole('tab', { name: 'Dados e tabelas' }).click()
+  await page.getByRole('tab', { name: 'Dados', exact: true }).click()
   const bestiario = page.getByRole('region', { name: 'Inimigos prontos' })
   await expect(bestiario).toContainText('Goblin das falésias')
   await bestiario.getByRole('button', { name: /Capanga do porto/ }).click()

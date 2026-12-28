@@ -59,8 +59,9 @@ test.describe('no celular', () => {
   test('o nome do sistema cabe na tela, e “O grupo sabe” conta mais, esconde e mostra a tela do jogador', async ({ page }) => {
     await page.goto('/app/?exemplo')
     await abrirMenu(page)
-    await page.getByRole('group', { name: 'Mesa', exact: true }).getByRole('button', { name: /^Regras/ }).click()
-    await page.getByRole('tab', { name: 'Regras' }).click()
+    await page.getByRole('group', { name: 'Mesa', exact: true }).getByRole('button', { name: /^Dados/ }).click()
+    // As regras do sistema: pela linha embaixo dos Dados (e pelo ⋯).
+    await page.getByRole('button', { name: 'Mudar as regras' }).click()
     const nome = page.locator('#system-name')
     const caixa = (await nome.boundingBox())!
     expect(caixa.x).toBeGreaterThanOrEqual(0)

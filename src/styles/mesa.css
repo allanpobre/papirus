@@ -3,13 +3,13 @@
  * (o tema escolhido pelo mestre para a mesa, em claro ou escuro) e os títulos ganham letras de pedra.
  * As cores são as mesmas variáveis do resto do app: tudo se adapta sozinho.
  */
-/* Base de todo tema da mesa: as cores derivadas e as letras de pedra. */
+/* Sem um clima escolhido, a Mesa usa as cores e as letras do tema da pessoa. Com um, as derivadas e as letras de pedra. */
 body[data-sector='mesa'] {
   --glow: 29 107 88;
   --glow-2: 106 78 163;
-  --font-display: 'Cinzel', 'Young Serif', Georgia, serif;
 }
 body[data-sector='mesa'][data-mesa-tema] {
+  --font-display: 'Cinzel', 'Young Serif', Georgia, serif;
   --accent-hover: color-mix(in srgb, var(--accent) 82%, var(--ink));
   --accent-soft: color-mix(in srgb, var(--accent) 22%, var(--surface));
   --accent-faint: color-mix(in srgb, var(--accent) 10%, var(--surface));
@@ -3717,31 +3717,31 @@ details[open] > summary > .gm-chevron {
     --stop: 44cqh;
   }
   /*
-   * O mapa sobe até o alto da tela, por trás do grupo e das abas. Só com um tema, que deixa a Mesa inteira no escuro;
-   * em “Sem tema” o alto é um quadro escuro embaixo das abas. Sem `isolation` na tela: as janelas abrem aqui dentro e
+   * O mapa sobe até o alto da tela, por trás do grupo e das abas (no celular, a Mesa fica sempre no escuro). Sem
+   * `isolation` na tela: as janelas abrem aqui dentro e
    * têm de passar por cima da barra do alto.
    */
   /* O mapa vai até a borda: o que passa dela é cortado, para a tela não rolar de lado. */
   .rpg-view:has(.gm-hero) {
     overflow-x: clip;
   }
-  body[data-mesa-tema] .rpg-view:has(.gm-hero) {
+  body[data-sector='mesa'] .rpg-view:has(.gm-hero) {
     position: relative;
   }
-  body[data-mesa-tema] .rpg-view:has(.gm-hero) > :is(.view-top, .mesa-bar, .mesa-sub) {
+  body[data-sector='mesa'] .rpg-view:has(.gm-hero) > :is(.view-top, .mesa-bar, .mesa-sub) {
     position: relative;
     z-index: 2;
   }
-  body[data-mesa-tema] .gm-hero {
+  body[data-sector='mesa'] .gm-hero {
     position: static;
     isolation: auto;
     background: none;
   }
-  body[data-mesa-tema] .gm-hero > .entry-next {
+  body[data-sector='mesa'] .gm-hero > .entry-next {
     position: relative;
     z-index: 1;
   }
-  body[data-mesa-tema] .gm-hero-bg {
+  body[data-sector='mesa'] .gm-hero-bg {
     z-index: 0;
     top: -16px;
     right: -16px;
@@ -3751,7 +3751,7 @@ details[open] > summary > .gm-chevron {
     pointer-events: none;
   }
   /* O alto mais escuro: a busca, a ajuda e o “⋯” ficam por cima do mapa. */
-  body[data-mesa-tema] .gm-hero-bg::after {
+  body[data-sector='mesa'] .gm-hero-bg::after {
     background: linear-gradient(180deg, color-mix(in srgb, var(--noite-fundo) 78%, transparent) 0%, color-mix(in srgb, var(--noite-fundo) 28%, transparent) 36%, color-mix(in srgb, var(--noite-fundo) 62%, transparent) 62%, var(--bg) 100%);
   }
   /* O grupo já está escolhido logo acima. */
@@ -4487,4 +4487,94 @@ html:has(.dice-tray) .is-mesa-folha .modal-body {
 }
 .gsabe-preview .codex-bar {
   border-radius: 12px;
+}
+
+/* Dados: no celular, o resultado em grande e os dados numa grade; as listas abrem no lugar. */
+.mesa-back {
+  align-self: flex-start;
+}
+.dice-rules {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.75rem;
+  margin: 0;
+}
+.dice-phone {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.dice-phone .dice-result {
+  align-items: center;
+  justify-content: center;
+  min-height: 9.5rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  text-align: center;
+}
+.dice-phone .dice-total {
+  color: var(--accent);
+}
+.dice-phone .dice-expr,
+.dice-phone .dice-parts {
+  color: var(--ink-2);
+  opacity: 1;
+}
+.dice-phone .dice-quick {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+.dice-phone .die {
+  width: auto;
+  height: 52px;
+  padding: 0;
+}
+.dice-phone .die-wide {
+  grid-column: span 2;
+}
+.dice-phone .dice-other {
+  font-family: var(--font-ui);
+}
+.dice-phone .dice-other[aria-expanded='true'] {
+  border-color: var(--accent);
+}
+.dice-drawer {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.dice-drawer > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 60px;
+  padding: 0.55rem 0.9rem;
+  cursor: pointer;
+  list-style: none;
+}
+.dice-drawer > summary::-webkit-details-marker {
+  display: none;
+}
+.dice-drawer[open] > summary > svg {
+  transform: rotate(180deg);
+}
+.dice-drawer-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.dice-drawer-body {
+  padding: 0.2rem 0.9rem 0.9rem;
+}
+/* O nome já está no cartão. */
+.dice-drawer-body > :is(.tables, .bestiary) > .section-title {
+  display: none;
+}
+.dice-verdict {
+  font-size: 1rem;
 }

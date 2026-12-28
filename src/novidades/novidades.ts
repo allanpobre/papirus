@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-03-03a',
+    when: '28 de dezembro',
+    title: 'Dados na barra, e a Mesa com as suas cores',
+    items: [
+      'Na Mesa, “Regras” virou “Dados”: rolar, tabelas e inimigos prontos. As regras do sistema continuam iguais, no “⋯” da Mesa e em “Sistema e grupos”.',
+      'A Mesa agora usa as cores do seu tema, em vez de escolher sozinha pelo sistema. Terror, neon, pergaminho e os outros climas estão em “⋯”, “Tema da Mesa”. Quem já tinha escolhido um continua com ele.',
+    ],
+  },
+  {
     id: '2027-03-02a',
     when: '28 de dezembro',
     title: 'O Codex agora é “O grupo sabe”',

@@ -3,13 +3,12 @@ import { abrirMenu, fichaModo } from './areas.ts'
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 
-/** A Mesa do exemplo de Oz, no bestiário ("Dados e tabelas"). */
+/** A Mesa do exemplo de Oz, no bestiário (em Dados). */
 async function bestiario(page: Page) {
   await page.goto('/app/?exemplo')
   await abrirMenu(page)
-  await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /^Regras/ }).click()
-  await page.getByRole('tab', { name: 'Regras' }).click()
-  await page.getByRole('tab', { name: 'Dados e tabelas' }).click()
+  await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /^Dados/ }).click()
+  await page.locator('summary', { hasText: 'Inimigos prontos' }).click()
   const sec = page.getByRole('region', { name: 'Inimigos prontos' })
   await expect(sec).toBeVisible()
   return sec
@@ -65,9 +64,8 @@ test('o inimigo acompanha a ficha do Mundo: o que muda no "No jogo" da espécie 
 
   // No bestiário, o inimigo já tem o traço novo.
   await abrirMenu(page)
-  await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /^Regras/ }).click()
-  await page.getByRole('tab', { name: 'Regras' }).click()
-  await page.getByRole('tab', { name: 'Dados e tabelas' }).click()
+  await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /^Dados/ }).click()
+  await page.locator('summary', { hasText: 'Inimigos prontos' }).click()
   const sec = page.getByRole('region', { name: 'Inimigos prontos' })
   await sec.locator('.bestiary-row', { hasText: 'Kalidah' }).click()
   await expect(sec.getByRole('list', { name: 'O que vem do No jogo' })).toContainText('Tem medo de água')

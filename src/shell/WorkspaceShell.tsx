@@ -525,8 +525,9 @@ export function WorkspaceShell({ library, initial, askedView, recovered, prefsAp
   // Numa campanha, o universo inteiro fica no clima da mesa (o tema do grupo aberto).
   const systemDark = useMediaQuery('(prefers-color-scheme: dark)')
   const campaignGroup = universe.groups.find((g) => g.id === recall(`rpg-grupo:${universe.id}`)) ?? universe.groups[0]
-  const campaignSystem = campaignGroup?.systemId ? universe.systems.find((x) => x.id === campaignGroup.systemId) : undefined
-  useMesaSector(mesaTheme(campaignGroup?.theme, campaignSystem), prefs.theme === 'escuro' || (prefs.theme === 'sistema' && systemDark), mesaClimate)
+  // A tela da Mesa no celular fica no escuro; a moldura pede o mesmo, para não depender de qual das duas pede por último.
+  const mesaNight = useMediaQuery('(max-width: 760px)') && nav.view === 'rpg'
+  useMesaSector(mesaTheme(campaignGroup?.theme), mesaNight || prefs.theme === 'escuro' || (prefs.theme === 'sistema' && systemDark), { enabled: mesaClimate, night: mesaNight })
   // Novidades: depois de uma atualização, um aviso leva a "O que mudou" (que também fica no Menu).
   const [newsOpen, setNewsOpen] = useState(false)
   const [newsUnseen, setNewsUnseen] = useState(false)

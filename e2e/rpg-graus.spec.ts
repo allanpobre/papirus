@@ -15,7 +15,6 @@ test('vários d20: o treino da perícia num seletor de graus, e o total certo no
   await page.getByRole('textbox', { name: 'Nome da campanha' }).fill('Casa da Névoa')
   await sistemas.getByRole('radio', { name: 'Vários d20, fica o maior' }).click()
   await page.getByRole('button', { name: 'Criar campanha' }).click()
-  await expect(page.locator('body')).toHaveAttribute('data-mesa-tema', 'paranormal')
 
   await page.getByRole('button', { name: 'Criar personagens' }).click()
   await page.getByRole('textbox', { name: 'Personagem 1' }).fill('Iara')

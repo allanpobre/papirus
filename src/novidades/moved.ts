@@ -44,6 +44,8 @@ export const MOVED = {
   'sessao-uma-tela': { since: '2027-02-28a', until: '2027-02-28' },
   /** O Codex da Mesa (e do celular do jogador) passou a se chamar “O grupo sabe”. */
   'codex-nome': { since: '2027-03-02a', until: '2027-02-28' },
+  /** Na barra da Mesa, “Regras” virou “Dados”; as regras do sistema foram para o ⋯ e para “Sistema e grupos”. */
+  'regras-dados': { since: '2027-03-03a', until: '2027-02-28' },
 } as const
 
 export type MovedId = keyof typeof MOVED

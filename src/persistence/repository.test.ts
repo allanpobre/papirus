@@ -2,7 +2,9 @@
 import { IDBFactory } from 'fake-indexeddb'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { docFromParagraphs } from '../model/doc'
+import { groupSchema } from '../model/schema'
 import { addScene, AUTO_VERSION_PREFIX, createUniverse, saveSceneVersion, updateScene } from '../model/universe'
+import { makeSystem } from '../rpg/systems'
 import { countWords, Library, UniverseRepository, wordCount } from './repository'
 import { localStorageStore, memoryStore, openIndexedDbStore, type KeyValueStore } from './storage'
 
@@ -200,6 +202,26 @@ describe('cópia de emergência', () => {
 })
 
 describe('Library', () => {
+  it('refaz uma vez o clima das entradas antigas: o que o sistema punha sozinho sai, o escolhido fica', async () => {
+    const store = memoryStore()
+    const lib = new Library(store)
+    const mesa = (theme?: string) => {
+      const u = createUniverse('Campanha')
+      const sistema = makeSystem('d20-5e')
+      return { ...u, systems: [sistema], groups: [groupSchema.parse({ id: `g-${theme ?? 'sem'}`, name: 'Grupo', systemId: sistema.id, theme, createdAt: later(), updatedAt: later() })] }
+    }
+    const antigas = [mesa(), mesa('neon')]
+    for (const u of antigas) {
+      await lib.repository(u.id).save(u)
+      await lib.touch(u)
+    }
+    // Como a versão anterior guardava: `theme`, sem `clima`.
+    const lista = (await store.get('library:index')) as Record<string, unknown>[]
+    await store.set('library:index', lista.map(({ clima: _c, ...e }) => ({ ...e, theme: 'pergaminho' })))
+    const depois = await lib.list()
+    expect(antigas.map((u) => depois.find((e) => e.id === u.id)?.clima)).toEqual(['nenhum', 'neon'])
+  })
+
   it('lista universos do mais recente para o mais antigo', async () => {
     const lib = new Library(memoryStore())
     const a = { ...createUniverse('A'), updatedAt: '2026-01-01T00:00:00.000Z' }

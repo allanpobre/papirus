@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { irPara, abrirCampanhas } from './areas.ts'
+import { irPara, abrirCampanhas, abrirRegras } from './areas.ts'
 
 const tray = (page: Page) => page.getByRole('complementary', { name: 'Últimas rolagens' })
 
@@ -136,8 +136,7 @@ test('iniciativa: cada um rola, "Definir turnos" fecha a ordem, e vez e rodada c
 
 test('sistema próprio: criar do zero, adicionar atributo e testar a fórmula', async ({ page }) => {
   await newUniverseWithTable(page)
-  await page.getByRole('tab', { name: 'Regras' }).click()
-  await page.getByRole('tab', { name: 'Sistemas' }).click()
+  await abrirRegras(page)
   await page.getByRole('button', { name: /Sem sistema \(narrativo\)/ }).click()
   await page.getByRole('textbox', { name: 'Nome do sistema' }).fill('Meu sistema')
   await page.getByRole('button', { name: 'Atributo', exact: true }).click()
@@ -152,8 +151,7 @@ test('sistema próprio: criar do zero, adicionar atributo e testar a fórmula', 
   await expect(page.locator('.formula-test')).toHaveClass(/notice-error/)
 
   // A mesa passa a usar o sistema.
-  await page.getByRole('tab', { name: 'Preparar' }).click()
-  await page.getByRole('tab', { name: 'Painel', exact: true }).click()
+  await page.getByRole('button', { name: 'Voltar', exact: true }).click()
   await page.getByRole('combobox', { name: 'Sistema do grupo' }).selectOption({ label: 'Meu sistema' })
   await expect(page.locator('.rpg-view .mesa-bar')).toContainText('Meu sistema')
 })
@@ -162,8 +160,7 @@ test('tabela aleatória sorteia uma das opções', async ({ page }) => {
   await page.goto('/app/')
   await page.getByRole('button', { name: /O Alienista, de Machado de Assis/ }).click()
   await irPara(page, 'Mesa')
-  await page.getByRole('tab', { name: 'Regras' }).click()
-  await page.getByRole('tab', { name: 'Dados e tabelas' }).click()
+  await page.getByRole('tab', { name: 'Dados', exact: true }).click()
   const card = page.locator('.table-card').filter({ has: page.getByRole('textbox', { name: 'Nome da tabela' }) }).first()
   await card.getByRole('button', { name: 'Rolar' }).click()
   await expect(card.locator('.table-result')).toHaveText(/cubículos|matraca|boticário|albardeiro|barbeiro|Rio de Janeiro/)
@@ -183,7 +180,7 @@ test('Codex: revelar uma ligação coloca no mapa dos jogadores, marcada como no
   await expect(codex.getByText('Kael protege Homem Pálido')).toBeVisible()
 })
 
-test('a Mesa tem o seu clima: muda ao entrar e volta ao sair, sem mexer no menu', async ({ page }) => {
+test('a Mesa usa as cores do tema da pessoa, sem mexer no menu', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
   await expect(page.getByRole('button', { name: 'Continuar escrevendo' })).toBeVisible()
   const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
@@ -191,7 +188,7 @@ test('a Mesa tem o seu clima: muda ao entrar e volta ao sair, sem mexer no menu'
   await irPara(page, /^Mesa/)
   await expect(page.getByRole('heading', { name: 'Mesa', level: 1, exact: true })).toBeVisible()
   await expect(page.locator('body')).toHaveAttribute('data-sector', 'mesa')
-  expect(await bg()).not.toBe(before)
+  expect(await bg()).toBe(before)
   await expect(page.getByRole('tablist', { name: 'Partes da Mesa' }).getByRole('tab')).toHaveCount(4)
   // O menu fica na mesma ordem dentro e fora da Mesa.
   const order = () => page.getByRole('navigation', { name: 'Áreas' }).locator('.rail-groups .rail-item').allInnerTexts()
@@ -207,19 +204,21 @@ test('o mestre escolhe o tema da mesa pelo gênero; claro ou escuro segue cada p
   await page.goto('/app/?exemplo=ostria')
   await expect(page.getByRole('button', { name: 'Continuar escrevendo' })).toBeVisible()
   await irPara(page, /^Mesa/)
-  // Sem escolha, vale o sugerido pelo sistema (d20 com modificador → Pergaminho).
-  await expect(page.locator('body')).toHaveAttribute('data-mesa-tema', 'pergaminho')
+  // Sem escolha, a Mesa usa as cores do tema da pessoa; o que combina com o sistema só vem marcado.
+  await expect(page.locator('body')).toHaveAttribute('data-sector', 'mesa')
+  await expect(page.locator('body')).not.toHaveAttribute('data-mesa-tema', /.+/)
   await page.getByRole('button', { name: 'Mais da Mesa' }).click()
   await page.getByRole('button', { name: 'Tema da Mesa' }).click()
   const temas = page.getByRole('dialog', { name: 'Tema da Mesa' })
-  await expect(temas.getByRole('radio', { name: /Pergaminho.*sugerido/ })).toHaveAttribute('aria-checked', 'true')
+  await expect(temas.getByRole('radio', { name: /^O meu tema/ })).toHaveAttribute('aria-checked', 'true')
+  await expect(temas.getByRole('radio', { name: /Pergaminho.*combina com o sistema/ })).toBeVisible()
   await temas.getByRole('radio', { name: /^Abismo/ }).click()
   await expect(page.locator('body')).toHaveAttribute('data-mesa-tema', 'abismo')
   await temas.getByRole('button', { name: 'Fechar' }).click()
-  // "Sem tema": as cores de sempre.
+  // De volta às cores de sempre.
   await page.getByRole('button', { name: 'Mais da Mesa' }).click()
   await page.getByRole('button', { name: 'Tema da Mesa' }).click()
-  await temas.getByRole('radio', { name: /^Sem tema/ }).click()
+  await temas.getByRole('radio', { name: /^O meu tema/ }).click()
   await expect(page.locator('body')).not.toHaveAttribute('data-mesa-tema', /.+/)
 })
 
@@ -234,7 +233,6 @@ test('campanha de d20 direto: criar, montar a ficha e jogar com dado físico', a
   await expect(page.getByRole('radio', { name: 'd20 direto' })).toHaveAttribute('aria-checked', 'true')
   await page.getByRole('button', { name: 'Criar campanha' }).click()
   await expect(page.locator('.mesa-bar')).toContainText('d20 direto')
-  await expect(page.locator('body')).toHaveAttribute('data-mesa-tema', 'tempestade')
   // Sem a aba "Na mesa": o jogo acontece no modo sessão.
   await expect(page.getByRole('tab', { name: 'Na mesa' })).toHaveCount(0)
 

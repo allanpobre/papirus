@@ -9,6 +9,8 @@ export interface RpgState {
   activeSession: Session | undefined
   /** Mostra a rolagem na bandeja e, se configurado, registra na sessão em andamento. */
   report: (outcome: RollOutcome, who?: string) => void
+  /** O que já se rolou nesta visita, da mais nova para a mais antiga, com o que saiu de verdade. */
+  rolls: { id: string; outcome: RollOutcome; who?: string }[]
   /** Registra um texto livre na sessão em andamento. */
   logText: (text: string, kind?: 'nota' | 'rolagem') => boolean
   /** Começa a sessão (sem `id`: a planejada, ou uma nova) com a abertura em tela cheia, e vai para a mesa. */

@@ -199,7 +199,7 @@ export function codexSnapshot(universe: Universe, groupId: string, untilSession?
     v: 1,
     universe: universe.name,
     group: group?.name ?? '',
-    theme: mesaTheme(group?.theme, system),
+    theme: mesaTheme(group?.theme),
     ...(system ? { rules: { resolution: system.resolution, successTarget: system.successTarget } } : {}),
     // O Codex "até a sessão N" é só para ver; no de agora, o jogador pode criar o próprio personagem.
     ...(untilSession === undefined

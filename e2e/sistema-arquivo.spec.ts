@@ -1,11 +1,10 @@
 import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from './fixtures.ts'
-import { irPara, abrirCampanhas } from './areas.ts'
+import { irPara, abrirCampanhas, abrirRegras } from './areas.ts'
 
 async function abrirSistemas(page: Page) {
   await irPara(page, 'Mesa', { exact: true })
-  await page.getByRole('tab', { name: 'Regras' }).click()
-  await page.getByRole('tab', { name: 'Sistemas' }).click()
+  await abrirRegras(page)
 }
 
 test('levar um sistema de RPG para outra campanha: exporta em .json, importa em outro universo e avisa do que não deu', async ({ page: mestre, browser }) => {
@@ -36,8 +35,7 @@ test('levar um sistema de RPG para outra campanha: exporta em .json, importa em 
   await campanha.getByRole('textbox', { name: 'Nome da campanha' }).fill('Sombras')
   await campanha.getByRole('button', { name: 'Criar campanha' }).click()
   await expect(campanha.locator('.mesa-bar')).toBeVisible()
-  await campanha.getByRole('tab', { name: 'Regras' }).click()
-  await campanha.getByRole('tab', { name: 'Sistemas' }).click()
+  await abrirRegras(campanha)
   const antes = await campanha.getByRole('region', { name: 'Sistemas' }).locator('.entity-row').count()
   await campanha.getByLabel('Arquivo do sistema (.json)').setInputFiles(caminho)
   const relato = campanha.getByRole('status').filter({ hasText: 'foi trazido' })

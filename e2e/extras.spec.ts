@@ -62,9 +62,13 @@ test('setores: campanha abre na mesa e tem menu de mestre; livro não mostra a m
 
   // De volta ao início: a campanha está no setor RPG, e um livro novo não tem a mesa no menu.
   await irPara(page, /^Mesa/)
+  // O mestre escolhe um clima: o cartão da campanha vem nas cores dele (sem escolher, nas cores de sempre).
+  await page.getByRole('button', { name: 'Mais da Mesa' }).click()
+  await page.getByRole('button', { name: 'Tema da Mesa' }).click()
+  await page.getByRole('radio', { name: /^Tempestade/ }).click()
+  await page.keyboard.press('Escape')
   await page.getByRole('button', { name: /trocar de universo/ }).click()
   await expect(page.getByRole('button', { name: /Continuar a campanha/ })).toContainText('Mar')
-  // O cartão da campanha vem nas cores do tema da mesa (d20 direto: tempestade).
   await expect(page.locator('.hub-continue.is-themed')).toBeVisible()
   await setores.getByRole('button', { name: 'Casa' }).click()
   await page.getByRole('textbox', { name: 'Nome do novo universo' }).fill('Livro')
@@ -417,7 +421,7 @@ test.describe('no celular', () => {
     // O Menu tem os grupos dos modos: a Mesa com as quatro partes dela.
     await mais.getByRole('group', { name: 'Mesa' }).getByRole('button', { name: /^Preparar/ }).click()
     // Na Mesa: as quatro partes dela na barra, e o clima da Mesa.
-    await expect(bar.getByRole('tab')).toHaveText(['Início', 'Personagens', 'O grupo sabe', 'Regras'])
+    await expect(bar.getByRole('tab')).toHaveText(['Início', 'Personagens', 'O grupo sabe', 'Dados'])
     await expect(page.locator('body')).toHaveAttribute('data-sector', 'mesa')
     // Saindo da Mesa, o clima volta ao do livro, e a barra mostra as partes do Mundo.
     await irPara(page, 'Mundo', { exact: true })

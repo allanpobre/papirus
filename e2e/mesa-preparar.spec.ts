@@ -68,11 +68,11 @@ test('o Painel do mestre: o mapa onde o grupo parou, a última vez, os segredos 
     const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
     expect(violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([])
   }
-  // “Sem tema” no celular, com o app no claro: o texto continua legível.
+  // Com um clima, no celular: o texto continua legível.
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole('button', { name: 'Mais da Mesa' }).click()
   await page.getByRole('button', { name: 'Tema da Mesa' }).click()
-  await page.getByRole('radio', { name: /^Sem tema/ }).click()
+  await page.getByRole('radio', { name: /^Neon/ }).click()
   await page.keyboard.press('Escape')
   await page.waitForTimeout(300)
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
