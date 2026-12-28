@@ -1,4 +1,4 @@
-import { Dices, Flag, ListChecks, Maximize2, Megaphone, Minimize2, NotebookPen, Palette, ScrollText, Swords, Timer, Tv, Users, X, type LucideIcon } from 'lucide-react'
+import { Dices, Flag, ListChecks, Maximize2, Megaphone, Minimize2, NotebookPen, Palette, ScrollText, Swords, Timer, Tv, Users, Volume2, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import type { Session } from '../../model/schema'
 import { sessionName } from '../../rpg/sessionLife'
@@ -24,6 +24,7 @@ const NO_MENU: [Folha, LucideIcon][] = [
   ['dados', Dices],
   ['relogios', Timer],
   ['iniciativa', Swords],
+  ['som', Volume2],
 ]
 
 /** Tempo de jogo desde o começo: "1:25". */

@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-03-12a',
+    when: '29 de dezembro',
+    title: 'Som de ambiente na sessão',
+    items: [
+      'Chuva, mar, taverna cheia, caverna, tambores de luta: doze sons de fundo, feitos pelo próprio Papirus. Funcionam sem internet.',
+      'Em “Acompanhar a cena”, o som muda junto com a cena e vira tambor na luta. Ou escolha um só.',
+      'Fica em “Som”: no ⋯ do celular, ou à direita no computador. Começa desligado e toca só no seu aparelho.',
+    ],
+  },
+  {
     id: '2027-03-11a',
     when: '29 de dezembro',
     title: 'A sessão na TV',
