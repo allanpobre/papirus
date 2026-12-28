@@ -452,19 +452,11 @@ export const PAGE_TOURS = {
     steps: [
       LIVRO_ATUAL,
       { target: '[data-tour="partes"]', title: 'As partes da História', body: 'As promessas ao leitor, o que cada um sabe e as outras partes da história. Toque para trocar.', optional: true },
-      {
-        target: '.knowledge-view .tabs',
-        title: 'Quatro jeitos de ver',
-        body: 'Fatos (tudo o que você guardou), Por personagem (o que cada um sabe, suspeita ou acredita), O que o leitor sabe (até cada cena) e Versões que divergem.',
-      },
-      { target: '.knowledge-view .filters-row', title: 'Filtros', body: 'Mudam com a aba: texto e “é verdade?” nos fatos; a ficha e o ponto da história em Por personagem; a cena em O que o leitor sabe.', optional: true },
-      {
-        target: '.fact-cards',
-        title: 'Uma frase por fato',
-        body: 'Se é verdade (ou segredo, boato, lenda, mentira), quem disse e onde. Embaixo, quem sabe ou suspeita, em que livro e cena o leitor fica sabendo e se ele já viu. Com um livro escolhido no alto, a aba começa pelos fatos “Revelados neste livro”; “Todos os fatos” mostra o universo inteiro.',
-        optional: true,
-      },
-      { title: 'De onde vêm', body: 'No Escrever, selecione um trecho e escolha “Fato”: o trecho fica guardado como fonte. Um fato falso dito por alguém aparece para os jogadores só como “segundo fulano”.' },
+      { target: '.secret-search', title: 'Procurar', body: 'Um segredo, por qualquer palavra dele, ou uma pessoa, para ver o que ela sabe.' },
+      { target: '.secret-people', title: 'O que alguém sabe', body: 'Toque num rosto: o que a pessoa sabe até ali e, dobrado embaixo, o que ainda não. “O leitor” é mais um deles.', optional: true },
+      { target: '.secret-where', title: 'Até onde da história', body: 'Começa na cena em que você está. Troque a cena para ver quem já sabia naquela hora. Ao lado, dá para ver só segredos, boatos ou mentiras.', optional: true },
+      { target: '.secret-cards', title: 'Um cartão por segredo', body: 'Os rostos de quem sabe e desde qual cena. Os apagados só ficam sabendo depois. Toque para marcar mais alguém ou mudar qualquer coisa.', optional: true },
+      { target: '.secret-new', title: 'Anotar um segredo', body: 'Uma frase basta. Também dá para selecionar um trecho no Escrever e escolher “Fato”: o trecho fica guardado junto.', optional: true },
     ],
   },
   inbox: {

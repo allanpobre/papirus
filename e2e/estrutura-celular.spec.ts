@@ -145,10 +145,10 @@ test('cartão da cena: rostos de quem está, a cor do lugar, as palavras e "voc�
   await semRolagemDeLado(page, 'estrutura com rostos')
 })
 
-test('Quem sabe o quê: cada etiqueta de quem sabe leva o rosto da pessoa', async ({ page }) => {
+test('Quem sabe o quê: cada segredo leva o rosto de quem sabe', async ({ page }) => {
   await page.goto('/app/?exemplo')
   await irPara(page, 'História', { exact: true })
   await page.getByRole('button', { name: 'Quem sabe o quê', exact: true }).click()
-  await expect(page.locator('.knows-chip .rosto').first()).toBeAttached()
+  await expect(page.locator('.secret-faces .rosto').first()).toBeAttached()
   await semRolagemDeLado(page, 'quem sabe o quê')
 })

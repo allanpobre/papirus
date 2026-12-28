@@ -50,6 +50,8 @@ export const MOVED = {
   'estrutura-cenas': { since: '2027-03-04a', until: '2027-02-28' },
   /** “Pistas e mistérios” (trama, semente, mistério, promessa) virou um nome só: “Pontas soltas”. */
   'pontas-soltas': { since: '2027-03-05a', until: '2027-02-28' },
+  /** Quem sabe o quê: as quatro abas viraram uma busca, os rostos e o ponto da história. */
+  'quem-sabe': { since: '2027-03-13a', until: '2027-02-28' },
 } as const
 
 export type MovedId = keyof typeof MOVED

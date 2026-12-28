@@ -873,11 +873,6 @@
 
 /* ---------------------------------------------------------------- conhecimento */
 
-.fact-sentence {
-  display: block;
-  font-weight: 600;
-}
-
 .fact-quote {
   display: block;
   margin-top: 0.15rem;
@@ -885,26 +880,6 @@
   font-size: 0.84rem;
   font-style: italic;
   color: var(--muted);
-}
-
-.know-cards {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-  gap: 0.6rem;
-}
-
-.know-card {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.8rem;
-  border-radius: var(--radius);
-  background: var(--surface);
-  border: 1px solid var(--line);
 }
 
 .divergences {
@@ -7453,79 +7428,6 @@ button.fight-line {
   }
 }
 
-/* Quem sabe o quê: cada fato numa frase, com quem sabe e se o leitor já viu. */
-.fact-cards {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
-  gap: 0.7rem;
-}
-
-.fact-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  padding: 0.85rem 4.2rem 0.85rem 1rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-
-.fact-card-text {
-  margin: 0;
-  font-family: var(--font-text);
-  line-height: 1.5;
-}
-
-.fact-card .fact-quote {
-  margin: 0;
-}
-
-.fact-who {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem;
-}
-
-.fact-who:empty {
-  display: none;
-}
-
-.fact-card .row-actions {
-  position: absolute;
-  top: 0.55rem;
-  right: 0.55rem;
-  display: flex;
-  gap: 0.15rem;
-}
-
-.reader-chip {
-  border-style: dashed;
-  color: var(--muted);
-}
-
-.reader-chip.is-seen {
-  border-style: solid;
-  color: var(--ink-2);
-}
-
-.fact-card.fact-secreto {
-  border-left: 3px solid var(--violet);
-}
-
-.fact-card.fact-falso {
-  border-left: 3px solid var(--danger);
-}
-
-.fact-card.fact-rumor,
-.fact-card.fact-lenda,
-.fact-card.fact-disputado {
-  border-left: 3px solid var(--ochre);
-}
-
 /* ---------------------------------------------------------------- Livro: o caminho */
 
 .book-head-actions {
@@ -10939,15 +10841,6 @@ h3.cork-act {
 
 .share-wiki-upto {
   margin: 0;
-}
-
-/* Em que livro e cena o leitor fica sabendo do fato. */
-.fact-where {
-  margin: 0.25rem 0 0;
-}
-
-.fact-where.is-later {
-  color: var(--ochre);
 }
 
 /* O celular do jogador perdeu a conexão: avisa que está tentando de novo (e que não é o fim do mundo). */
@@ -16850,16 +16743,6 @@ body[data-nova] .fichas-view.has-detail .entity-list.is-cards .entity-card-foot 
   vertical-align: middle;
 }
 
-/* Plano 11, fase 3e (Quem sabe o quê): o rosto de quem sabe, dentro da etiqueta. */
-.knows-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-.knows-chip .rosto {
-  margin-inline-start: -0.3rem;
-}
-
 /* Fechar o dia (plano 11, fase 4) */
 .dayclose {
   display: grid;
@@ -20483,5 +20366,253 @@ body:has(.overlay-is-care) .toasts {
   .end-list {
     grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr));
     max-width: 76rem;
+  }
+}
+
+/* Quem sabe o quê: a busca, os rostos e um cartão por segredo. */
+.knowledge-view {
+  gap: 0.8rem;
+}
+.secret-tools {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 48rem;
+  margin: 0;
+}
+.secret-search {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.secret-search svg {
+  position: absolute;
+  top: 50%;
+  left: 0.8rem;
+  color: var(--ink-2);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.secret-search .input {
+  width: 100%;
+  min-height: 46px;
+  padding-left: 2.5rem;
+}
+.secret-form {
+  max-width: 48rem;
+  margin: 0;
+}
+.secret-people {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0 0 2px;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+.secret-people li {
+  flex: none;
+}
+.secret-people button {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.2rem 0.8rem 0.2rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.rosto-leitor {
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.secret-where {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 48rem;
+  margin: 0;
+}
+.secret-where .select {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  min-height: 44px;
+  text-overflow: ellipsis;
+}
+.secret-where .select:first-child:not(:only-child) {
+  flex-grow: 1.6;
+}
+.secret-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: 0.7rem;
+  max-width: 76rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.secret-card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0.95rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+/* O cartão todo abre o segredo. */
+.secret-card .end-open {
+  min-height: 0;
+}
+.secret-card .end-open::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+.secret-blank {
+  max-width: 48rem;
+}
+.secret-card > p,
+.secret-know > p {
+  margin: 0;
+}
+.secret-know {
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+.secret-faces {
+  display: flex;
+  align-items: center;
+}
+.secret-faces > * + * {
+  margin-left: -8px;
+}
+.secret-faces .rosto {
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.secret-faces .is-soon {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+.secret-more {
+  padding-left: 0.9rem;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+.secret-split {
+  max-width: 76rem;
+}
+.secret-person > header {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.secret-person > header > div {
+  flex: 1;
+  min-width: 0;
+}
+.secret-person h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  overflow-wrap: anywhere;
+}
+.secret-person header p {
+  margin: 0.15rem 0 0;
+}
+.secret-person {
+  max-width: 48rem;
+}
+.secret-rows {
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.secret-rows li {
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--line);
+}
+.secret-rows .end-open {
+  width: 100%;
+}
+.secret-read {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+}
+.secret-read p {
+  margin: 0;
+}
+.secret-who {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0;
+  list-style: none;
+}
+.secret-who li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.4fr) 44px;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--line);
+}
+.secret-who .select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
+.secret-name {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.secret-name:hover {
+  text-decoration: underline;
+}
+@media (max-width: 760px) {
+  .secret-new {
+    flex: none;
+    width: 46px;
+    padding: 0;
+    justify-content: center;
+  }
+  .secret-new span {
+    display: none;
+  }
+  .secret-who li {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 44px;
+  }
+  .secret-name {
+    grid-column: 1 / 3;
+  }
+  .secret-who li > .btn-icon {
+    grid-area: 1 / 3;
+  }
+  .secret-who li > .muted {
+    grid-column: 1 / -1;
+  }
+  .secret-who li > .select + .select {
+    grid-column: 2 / 4;
   }
 }
