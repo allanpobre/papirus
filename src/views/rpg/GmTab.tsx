@@ -1,6 +1,7 @@
 import { ChevronDown, Eye, Plus, Trash2, UserPlus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { codexFor } from '../../logic/codex'
+import { isLoose } from '../../logic/looseEnds'
 import { kindLabel } from '../../model/labels'
 import { draftGroup, draftSession, insert, patch, removeGroup } from '../../model/universe'
 import { SYSTEM_TEMPLATES, systemFromTemplate } from '../../rpg/systems'
@@ -39,7 +40,7 @@ export function GmTab({ onGo, onSession }: { onGo: (t: RpgTab) => void; /** Abre
   const revealedFacts = new Set(codex.facts.map((f) => f.id))
   const secretFacts = universe.facts.filter((f) => f.canon === 'secreto' && !revealedFacts.has(f.id))
   const partially = codex.entries.filter((e) => e.depth !== 'completo')
-  const mysteries = universe.seeds.filter((s) => s.kind === 'misterio' && s.status !== 'resolvida' && s.status !== 'abandonada')
+  const mysteries = universe.seeds.filter(isLoose)
   const party = universe.sheets.filter((s) => s.groupId === group.id && s.role === 'pj')
   const main = system?.resources.find(isPool)
   // A campanha nova já nasce com um sistema: a escolha fica à vista até existir o primeiro personagem.
@@ -99,17 +100,17 @@ export function GmTab({ onGo, onSession }: { onGo: (t: RpgTab) => void; /** Abre
           </ul>
         </>
       )}
-      <h3 className="section-label">Mistérios em jogo</h3>
+      <h3 className="section-label">Pontas soltas</h3>
       {mysteries.length === 0 ? (
-        <p className="muted small">Nenhum mistério aberto.</p>
+        <p className="muted small">Nada ficou no ar.</p>
       ) : (
         <ul className="plain-list small">
           {mysteries.map((m) => (
             <li key={m.id}>
               <button type="button" className="link-btn" onClick={() => go('tramas', m.id)}>
                 {m.title}
-              </button>{' '}
-              <span className="muted">{m.clues.length} pistas</span>
+              </button>
+              {m.clues.length > 0 && <span className="muted"> {count(m.clues.length, 'pista', 'pistas')}</span>}
             </li>
           ))}
         </ul>
@@ -131,7 +132,7 @@ export function GmTab({ onGo, onSession }: { onGo: (t: RpgTab) => void; /** Abre
         onPlan={newSession}
         secrets={{
           title: hiddenCount ? `${count(hiddenCount, 'segredo', 'segredos')} que o grupo não sabe` : 'Nenhum segredo guardado',
-          note: [partially.length > 0 && `${count(partially.length, 'coisa conhecida', 'coisas conhecidas')} só em parte`, mysteries.length > 0 && count(mysteries.length, 'mistério em jogo', 'mistérios em jogo')].filter(Boolean).join(' · ') || 'Nenhum mistério em jogo',
+          note: [partially.length > 0 && `${count(partially.length, 'conhecido', 'conhecidos')} só em parte`, mysteries.length > 0 && count(mysteries.length, 'ponta solta', 'pontas soltas')].filter(Boolean).join(' · ') || 'Nenhuma ponta solta',
           body: secretBody,
         }}
       />

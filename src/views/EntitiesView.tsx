@@ -1068,7 +1068,7 @@ function EntityDetail({ entity: e, modeSwitch }: { entity: Entity; modeSwitch: R
           </Fold>
 
           {seeds.length > 0 && (
-            <Fold id="ficha-tramas" title="Tramas">
+            <Fold id="ficha-tramas" title="Pontas soltas">
               <ul className="plain-list small">
                 {seeds.map((s) => (
                   <li key={s.id}>

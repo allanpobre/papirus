@@ -449,7 +449,7 @@ export function EntityReader({ entity: base, order, modeSwitch, onEdit }: { enti
       case 'pistas':
         return !reader && seeds.length ? (
           <section>
-            <h2>Pistas e mistérios</h2>
+            <h2>Pontas soltas</h2>
             <ul>
               {seeds.map((sd) => (
                 <li key={sd.id}>

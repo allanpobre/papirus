@@ -452,7 +452,7 @@ test('o Início tem saudação, o dia e o mundo numa linha que leva a cada parte
   await expect(page.getByText(/de 500 hoje/)).toBeVisible()
   const world = page.getByRole('navigation', { name: 'O seu mundo' })
   await expect(world.getByRole('button', { name: '17 fichas' })).toBeVisible()
-  await expect(world.getByRole('button', { name: '2 pistas em aberto' })).toBeVisible()
+  await expect(world.getByRole('button', { name: '2 pontas soltas' })).toBeVisible()
   await world.getByRole('button', { name: '1 mapa' }).click()
   await expect(page.getByRole('heading', { name: 'Mapas', level: 1 })).toBeVisible()
 })

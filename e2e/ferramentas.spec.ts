@@ -34,7 +34,7 @@ test.describe('achar as funções, no celular', () => {
     await page.getByRole('radio', { name: 'Simples' }).click()
     await abrirMenu(page)
     await page.getByRole('group', { name: 'Todas as áreas' }).getByRole('button', { name: /Todas as ferramentas/ }).click()
-    const trama = page.getByRole('region', { name: 'Todas as ferramentas' }).getByRole('button', { name: /^Pistas e mistérios/ })
+    const trama = page.getByRole('region', { name: 'Todas as ferramentas' }).getByRole('button', { name: /^Pontas soltas/ })
     await expect(trama).toContainText('modo Simples')
   })
 })

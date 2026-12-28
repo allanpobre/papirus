@@ -1,6 +1,7 @@
 import { ChevronRight, PanelsTopLeft } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { mapNotices, openNotices, promiseLines, storyMap, type MapNotice, type PromiseLine } from '../logic/map'
+import { isLoose } from '../logic/looseEnds'
 import { hasWriting } from '../shell/modes'
 import { byId, sceneTitle } from '../model/universe'
 import type { Entity } from '../model/schema'
@@ -20,7 +21,7 @@ const ENOUGH = 3
 
 /**
  * A Visão: onde a História abre. Responde três perguntas: onde estou, o que vale olhar e o que deixei no ar. Só junta
- * o que o app já calculava no Mural (a faixa, as promessas, as perguntas). Na campanha, sem Escrita, abre as pistas.
+ * o que o app já calculava no Mural (a faixa, as promessas, as perguntas). Na campanha, sem Escrita, abre as Pontas soltas.
  */
 export default function StoryView() {
   const { hiddenViews } = useWorkspace()
@@ -155,39 +156,38 @@ function Look({ notices, onOpen }: { notices: MapNotice[]; onOpen: (sceneId: str
   )
 }
 
-/** As pistas em aberto primeiro, com o caminho de cada uma pelo livro; as resolvidas, dobradas. */
+/** As pontas soltas primeiro, com o caminho de cada uma pelo livro; as amarradas, dobradas. */
 function Clues({ lines, total, storyId }: { lines: PromiseLine[]; total: number; storyId: string | null }) {
   const { universe, go, readOnly } = useWorkspace()
-  const isOpen = (status: string) => status === 'aberta' || status === 'parcial'
-  // As em aberto deste livro, e as que ainda não estão em cena nenhuma (como na lista das pistas).
+  // As soltas deste livro, e as que ainda não estão em cena nenhuma (como na lista das Pontas soltas).
   const books = new Map(universe.scenes.map((s) => [s.id, s.storyId]))
   const open = universe.seeds.filter((s) => {
-    if (!isOpen(s.status)) return false
+    if (!isLoose(s)) return false
     const ids = [s.setupSceneId, s.payoffSceneId, ...s.clues.map((c) => c.sceneId)].filter((id): id is string => !!id && books.has(id))
     return !ids.length || ids.some((id) => books.get(id) === storyId)
   })
-  const openLines = lines.filter((l) => isOpen(l.seed.status))
+  const openLines = lines.filter((l) => isLoose(l.seed))
   const loose = open.filter((s) => !openLines.some((l) => l.seed.id === s.id))
   const done = lines.filter((l) => l.seed.status === 'resolvida')
   if (!open.length && !done.length)
     return readOnly ? null : (
-      <section className="story-card" aria-label="Pistas">
+      <section className="story-card" aria-label="Pontas soltas">
         <h2>Deixou algo no ar?</h2>
         <p className="small muted">Uma arma na parede, uma frase que vai voltar, uma pergunta sem resposta. Anote, e o Papirus lembra você.</p>
         <button type="button" className="btn" onClick={() => go('tramas')}>
-          Anotar uma pista
+          Anotar uma ponta solta
         </button>
       </section>
     )
   return (
-    <section className="story-card story-clues" aria-label="Pistas">
+    <section className="story-card story-clues" aria-label="Pontas soltas">
       <header>
-        <h2>{open.length === 0 ? 'Nada ficou no ar' : open.length === 1 ? '1 pista em aberto' : `${open.length} pistas em aberto`}</h2>
+        <h2>{open.length === 0 ? 'Nada ficou no ar' : open.length === 1 ? '1 ponta solta' : `${open.length} pontas soltas`}</h2>
         <button type="button" className="link-btn small" onClick={() => go('tramas')}>
           Ver todas <ChevronRight size={14} aria-hidden="true" />
         </button>
       </header>
-      {openLines.length > 0 && total >= ENOUGH && <PromiseTracks lines={openLines} label="Em aberto" />}
+      {openLines.length > 0 && total >= ENOUGH && <PromiseTracks lines={openLines} label="Soltas" />}
       {(total >= ENOUGH ? loose : open).length > 0 && (
         <ul className="plain-list story-loose">
           {(total >= ENOUGH ? loose : open).slice(0, 4).map((s) => (
@@ -201,8 +201,8 @@ function Clues({ lines, total, storyId }: { lines: PromiseLine[]; total: number;
       )}
       {done.length > 0 && (
         <details className="story-done">
-          <summary>{done.length === 1 ? '1 resolvida' : `${done.length} resolvidas`}</summary>
-          <PromiseTracks lines={done} label="Resolvidas" />
+          <summary>{done.length === 1 ? '1 amarrada' : `${done.length} amarradas`}</summary>
+          <PromiseTracks lines={done} label="Amarradas" />
         </details>
       )}
     </section>

@@ -1,4 +1,4 @@
-import { Dices, BookMarked, CalendarRange, Globe, Images, KeyRound, Lightbulb, MapIcon, Network, PanelsTopLeft, Telescope, type LucideIcon } from 'lucide-react'
+import { Dices, BookMarked, CalendarRange, Globe, Images, Lightbulb, MapIcon, Network, PanelsTopLeft, Telescope, Spline, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { RollDialog } from './RollDialog'
 import { RefsMural } from './ReferencesView'
@@ -26,7 +26,7 @@ const PARTS: Record<'mundo' | 'trama', [View, string, LucideIcon][]> = {
   trama: [
     ['historia', 'Visão', Telescope],
     ['organizar', 'Cenas', PanelsTopLeft],
-    ['tramas', 'Pistas e mistérios', KeyRound],
+    ['tramas', 'Pontas soltas', Spline],
     ['conhecimento', 'Quem sabe o quê', Lightbulb],
   ],
 }
@@ -43,7 +43,7 @@ const NOVA_PARTS: typeof PARTS = {
 const areaOf = (view: View) => ([...PARTS.trama, ...NOVA_PARTS.trama].some(([v]) => v === view) ? 'trama' : 'mundo')
 
 /** Nome curto para o celular, quando o inteiro não cabe na faixa. */
-const SHORT: Partial<Record<View, string>> = { timeline: 'Tempo', tramas: 'Pistas', conhecimento: 'Quem sabe' }
+const SHORT: Partial<Record<View, string>> = { timeline: 'Tempo', tramas: 'Pontas', conhecimento: 'Quem sabe' }
 
 /** O nome de cada parte, para o título da tela. */
 const partLabel = (view: View) => [...PARTS.mundo, ...PARTS.trama].find(([v]) => v === view)?.[1] ?? ''

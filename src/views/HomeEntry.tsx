@@ -1,4 +1,4 @@
-import { ArrowLeft, BookOpen, Dices, Feather, FilePlus2, Globe2, ImagePlus, KeyRound, Library, Lightbulb, ListChecks, Loader2, Map as MapIcon, MoonStar, Network, Plus, Route, Search, Timer, Users, X, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, BookOpen, Dices, Feather, FilePlus2, Globe2, ImagePlus, Library, Lightbulb, ListChecks, Loader2, Map as MapIcon, MoonStar, Network, Plus, Route, Search, Timer, Users, X, Spline, type LucideIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Picture } from '../images/Picture'
 import { useImagePicker } from '../images/useImagePicker'
@@ -305,7 +305,7 @@ export function HomeEntry({ onNewScene, onSprint }: { onNewScene: () => void; on
             </div>
             {clues > 0 && shown('tramas') && (
               <button type="button" className="entry-clues" onClick={() => go('tramas')}>
-                <KeyRound size={16} aria-hidden="true" /> {plural(clues, 'pista em aberto', 'pistas em aberto')}
+                <Spline size={16} aria-hidden="true" /> {plural(clues, 'ponta solta', 'pontas soltas')}
               </button>
             )}
           </>

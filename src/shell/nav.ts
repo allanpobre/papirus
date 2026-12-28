@@ -10,7 +10,6 @@ import {
   House,
   Import,
   Inbox,
-  KeyRound,
   Lightbulb,
   ListChecks,
   ClipboardCheck,
@@ -21,6 +20,7 @@ import {
   Settings,
   Sprout,
   UserSearch,
+  Spline,
   type LucideIcon,
 } from 'lucide-react'
 import type { View } from '../state/workspace'
@@ -58,7 +58,7 @@ export const NAV: { group: string; items: NavItem[] }[] = [
       // A História: a visão do alto, as cenas (a antiga Estrutura), as pistas e quem sabe o quê, com as partes no alto da tela.
       { view: 'historia', label: 'História', icon: Sprout, words: 'trama visão enredo faixa atos promessas vale olhar mapa da história' },
       { view: 'organizar', label: 'Cenas', icon: PanelsTopLeft, inside: 'historia', words: 'estrutura mapa organizar quadro de cenas mural cortiça ritmo presença atos' },
-      { view: 'tramas', label: 'Pistas e mistérios', icon: KeyRound, inside: 'historia', words: 'trama tramas sementes promessas setup payoff' },
+      { view: 'tramas', label: 'Pontas soltas', icon: Spline, inside: 'historia', words: 'pistas mistérios trama tramas sementes promessas setup payoff' },
       { view: 'conhecimento', label: 'Quem sabe o quê', icon: Lightbulb, inside: 'historia', words: 'conhecimento segredos fatos' },
     ],
   },

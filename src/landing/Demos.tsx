@@ -321,7 +321,7 @@ const SECTORS: { id: SectorId; name: string; icon: typeof Dices; lede: string; s
       {
         id: 'mapa',
         label: 'História',
-        note: 'A história vista de cima: cada cena do tamanho que tem, na cor de como termina, com os atos do modelo e as pistas como linhas. As perguntas vêm só do que você marcou.',
+        note: 'A história vista de cima: cada cena do tamanho que tem, na cor de como termina, com os atos do modelo e as pontas soltas como linhas. As perguntas vêm só do que você marcou.',
         render: (s) => <MapaScreen step={s} />,
       },
       {
@@ -485,7 +485,7 @@ function MapaScreen({ step }: { step: number }) {
           <i style={{ left: '20%' }} className="is-open" />
         </b>
       </div>
-      <p className={`lp-map-q${step >= 6 ? ' is-on' : ''}`}>“Os 312 degraus” foi plantada em “A Torre fechada” e nenhuma pista dela aparece depois. Ela ainda vai avançar?</p>
+      <p className={`lp-map-q${step >= 6 ? ' is-on' : ''}`}>“Os 312 degraus” começa em “A Torre fechada” e não aparece mais. Ela ainda volta?</p>
     </div>
   )
 }

@@ -33,7 +33,7 @@ describe('a semana na história', () => {
     u = b
     expect(storyWeek(u)).toEqual([])
     u = patch(u, 'seeds', s1.id, { status: 'resolvida' })
-    expect(storyWeek(u)).toEqual([{ id: 'pistas', text: '1 pista resolvida', itemId: s1.id }])
+    expect(storyWeek(u)).toEqual([{ id: 'pistas', text: '1 ponta amarrada', itemId: s1.id }])
   })
 
   it('desfazer uma troca de estado devolve a data de antes', () => {

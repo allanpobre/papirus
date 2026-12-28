@@ -871,108 +871,6 @@
   flex: 1;
 }
 
-/* ---------------------------------------------------------------- tramas */
-
-.board {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(220px, 1fr));
-  gap: 0.9rem;
-  overflow-x: auto;
-  padding-bottom: 0.5rem;
-}
-
-.board-col {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-  padding: 0.75rem;
-  border-radius: var(--radius-l);
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  min-height: 200px;
-}
-
-.board-title {
-  font-family: var(--font-display);
-  font-size: 1rem;
-  display: flex;
-  gap: 0.4rem;
-  align-items: baseline;
-}
-
-.seed-col-aberta .board-title {
-  color: var(--ochre);
-}
-.seed-col-parcial .board-title {
-  color: var(--sky);
-}
-.seed-col-resolvida .board-title {
-  color: var(--accent);
-}
-.seed-col-abandonada .board-title {
-  color: var(--muted);
-}
-
-.seed-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  padding: 0.6rem;
-  border-radius: var(--radius);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-1);
-  cursor: grab;
-}
-
-.seed-card .select {
-  align-self: flex-start;
-  font-size: 0.78rem;
-  min-height: 26px;
-  padding-block: 0.1rem;
-}
-
-.seed-card-open {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  border: 0;
-  background: none;
-  padding: 0;
-  text-align: left;
-  color: var(--ink);
-}
-
-.seed-kind {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-weight: 650;
-  color: var(--muted);
-}
-
-.seed-title {
-  font-weight: 650;
-  line-height: 1.3;
-}
-
-.seed-desc {
-  font-size: 0.84rem;
-  color: var(--ink-2);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.seed-who {
-  font-size: 0.76rem;
-  color: var(--accent);
-}
-
 /* ---------------------------------------------------------------- conhecimento */
 
 .fact-sentence {
@@ -2012,10 +1910,6 @@
 
   .tl-year-label {
     padding-right: 0.45rem;
-  }
-
-  .board {
-    grid-template-columns: repeat(4, minmax(240px, 1fr));
   }
 
   .bars li {
@@ -4987,89 +4881,6 @@ code {
   }
 }
 
-/* O quadro das tramas: os botões que levam a cada coluna só existem no celular. */
-.board-jump {
-  display: none;
-}
-
-@media (max-width: 640px) {
-  /* No celular, as colunas rolam de lado, uma de cada vez (a próxima aparece um pedacinho, para convidar a deslizar). */
-  .board {
-    display: flex;
-    gap: 0.7rem;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: 0;
-    padding-bottom: 0.6rem;
-    overscroll-behavior-x: contain;
-  }
-
-  .board-col {
-    flex: 0 0 86%;
-    scroll-snap-align: start;
-    min-height: 0;
-  }
-
-  .board-jump {
-    display: flex;
-    gap: 0.3rem;
-    overflow-x: auto;
-    margin: 0 0 0.6rem;
-    padding-bottom: 0.2rem;
-  }
-
-  /* Os quatro estados cabem na linha (antes o último ficava cortado: “Abandonad…”); se faltar, ainda rola. */
-  .board-jump .chip {
-    /* Encolhe um pouco se a fonte do aparelho for mais larga (no Linux sem a fonte do app, passava 2 px). */
-    flex: 1 1 auto;
-    min-width: 0;
-    white-space: nowrap;
-    justify-content: center;
-    min-height: 40px;
-    padding-inline: 0.35rem;
-    font-size: 0.82rem;
-  }
-
-  /* A janela da trama: o tipo e o estado, a preparação e o pagamento, dois a dois. */
-  .seed-form {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* "Mover para…" no cartão: os outros estados, um toque. */
-.seed-move {
-  display: grid;
-  gap: 0.4rem;
-}
-
-.seed-move > .btn {
-  justify-self: start;
-  min-height: 40px;
-}
-
-.seed-move-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-
-.seed-move-to {
-  min-height: 40px;
-}
-
-.seed-move-aberta {
-  border-color: var(--ochre);
-}
-.seed-move-parcial {
-  border-color: var(--sky);
-}
-.seed-move-resolvida {
-  border-color: var(--accent);
-}
-.seed-move-abandonada {
-  border-color: var(--muted);
-}
-
 /* ---------------------------------------------------------------- arco do personagem */
 
 .arc-summary {
@@ -7258,6 +7069,14 @@ button.fight-line {
   width: 7px;
   height: 7px;
   margin: -3.5px 0 0 -3.5px;
+}
+
+.map-pt-volta {
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  background: var(--surface);
+  border: 2px dashed var(--accent);
 }
 
 .map-pt-paga {
@@ -15722,31 +15541,6 @@ body[data-nova] .fichas-view .fab svg {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent);
 }
 
-/* Faxina (dez/2026): Pistas e mistérios no celular é uma lista só, a do estado escolhido nos botões do alto
-   (antes, quatro colunas que rolavam de lado). */
-@media (max-width: 640px) {
-  .seeds-view .board {
-    display: block;
-    overflow: visible;
-    scroll-snap-type: none;
-    padding-bottom: 0;
-  }
-  .seeds-view .board-col {
-    min-height: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-  }
-  .seeds-view .board-col:not(.is-shown),
-  .seeds-view .board-col .board-title {
-    display: none;
-  }
-  .seeds-view .board-jump {
-    flex-wrap: wrap;
-    overflow: visible;
-  }
-}
-
 /* Mapa grande no celular ("Ampliar"): tela cheia, já aproximado, com os lugares numa gaveta em vez da lista de baixo. */
 .atlas-big-btn {
   display: none;
@@ -20545,5 +20339,150 @@ body:has(.overlay-is-care) .toasts {
   }
   body[data-nova] .view-top.is-modes .view-top-parts .part-short {
     display: inline;
+  }
+}
+
+/* Pontas soltas: as soltas com o caminho e as três respostas; as outras, dobradas. */
+.end-tools {
+  margin: 0.7rem 0 0;
+}
+.end-tools .quick-create {
+  max-width: 40rem;
+}
+.end-title {
+  margin: 1rem 0 0.6rem;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.end-list {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.end-card {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0.95rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.end-open {
+  display: grid;
+  gap: 0.25rem;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.end-open strong {
+  font-size: 1.05rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.end-open:hover strong {
+  text-decoration: underline;
+}
+.end-desc {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.9rem;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.end-card .map-track {
+  display: block;
+  margin: 0 6px;
+}
+.end-answers,
+.end-ask,
+.end-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.end-answers .btn,
+.end-ask .btn,
+.end-add .btn {
+  min-height: 40px;
+  justify-content: center;
+}
+.end-ask .select,
+.end-add .input,
+.end-add .select {
+  flex: 1 1 11rem;
+  width: auto;
+  min-width: 0;
+  min-height: 40px;
+}
+.end-folded {
+  margin-top: 1rem;
+}
+.end-folded > summary {
+  display: list-item;
+  min-height: 44px;
+  align-content: center;
+  color: var(--ink-2);
+  font-weight: 600;
+  cursor: pointer;
+}
+.end-read {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+}
+.end-read > p {
+  margin: 0;
+}
+.end-path {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.end-path li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: 0.6rem;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--line);
+}
+.end-path-n {
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  text-align: center;
+}
+.end-path-text {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.end-path .is-volta .end-path-text {
+  color: var(--ink-2);
+  font-style: italic;
+}
+@media (max-width: 760px) {
+  .end-answers .btn {
+    flex: 1 1 8rem;
+  }
+  .end-tools > .btn {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+  }
+}
+@media (min-width: 761px) {
+  .end-list {
+    grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr));
+    max-width: 76rem;
   }
 }

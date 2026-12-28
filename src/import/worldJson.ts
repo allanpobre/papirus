@@ -858,7 +858,7 @@ export function readWorldJson(data: unknown): WorldPlan | null {
     quemE: pick(o, 'quemE', 'quemÉ', 'whoIs'),
     historias: pick(o, 'historias', 'histórias', 'stories', 'livros', 'books'),
     cenasSoltas: pick(o, 'cenasSoltas', 'cenas', 'scenes'),
-    pistas: pick(o, 'pistasEMisterios', 'pistasEMistérios', 'misterios', 'mistérios', 'seeds', 'mysteries'),
+    pistas: pick(o, 'pistasEMisterios', 'pontasSoltas', 'pistasEMistérios', 'misterios', 'mistérios', 'seeds', 'mysteries'),
     fatos: pick(o, 'fatos', 'facts'),
     bestiario: pick(o, 'bestiario', 'bestiário', 'monstros', 'monsters', 'bestiary'),
     tabelas: pick(o, 'tabelas', 'tables'),

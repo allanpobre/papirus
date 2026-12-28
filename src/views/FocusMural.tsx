@@ -114,7 +114,7 @@ export function FocusMural({ centerId, onCenter, onFullGraph }: { centerId: stri
         {clues.map((s, k) => {
           const p = at(shown.length + k)
           return (
-            <button key={s.id} type="button" className="focus-node is-clue" style={{ left: `${p.x}%`, top: `${p.y}%` }} onClick={() => go('tramas', s.id)} aria-label={`Pista aberta: ${s.title}`}>
+            <button key={s.id} type="button" className="focus-node is-clue" style={{ left: `${p.x}%`, top: `${p.y}%` }} onClick={() => go('tramas', s.id)} aria-label={`Ponta solta: ${s.title}`}>
               <span className="focus-face">?</span>
               <b>{s.title}</b>
             </button>

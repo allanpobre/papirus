@@ -14,7 +14,7 @@ export const TOOL_HINTS: Partial<Record<View, string>> = {
   timeline: 'Os acontecimentos em ordem, com anos e eras.',
   atlas: 'Os mapas do mundo, com os lugares marcados.',
   wiki: 'A enciclopédia do seu mundo, pronta para baixar ou mandar por link.',
-  tramas: 'Pistas e mistérios: o que foi plantado e ainda precisa ser resolvido.',
+  tramas: 'O que ficou no ar na história: onde começa, por onde passa e onde volta.',
   conhecimento: 'Quem sabe o quê: o que cada personagem e o leitor sabem em cada ponto da história.',
   arrumar: 'O que falta no mundo, num lugar só: fichas em rascunho, soltas, fora do mapa, ideias paradas.',
   completar: 'As fichas em rascunho, uma por vez: uma frase, o tipo, onde fica, e marcar como pronta.',

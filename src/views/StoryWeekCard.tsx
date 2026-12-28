@@ -1,4 +1,4 @@
-import { CheckCircle2, Dices, Feather, KeyRound, X, type LucideIcon } from 'lucide-react'
+import { CheckCircle2, Dices, Feather, Spline, X, type LucideIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { storyWeek, worldPull, type StoryStep } from '../logic/storyWeek'
 import { letterSeen } from '../logic/weekLetter'
@@ -11,7 +11,7 @@ import { useWorkspace, type View } from '../state/workspace'
 
 const LOOK: Record<StoryStep['id'], { icon: LucideIcon; view: View; hint: string }> = {
   prontas: { icon: CheckCircle2, view: 'escrever', hint: 'Abrir' },
-  pistas: { icon: KeyRound, view: 'tramas', hint: 'Ver' },
+  pistas: { icon: Spline, view: 'tramas', hint: 'Ver' },
   novas: { icon: Feather, view: 'escrever', hint: 'Abrir' },
   sessoes: { icon: Dices, view: 'rpg', hint: 'Ver' },
 }

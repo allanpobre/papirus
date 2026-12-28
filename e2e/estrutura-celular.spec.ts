@@ -28,7 +28,7 @@ test('em ordem: uma linha por cena, por atos, com "você está aqui"; arrastar p
   await expect(page.locator('.scene-row.is-here')).toHaveCount(1)
   await expect(linhas.first()).toContainText('palavras')
   await expect(page.locator('.scene-list').first().getByRole('heading')).toHaveText(['Partida', 'Iniciação', 'Retorno'])
-  await expect(linhas.nth(4)).toContainText('1 pista em aberto começa aqui')
+  await expect(linhas.nth(4)).toContainText('1 ponta solta começa aqui')
   await semRolagemDeLado(page, 'Lista')
   // Sem movimento: no meio da entrada da tela, o texto ainda está claro e o contraste dá errado.
   await page.emulateMedia({ reducedMotion: 'reduce' })

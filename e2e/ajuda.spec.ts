@@ -41,7 +41,7 @@ test('cada área do universo tem o seu (?), que destaca as partes da tela', asyn
     ['Ligações', 'Ligações'],
     ['Linha do tempo', 'Linha do tempo'],
     ['Mapas', 'Mapas'],
-    ['Pistas e mistérios', 'Pistas e mistérios'],
+    ['Pontas soltas', 'Pontas soltas'],
     ['Quem sabe o quê', 'Quem sabe o quê'],
   ] as const) {
     await openPart(page, part)

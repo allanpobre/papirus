@@ -71,10 +71,10 @@ export const SCENE_STATUS_LABEL: Record<SceneStatus, string> = {
 }
 
 export const SEED_STATUS_LABEL: Record<SeedStatus, string> = {
-  aberta: 'Aberta',
-  parcial: 'Parcial',
-  resolvida: 'Resolvida',
-  abandonada: 'Abandonada',
+  aberta: 'Solta',
+  parcial: 'Solta, com pistas',
+  resolvida: 'Amarrada',
+  abandonada: 'Deixada em aberto',
 }
 
 export const KNOWLEDGE_LABEL: Record<KnowledgeState, string> = {

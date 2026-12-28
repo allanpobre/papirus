@@ -25,7 +25,7 @@ export function RollDialog({ onClose }: { onClose: () => void }) {
   const toSeed = () => {
     if (!result) return
     update((u) => insert(u, 'seeds', { ...draftSeed(result.text.length > 80 ? `${result.text.slice(0, 77)}…` : result.text), description: result.text, entityIds: result.entityIds })[0])
-    toast('Virou pista em História › Pistas e mistérios.')
+    toast('Virou ponta solta, em História › Pontas soltas.')
     setResult(null)
   }
   const toIdea = () => {
@@ -35,7 +35,7 @@ export function RollDialog({ onClose }: { onClose: () => void }) {
     setResult(null)
   }
   return (
-    <Modal about="Sem ideia? Role um boato, um encontro, um segredo ou uma festa, tirados do seu mundo. O que gostar vira pista ou ideia." title="Rolar no mundo" onClose={onClose}>
+    <Modal about="Sem ideia? Role um boato, um encontro, um segredo ou uma festa, tirados do seu mundo. O que gostar vira ponta solta ou ideia." title="Rolar no mundo" onClose={onClose}>
       <p className="small muted">Sorteia a partir do que já existe em “{universe.name}”: lugares, povos, personagens, grupos e as línguas do mundo.</p>
       <div className="chips roll-tables" role="radiogroup" aria-label="Tabela">
         {WORLD_TABLES.map((t) => (
@@ -59,7 +59,7 @@ export function RollDialog({ onClose }: { onClose: () => void }) {
           <p>{result.text}</p>
           <div className="row roll-actions">
             <button type="button" className="btn btn-primary btn-sm" onClick={toSeed}>
-              <Sprout size={14} aria-hidden="true" /> Virar pista
+              <Sprout size={14} aria-hidden="true" /> Virar ponta solta
             </button>
             <button type="button" className="btn btn-sm" onClick={toIdea}>
               <Lightbulb size={14} aria-hidden="true" /> Virar ideia

@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-03-05a',
+    when: '28 de dezembro',
+    title: 'Pontas soltas: um nome só para o que ficou no ar',
+    items: [
+      'Trama, semente, mistério e promessa agora se chamam pontas soltas. Tudo o que você já tinha anotado continua lá.',
+      'As soltas vêm primeiro, com o caminho de cada uma pelo livro. As amarradas ficam dobradas embaixo.',
+      'Três respostas num toque: “Já amarrei”, “Vai voltar em…” e “Deixar em aberto”. Ao abrir uma ponta, você vê cena por cena onde ela passou.',
+    ],
+  },
+  {
     id: '2027-03-04a',
     when: '28 de dezembro',
     title: 'A História abre na história',

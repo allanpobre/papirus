@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { Plus } from 'lucide-react'
+import { isLoose } from '../logic/looseEnds'
 import { castOf, scenesByPerson, scenesByPlace } from '../logic/sceneGroups'
 import { STRUCTURES, storyMap } from '../logic/map'
 import type { Entity, Scene } from '../model/schema'
@@ -118,8 +119,8 @@ const placeColor = (id: string) => ({ background: `var(--face-${faceTone(id)})` 
 
 export function SceneRow({ scene: s, n, here, grip, after, act, className = '' }: { scene: Scene; n: number; here: boolean; /** O ato que começa nesta cena. */ act?: string; grip?: ReturnType<ReturnType<typeof useSceneDrag>['handle']>; after?: React.ReactNode; className?: string }) {
   const { universe, go, hiddenViews } = useWorkspace()
-  // As pistas em aberto que nascem aqui (no Simples elas não aparecem em lugar nenhum).
-  const planted = hiddenViews.includes('tramas') ? 0 : universe.seeds.filter((x) => x.setupSceneId === s.id && (x.status === 'aberta' || x.status === 'parcial')).length
+  // As pontas soltas que começam aqui (no Simples elas não aparecem em lugar nenhum).
+  const planted = hiddenViews.includes('tramas') ? 0 : universe.seeds.filter((x) => x.setupSceneId === s.id && isLoose(x)).length
   const faces = castOf(s)
     .map((id) => byId(universe, 'entities', id))
     .filter((e): e is Entity => !!e)
@@ -147,7 +148,7 @@ export function SceneRow({ scene: s, n, here, grip, after, act, className = '' }
             {here && <strong>você está aqui · </strong>}
             {sub}
           </span>
-          {planted > 0 && <span className="scene-row-sub scene-row-planted">{planted === 1 ? '1 pista em aberto começa aqui' : `${planted} pistas em aberto começam aqui`}</span>}
+          {planted > 0 && <span className="scene-row-sub scene-row-planted">{planted === 1 ? '1 ponta solta começa aqui' : `${planted} pontas soltas começam aqui`}</span>}
         </button>
         {faces.length > 0 && (
           <span className="scene-row-faces" aria-hidden="true">

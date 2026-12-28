@@ -372,7 +372,7 @@ function RhythmTab() {
               ))}
           </ul>
         )}
-        <h2 className="section-title">Tramas em aberto</h2>
+        <h2 className="section-title">Pontas soltas</h2>
         {openSeeds.length === 0 ? (
           <p className="muted small">Nenhuma.</p>
         ) : (
@@ -384,7 +384,7 @@ function RhythmTab() {
                 </button>{' '}
                 <span className="muted small">
                   {SEED_STATUS_LABEL[seed.status]}
-                  {age !== null && ` · plantada há ${age} ${age === 1 ? 'cena' : 'cenas'}`}
+                  {age !== null && `, desde há ${age} ${age === 1 ? 'cena' : 'cenas'}`}
                 </span>
               </li>
             ))}

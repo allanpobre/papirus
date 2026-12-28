@@ -51,7 +51,7 @@ test('o Painel do mestre: o mapa onde o grupo parou, a última vez, os segredos 
   await expect(alto.getByRole('button', { name: 'Gerenciar revelações' })).toBeHidden()
   await alto.getByText('1 segredo que o grupo não sabe').click()
   await expect(alto).toContainText('Conhecidos só em parte')
-  await expect(alto).toContainText('Mistérios em jogo')
+  await expect(alto).toContainText('Pontas soltas')
   await expect(alto.getByRole('button', { name: 'Gerenciar revelações' })).toBeVisible()
   // Sistema e grupos: recolhido quando já há sistema.
   await expect(page.getByRole('combobox', { name: 'Sistema do grupo' })).toBeHidden()

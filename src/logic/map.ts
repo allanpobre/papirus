@@ -218,7 +218,7 @@ export function mapNotices(universe: Universe, map: MapScene[], structure: Struc
   flush()
   for (const p of promises.filter((l) => l.stalled)) {
     const planted = map.find((m) => m.scene.id === p.points[0].sceneId)
-    out.push({ key: `mapa:parada:${p.seed.id}`, text: `“${p.seed.title}” foi plantada em ${planted ? title(planted.scene) : 'uma cena'} e nenhuma pista dela aparece depois. Ela ainda vai avançar?`, sceneId: p.points[0].sceneId })
+    out.push({ key: `mapa:parada:${p.seed.id}`, text: `“${p.seed.title}” começa em ${planted ? title(planted.scene) : 'uma cena'} e não aparece mais. Ela ainda volta?`, sceneId: p.points[0].sceneId })
   }
   // Quem some: um personagem que aparece e depois fica quatro cenas ou mais sem aparecer.
   const ids = new Set(map.map((m) => m.scene.id))

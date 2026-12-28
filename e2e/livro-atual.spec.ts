@@ -98,7 +98,7 @@ test.describe('o livro escolhido no alto', () => {
     await expect(page.locator('option', { hasText: 'Ao final deste livro' })).toBeAttached()
 
     // Trama: a tela abre com o livro (as tramas sem cena continuam).
-    await openPart(page, 'Pistas e mistérios')
+    await openPart(page, 'Pontas soltas')
     await expect(band(page)).toContainText('Ozma de Oz')
 
     // Mapas: os lugares do livro em destaque, os outros apagados.
