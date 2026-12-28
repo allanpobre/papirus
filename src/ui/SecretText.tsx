@@ -3,7 +3,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { markAt, markSegments, unwrapMark } from '../logic/marks'
 import { revealIndex, setMask, splitReveals, wrapReveal } from '../logic/reveals'
 import { countSecrets, splitSecrets, wrapSecret } from '../logic/secrets'
-import { manuscriptOrder } from '../model/universe'
+import { manuscriptOrder, sceneTitle } from '../model/universe'
 import { useWorkspace } from '../state/workspace'
 
 /**
@@ -126,7 +126,7 @@ export function SecretTextarea({ id, value, onChange, rows = 8, placeholder }: {
               </option>
               {order.map((s, i) => (
                 <option key={s.id} value={s.id}>
-                  {i + 1}. {s.title || 'Sem título'}
+                  {i + 1}. {sceneTitle(s)}
                 </option>
               ))}
             </select>

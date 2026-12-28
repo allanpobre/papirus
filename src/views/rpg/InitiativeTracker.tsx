@@ -457,7 +457,7 @@ export function Combatant({ session, entry: c, current = false, onPhone = false,
                   <Smartphone size={11} aria-hidden="true" /> rolando no celular…
                 </>
               ) : gm ? (
-                'o mestre conduz: role por ele'
+                'o mestre conduz: role aqui'
               ) : (
                 'sem o celular na mesa: role ou digite o que saiu'
               )}
@@ -467,7 +467,7 @@ export function Combatant({ session, entry: c, current = false, onPhone = false,
         {!readOnly && onPhone && !gm ? (
           <div className="fight-type">
             <button type="button" className="btn btn-xs btn-ghost" aria-label={`Rolar por ${c.name}`} onClick={() => update((u) => setInitiative(u, session.id, c.id, autoInitiative(u, system, c.sheetId)))}>
-              <Dices size={13} /> Rolar por ele
+              <Dices size={13} /> Rolar
             </button>
           </div>
         ) : (

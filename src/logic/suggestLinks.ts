@@ -38,7 +38,12 @@ const KIN_RE = new RegExp(`\\b(${KIN.join('|')})\\s+(?:de|da|do|dos|das)\\s+$`, 
 
 const textOf = (e: Universe['entities'][number]) => [e.summary, e.description, ...e.fields.map((f) => f.value)].filter(Boolean).join('\n')
 
+/** A conta vale enquanto fichas e ligações forem as mesmas: o Início do Mundo refazia tudo a cada visita. */
+const known = new WeakMap<Universe['entities'], { relations: Universe['relations']; out: SuggestedLink[] }>()
+
 export function suggestLinks(u: Universe): SuggestedLink[] {
+  const hit = known.get(u.entities)
+  if (hit?.relations === u.relations) return hit.out
   const names = u.entities.flatMap((e) => [e.name, ...(e.aliases ?? [])].filter((n) => n.trim().length >= 2).map((n) => ({ id: e.id, name: n.trim(), low: n.trim().toLowerCase(), re: null as RegExp | null })))
   // Nomes compridos primeiro: “Casa Vaelor” antes de “Vaelor”.
   names.sort((a, b) => b.name.length - a.name.length)
@@ -80,5 +85,6 @@ export function suggestLinks(u: Universe): SuggestedLink[] {
       }
     }
   }
+  known.set(u.entities, { relations: u.relations, out })
   return out
 }

@@ -20,7 +20,7 @@ interface FirstStep {
  * começado vai mais longe. Ela não conta como passo dado nas regras do Início (`firstStepsDone`). No lugar da janela do tour na primeira abertura.
  */
 export function FirstSteps({ onScene, onTour }: { onScene: () => void; onTour?: () => void }) {
-  const { universe, go, readOnly, kind, startTour, update, toast } = useWorkspace()
+  const { universe, go, readOnly, kind, startTour, update, toast, showAllParts } = useWorkspace()
   const key = `primeiros-passos:${universe.id}`
   const [closed, setClosed] = useState(() => recall(key) === 'fechado')
   if (readOnly || closed || isSample(universe)) return null
@@ -66,7 +66,7 @@ export function FirstSteps({ onScene, onTour }: { onScene: () => void; onTour?: 
           {
             id: 'ficha',
             label: 'Transforme um nome em ficha',
-            hint: 'Na Página, o rodapé conta os nomes novos do texto.',
+            hint: 'No texto, selecione um nome e toque em “Ficha”.',
             done: done.ficha,
             go: () => go('escrever'),
           },
@@ -139,6 +139,8 @@ export function FirstSteps({ onScene, onTour }: { onScene: () => void; onTour?: 
             className="link-btn"
             onClick={() => {
               update((u) => ({ ...u, settings: { ...u.settings, worldLevel: 'completo' } }))
+              // “Tudo à vista” inclui as partes que esperavam o uso (o Quem sabe o quê, a Linha do tempo).
+              showAllParts()
               toast('Tudo à vista. Para voltar ao Simples: Ajustes › Universo.')
             }}
           >

@@ -7,9 +7,9 @@ import { relationSentence } from '../logic/relations'
 import { unmarkReveals } from '../logic/reveals'
 import { formatYear, kindLabel, kindPlural, ROLE_LABEL } from '../model/labels'
 import type { Entity, Universe, WikiSettings } from '../model/schema'
-import { collectionBookId, manuscriptOrder } from '../model/universe'
+import { collectionBookId, manuscriptOrder, sceneTitle } from '../model/universe'
 import { bookScope, eventBelongs } from '../logic/bookScope'
-import { readerCopy } from '../share/readerCopy'
+import { readerCopy, sceneWithoutSecrets } from '../share/readerCopy'
 import { coverLook } from '../ui/coverLook'
 import { centroid } from '../logic/regions'
 import { feastsOf } from '../logic/culture'
@@ -367,7 +367,7 @@ ${cites.length ? `<h3>Citado em</h3><div class="citam">${cites.map((id) => `<a h
 </article>`
   }
 
-  const untilScene = upTo !== null && scenes[upTo] ? `até “${scenes[upTo].title || 'Sem título'}”` : ALL
+  const untilScene = upTo !== null && scenes[upTo] ? `até “${sceneTitle(sceneWithoutSecrets(scenes[upTo]))}”` : ALL
   const until = collection && collectionBooks ? `${untilScene}, só ${collection.name}` : untilScene
   const timeline = sortedEvents.length
     ? `<section class="entry page" id="linha-do-tempo" data-search="linha do tempo"><header><h2>Linha do tempo</h2><p class="aliases">${sortedEvents.length} ${sortedEvents.length === 1 ? 'acontecimento' : 'acontecimentos'}</p></header><ol class="timeline">${sortedEvents

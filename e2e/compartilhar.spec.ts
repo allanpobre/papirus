@@ -125,7 +125,8 @@ test('compartilhar: convidar para editar, as mudanças chegam, o link só lê e 
   // Passa pela página de entrada (a da prévia no chat) e cai no app, com o mesmo código.
   await bookReader.goto(`/ler/${new URL(bookLink).search}`)
   await expect(bookReader).toHaveURL(/\/app\/\?ler=.+modo=livro/)
-  await expect(bookReader.getByRole('heading', { name: 'Nova cena' })).toBeVisible()
+  // Cena sem título: o leitor vê o número, e não o nome de fábrica.
+  await expect(bookReader.getByRole('heading', { name: 'Cena 1' })).toBeVisible()
   await expect(bookReader.getByText('Bia chegou.')).toBeVisible()
   await expect(bookReader.getByRole('navigation', { name: 'Áreas' })).toHaveCount(0)
 

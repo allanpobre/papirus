@@ -1,5 +1,5 @@
 import type { Universe } from '../model/schema'
-import { byId, manuscriptOrder } from '../model/universe'
+import { byId, manuscriptOrder, sceneTitle } from '../model/universe'
 import { factSentence } from './codex'
 import { MentionMatcher } from './detection'
 import { activeAt, relationSentence } from './relations'
@@ -82,7 +82,7 @@ export function characterArc(universe: Universe, entityId: string): Arc {
       if (f) moments.push({ kind: 'sabe', text: `${KNOW_VERB[k.state]}: ${factSentence(universe, f)}` })
     }
     for (const text of reveals.get(i) ?? []) moments.push({ kind: 'revela', text })
-    return { sceneId: scene.id, title: scene.title || 'Sem título', n: i + 1, presence, moments, year: scene.date?.year ?? null }
+    return { sceneId: scene.id, title: sceneTitle(scene), n: i + 1, presence, moments, year: scene.date?.year ?? null }
   })
 
   const shown = steps.filter((s) => s.presence)

@@ -87,4 +87,10 @@ describe('migrate', () => {
     file.universe = { id: 'x' }
     expect(() => migrate(file)).toThrow(MigrationError)
   })
+
+  it('explica o arquivo malformado em uma linha, sem despejar a lista do validador', () => {
+    const file = validFile() as Record<string, unknown>
+    file.universe = { id: 'x' }
+    expect(() => migrate(file)).toThrow(/^Arquivo salvo inválido: há dados fora do formato do Papirus, em [^\n]{1,80}\.$/)
+  })
 })

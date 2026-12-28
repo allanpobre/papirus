@@ -6929,3 +6929,34 @@ html.is-tv.is-parada * {
 .palco-regua .is-tocando svg {
   color: #f2c14e;
 }
+
+/* ─── Acertos do celular (teste completo de 28/12) ─── */
+/* "Encerrar o combate?" abre numa linha própria: antes espremia as setas da vez em riscos de 24 px. */
+.luta-pe:has(> .confirm) {
+  flex-wrap: wrap;
+}
+.luta-pe > .confirm {
+  order: -1;
+  flex: 1 1 100%;
+  justify-content: center;
+}
+/* O dado que cai: o botão no meio, como o resto, e o fundo mais fechado para o texto de trás não misturar. */
+.dice-tray.is-caiu,
+.pj-caiu {
+  background: #0a0f19f2;
+}
+.is-caiu .tray-latest .tray-act {
+  align-self: center;
+}
+.mesa-dice-mode button {
+  white-space: nowrap;
+}
+/* Dois nomes na mesa não precisam de “Kaya Vento…”: o nome ganha a segunda linha. */
+.palco-nome {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  line-height: 1.2;
+  text-align: center;
+}

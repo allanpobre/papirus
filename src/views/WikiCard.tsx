@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { downloadText, fileNameFor } from '../export/download'
 import { kindPlural } from '../model/labels'
 import type { WikiSettings } from '../model/schema'
-import { manuscriptOrder } from '../model/universe'
+import { manuscriptOrder, sceneTitle } from '../model/universe'
 import { coverLook, TONES } from '../ui/coverLook'
 import { useWorkspace } from '../state/workspace'
 import { wikiFonts } from './wikiFonts'
@@ -59,7 +59,7 @@ export function WikiCard({ editor = false, cut }: { editor?: boolean; /** O reco
           <option value="tudo">Tudo, menos os segredos</option>
           {scenes.map((s, i) => (
             <option key={s.id} value={i}>
-              Só o que o leitor sabe até “{s.title || 'Sem título'}” ({i + 1})
+              Só o que o leitor sabe até “{sceneTitle(s)}” ({i + 1})
             </option>
           ))}
         </select>

@@ -1,5 +1,5 @@
 import { MoreHorizontal } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
 /**
  * Botão "⋯" com ações menos usadas, para a barra não ficar cheia de ícones.
@@ -22,6 +22,17 @@ export function MoreMenu({
 }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
+  const pop = useRef<HTMLDivElement>(null)
+  // No celular, um botão perto da borda abria o painel para fora da tela (o "Baixar" do livro): empurra de volta.
+  useLayoutEffect(() => {
+    const el = pop.current
+    if (!open || !el) return
+    el.style.translate = ''
+    const { left, right } = el.getBoundingClientRect()
+    const width = document.documentElement.clientWidth
+    const shift = left < 8 ? 8 - left : right > width - 8 ? width - 8 - right : 0
+    if (shift) el.style.translate = `${shift}px 0`
+  }, [open])
   useEffect(() => {
     if (!open) return
     const onDown = (e: PointerEvent) => {
@@ -43,7 +54,7 @@ export function MoreMenu({
         {button ?? <MoreHorizontal size={18} />}
       </button>
       {open && (
-        <div className={`more-menu-pop${popClass ? ` ${popClass}` : ''}`} role="group" aria-label={label}>
+        <div ref={pop} className={`more-menu-pop${popClass ? ` ${popClass}` : ''}`} role="group" aria-label={label}>
           {children(() => setOpen(false))}
         </div>
       )}

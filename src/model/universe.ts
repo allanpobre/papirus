@@ -395,6 +395,12 @@ export function removeStory(universe: Universe, storyId: string): Universe {
 /** O título que uma cena nova recebe. Para mostrar, conta como "sem título" (veja `sceneTitle`). */
 export const DEFAULT_SCENE_TITLE = 'Nova cena'
 
+/** Só o título que a pessoa deu: vazio se a cena não tem. É o que vai para o leitor e para o livro. */
+export function ownTitle(scene: { title: string }): string {
+  const t = scene.title.trim()
+  return t === DEFAULT_SCENE_TITLE ? '' : t
+}
+
 /**
  * O nome de uma cena para mostrar: o título que a pessoa deu, ou o começo do texto
  * ("Era noite em Ostria quando Kaya…") no lugar de "Nova cena".

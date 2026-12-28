@@ -1,7 +1,7 @@
 import type { BookDesign, Scene, SceneDoc, Story, Universe } from '../model/schema'
 import { bookDesignSchema } from '../model/schema'
 import { sceneWithoutSecrets } from '../share/readerCopy'
-import { scenesOf } from '../model/universe'
+import { scenesOf, ownTitle } from '../model/universe'
 import type { BookFontKey } from './bookFonts'
 import { bookImageSrc } from '../images/bookImages'
 
@@ -277,7 +277,7 @@ export function bookContent(universe: Universe, d: BookDesign): { parts: { story
     } else {
       for (const s of withText) {
         n++
-        chapters.push({ id: `cap-${n}`, sceneIds: [s.id], label: chapterLabel(d, n), title: s.title, html: body(s.doc, d, true) })
+        chapters.push({ id: `cap-${n}`, sceneIds: [s.id], label: chapterLabel(d, n), title: ownTitle(s), html: body(s.doc, d, true) })
       }
     }
     return { story, chapters }

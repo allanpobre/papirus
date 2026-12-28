@@ -2,7 +2,7 @@ import { useSlide } from '../../ui/useSlide'
 import { PenLine, SearchCheck } from 'lucide-react'
 import { useState } from 'react'
 import { SCENE_SHIFTS, type Scene } from '../../model/schema'
-import { updateScene } from '../../model/universe'
+import { updateScene, sceneTitle } from '../../model/universe'
 import { useWorkspace } from '../../state/workspace'
 import { SHIFT_LABEL } from './writingModeStore'
 
@@ -43,7 +43,7 @@ const SHIFT_HINT: Record<Exclude<Scene['shift'], ''>, string> = {
 export function ShiftPicker({ scene, compact = false }: { scene: Scene; compact?: boolean }) {
   const { update, readOnly } = useWorkspace()
   return (
-    <div className={`segmented shift-picker${compact ? ' is-compact' : ''}`} role="radiogroup" aria-label={`Como “${scene.title || 'Sem título'}” termina`}>
+    <div className={`segmented shift-picker${compact ? ' is-compact' : ''}`} role="radiogroup" aria-label={`Como “${sceneTitle(scene)}” termina`}>
       {SCENE_SHIFTS.filter((s) => s !== '').map((s) => (
         <button
           key={s}
