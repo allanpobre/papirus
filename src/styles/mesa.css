@@ -998,7 +998,7 @@ body[data-sector='mesa'][data-mesa-tema] .rail {
 }
 .edit-list-row {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) 5rem minmax(0, 1.2fr) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 2fr) 5rem minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.1fr) auto;
   gap: 0.35rem;
   align-items: center;
 }
@@ -2355,7 +2355,7 @@ body[data-sector='mesa'][data-mesa-tema] .rail {
 
 .monster-attack {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 0.8fr) minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 0.8fr) minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.1fr) auto;
   align-items: center;
   gap: 0.3rem;
 }
@@ -5123,7 +5123,7 @@ html:has(.modal) .is-caiu .tray-close {
   font-weight: 700;
 }
 .beat {
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
 }
 
 .sm-more-folhas {
@@ -5229,4 +5229,700 @@ html:has(.dice-tray.is-caiu) .sm-phone.palco {
 /* Na abertura, "Salvo" cairia em cima dos botões. */
 body:has(.session-opening.is-palco) .mobile-save {
   display: none;
+}
+
+/* ------------------------------------------------------------ a luta e o tabuleiro */
+.tabu-moldura {
+  position: relative;
+}
+.tabu-rola {
+  max-height: min(64dvh, 40rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 14px;
+  box-shadow: 0 0 0 2px #0006;
+  scrollbar-width: thin;
+  touch-action: pan-x pan-y;
+}
+.tabu-rola.is-montando {
+  touch-action: none;
+}
+.tabu {
+  position: relative;
+  isolation: isolate;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 14px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* O chão pintado: uma cor com um pouco de luz e textura, sem imagem para baixar. */
+.tabu-grama {
+  background: radial-gradient(circle at 30% 20%, #66734a, #3d4a38 60%, #2c372f);
+}
+.tabu-pedra {
+  background: radial-gradient(circle at 35% 20%, #74767d, #4f525b 60%, #3a3d46);
+}
+.tabu-madeira {
+  background: repeating-linear-gradient(90deg, #0000 0 22px, #2a170a66 22px 24px), linear-gradient(160deg, #8a6038, #60401f 60%, #4a3017);
+}
+.tabu-areia {
+  background: radial-gradient(circle at 35% 15%, #c2a46a, #9a7c48 60%, #7a6036);
+}
+.tabu-neve {
+  background: radial-gradient(circle at 35% 15%, #c9d6e2, #93a6b8 60%, #728598);
+}
+.tabu-agua {
+  background: radial-gradient(circle at 30% 20%, #3f8bb0, #225f86 60%, #17415f);
+}
+.tabu-caverna {
+  background: radial-gradient(circle at 40% 30%, #55493f, #332b27 60%, #1f1a19);
+}
+.tabu-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tabu-linhas {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #ffffff3d 1px, #0000 1px) 0 0 / var(--q) var(--q),
+    linear-gradient(#ffffff3d 1px, #0000 1px) 0 0 / var(--q) var(--q);
+  pointer-events: none;
+}
+.tabu-neve .tabu-linhas,
+.tabu-areia .tabu-linhas {
+  background:
+    linear-gradient(90deg, #0000003d 1px, #0000 1px) 0 0 / var(--q) var(--q),
+    linear-gradient(#0000003d 1px, #0000 1px) 0 0 / var(--q) var(--q);
+}
+.tabu-coisa,
+.tabu-pode,
+.tabu-peca,
+.tabu-quadro {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.tabu-coisa {
+  pointer-events: none;
+}
+.tabu-coisa svg {
+  width: 100%;
+  height: 100%;
+}
+/* Só atrapalha: mais claro que o que fecha a passagem. */
+.tabu-coisa.is-passa:is(.is-arvore, .is-pedra, .is-parede) {
+  opacity: 0.55;
+}
+/* Acima das peças: a grande anda um quadrado para dentro de onde ela já está. */
+.tabu-pode {
+  z-index: 2;
+  background: #f2c14e38;
+  box-shadow: inset 0 0 0 1px #f2c14e8c;
+  cursor: pointer;
+}
+.tabu-pode:hover {
+  background: #f2c14e80;
+}
+.tabu-quadro {
+  z-index: 2;
+  cursor: crosshair;
+}
+.tabu-quadro:hover {
+  background: #ffffff2e;
+}
+.tabu-peca {
+  z-index: 1;
+  transition: transform 0.35s ease-out;
+}
+button.tabu-peca {
+  cursor: pointer;
+}
+.tabu-peca.is-perto {
+  background: #c8453b80;
+}
+.tabu-rosto {
+  --peca: #2a2c3a;
+  display: grid;
+  place-items: center;
+  width: 84%;
+  height: 84%;
+  overflow: hidden;
+  border: 2px solid #0a0f19;
+  border-radius: 50%;
+  background: var(--peca);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: calc(var(--q, 44px) * 0.4);
+  line-height: 1;
+  box-shadow: 0 3px 6px #0009;
+}
+.tabu-rosto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tabu-peca:has(img) .tabu-rosto {
+  border-color: var(--peca);
+}
+.tabu-peca.is-vez .tabu-rosto {
+  border-color: #f2c14e;
+  box-shadow: 0 0 0 2px #f2c14e, 0 3px 8px #000;
+}
+.tabu-peca.is-alvo .tabu-rosto {
+  border-color: #ff7a6c;
+  box-shadow: 0 0 0 3px #ff7a6c;
+}
+.tabu-peca.is-caida {
+  z-index: 0;
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+.tabu :is(button):focus-visible {
+  z-index: 3;
+  outline: 3px solid #fff;
+  outline-offset: -3px;
+}
+.tabu-zoom {
+  position: absolute;
+  z-index: 2;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  gap: 4px;
+}
+.tabu-zoom .btn-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #0a0f19d9;
+  color: #f4efe4;
+}
+
+/* A vez, no celular do mestre. */
+.sm-phone .luta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.palco .sm-combate:has(> .luta) {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.luta-alto {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.luta-alto .luta-modo {
+  margin-left: auto;
+}
+.luta-modo {
+  flex-wrap: nowrap;
+  align-self: flex-start;
+}
+.luta-alto > * {
+  flex: none;
+  white-space: nowrap;
+}
+.luta-alto .turn-life {
+  min-width: 0;
+  padding-inline: 0.6rem;
+}
+/* Na grade, o espaço é do tabuleiro: a fila fica só com os rostos, que são as mesmas letras das peças. */
+.sm-phone .luta.is-grade,
+.is-grade .luta-vez.turn-panel {
+  gap: 0.5rem;
+}
+.is-grade .turn-queue .tq-name {
+  display: none;
+}
+.luta-lado {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.luta-vez.turn-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.aro .tabu-rosto {
+  width: 100%;
+  height: 100%;
+  border: 3px solid #0a0f19;
+  font-size: 1.15rem;
+  box-shadow: none;
+}
+.aro.is-grande {
+  align-self: center;
+  width: 108px;
+  height: 108px;
+  margin: 0.2rem 0 0;
+  padding: 6px;
+}
+.aro.is-grande .tabu-rosto {
+  font-size: 2.5rem;
+}
+.luta-quem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem 0.75rem;
+  margin: 0;
+}
+.luta-quem strong {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.1;
+}
+.luta-alvos {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0 -16px;
+  padding: 2px 16px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.luta-alvos > :first-child {
+  margin-left: auto;
+}
+.luta-alvos > :last-child {
+  margin-right: auto;
+}
+.luta-alvo {
+  display: flex;
+  flex: 0 0 86px;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  padding: 0.6rem 0.4rem;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background: #0a0f19b8;
+  color: #f4efe4;
+  cursor: pointer;
+}
+.luta-alvo[aria-checked='true'] {
+  border-color: var(--accent);
+}
+.luta-alvo.is-amigo {
+  background: #0a0f1966;
+}
+.luta-alvo.is-caido {
+  opacity: 0.75;
+}
+.luta-alvo.is-nenhum {
+  justify-content: center;
+}
+.luta-alvo .aro {
+  width: 50px;
+  height: 50px;
+  padding: 3px;
+}
+.luta-nome {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.luta-num {
+  color: #c6cede;
+  font-size: 0.8125rem;
+}
+.luta-golpes {
+  display: grid;
+  gap: 0.5rem;
+}
+.luta-golpes.is-varios {
+  grid-template-columns: 1fr 1fr;
+}
+.luta-golpe {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 0;
+  min-height: 64px;
+  padding: 0.6rem 1rem;
+  border: 0;
+  border-radius: 20px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+.luta-golpe svg {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+.luta-golpe span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.luta-golpe small {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.is-varios .luta-golpe {
+  padding: 0.5rem 0.75rem;
+  font-size: 1rem;
+}
+.is-varios .luta-golpe svg {
+  display: none;
+}
+/* Longe: ainda dá para atacar (quem manda é o mestre), mas o botão avisa. */
+.luta-golpe.is-longe {
+  background: #3a4256;
+  color: #f4efe4;
+}
+.luta-pe {
+  display: flex;
+  gap: 0.5rem;
+}
+.luta-pe > .palco-pil {
+  flex: 1 1 0;
+  padding: 0 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.15;
+}
+.luta-pe > .palco-ic {
+  margin: 0;
+}
+.luta-pe > .palco-pil {
+  min-height: 48px;
+}
+.luta-pe .fight-next > span {
+  min-width: 0;
+}
+.luta-pe .fight-next b {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* Uma janela aberta de dentro da luta cobre o alto e os botões de baixo. */
+.session-mode-view.is-phone > .sm-phone:has(.modal) {
+  z-index: 4;
+}
+.beat-foes {
+  display: inline-flex;
+  grid-column: 2 / -1;
+  align-items: center;
+  gap: 0.35rem;
+  justify-self: start;
+  min-height: 32px;
+  padding: 0 0.2rem;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+}
+.luta-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.luta-linha {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+}
+.luta-dica {
+  flex: 1;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.luta-montar {
+  align-self: flex-start;
+}
+.luta-pergunta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0.25rem 0 0.75rem;
+  padding: 0.9rem;
+  border-radius: 16px;
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.luta-escolhas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+.luta-escolhas button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.8rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.875rem;
+  text-align: center;
+  cursor: pointer;
+}
+.luta-escolhas b {
+  font-size: 1.0625rem;
+}
+.luta-mini {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 84px;
+  height: 56px;
+  margin-bottom: 0.25rem;
+}
+.luta-mini i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #8c2f2a;
+}
+.luta-mini.is-rostos i:nth-child(2) {
+  width: 34px;
+  height: 34px;
+  order: -1;
+  background: #2c558f;
+}
+.luta-mini.is-grade {
+  border-radius: 6px;
+  background:
+    linear-gradient(90deg, #ffffff66 1px, #0000 1px) 0 0 / 14px 14px,
+    linear-gradient(#ffffff66 1px, #0000 1px) 0 0 / 14px 14px,
+    #4c5c42;
+}
+.luta-mini.is-grade i {
+  position: absolute;
+  top: 9px;
+  left: 50px;
+  width: 11px;
+  height: 11px;
+}
+.luta-mini.is-grade i:last-child {
+  top: 37px;
+  left: 22px;
+  background: #2c558f;
+}
+
+/* Montar o tabuleiro. */
+.mt {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  outline: none;
+}
+.mt .tabu-rola {
+  max-height: 46dvh;
+}
+.mt-lado,
+.mt-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  min-width: 0;
+}
+.mt-lado > p {
+  margin: 0;
+}
+.mt-abas button {
+  flex: 1;
+  padding-inline: 0.35rem;
+}
+.mt-paleta {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4rem;
+}
+.mt-paleta button,
+.mt-chaos button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 66px;
+  padding: 0.35rem;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  line-height: 1.1;
+  cursor: pointer;
+}
+.mt-paleta svg {
+  width: 30px;
+  height: 30px;
+}
+.mt-paleta [aria-checked='true'],
+.mt-chaos [aria-checked='true'] {
+  border-color: var(--accent);
+  font-weight: 700;
+}
+.mt-chaos {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4rem;
+}
+.mt-chaos span {
+  width: 100%;
+  height: 34px;
+  border-radius: 8px;
+}
+.mt-imagem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.mt-conta {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.mt-conta > span {
+  flex: 1;
+}
+.mt-conta output {
+  min-width: 2rem;
+  text-align: center;
+  font-weight: 600;
+}
+.mt-pecas {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mt-pecas li {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem 0.6rem;
+}
+.mt-pecas strong,
+.mt-cores {
+  grid-column: 1 / -1;
+}
+.mt-cores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.mt-cores button {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.mt-cores [aria-checked='true'] {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+.mt-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+.mt-medida {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+.mt-liga {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 40px;
+}
+.mt-zerar {
+  align-self: flex-start;
+}
+@media (min-width: 761px) {
+  .mt {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(17rem, 1fr);
+    align-items: start;
+  }
+  .mt .tabu-rola {
+    max-height: 66dvh;
+  }
+}
+
+/* A vez do jogador, no próprio tabuleiro. */
+.player-turn-here {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.6rem;
+}
+.player-turn-acts small {
+  display: block;
+  flex-basis: 100%;
+  font-weight: 500;
+}
+.player-turn-here .player-turn-acts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.player-turn-here .player-turn-acts > .btn {
+  flex-wrap: wrap;
+  max-width: 100%;
+  white-space: normal;
+}
+@media (max-width: 380px) {
+  .luta-alto {
+    gap: 0.35rem;
+  }
+  .luta-alto .luta-modo button {
+    padding-inline: 0.55rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tabu-peca {
+    transition: none;
+  }
 }

@@ -97,9 +97,9 @@ test('mestre de primeira viagem no celular: da campanha ao fim da sessão', asyn
   for (let i = 0; i < 6 && !(await vez.count()); i++) await tap(init.getByRole('button', { name: /Próxima vez/ }))
   await expect(vez).toBeVisible()
   const atacante = (await vez.getAttribute('aria-label'))!.replace('Vez de ', '')
-  await tap(vez.getByRole('button', { name: /^Atacar com Cimitarra/ }))
-  // Em quem? Em outro goblin (a Defesa dele já vem do bestiário).
-  await tap(page.getByRole('dialog').getByRole('button', { name: /^Goblin \d/ }).filter({ hasNotText: atacante }).first())
+  // Em quem? O alvo já está na tela: outro goblin (a Defesa dele já vem do bestiário). O golpe sai direto nele.
+  await tap(vez.getByRole('radio', { name: /^Goblin \d/ }).filter({ hasNotText: atacante }).first())
+  await tap(vez.getByRole('button', { name: /^Atacar com Cimitarra .* contra Goblin/ }))
   // Dados na mesa: o mestre digita o que saiu no dado de verdade (ou toca em "Rolar no app").
   const dado = page.getByRole('dialog', { name: 'Quanto saiu no dado?' })
   await dado.getByRole('spinbutton').fill('15')

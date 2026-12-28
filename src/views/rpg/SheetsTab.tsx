@@ -17,6 +17,7 @@ import { ConfirmButton } from '../../ui/ConfirmButton'
 import { EntityPicker } from '../../ui/EntityPicker'
 import { useMediaQuery } from '../../ui/useMediaQuery'
 import { AddCharactersDialog, emptyList, GroupHome } from './GroupHome'
+import { ReachInput } from './ReachInput'
 import { useRpg } from './rpgContext'
 
 const signed = (n: number) => (n >= 0 ? `+${n}` : String(n))
@@ -361,6 +362,7 @@ function SheetEditor({ sheet: s, onBack }: { sheet: Sheet; onBack: () => void })
                     <YearInput label={`Bônus de ${a.name}`} value={a.bonus} onChange={(v) => v !== null && edit({ bonus: v })} />
                     <input className="input" aria-label={`Dano de ${a.name}`} placeholder="1d8+4" value={a.damage} onChange={(e) => edit({ damage: e.target.value })} />
                     <input className="input" aria-label={`Crítico de ${a.name}`} placeholder="19/x2" value={a.critical} onChange={(e) => edit({ critical: e.target.value })} />
+                    <ReachInput attack={a} onChange={(reach) => edit({ reach })} />
                   </>
                 )}
                 onChange={(attacks) => set({ attacks })}

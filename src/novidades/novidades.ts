@@ -13,6 +13,18 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-03-07a',
+    when: '28 de dezembro',
+    title: 'A luta ganhou um tabuleiro',
+    items: [
+      'Na primeira luta, o Papirus pergunta: rostos ou grade? O grupo escolhe, e dá para trocar a qualquer hora.',
+      'Na grade, todos já aparecem no lugar, com o chão da cena. Os quadrados acesos mostram até onde a peça anda, e o golpe avisa quem está longe.',
+      'O tabuleiro é seu: ponha árvores, paredes e água com o dedo, troque o chão e o tamanho, use a foto de um mapa no papel e mude a cor e o tamanho das peças.',
+      'Na vez dele, cada jogador anda com a própria peça pelo celular.',
+      'No roteiro, cada cena pode guardar os seus inimigos: ao tocar em “Luta!”, eles já entram.',
+    ],
+  },
+  {
     id: '2027-03-06a',
     when: '28 de dezembro',
     title: 'A sessão de RPG virou um palco',

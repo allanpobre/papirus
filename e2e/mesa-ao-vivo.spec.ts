@@ -1,48 +1,16 @@
 import AxeBuilder from '@axe-core/playwright'
 import { fakeRealtime } from './fakeRealtime.ts'
 import { runPageTour } from './pageTour.ts'
-import { expect, test, type BrowserContext, type Locator, type Page } from './fixtures.ts'
+import { expect, test, type Locator, type Page } from './fixtures.ts'
 import { irPara } from './areas.ts'
+import { fakeCodex, ostria, SERVER } from './mesaServidor.ts'
 
-const SERVER = 'https://papirus-teste.supabase.co'
 const tray = (page: Page) => page.getByRole('complementary', { name: 'Últimas rolagens' })
 
 /** Problemas de acessibilidade (WCAG A e AA) na página, num texto curto. Usar com `expect.poll`: logo depois de trocar claro e escuro, as cores ainda estão mudando. */
 async function audit(page: Page) {
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   return violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => `${n.target.join(' ')} [${n.any[0]?.message ?? ''}]`).join(' | ')}`)
-}
-
-/** As funções do supabase/codex.sql, em memória. */
-async function fakeCodex(context: BrowserContext) {
-  const store = new Map<string, { data: unknown; updated_at: string }>()
-  await context.route(`${SERVER}/rest/v1/rpc/*`, async (route) => {
-    const fn = route.request().url().split('/rpc/')[1].split('?')[0]
-    const body = route.request().postDataJSON() as Record<string, string>
-    const json = (data: unknown) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(data), headers: { 'access-control-allow-origin': '*' } })
-    if (fn === 'codex_put') {
-      const updated_at = new Date().toISOString()
-      store.set(body.codex_id, { data: body.codex_data, updated_at })
-      return json(updated_at)
-    }
-    const row = store.get(body.codex_id)
-    return json(fn === 'codex_get' && row ? [row] : [])
-  })
-  await context.route(`${SERVER}/realtime/v1/api/**`, (route) => route.abort())
-}
-
-/** Ostria com o servidor configurado, aberta na Mesa de RPG. */
-async function ostria(page: Page, baseURL: string) {
-  await page.goto('/app/?exemplo=ostria')
-  await expect(page.getByRole('button', { name: 'Continuar escrevendo' })).toBeVisible()
-  await irPara(page, 'Ajustes e dados')
-  // O servidor próprio fica em Ajustes › Avançado (fechado).
-  await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByText('Avançado').click()
-  await page.getByRole('navigation', { name: 'Categorias dos ajustes' }).getByRole('button', { name: 'Servidor próprio' }).click()
-  await page.getByRole('textbox', { name: 'Endereço do projeto' }).fill(SERVER)
-  await page.getByRole('textbox', { name: 'Chave pública (anon key)' }).fill('eyJ.chave-de-teste')
-  await page.getByRole('textbox', { name: 'Endereço público do Papirus' }).fill(baseURL + '/')
-  await irPara(page, 'Mesa')
 }
 
 /** Abre a linha de um combatente (vida, Defesa, condições), abrindo antes a parte recolhida, se precisar. */

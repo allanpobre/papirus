@@ -7,6 +7,7 @@ import { aimAt, describeOutcome, resolveRoll, type RollOutcome } from '../rpg/ro
 import { makeSystem } from '../rpg/systems'
 import { addVoice } from '../rpg/road'
 import { judge, recordResult } from '../rpg/requests'
+import { playerStep } from '../rpg/board'
 import { playerTurn } from '../rpg/fight'
 import type { Prefs } from '../state/prefs'
 import { acceptSheet } from '../rpg/joinSheets'
@@ -150,6 +151,12 @@ export function useTableRolls(universe: Universe, prefs: Prefs, update: (change:
           if (seen.has(v.id)) return
           seen.add(v.id)
           latest.current.update((w) => playerTurn(w, groupId, v.who, v.to))
+        },
+        // Andou no tabuleiro: só vale na vez dele, até onde a peça alcança.
+        step: (p) => {
+          if (seen.has(p.id)) return
+          seen.add(p.id)
+          latest.current.update((w) => playerStep(w, groupId, p.who, p.x, p.y))
         },
         // Estrelas e desejos, no fim da sessão. Confirma sempre (o celular manda de novo até saber que chegou).
         voice: (v) => {

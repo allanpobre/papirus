@@ -209,7 +209,7 @@ export interface WorldJsonMonstro {
   iniciativa?: number
   tipo?: string
   nivel?: number
-  ataques?: { nome: string; bonus?: number; dano?: string; critico?: string }[]
+  ataques?: { nome: string; bonus?: number; dano?: string; critico?: string; alcance?: number }[]
   notas?: string
   /** A ficha do Mundo de onde vem (uma espécie, uma criatura). */
   ficha?: string
@@ -586,7 +586,7 @@ export function exportWorldJson(u: Universe): WorldJson {
         ...opt('nivel', m.level),
         ...opt(
           'ataques',
-          m.attacks.map((a) => ({ nome: a.name, ...(a.bonus ? { bonus: a.bonus } : {}), ...opt('dano', a.damage), ...opt('critico', a.critical) })),
+          m.attacks.map((a) => ({ nome: a.name, ...(a.bonus ? { bonus: a.bonus } : {}), ...opt('dano', a.damage), ...opt('critico', a.critical), ...opt('alcance', a.reach) })),
         ),
         ...opt('notas', m.notes),
         ...opt('ficha', m.entityId ? name.get(m.entityId) : undefined),
@@ -805,7 +805,7 @@ function readMonstro(o: Json): WorldJsonMonstro | null {
     tipo: textOr(pick(o, 'tipo', 'type')),
     nivel: val('nivel', 'nível', 'level', 'nd', 'cr'),
     ataques: objects(pick(o, 'ataques', 'attacks'))
-      .map((a) => ({ nome: str(pick(a, 'nome', 'name')), bonus: num(pick(a, 'bonus', 'bônus', 'toHit')) ?? undefined, dano: textOr(pick(a, 'dano', 'damage')), critico: textOr(pick(a, 'critico', 'crítico', 'critical')) }))
+      .map((a) => ({ nome: str(pick(a, 'nome', 'name')), bonus: num(pick(a, 'bonus', 'bônus', 'toHit')) ?? undefined, dano: textOr(pick(a, 'dano', 'damage')), critico: textOr(pick(a, 'critico', 'crítico', 'critical')), alcance: num(pick(a, 'alcance', 'reach')) ?? undefined }))
       .filter((a) => a.nome || a.dano),
     notas: textOr(pick(o, 'notas', 'notes', 'descricao', 'description')),
     ficha: textOr(pick(o, 'ficha', 'entity')),
@@ -1626,7 +1626,7 @@ export function applyWorldJson(
       hp: mo.vida ?? 10,
       defense: mo.defesa ?? null,
       initiative: mo.iniciativa ?? 0,
-      attacks: (mo.ataques ?? []).map((a) => ({ id: newId(), name: a.nome || 'Ataque', bonus: a.bonus ?? 0, damage: a.dano ?? '', critical: a.critico ?? '' })),
+      attacks: (mo.ataques ?? []).map((a) => ({ id: newId(), name: a.nome || 'Ataque', bonus: a.bonus ?? 0, damage: a.dano ?? '', critical: a.critico ?? '', ...(a.alcance && a.alcance >= 1 ? { reach: Math.min(99, Math.round(a.alcance)) } : {}) })),
       notes: mo.notas ?? '',
       ...(entityId ? { entityId } : {}),
       ...(mo.tipo ? { type: mo.tipo } : {}),

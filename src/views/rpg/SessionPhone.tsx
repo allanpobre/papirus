@@ -16,6 +16,8 @@ import { ClockFace } from '../../ui/ClockFace'
 import { Modal } from '../../ui/Modal'
 import { MovedHint } from '../../ui/MovedHint'
 import { Rosto } from '../../ui/Rosto'
+import { BuildBoard, FightViewSwitch } from './BattleBoard'
+import { FightStage } from './FightStage'
 import { InitiativeModes, InitiativeTracker } from './InitiativeTracker'
 import { Clocks } from './Palco'
 import { RequestsPanel } from './Requests'
@@ -36,7 +38,7 @@ export const FOLHA: Record<Folha, [title: string, about: string]> = {
   roteiro: ['Roteiro', 'A sua folha de preparação: só você vê.'],
   registro: ['Registro', 'O que aconteceu nesta sessão, com a hora. As rolagens e as cenas entram sozinhas.'],
   relogios: ['Relógios', 'O que está para acontecer. Um toque enche um pedaço; o olho esconde dos jogadores.'],
-  iniciativa: ['Iniciativa', 'Como a mesa decide quem age primeiro. Vale para as próximas lutas.'],
+  iniciativa: ['Iniciativa', 'Como a mesa decide quem age primeiro e como vê a luta: só os rostos ou o tabuleiro.'],
 }
 
 /**
@@ -112,7 +114,14 @@ export function SessionPhone({
       </section>
     ),
     relogios: () => <Clocks />,
-    iniciativa: () => <InitiativeModes />,
+    iniciativa: () => (
+      <>
+        <InitiativeModes />
+        <h3 className="section-label">Como ver a luta</h3>
+        <FightViewSwitch />
+        <BuildBoard session={session} />
+      </>
+    ),
   }
   const title = sessionName(session.number, session.title) ?? ''
   const back = shown ? beatScenery(universe, shown) : { scenery: autoScenery(title, session.strongStart), image: null }
@@ -122,7 +131,7 @@ export function SessionPhone({
       <Cenario scenery={back.scenery} image={back.image} className={`palco-fundo${fighting ? ' is-luta' : ''}`} />
       <div className="sm-phone palco">
         <MovedHint id="sessao-palco">Mudou: o roteiro abre nos tracinhos aqui embaixo; Grupo, Registro, Pedir teste e Anunciar ficam no ⋯.</MovedHint>
-        <button type="button" className="palco-trilha" aria-label={`${beat ? `Cena ${session.beats.indexOf(beat) + 1} de ${session.beats.length}. ` : ''}Abrir o roteiro`} onClick={() => onFolha('roteiro')}>
+        {phase !== 'turnos' && <button type="button" className="palco-trilha" aria-label={`${beat ? `Cena ${session.beats.indexOf(beat) + 1} de ${session.beats.length}. ` : ''}Abrir o roteiro`} onClick={() => onFolha('roteiro')}>
           {session.beats.length ? (
             session.beats.map((b) => <i key={b.id} className={b.id === beat?.id ? 'is-now' : b.done ? 'is-done' : ''} />)
           ) : (
@@ -130,8 +139,8 @@ export function SessionPhone({
               <NotebookPen size={14} aria-hidden="true" /> Roteiro
             </span>
           )}
-        </button>
-        <SceneNow session={session} small={fighting} onScenery={() => setPainting(true)} onNote={() => onFolha('registro')} />
+        </button>}
+        {phase !== 'turnos' && <SceneNow session={session} small={fighting} onScenery={() => setPainting(true)} onNote={() => onFolha('registro')} />}
         {group.clocks.length > 0 && (
           <div className="palco-relogios">
             {group.clocks.map((c) => (
@@ -144,7 +153,7 @@ export function SessionPhone({
         <RequestsPanel />
         {fighting ? (
           <div ref={fight} className="table-panel sm-combate">
-            <InitiativeTracker session={session} compact />
+            {phase === 'turnos' ? <FightStage session={session} /> : <InitiativeTracker session={session} compact />}
           </div>
         ) : (
           <PartyStage session={session} onSheet={onSheet} />

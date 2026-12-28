@@ -419,6 +419,13 @@ export const seedSchema = z.object({
 /** Os jeitos de iniciativa: cada um rola; heróis contra inimigos; quem agiu escolhe o próximo. */
 export const INITIATIVE_MODES = ['classica', 'lados', 'pipoca'] as const
 
+/** Como a luta aparece: os rostos de quem age e dos alvos, ou o tabuleiro de quadrados. */
+export const FIGHT_VIEWS = ['rostos', 'grade'] as const
+/** O chão do tabuleiro. */
+export const FLOORS = ['grama', 'pedra', 'madeira', 'areia', 'neve', 'agua', 'caverna'] as const
+/** O que se põe no tabuleiro. */
+export const THINGS = ['arvore', 'pedra', 'parede', 'porta', 'agua', 'fogo'] as const
+
 export const groupSchema = z.object({
   id,
   name: z.string(),
@@ -437,6 +444,18 @@ export const groupSchema = z.object({
    * Ficam na mesa, de uma sessão para a outra; os escondidos só o mestre vê.
    */
   clocks: z.array(z.object({ id, name: z.string(), size: z.number().int().min(2).max(12), filled: z.number().int().min(0), hidden: z.boolean().default(false) })).default([]),
+  /** Como a mesa vê a luta: só os rostos ou o tabuleiro. Sem valor, ainda não escolheu. */
+  fightView: z.enum(FIGHT_VIEWS).optional().catch(undefined),
+  /** As regras do tabuleiro: quanto vale o quadrado, quantos se anda por vez, se vale na diagonal e se há limite. */
+  grid: z
+    .object({ step: z.number().positive(), unit: z.string(), move: z.number().int().positive(), diagonal: z.boolean(), free: z.boolean() })
+    .optional()
+    .catch(undefined),
+  /** A cara das peças: por ficha, por inimigo pronto ou, para os avulsos, pelo nome. */
+  pieces: z
+    .record(z.string(), z.object({ color: z.string().optional(), size: z.number().int().min(1).max(4).optional(), move: z.number().int().positive().optional() }))
+    .optional()
+    .catch(undefined),
   ...timestamps,
 })
 
@@ -489,7 +508,15 @@ export const gameSystemSchema = z.object({
 
 /** Ficha de jogo de um personagem de jogador ou NPC, ligada (ou não) a uma ficha do mundo. */
 /** Um ataque pronto: bônus do teste, dano e margem de crítico (o mesmo das fichas). */
-const attackSchema = z.object({ id, name: z.string(), bonus: z.number(), damage: z.string(), critical: z.string() })
+const attackSchema = z.object({
+  id,
+  name: z.string(),
+  bonus: z.number(),
+  damage: z.string(),
+  critical: z.string(),
+  /** Até quantos quadrados alcança no tabuleiro; sem dizer, o app deduz pelo nome (`rpg/board.ts`). */
+  reach: z.number().int().positive().optional().catch(undefined),
+})
 
 export const sheetSchema = z.object({
   id,
@@ -605,6 +632,26 @@ export const sessionSchema = z.object({
   fight: z.enum(['', 'iniciativa', 'turnos']).default(''),
   /** O jeito de iniciativa deste combate (fica fixo até ele acabar). */
   fightMode: z.enum(INITIATIVE_MODES).default('classica'),
+  /** A cena em que a luta de agora começou: trocar de cena no meio não muda o terreno nem de quem são os inimigos. */
+  fightBeatId: z.string().nullable().optional(),
+  /** O tabuleiro da luta (`rpg/board.ts`). Sem ele, vale o que combina com a cena; a posição que falta, o app escolhe. */
+  board: z
+    .object({
+      /** A cena em que foi montado: outra luta na mesma cena reaproveita o terreno. */
+      beatId: z.string().nullable(),
+      w: z.number().int().min(4).max(24),
+      h: z.number().int().min(4).max(24),
+      floor: z.enum(FLOORS).catch('grama'),
+      /** Uma imagem no lugar do chão (o mapa desenhado no papel). */
+      image: z.string().nullable().optional(),
+      things: z.array(z.object({ x: z.number().int(), y: z.number().int(), kind: z.enum(THINGS).catch('pedra'), block: z.boolean() })),
+      /** Onde está cada um (pelo id na iniciativa). */
+      at: z.record(z.string(), z.object({ x: z.number().int(), y: z.number().int() })),
+      /** Quanto cada um já andou na rodada, e de onde saiu (para voltar o passo). */
+      walk: z.record(z.string(), z.object({ round: z.number().int(), x: z.number().int(), y: z.number().int(), used: z.number() })),
+    })
+    .optional()
+    .catch(undefined),
   /** Por lados: o que cada lado tirou (quem tirou mais age primeiro em cada rodada). */
   sides: z.object({ heroes: z.number(), foes: z.number() }).nullable().default(null),
   /** Por lados e pipoca: quem age agora (na vez dos heróis, `null` = o grupo escolhe). */
@@ -628,6 +675,10 @@ export const sessionSchema = z.object({
         scenery: z.enum(SCENERIES).optional().catch(undefined),
         /** Um lugar do mundo com imagem, no lugar do cenário pintado. */
         placeId: z.string().optional().catch(undefined),
+        /** Quem entra na luta desta cena: inimigos prontos, e quantos de cada. */
+        foes: z.array(z.object({ monsterId: z.string(), count: z.number().int().positive() })).optional().catch(undefined),
+        /** Já houve luta nesta cena: os inimigos marcados não entram de novo. */
+        fought: z.boolean().optional().catch(undefined),
       }),
     )
     .default([]),

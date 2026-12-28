@@ -33,7 +33,7 @@ export function addBeat(u: Universe, sessionId: string, title: string, mood = ''
   return patch(u, 'sessions', s.id, { beats: [...s.beats, { id: newId(), title: clean.slice(0, 120), mood: mood.trim().slice(0, 160), done: false }] })
 }
 
-export function editBeat(u: Universe, sessionId: string, beatId: string, change: Partial<Pick<Beat, 'title' | 'mood' | 'scenery' | 'placeId'>>): Universe {
+export function editBeat(u: Universe, sessionId: string, beatId: string, change: Partial<Pick<Beat, 'title' | 'mood' | 'scenery' | 'placeId' | 'foes'>>): Universe {
   const s = byId(u, 'sessions', sessionId)
   if (!s) return u
   return patch(u, 'sessions', s.id, { beats: s.beats.map((b) => (b.id === beatId ? { ...b, ...change } : b)) })

@@ -3,14 +3,17 @@ import { type Codex, codexFor, factSentence, playerTag } from '../logic/codex'
 import { listPart } from '../logic/relations'
 import { stripSecrets } from '../logic/secrets'
 import { formatYear, kindPlural } from '../model/labels'
-import type { GameSystem, Scenery, Sheet, Universe } from '../model/schema'
+import type { GameSystem, Scenery, Session, Sheet, Universe } from '../model/schema'
 import { byId, entityName } from '../model/universe'
 import { mesaTheme } from '../rpg/themes'
 import { conditionsOf, isDown, roundsLeft } from '../rpg/combat'
 import { attendanceOf, recentNotices } from '../rpg/sessionLife'
 import { openRequests, requestTargets } from '../rpg/requests'
+import { boardOf, gridOf, piecesOf, stepsLeft } from '../rpg/board'
 import { fightPhase, sideTurn, turnQueue } from '../rpg/fight'
+import { reachOf, type Floor, type Spot, type Thing } from '../rpg/grid'
 import { currentBeat, sharedClocks } from '../rpg/stage'
+import { faceColor } from '../ui/rosto'
 import { beatScenery } from '../rpg/scenery'
 import { attributeExpression, bonusLabel, damageExpression, expandFormula, skillExpression, type RollRules } from '../rpg/rolls'
 import { attributeOf, costResource, critFrom, critMult, isPool } from '../rpg/sheets'
@@ -87,6 +90,20 @@ export interface CodexSnapshot {
     side?: 'herois' | 'inimigos'
     /** Na ordem da fila: quem age, quem vem, e (por lados e pipoca) quem já agiu. */
     order: { id: string; name: string; pc: boolean; current: boolean; acted?: boolean; down: boolean; conditions?: string[] }[]
+    /** O tabuleiro, quando a mesa luta na grade: o terreno, onde está cada um e as regras de andar. */
+    board?: {
+      w: number
+      h: number
+      floor: Floor
+      image?: string
+      things: Thing[]
+      /** Os heróis levam quantos quadrados ainda andam e de onde saíram nesta vez. */
+      pieces: { id: string; x: number; y: number; size: number; color?: string; left?: number; from?: Spot }[]
+      diagonal: boolean
+      free: boolean
+      step: number
+      unit: string
+    }
   } | null
 }
 
@@ -103,6 +120,8 @@ export interface CodexRoll {
   /** Ataques: o dano, já com os números, e o multiplicador do crítico. */
   damage?: string
   mult?: number
+  /** Ataques: até quantos quadrados alcança. */
+  reach?: number
 }
 
 /** A iniciativa do personagem, já com os números da ficha ("1d20+3"). */
@@ -126,6 +145,7 @@ function rollsOf(system: GameSystem, s: Sheet): CodexRoll[] {
       ...(critFrom(a.critical) < 20 ? { critFrom: critFrom(a.critical) } : {}),
       damage: damageExpression(system, s, a.damage),
       mult: critMult(a.critical),
+      reach: reachOf(a),
     })),
     ...system.attributes.map((a): CodexRoll => ({
       kind: 'atributo',
@@ -168,6 +188,30 @@ function lastShown(universe: Universe, codex: Codex, sessionId: string | undefin
   return { name: entry.entity.name, summary: known ? unmarkReveals(stripSecrets(entry.entity.summary)) : '', ...(known && entry.entity.image ? { image: entry.entity.image } : {}) }
 }
 
+/** O tabuleiro como os jogadores o veem. O nome e o lado de cada peça vêm da fila de turnos. */
+function boardFor(u: Universe, s: Session): NonNullable<CodexSnapshot['combat']>['board'] {
+  const board = boardOf(u, s)
+  const { step, unit, diagonal, free } = gridOf(s.groupId ? byId(u, 'groups', s.groupId) : undefined)
+  return {
+    w: board.w,
+    h: board.h,
+    floor: board.floor,
+    ...(board.image ? { image: board.image } : {}),
+    things: board.things,
+    pieces: piecesOf(u, s, board).map((p) => {
+      const { left, from } = stepsLeft(u, s, p.id)
+      // A mesma cor que o mestre vê.
+      const sheet = p.hero ? byId(u, 'sheets', p.entry.sheetId) : undefined
+      const color = p.color ?? (sheet ? faceColor(sheet.entityId ?? sheet.id, 'personagem') : undefined)
+      return { id: p.id, x: p.x, y: p.y, size: p.size, ...(color ? { color } : {}), ...(p.hero ? { left, ...(from ? { from } : {}) } : {}) }
+    }),
+    diagonal,
+    free,
+    step,
+    unit,
+  }
+}
+
 /** O combate da sessão em andamento da mesa, como os jogadores podem ver. */
 function combatOf(universe: Universe, groupId: string): CodexSnapshot['combat'] {
   const session = universe.sessions.find((x) => x.groupId === groupId && x.status === 'em-andamento')
@@ -177,6 +221,7 @@ function combatOf(universe: Universe, groupId: string): CodexSnapshot['combat'] 
   return {
     round: session.round,
     mode: session.fightMode,
+    ...(byId(universe, 'groups', groupId)?.fightView === 'grade' ? { board: boardFor(universe, session) } : {}),
     ...(turn ? { side: turn.side } : {}),
     order: turnQueue(universe, session).map(({ entry: e, state, side }) => {
       const conditions = conditionsOf(universe, e).map((c) => {

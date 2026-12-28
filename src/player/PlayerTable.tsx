@@ -8,7 +8,8 @@ import { recall, remember } from '../state/prefs'
 import { Modal } from '../ui/Modal'
 import { useMediaQuery } from '../ui/useMediaQuery'
 import { CreateSheetDialog } from './CreateSheet'
-import { CombatBoard, Feed, MeCard, RollDrop, SceneBoard, YourTurn } from './PlayerPanels'
+import { PlayerBoard, tooFar } from './PlayerBoard'
+import { CombatBoard, Feed, MeCard, RollDrop, SceneBoard, TurnActs, YourTurn } from './PlayerPanels'
 import { PhysicalRollDialog } from '../views/rpg/PhysicalRollDialog'
 
 /** A hora da rolagem (fora do componente: só roda no toque). */
@@ -50,6 +51,7 @@ export function PlayerTable({
   feed,
   onRoll,
   onTurn,
+  onStep,
   live,
   codexView,
   pendingSheet,
@@ -64,6 +66,8 @@ export function PlayerTable({
   onRoll: (r: TableRoll) => void
   /** "Terminei" (na pipoca, com quem vem depois). */
   onTurn: (to?: string) => void
+  /** Andou com a própria peça no tabuleiro. */
+  onStep: (x: number, y: number) => void
   /** Quem está na mesa e o último aviso, no alto da aba Mesa. */
   live: ReactNode
   /** O Codex (a aba Codex). */
@@ -88,6 +92,8 @@ export function PlayerTable({
   // A vez que o jogador já fechou (ou terminou): o aviso não volta até a próxima.
   const [closedTurn, setClosedTurn] = useState<string | null>(null)
   const [rolling, setRolling] = useState(false)
+  // Em quem a pessoa tocou no tabuleiro: o ataque já sai nele.
+  const [aimed, setAimed] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
   const [aiming, setAiming] = useState<Pending | null>(null)
   const [asking, setAsking] = useState<{ outcome: RollOutcome; pending: Pending; aim?: TableRoll['aim'] } | null>(null)
@@ -101,10 +107,13 @@ export function PlayerTable({
   const rolls = pc?.rolls ?? []
   const combat = codex.combat
   const myTurn = Boolean(me && combat?.order.some((e) => e.current && e.pc && e.name === me))
+  const onGrid = Boolean(combat?.board)
   // A vez chegou: o celular vibra (onde dá).
   useEffect(() => {
     if (myTurn) navigator.vibrate?.(180)
-  }, [myTurn])
+    // Na grade, a vez se joga no Palco: ele vem para a frente.
+    if (myTurn && onGrid) setTab('mesa')
+  }, [myTurn, onGrid])
   const others = combat?.order.filter((e) => e.name !== me) ?? []
 
   const send = (o: RollOutcome, p: Pending, aim?: TableRoll['aim']) => {
@@ -141,10 +150,13 @@ export function PlayerTable({
     else send(o, p, aim)
   }
 
+  const board = combat?.board
+  const mark = board ? others.find((e) => e.id === aimed && !e.down) : undefined
   // Ataque em combate: primeiro, em quem.
   const start = (p: Pending) => {
     setRolling(false)
-    if (others.length && (p.kind === 'ataque' || p.kind === 'dano')) setAiming(p)
+    if (mark && (p.kind === 'ataque' || p.kind === 'dano')) go(p, { id: mark.id, name: mark.name })
+    else if (others.length && (p.kind === 'ataque' || p.kind === 'dano')) setAiming(p)
     else go(p)
   }
 
@@ -173,7 +185,8 @@ export function PlayerTable({
   const pick = (r: CodexRoll): Pending => ({ roll: r, name: r.name, kind: r.kind, expression: r.expression, target: r.target, critFrom: r.critFrom })
   const attacks = rolls.filter((r) => r.kind === 'ataque')
   const turnKey = myTurn && combat ? `${combat.round}-${combat.order.find((e) => e.current && e.name === me)?.id}` : null
-  const showTurn = Boolean(turnKey && turnKey !== closedTurn && !ask && !aiming && !asking && !rolling)
+  // Na grade, a vez é jogada no próprio tabuleiro: nada cobre a tela.
+  const showTurn = Boolean(!board && turnKey && turnKey !== closedTurn && !ask && !aiming && !asking && !rolling)
   const done = (to?: string) => {
     setClosedTurn(turnKey)
     onTurn(to)
@@ -237,10 +250,32 @@ export function PlayerTable({
     ),
     mesa: (
       <section key="mesa" className="player-panel player-live-board" aria-label="Palco" hidden={off('mesa')}>
-        <SceneBoard codex={codex} pc={pc} small={Boolean(combat)} />
-        {live}
+        {!board && <SceneBoard codex={codex} pc={pc} small={Boolean(combat)} />}
+        {!board && live}
         {combat && <CombatBoard combat={combat} me={me} />}
-        {myTurn && (
+        {combat && board && (
+          <PlayerBoard
+            combat={combat}
+            board={board}
+            me={me}
+            faces={new Map(codex.party.map((p) => [p.name, p.image]))}
+            targetId={mark?.id ?? null}
+            reach={Math.max(1, ...attacks.map((a) => a.reach ?? 1))}
+            onStep={onStep}
+            onTarget={(id) => setAimed(id === aimed ? null : id)}
+          />
+        )}
+        {combat && board && myTurn && me && turnKey !== closedTurn && (
+          <section className="player-turn-here" aria-label={`Sua vez, ${me}`}>
+            <p className="player-turn" role="status">
+              <Swords size={15} aria-hidden="true" /> Sua vez, {me}!{mark && ` Alvo: ${mark.name}.`}
+            </p>
+            <TurnActs me={me} combat={combat} attacks={attacks} warn={(a) => tooFar(combat, me, mark?.id ?? null, a.reach)} onAttack={(r) => start(pick(r))} onOther={() => setRolling(true)} onDone={done} />
+          </section>
+        )}
+        {board && <SceneBoard codex={codex} pc={pc} small />}
+        {board && live}
+        {!board && myTurn && (
           <p className="player-turn" role="status">
             <Swords size={15} aria-hidden="true" /> Sua vez, {me}!
           </p>

@@ -355,6 +355,7 @@ export default function PlayerApp({ id, server }: { id: string; server: ServerCo
               feed={feed}
               onRoll={roll}
               onTurn={(to) => me && void table.current?.sendTurn({ id: crypto.randomUUID(), who: me, ...(to ? { to } : {}) }).catch(() => undefined)}
+              onStep={(x, y) => me && void table.current?.sendStep({ id: crypto.randomUUID(), who: me, x, y }).catch(() => undefined)}
               pendingSheet={pendingSheet}
               onCreate={createSheet}
               onCancelCreate={() => setWaiting(null)}

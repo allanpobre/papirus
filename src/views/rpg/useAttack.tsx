@@ -20,14 +20,14 @@ export interface AttackSpec {
 
 /**
  * Rola um ataque. Em combate, pergunta antes em quem: com a Defesa do alvo, o teste diz
- * se acerta, e o dano pode sair direto da vida dele.
+ * se acerta, e o dano pode sair direto da vida dele. Com `at`, o alvo já foi escolhido e ninguém pergunta; `at` vazio é sem alvo.
  */
 export function useAttack() {
   const { universe, toast } = useWorkspace()
   const { system, activeSession, report } = useRpg()
   const [asking, setAsking] = useState<{ title: string; targets: CombatTarget[]; run: (t: CombatTarget | null) => void } | null>(null)
 
-  const attack = (who: string, a: AttackSpec, part: 'teste' | 'dano', self: { sheetId?: string | null; entryId?: string | null }) => {
+  const attack = (who: string, a: AttackSpec, part: 'teste' | 'dano', self: { sheetId?: string | null; entryId?: string | null }, at?: string | null) => {
     const sys = system ?? FALLBACK
     const name = a.name || 'Ataque'
     const run = (target: CombatTarget | null) => {
@@ -40,7 +40,9 @@ export function useAttack() {
       }
     }
     const targets = activeSession ? combatTargets(universe, activeSession, system, self) : []
-    if (!targets.length) return run(null)
+    if (!targets.length || at === '') return run(null)
+    const chosen = targets.find((t) => t.id === at)
+    if (chosen) return run(chosen)
     setAsking({ title: part === 'teste' ? `${name}: em quem?` : `Dano de ${name}: em quem?`, targets, run })
   }
 

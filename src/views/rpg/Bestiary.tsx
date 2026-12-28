@@ -9,6 +9,7 @@ import { useWorkspace } from '../../state/workspace'
 import { ConfirmButton } from '../../ui/ConfirmButton'
 import { EntityPicker } from '../../ui/EntityPicker'
 import { Modal } from '../../ui/Modal'
+import { ReachInput } from './ReachInput'
 import { useRpg } from './rpgContext'
 import { monsterLine } from './monsterLine'
 
@@ -91,6 +92,7 @@ export function MonsterEditor({ monster: m }: { monster: Monster }) {
             <input className="input input-sm" aria-label={`Bônus de ${a.name || 'ataque'}`} inputMode="numeric" value={a.bonus} readOnly={readOnly} onChange={(e) => setAttack(a.id, { bonus: num(e.target.value) ?? 0 })} />
             <input className="input input-sm" aria-label={`Dano de ${a.name || 'ataque'}`} placeholder="1d6+2" spellCheck={false} value={a.damage} readOnly={readOnly} onChange={(e) => setAttack(a.id, { damage: e.target.value.replace(/\s+/g, '') })} />
             <input className="input input-sm" aria-label={`Crítico de ${a.name || 'ataque'}`} placeholder="19/x2" spellCheck={false} value={a.critical} readOnly={readOnly} onChange={(e) => setAttack(a.id, { critical: e.target.value })} />
+            <ReachInput attack={a} readOnly={readOnly} onChange={(reach) => setAttack(a.id, { reach })} />
             {!readOnly && (
               <button type="button" className="btn-icon btn-xs" aria-label={`Tirar ${a.name || 'ataque'}`} onClick={() => set({ attacks: m.attacks.filter((x) => x.id !== a.id) })}>
                 <X size={12} />
