@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { abrirCenas, openPart, fichaModo, irPara, momento } from './areas.ts'
+import { abrirCenas, openPart, fichaModo, irPara, momento, gaveta } from './areas.ts'
 import { readFile } from 'node:fs/promises'
 
 const editor = (page: Page) => page.getByRole('textbox', { name: 'Texto da cena' })
@@ -234,8 +234,9 @@ test('RPG: registro de sessão vai para Ideias ao encerrar', async ({ page }) =>
   await page.getByRole('tab', { name: 'Sessões' }).click()
   await page.getByRole('button', { name: 'Começar', exact: true }).click()
   await page.getByRole('button', { name: 'Começar a jogar' }).click()
+  await gaveta(page, 'Registro')
   await page.getByRole('textbox', { name: 'Anotar no registro' }).fill('Os jogadores entraram na Torre.')
-  await page.getByRole('button', { name: 'Anotar' }).click()
+  await page.getByRole('region', { name: 'Registro' }).getByRole('button', { name: 'Anotar' }).click()
   await page.getByRole('button', { name: 'Mais da sessão' }).click()
   await page.getByRole('button', { name: 'Encerrar sessão' }).click()
   await page.getByRole('group', { name: 'Encerrar a sessão?' }).getByRole('button', { name: 'Encerrar' }).click()
