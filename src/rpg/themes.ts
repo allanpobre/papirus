@@ -1,5 +1,5 @@
 /**
- * Temas da mesa: cada mesa tem o seu, escolhido pelo mestre conforme o gênero do jogo.
+ * Climas da mesa: o mestre pode escolher um, conforme o gênero do jogo; sem escolha, valem as cores do tema de cada pessoa.
  * Quem joga só escolhe claro ou escuro. As cores ficam em styles/mesa.css.
  */
 export interface MesaTheme {
@@ -20,11 +20,11 @@ export const MESA_THEMES: MesaTheme[] = [
   { id: 'floresta', name: 'Floresta', genre: 'Fantasia feérica', dark: ['#0b120d', '#162119', '#94d86f'], light: ['#e9efe2', '#edf2e6', '#356f22'] },
 ]
 
-/** "Sem tema": a mesa usa as cores normais do app. */
+/** Guardado por quem escolheu "Sem tema": o mesmo que não escolher. */
 export const NO_THEME = 'nenhum'
 
 /**
- * Tema sugerido pelo sistema de jogo, para quem ainda não escolheu: pelo nome (como sempre foi) e, se o nome não disser
+ * O clima que combina com o sistema de jogo, marcado na escolha (nunca posto sozinho): pelo nome e, se o nome não disser
  * nada, pelo modelo de onde o sistema veio (os nomes novos dos modelos dizem só como se rola).
  */
 export function suggestedTheme(system: { name: string; template?: string | null } | undefined): string {
@@ -37,9 +37,7 @@ export function suggestedTheme(system: { name: string; template?: string | null 
   return (system?.template && byTemplate[system.template]) || 'tempestade'
 }
 
-/** O tema da mesa: o escolhido pelo mestre ou o sugerido pelo sistema. `null` = sem tema. */
-export function mesaTheme(chosen: string | null | undefined, system: { name: string; template?: string | null } | undefined): string | null {
-  const id = chosen ?? suggestedTheme(system)
-  if (id === NO_THEME) return null
-  return MESA_THEMES.some((t) => t.id === id) ? id : 'tempestade'
+/** O clima que o mestre escolheu para a mesa. `null` = as cores do tema de cada pessoa. */
+export function mesaTheme(chosen: string | null | undefined): string | null {
+  return MESA_THEMES.some((t) => t.id === chosen) ? chosen! : null
 }

@@ -209,7 +209,7 @@ export function GmTab({ onGo, onSession }: { onGo: (t: RpgTab) => void; /** Abre
             options={[
               { value: '', label: 'Sem sistema' },
               ...universe.systems.map((s) => ({ value: s.id, label: s.name })),
-              // Os modelos (os mesmos de Regras): o nome diz como se rola, sem o nome de nenhum jogo.
+              // Os modelos (os mesmos das regras do sistema): o nome diz como se rola, sem o nome de nenhum jogo.
               ...SYSTEM_TEMPLATES.map((t) => ({ value: `modelo:${t.id}`, label: `+ Novo: ${t.name}` })),
             ]}
           />
@@ -219,7 +219,7 @@ export function GmTab({ onGo, onSession }: { onGo: (t: RpgTab) => void; /** Abre
               : 'Sem sistema, o grupo usa d20 simples e fichas só com anotações.'}
           </p>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => onGo('sistemas')}>
-            Editar sistemas
+            Mudar as regras
           </button>
         </div>
         <div className="gm-setup-part" data-tour="gm-mesas">

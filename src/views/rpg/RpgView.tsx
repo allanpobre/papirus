@@ -1,4 +1,4 @@
-import { Dices, Palette, Swords, Undo2, Users, X } from 'lucide-react'
+import { ArrowLeft, Dices, Palette, Settings2, Swords, Undo2, Users, X } from 'lucide-react'
 import '@fontsource/cinzel/400.css'
 import '@fontsource/cinzel/600.css'
 import '../../styles/mesa.css'
@@ -35,7 +35,7 @@ import { RollingDie } from '../../ui/RollingDie'
 import { Empty } from '../../ui/bits'
 import { Modal } from '../../ui/Modal'
 import { useMediaQuery } from '../../ui/useMediaQuery'
-import { MESA_THEMES, mesaTheme, NO_THEME, suggestedTheme } from '../../rpg/themes'
+import { MESA_THEMES, mesaTheme, suggestedTheme } from '../../rpg/themes'
 import { useMesaSector } from '../../rpg/useMesaSector'
 import { PhysicalRollDialog } from './PhysicalRollDialog'
 import { InviteDialog, LiveSessionPill, MesaPresence, SessionClosing, SessionOpening } from './LiveTable'
@@ -53,7 +53,7 @@ import { SessionsTab } from './SessionsTab'
 import { SheetsTab } from './SheetsTab'
 import { SystemsTab } from './SystemsTab'
 import { MoreMenu } from '../../ui/MoreMenu'
-import { MESA_PART, MESA_PARTS, MESA_PARTS_PHONE, MESA_TABS, mesaTabOf, type RpgPart, type RpgTab } from './mesaParts'
+import { MESA_PARTS, MESA_PARTS_PHONE, MESA_TAB, MESA_TABS, mesaTabOf, RULES, type RpgPart, type RpgTab } from './mesaParts'
 import { ViewTop } from '../../ui/ViewTop'
 
 export type { RpgTab } from './mesaParts'
@@ -61,13 +61,20 @@ const PARTS = MESA_PARTS
 const SUB_LABEL = Object.fromEntries(Object.entries(MESA_TABS).map(([t, { label }]) => [t, label])) as Record<RpgTab, string>
 const ALL_TABS = PARTS.flatMap(([, , , tabs]) => tabs)
 
-/** O mestre escolhe o tema da mesa pelo gênero do jogo. */
-function ThemePicker({ value, suggested, onChange, onClose, dark }: { value: string | null; suggested: string; onChange: (id: string | null) => void; onClose: () => void; dark: boolean }) {
-  const current = value ?? suggested
+/** A Mesa segue o tema de cada pessoa; o mestre pode pôr um clima, pelo gênero do jogo. */
+function ThemePicker({ value, suggested, onChange, onClose, dark }: { value: string | null; suggested: string | null; onChange: (id: string | null) => void; onClose: () => void; dark: boolean }) {
+  const current = mesaTheme(value)
   return (
     <Modal about="A cara da Mesa: cores e clima para combinar com o seu jogo. Só muda a aparência." title="Tema da Mesa" onClose={onClose}>
-      <p className="muted small">Cada grupo tem o seu clima. Quem joga (aqui e no celular) só escolhe claro ou escuro.</p>
+      <p className="muted small">Um clima vale para o grupo todo, aqui e no celular dos jogadores. Quem joga só escolhe claro ou escuro.</p>
       <ul className="mesa-themes" role="radiogroup" aria-label="Tema da mesa">
+        <li>
+          <button type="button" role="radio" aria-checked={current === null} className="mesa-theme" onClick={() => onChange(null)}>
+            <span className="mesa-theme-swatch mesa-theme-none" aria-hidden="true" />
+            <span className="mesa-theme-name">O meu tema</span>
+            <span className="muted small">As cores de sempre do app</span>
+          </button>
+        </li>
         {MESA_THEMES.map((t) => {
           const [bg, card, accent] = dark ? t.dark : t.light
           return (
@@ -79,20 +86,13 @@ function ThemePicker({ value, suggested, onChange, onClose, dark }: { value: str
                 </span>
                 <span className="mesa-theme-name">
                   {t.name}
-                  {t.id === suggested && value === null && <span className="muted tiny"> · sugerido</span>}
+                  {t.id === suggested && <span className="muted tiny"> · combina com o sistema</span>}
                 </span>
                 <span className="muted small">{t.genre}</span>
               </button>
             </li>
           )
         })}
-        <li>
-          <button type="button" role="radio" aria-checked={current === NO_THEME} className="mesa-theme" onClick={() => onChange(NO_THEME)}>
-            <span className="mesa-theme-swatch mesa-theme-none" aria-hidden="true" />
-            <span className="mesa-theme-name">Sem tema</span>
-            <span className="muted small">As cores de sempre do app</span>
-          </button>
-        </li>
       </ul>
     </Modal>
   )
@@ -139,10 +139,12 @@ function MesaView() {
   const [groupId, setGroupId] = useState<string | null>(() => recall(`rpg-grupo:${universe.id}`) ?? universe.groups[0]?.id ?? null)
   const [groupName, setGroupName] = useState('')
   const [tray, setTray] = useState<TrayRoll[]>([])
+  // Tudo o que se rolou por aqui (com o que saiu no dado de verdade), da mais nova para a mais antiga: a parte Dados mostra.
+  const [rolls, setRolls] = useState<RpgState['rolls']>([])
   const group = universe.groups.find((g) => g.id === groupId) ?? universe.groups[0]
   const system = group?.systemId ? universe.systems.find((s) => s.id === group.systemId) : undefined
   const activeSession = group ? universe.sessions.find((s) => s.groupId === group.id && s.status === 'em-andamento') : undefined
-  const theme = mesaTheme(group?.theme, system)
+  const theme = mesaTheme(group?.theme)
 
   // A sessão escolhida no Painel (“Abrir sessão”); por outro caminho, Sessões abre na estrada.
   const [sessionToOpen, setSessionToOpen] = useState<string | null>(null)
@@ -151,24 +153,25 @@ function MesaView() {
     setTab(t)
     remember('rpg-aba', t)
   }
-  const [, partLabel, , subs] = PARTS.find(([, , , tabs]) => tabs.includes(tab)) ?? PARTS[0]
+  const [, partLabel, , partTabs] = PARTS.find(([, , , tabs]) => tabs.includes(tab)) ?? PARTS[0]
+  const subs = tab === RULES ? [] : partTabs.filter((t) => t !== RULES)
   /** Abrir uma parte: a última aba usada nela (ou a primeira). */
   const pickPart = (p: RpgPart) => {
     // No celular, este botão é o Início da Mesa: leva sempre ao Painel, mesmo estando nas Sessões.
     if (phone && p === 'preparar') return choose('mestre')
     const tabs = PARTS.find(([id]) => id === p)?.[3] ?? ['mestre']
-    if (tabs.includes(tab)) return
+    if (tabs.includes(tab) && tab !== RULES) return
     choose(mesaTabOf(p))
   }
   useEffect(() => {
     const p = PARTS.find(([, , , tabs]) => tabs.includes(tab))?.[0]
-    if (p) remember(`rpg-aba:${p}`, tab)
+    if (p && tab !== RULES) remember(`rpg-aba:${p}`, tab)
   }, [tab])
   // A parte escolhida no menu de fora da Mesa (no modo Mesa, estando nos Ajustes, por exemplo).
   useEffect(() => {
-    const onPart = (e: Event) => setTab(mesaTabOf((e as CustomEvent<RpgPart>).detail))
-    addEventListener(MESA_PART, onPart)
-    return () => removeEventListener(MESA_PART, onPart)
+    const onTab = (e: Event) => setTab((e as CustomEvent<RpgTab>).detail)
+    addEventListener(MESA_TAB, onTab)
+    return () => removeEventListener(MESA_TAB, onTab)
   }, [])
 
   const logText = useCallback(
@@ -184,13 +187,17 @@ function MesaView() {
     [activeSession, update],
   )
 
+  // No celular, a parte Dados já mostra em grande o que se rolou nela: a bandeja fica para o resto.
+  const inDice = phone && tab === 'dados'
   const show = useCallback(
     (outcome: RollOutcome, who?: string) => {
       const shouldLog = system ? system.features.rollLog : true
       const logged = shouldLog ? logText(describeOutcome(outcome, who), 'rolagem') : false
-      setTray((t) => [{ id: newId(), outcome, who, logged }, ...t].slice(0, 4))
+      const id = newId()
+      if (!inDice) setTray((t) => [{ id, outcome, who, logged }, ...t].slice(0, 4))
+      setRolls((r) => [{ id, outcome, who }, ...r].slice(0, 30))
     },
-    [system, logText],
+    [system, logText, inDice],
   )
   // Dados na mesa (físicos) ou no app: com dados físicos, cada rolagem pergunta o que saiu.
   const [physical, setPhysical] = useState(() => recall('rpg-dados') !== 'app')
@@ -274,12 +281,12 @@ function MesaView() {
   const enterSession = useCallback(() => setOutsideSession(null), [])
   const focused = Boolean(activeSession && group && outside !== activeSession.id)
   // Ao vivo (a nova cara, plano 11): a sessão aberta fica sempre no escuro, como a mesa à noite; fora dela, o tema de sempre.
-  // No celular, a Mesa inteira fica no escuro, como nos desenhos. Para desfazer: tirar o `|| phone`.
-  useMesaSector(theme, dark || focused || phone)
+  // No celular, a Mesa inteira fica no escuro, como nos desenhos. Para desfazer: tirar o `|| phone` das duas.
+  useMesaSector(theme, dark || focused || phone, { night: focused || phone })
 
   const ctx: RpgState | null = useMemo(
-    () => (group ? { group, system, activeSession, report, logText, startSession, endSession, invite, enterSession } : null),
-    [group, system, activeSession, report, logText, startSession, endSession, invite, enterSession],
+    () => (group ? { group, system, activeSession, report, rolls, logText, startSession, endSession, invite, enterSession } : null),
+    [group, system, activeSession, report, rolls, logText, startSession, endSession, invite, enterSession],
   )
   const opened = opening ? universe.sessions.find((s) => s.id === opening) : undefined
   const openedGroup = opened && universe.groups.find((g) => g.id === opened.groupId)
@@ -318,8 +325,8 @@ function MesaView() {
       {picking && group && (
         <ThemePicker
           value={group.theme}
-          suggested={suggestedTheme(system)}
-          dark={dark}
+          suggested={system ? suggestedTheme(system) : null}
+          dark={dark || focused || phone}
           onClose={() => setPicking(false)}
           onChange={(id) => update((u) => patch(u, 'groups', group.id, { theme: id }))}
         />
@@ -461,6 +468,16 @@ function MesaView() {
                 <Palette size={16} /> Tema da Mesa
               </button>
             )}
+            <button
+              type="button"
+              className="more-menu-item"
+              onClick={() => {
+                close()
+                choose(RULES)
+              }}
+            >
+              <Settings2 size={16} /> Regras do sistema
+            </button>
           </div>
         )}
       </MoreMenu>
@@ -515,11 +532,16 @@ function MesaView() {
         </div>
       )}
 
-      {tab === 'sistemas' ? (
-        <SystemsTab />
+      {tab === RULES && (
+        <button type="button" className="btn btn-ghost btn-sm mesa-back" onClick={() => choose('mestre')}>
+          <ArrowLeft size={16} aria-hidden="true" /> Voltar
+        </button>
+      )}
+      {tab === RULES ? (
+        <SystemsTab key={group?.id} current={group?.systemId ?? null} />
       ) : !group || !ctx ? (
         tab === 'dados' ? (
-          <DiceTab />
+          <DiceTab onRules={() => choose(RULES)} />
         ) : (
           <Empty icon={<Dices size={32} />} title="Jogar neste mundo">
             <p>Crie o grupo de jogadores. As fichas, as ligações e os mapas deste mundo ficam à mão na Mesa, e o livro continua como está.</p>
@@ -562,7 +584,7 @@ function MesaView() {
           {tab === 'sessoes' && <SessionsTab openFirst={sessionToOpen} />}
           {tab === 'personagens' && <SheetsTab />}
           {tab === 'codex' && <CodexTab group={group} />}
-          {tab === 'dados' && <DiceTab />}
+          {tab === 'dados' && <DiceTab onRules={() => choose(RULES)} mode={diceMode} />}
         </RpgContext.Provider>
       )}
 

@@ -24,10 +24,10 @@ const RESOLUTION_LABEL: Record<GameSystem['resolution'], string> = {
   abaixo: 'Rola d100 e passa se tirar igual ou menos',
 }
 
-/** Sistemas de jogo: modelos prontos e editáveis, ou do zero. */
-export function SystemsTab() {
+/** As regras do sistema: modelos prontos e editáveis, ou do zero. */
+export function SystemsTab({ current = null }: { /** O sistema do grupo: a tela abre nele. */ current?: string | null }) {
   const { universe, update, toast, readOnly } = useWorkspace()
-  const [openId, setOpenId] = useState<string | null>(universe.systems[0]?.id ?? null)
+  const [openId, setOpenId] = useState<string | null>(current ?? universe.systems[0]?.id ?? null)
   const [creating, setCreating] = useState(universe.systems.length === 0)
   const fileInput = useRef<HTMLInputElement>(null)
   // O que a última importação trouxe e o que não deu para trazer.

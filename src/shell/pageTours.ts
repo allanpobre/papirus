@@ -496,7 +496,7 @@ export const PAGE_TOURS = {
       {
         target: '[data-tour="modos-app"], [data-tour="secao"]',
         title: 'Escrita, Mundo, Mesa e Organizar',
-        body: 'Quatro modos, cada um com as suas partes (no celular, no primeiro botão da barra). Escrita: Início, Escrever, História e Publicar. Mundo: Fichas, Ligações, Mapas e Linha do tempo. Mesa: Preparar, Personagens, O grupo sabe e Regras. Organizar: Para arrumar, Completar, Nomes e Trazer (no nível Completo). Um toque troca de modo.',
+        body: 'Quatro modos, cada um com as suas partes (no celular, no primeiro botão da barra). Escrita: Início, Escrever, História e Publicar. Mundo: Fichas, Ligações, Mapas e Linha do tempo. Mesa: Preparar, Personagens, O grupo sabe e Dados. Organizar: Para arrumar, Completar, Nomes e Trazer (no nível Completo). Um toque troca de modo.',
         optional: true,
       },
       { target: '[data-tour="menu"]', title: 'As partes do modo', body: 'No celular, a barra de baixo mostra as partes do modo aberto; no computador, o menu do lado. Ideias, Guia e Ajustes ficam no menu em todos os modos (no celular, em “Mais”).' },
@@ -711,11 +711,11 @@ export const PAGE_TOURS = {
   'rpg-mestre': {
     title: 'Preparar',
     steps: [
-      { target: '.rpg-view [data-tour="partes"], .rail-mesa-parts', title: 'A Mesa em quatro partes', body: 'A primeira tem o painel e as sessões; depois vêm Personagens, O grupo sabe (o que os jogadores já descobriram) e Regras (sistemas, dados e tabelas). Cada uma tem o seu (?). Durante o jogo, o app vira o modo sessão.' },
+      { target: '.rpg-view [data-tour="partes"], .rail-mesa-parts', title: 'A Mesa em quatro partes', body: 'A primeira tem o painel e as sessões; depois vêm Personagens, O grupo sabe (o que os jogadores já descobriram) e Dados (rolar, tabelas e inimigos). As regras do sistema abrem do “⋯”. Cada uma tem o seu (?). Durante o jogo, o app vira o modo sessão.' },
       { target: '.rpg-view .mesa-bar-group', title: 'O grupo', body: 'Com qual grupo de jogadores você está. Com uma sessão ao vivo, a hora em que começou e o “Voltar para a sessão” aparecem logo abaixo.', optional: true },
       { target: '.mesa-presence', title: 'Quem está conectado', body: 'Os jogadores com o link aberto no celular aparecem aqui, pelo personagem. “Convidar” mostra o QR code e o link para eles entrarem.', optional: true },
       { target: '.mesa-dice-mode', title: 'Dados', body: 'De verdade (o padrão): você rola os dados na mesa e diz o que saiu; o app soma o bônus e vê o crítico. Do app: ele sorteia.' },
-      { target: '[aria-label="Tema da Mesa"]', title: 'Tema', body: 'O clima da Mesa, pelo gênero do jogo. Os jogadores veem o mesmo no celular e só escolhem claro ou escuro.', optional: true },
+      { target: '[aria-label="Tema da Mesa"]', title: 'Tema', body: 'A Mesa usa as cores do seu tema. Se quiser, escolha um clima pelo gênero do jogo: os jogadores veem o mesmo no celular.', optional: true },
       { target: '.mesa-sub', title: 'Painel e Sessões', body: 'O Painel mostra o que importa agora; Sessões tem todas, com a preparação, o registro e o diário de cada uma.', optional: true },
       { target: '.gm-hero .entry-where', title: 'Da última vez', body: 'O que ficou anotado na última sessão, quem está no grupo e o que o roteiro da próxima já tem. Ao fundo, o mapa, parado onde o grupo parou.', optional: true },
       { target: '[data-tour="gm-segredos"]', title: 'O que o grupo não sabe', body: 'Toque para abrir: os segredos guardados, o que o grupo conhece só em parte e os mistérios em jogo.', optional: true },
@@ -772,10 +772,10 @@ export const PAGE_TOURS = {
     ],
   },
   'rpg-dados': {
-    title: 'Dados e tabelas',
+    title: 'Dados',
     steps: [
-      { target: '.dice-form', title: 'Qualquer rolagem', body: 'Escreva e role: 2d6+3, 4d6kh3 (os 3 maiores), 2d20kh1 (vantagem), 2d20kl1 (desvantagem), d%.' },
-      { target: '.dice-quick', title: 'Dados rápidos', body: 'Um toque em cada dado, mais vantagem e desvantagem.' },
+      { target: '.dice-form', title: 'Qualquer rolagem', optional: true, body: 'Escreva e role: 2d6+3, 4d6kh3 (os 3 maiores), 2d20kh1 (vantagem), 2d20kl1 (desvantagem), d%.' },
+      { target: '.dice-quick', title: 'Dados rápidos', body: 'Um toque em cada dado, mais vantagem e desvantagem. No celular, “Outro” abre o campo para escrever qualquer rolagem, como 2d6+3.' },
       { target: '.dice-result', title: 'Resultado', body: 'O total e cada dado que saiu. Com uma sessão em andamento, vai para o registro.' },
       { target: '.dice-history', title: 'Histórico', body: 'As últimas rolagens.', optional: true },
       { target: '.tables', title: 'Tabelas aleatórias', body: 'Nomes de taverna, rumores, encontros: crie a lista e sorteie uma linha na hora. Uma linha pode sortear do seu mundo ({lugar}, {personagem}, {grupo}) ou chamar outra tabela pelo nome, como {Taverna}. Também dá para criar tabelas em Mundo › Fichas, no botão Tabela.', optional: true },
@@ -783,7 +783,7 @@ export const PAGE_TOURS = {
     ],
   },
   'rpg-sistemas': {
-    title: 'Sistemas',
+    title: 'Regras do sistema',
     steps: [
       { target: '.split-list[aria-label="Sistemas"]', title: 'Os sistemas', body: 'As regras dos seus grupos. Cada grupo usa um; vários podem usar o mesmo.' },
       { target: '.template-picker', title: 'Começar de um modelo', body: 'd20 com modificador, d20 direto, vários d20 (fica o maior), porcentagem (d100), parada de dados ou sem sistema. O nome diz como se rola: servem para muitos jogos de mesa. Os modelos trazem só a estrutura (atributos, perícias, fórmulas), sem texto de livro; ajuste tudo.', optional: true },

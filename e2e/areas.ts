@@ -281,3 +281,9 @@ export async function inicioDoMundo(page: Page) {
   if (!(await page.locator('.world-home').count())) await page.locator('.rail-phone').getByRole('button', { name: 'Mundo: início' }).click()
   await page.locator('.world-home').waitFor()
 }
+
+/** As regras do sistema (atributos, fórmulas): com a Mesa aberta, no ⋯ do alto. */
+export async function abrirRegras(page: Page) {
+  await page.getByRole('button', { name: 'Mais da Mesa' }).click()
+  await page.getByRole('button', { name: 'Regras do sistema' }).click()
+}

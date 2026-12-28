@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { openPart, irPara, abrirCampanhas, momento } from './areas.ts'
+import { openPart, irPara, abrirCampanhas, momento, abrirRegras } from './areas.ts'
 import { runPageTour } from './pageTour.ts'
 import { expect, test } from './fixtures.ts'
 
@@ -62,12 +62,13 @@ test('cada área do universo tem o seu (?), que destaca as partes da tela', asyn
     ['Sessões', 'Sessões'],
     ['Personagens', 'Personagens'],
     ['O grupo sabe', 'O grupo sabe'],
-    ['Regras', 'Sistemas'],
-    ['Dados e tabelas', 'Dados e tabelas'],
+    ['Dados', 'Dados'],
   ]) {
     await page.getByRole('tab', { name: tab, exact: true }).click()
     expect(spotted(await runPageTour(page, title)), title).toBeGreaterThan(0)
   }
+  await abrirRegras(page)
+  expect(spotted(await runPageTour(page, 'Regras do sistema'))).toBeGreaterThan(0)
   // Em combate, o tour da mesa mostra a iniciativa e a vez.
   await page.getByRole('tab', { name: 'Preparar' }).click()
   await page.getByRole('tab', { name: 'Painel', exact: true }).click()

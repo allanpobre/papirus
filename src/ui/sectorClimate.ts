@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { forceDark } from './appTheme'
 
 /**
  * O clima de cada setor (mesa, Oficina) vale para o app inteiro enquanto a pessoa está
@@ -7,7 +8,7 @@ import { useEffect, useState } from 'react'
  */
 type Attrs = Record<string, string>
 
-const KEYS = ['sector', 'mesaTema', 'mesaModo', 'oficinaModo']
+const KEYS = ['sector', 'mesaTema', 'mesaModo', 'mesaNoite', 'oficinaModo']
 let stack: { id: number; attrs: Attrs }[] = []
 let next = 0
 
@@ -16,6 +17,8 @@ function apply() {
   for (const k of KEYS) delete b[k]
   const top = stack[stack.length - 1]
   if (top) Object.assign(b, top.attrs)
+  // Sem clima próprio, a mesa que pede o escuro usa o escuro do tema da pessoa.
+  forceDark(top?.attrs.mesaNoite === '1')
 }
 
 /** Pede o clima enquanto o componente existir (`null` = não pede). */

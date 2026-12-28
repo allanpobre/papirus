@@ -20036,10 +20036,10 @@ body:has(.overlay-is-care) .toasts {
     background: var(--surface);
   }
   /* Numa campanha, o fundo da Mesa aparecia claro em volta da barra. */
-  body[data-sector='mesa'][data-mesa-tema] .shell[data-view='inicio'] {
+  body[data-sector='mesa'] .shell[data-view='inicio'] {
     background: var(--noite-fundo);
   }
-  body[data-sector='mesa'][data-mesa-tema] .shell[data-view='mundo'] {
+  body[data-sector='mesa'] .shell[data-view='mundo'] {
     background: #10201b;
   }
   .view.home .home-all-sheet .home-card,

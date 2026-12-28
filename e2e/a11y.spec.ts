@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { inicioDoMundo, fecharModos, irPara, openGraph, openPart, verModos, momento } from './areas.ts'
+import { inicioDoMundo, fecharModos, irPara, openGraph, openPart, verModos, momento, abrirRegras } from './areas.ts'
 import { expect, test, type Page } from './fixtures.ts'
 
 const nav = (page: Page, name: string) => page.getByRole('navigation', { name: 'Áreas' }).getByRole('button', { name: new RegExp(`^${name}`) }).first()
@@ -50,8 +50,7 @@ for (const scheme of ['light', 'dark'] as const) {
       ['Preparar', 'Sessões'],
       ['Personagens', ''],
       ['O grupo sabe', ''],
-      ['Regras', 'Sistemas'],
-      ['Regras', 'Dados e tabelas'],
+      ['Dados', ''],
     ]) {
       await irPara(page, /^Mesa/)
       await page.getByRole('tab', { name: part, exact: true }).click()
@@ -59,6 +58,8 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.waitForTimeout(300)
       found.push(...(await audit(page, `Mesa/${part}${tab ? `/${tab}` : ''}`)))
     }
+    await abrirRegras(page)
+    found.push(...(await audit(page, 'Mesa/Regras do sistema')))
     console.log(found.join('\n'))
     expect(found).toEqual([])
   })

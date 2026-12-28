@@ -249,8 +249,7 @@ test('RPG: registro de sessão vai para Ideias ao encerrar', async ({ page }) =>
 test('dados: rola expressões e recusa as inválidas', async ({ page }) => {
   await openSample(page)
   await irPara(page, 'Mesa')
-  await page.getByRole('tab', { name: 'Regras' }).click()
-  await page.getByRole('tab', { name: 'Dados e tabelas' }).click()
+  await page.getByRole('tab', { name: 'Dados', exact: true }).click()
   await page.getByRole('button', { name: 'Mais da Mesa' }).click()
   await page.getByRole('radiogroup', { name: 'Dados' }).getByRole('radio', { name: 'Do app' }).click()
   await page.keyboard.press('Escape')

@@ -112,7 +112,7 @@ const CAMPAIGN: Step[] = [
     target: '.rpg-view [data-tour="partes"], .rail-mesa-parts',
     view: 'rpg',
     title: 'A Mesa',
-    body: 'Quatro partes: Preparar (o painel e as sessões), Grupo (o personagem de cada jogador), O grupo sabe (o que os jogadores já descobriram) e Regras (sistemas, dados e tabelas).',
+    body: 'Quatro partes: Preparar (o painel e as sessões), Grupo (o personagem de cada jogador), O grupo sabe (o que os jogadores já descobriram) e Dados (rolar, tabelas e inimigos prontos).',
   },
   { target: '.mesa-invite', view: 'rpg', title: 'Convidar', body: 'Os jogadores entram por um link no celular, sem conta, e escolhem o personagem.' },
   { target: '.gm-hero .entry-today', view: 'rpg', title: 'A sessão', body: '“Começar agora” abre a sessão na tela inteira: roteiro, palco e grupo. No fim, “Encerrar” pergunta o que aconteceu.' },

@@ -132,7 +132,7 @@ export function MonsterDialog({ monsterId, onClose }: { monsterId: string; onClo
         </button>
       }
     >
-      <p className="muted small">Fica no bestiário (em Dados e tabelas) para usar em qualquer combate, quantas vezes precisar.</p>
+      <p className="muted small">Fica no bestiário (em Dados) para usar em qualquer combate, quantas vezes precisar.</p>
       {monster ? <MonsterEditor monster={monster} /> : <p className="muted small">Este inimigo foi apagado.</p>}
     </Modal>
   )

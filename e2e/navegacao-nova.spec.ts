@@ -34,7 +34,7 @@ test('o modo no primeiro botão, as partes do modo na barra, a Linha do tempo no
   for (const [grupo, itens] of [
     ['Escrita', ['Início', 'Escrever', 'História', 'Publicar']],
     ['Mundo', ['Início', 'Fichas', 'Ligações', 'Mapas', 'Linha do tempo', 'Wiki']],
-    ['Mesa', ['Início', 'Personagens', 'O grupo sabe', 'Regras']],
+    ['Mesa', ['Início', 'Personagens', 'O grupo sabe', 'Dados']],
   ] as const)
     await expect(menu.getByRole('group', { name: grupo, exact: true }).getByRole('button')).toHaveText([...itens])
   await expect(menu.getByRole('button', { name: /^Início/ })).toBeVisible()

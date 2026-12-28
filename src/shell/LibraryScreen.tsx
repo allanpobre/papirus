@@ -454,7 +454,7 @@ export function LibraryScreen({ library, entries, prefs, onOpen, onCreated, onCh
       {campaigns.length > 0 && <h2 className="start-card-title">Nova campanha</h2>}
       {/* O sistema antes do botão: o Rafa jogava D&D e a campanha nasceu em Tormenta 20 sem ele ver (auditoria 26). */}
       <p className="start-label" id="sistema-campanha">
-        Sistema <span className="tiny muted">(dá para trocar depois, em Regras; sem escolher, começa no Narrativo)</span>
+        Sistema <span className="tiny muted">(dá para trocar depois, no Início da Mesa; sem escolher, começa no Narrativo)</span>
       </p>
       <div className="start-chips" role="radiogroup" aria-labelledby="sistema-campanha">
         {SYSTEM_TEMPLATES.map((t) => (
