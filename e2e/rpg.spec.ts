@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { irPara, abrirCampanhas, abrirRegras } from './areas.ts'
+import { irPara, abrirCampanhas, abrirRegras, gaveta } from './areas.ts'
 
 const tray = (page: Page) => page.getByRole('complementary', { name: 'Últimas rolagens' })
 
@@ -105,7 +105,8 @@ test('iniciativa: cada um rola, "Definir turnos" fecha a ordem, e vez e rodada c
   await page.getByRole('button', { name: 'Começar', exact: true }).click()
   await page.getByRole('button', { name: 'Começar a jogar' }).click()
   const init = page.getByRole('region', { name: 'Iniciativa' })
-  await init.getByRole('button', { name: 'Combate!' }).click()
+  await gaveta(page, 'Registro')
+  await page.getByRole('button', { name: 'Luta!' }).click()
 
   // Sem o link da mesa, o mestre rola ou digita por cada um; só com todos rolados os turnos se definem.
   const turnos = init.getByRole('button', { name: 'Definir turnos' })

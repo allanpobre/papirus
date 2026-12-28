@@ -75,11 +75,11 @@ test('cada área do universo tem o seu (?), que destaca as partes da tela', asyn
   await page.getByRole('tab', { name: 'Painel', exact: true }).click()
   await page.getByRole('button', { name: 'Começar agora' }).click()
   await page.getByRole('button', { name: 'Começar a jogar' }).click()
-  await page.getByRole('button', { name: 'Combate!' }).click()
+  await page.getByRole('button', { name: 'Luta!' }).click()
   // Com a sessão começada, o app vira o modo sessão, e o (?) explica a mesa inteira.
   const sessao = await runPageTour(page, 'Modo sessão')
   expect(sessao.filter((s) => s.spot).map((s) => s.title)).toEqual(
-    expect.arrayContaining(['A sessão ao vivo', 'Tempo de jogo', 'Pedir teste', 'Anunciar', 'Roteiro: início forte', 'Cenas', 'Segredos e pistas', 'Palco: a cena atual', 'Relógios', 'Combate', 'Grupo: os personagens', 'Registro', 'Encerrar', 'Mais']),
+    expect.arrayContaining(['A sessão ao vivo', 'Tempo de jogo', 'Pedir teste', 'Anunciar', 'Roteiro: início forte', 'Cenas', 'Segredos e pistas', 'A cena', 'Combate', 'O resto da mesa', 'À mão', 'Encerrar', 'Mais']),
   )
 })
 

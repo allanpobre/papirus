@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures.ts'
-import { abrirCampanhas, abrirMenu, fichaModo, irPara, momento, openGraph, openPart } from './areas.ts'
+import { abrirCampanhas, abrirMenu, fichaModo, irPara, momento, openGraph, openPart, gaveta } from './areas.ts'
 import { readFile } from 'node:fs/promises'
 
 const editor = (page: Page) => page.getByRole('textbox', { name: 'Texto da cena' })
@@ -173,18 +173,20 @@ test('Na mesa: começa a sessão, anota, rola e ajusta recursos', async ({ page 
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Começar agora' }).click()
   await page.getByRole('button', { name: 'Começar a jogar' }).click()
+  await gaveta(page, 'Registro')
   await page.getByRole('textbox', { name: 'Anotar no registro' }).fill('O grupo entrou na torre.')
-  await page.getByRole('button', { name: 'Anotar' }).click()
+  await page.getByRole('region', { name: 'Registro' }).getByRole('button', { name: 'Anotar' }).click()
   await expect(page.getByRole('region', { name: 'Registro' })).toContainText('O grupo entrou na torre.')
-  // Os dados ficam na Mesa, numa parte que abre e fecha.
-  await page.getByText('Dados e tabelas', { exact: true }).click()
-  await page.getByRole('region', { name: 'Dados' }).getByRole('button', { name: 'd20', exact: true }).click()
+  // Os dados ficam na régua da direita.
+  await (await gaveta(page, 'Dados')).getByRole('button', { name: 'd20', exact: true }).click()
   await expect(page.getByRole('complementary', { name: 'Últimas rolagens' })).toBeVisible()
+  await gaveta(page, 'Registro')
   await expect(page.getByRole('region', { name: 'Registro' }).locator('.log-roll')).not.toHaveCount(0)
 
+  const grupo = await gaveta(page, 'Grupo')
   const minus = page.getByRole('button', { name: /^Brisa: menos 1/ }).first()
   if (await minus.count()) {
-    const label = page.getByRole('region', { name: 'Grupo' }).locator('.pc-card').first().locator('.pc-res-label .tabular').first()
+    const label = grupo.locator('.pc-card').first().locator('.pc-res-label .tabular').first()
     const before = await label.textContent()
     await minus.click()
     await expect(label).not.toHaveText(before!)

@@ -93,6 +93,8 @@ const MAX_CELL = 76
 const MIN_CELL = 16
 /** Abaixo disto o dedo erra o quadrado: o tabuleiro passa a rolar em vez de encolher. */
 const COMFY = 34
+/** Quadrado que ainda dá vontade de aproximar, quando é a altura que aperta. */
+const SMALL = 50
 
 /**
  * O tabuleiro da luta, igual no aparelho do mestre e no do jogador. Cabe na largura da tela; o grande rola, e dois
@@ -116,6 +118,7 @@ export function Tabuleiro({
   onGround,
   paint,
   carry,
+  around,
 }: {
   w: number
   h: number
@@ -141,23 +144,35 @@ export function Tabuleiro({
   paint?: (x: number, y: number) => void
   /** Em vez de pintar, arrastar leva: de onde o dedo pegou até onde soltou. */
   carry?: (from: [number, number], to: [number, number]) => void
+  /** Na tela larga, quantos pixels de altura ficam para o que está em volta. Sem isso, só a largura conta. */
+  around?: number
 }) {
   const box = useRef<HTMLDivElement>(null)
   const inner = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(0)
+  const [room, setRoom] = useState(Infinity)
   const [zoom, setZoom] = useState<number | null>(null)
-  const fit = Math.min(MAX_CELL, Math.floor(width / w))
+  // Com `around`, na tela larga, o tabuleiro também cabe na altura: os botões da vez ficam à vista.
+  const fit = Math.min(MAX_CELL, Math.floor(width / w), Math.max(COMFY, Math.floor(room / h)))
   const q = zoom ?? (fit >= COMFY ? fit : 40)
+  const tight = fit < COMFY || (fit < SMALL && fit < Math.floor(width / w))
 
   useEffect(() => {
     const el = box.current
     if (!el) return
-    const measure = () => setWidth(el.clientWidth)
+    const measure = () => {
+      setWidth(el.clientWidth)
+      setRoom(around && innerWidth > 760 ? innerHeight - around : Infinity)
+    }
     measure()
     const seen = new ResizeObserver(measure)
     seen.observe(el)
-    return () => seen.disconnect()
-  }, [])
+    addEventListener('resize', measure)
+    return () => {
+      seen.disconnect()
+      removeEventListener('resize', measure)
+    }
+  }, [around])
 
   // Quem age aparece no meio, no tabuleiro que não cabe inteiro.
   const at = pieces.find((p) => p.id === focus)
@@ -336,7 +351,7 @@ export function Tabuleiro({
             })}
         </div>
       </div>
-      {width > 0 && fit < COMFY && (
+      {width > 0 && tight && (
         <div className="tabu-zoom">
           <button type="button" className="btn-icon" aria-label="Afastar" disabled={q <= Math.max(fit, MIN_CELL)} onClick={() => setZoom(Math.max(fit, MIN_CELL, q - 10))}>
             <Minus size={16} />

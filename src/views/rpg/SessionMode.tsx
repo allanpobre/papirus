@@ -12,16 +12,8 @@ import { AnnounceDialog } from './Announce'
 import { MesaPresence } from './LiveTable'
 import { useRpg } from './rpgContext'
 import { AskRollDialog } from './Requests'
-import { Palco } from './Palco'
-import { Roteiro } from './Roteiro'
-import { FOLHA, SessionPhone, type Folha } from './SessionPhone'
+import { FOLHA, SessionStage, type Folha } from './SessionStage'
 import { SheetPlay } from './SheetPlay'
-import { LogBox, PartyCards, QuickDice, TableRolls } from './TableTab'
-import { Fold } from '../../ui/Fold'
-import { RevealForm } from './CodexTab'
-import { revelationLabel } from '../../logic/codex'
-
-type Part = 'roteiro' | 'palco' | 'mesa'
 
 /** No celular, o que não cabe nos três botões do palco mora no ⋯. */
 const NO_MENU: [Folha, LucideIcon][] = [
@@ -55,14 +47,12 @@ function SessionClock({ startedAt }: { startedAt: string | null }) {
 
 /**
  * O modo sessão: quando a sessão começa, o app vira a mesa. Some o menu da escrita; fica a barra
- * da sessão (o nome, o tempo, quem está, anunciar, dados, encerrar) e só o que se usa no jogo, em
- * colunas que rolam sozinhas. No celular, tudo numa tela só (`SessionPhone`).
+ * da sessão (o nome, o tempo, quem está, anunciar, encerrar) e o palco com a cena (`SessionStage`).
  */
 export function SessionMode({ session, diceMode, onTheme, onLeave }: { session: Session; diceMode: ReactNode; onTheme: () => void; onLeave: () => void }) {
   const { universe, readOnly } = useWorkspace()
   const { group, endSession, invite } = useRpg()
   const phone = useMediaQuery('(max-width: 760px)')
-  const wide = useMediaQuery('(min-width: 1181px)')
   const [announcing, setAnnouncing] = useState(false)
   const [asking, setAsking] = useState(false)
   const [folha, setFolha] = useState<Folha | null>(null)
@@ -88,53 +78,6 @@ export function SessionMode({ session, diceMode, onTheme, onLeave }: { session: 
     else void document.documentElement.requestFullscreen?.().catch(() => undefined)
   }
 
-  // O Codex sem trocar de aba: o que já se mostrou hoje e o formulário para mostrar mais.
-  const revealedHere = universe.revelations.filter((r) => r.groupId === group.id && r.sessionId === session.id)
-
-  const panels: Record<Part, ReactNode> = {
-    roteiro: <Roteiro session={session} onSheet={setSheetId} />,
-    palco: <Palco session={session} />,
-    mesa: (
-      <section className="shield-panel shield-mesa" aria-label="Grupo">
-        <header className="shield-head">
-          <h2 className="shield-title">Grupo</h2>
-          <span className="muted tiny">quem joga hoje</span>
-        </header>
-        <section className="table-panel sm-panel" aria-label="Personagens">
-          <h3 className="shield-label">Personagens</h3>
-          <PartyCards onSheet={setSheetId} />
-        </section>
-        {!readOnly && (
-          <Fold id="sm-codex" title={`Mostrar aos jogadores${revealedHere.length ? ` (${revealedHere.length} hoje)` : ''}`} defaultOpen={false}>
-            <section className="sm-panel sm-codex" aria-label="Mostrar aos jogadores">
-              {revealedHere.length > 0 && (
-                <ul className="sm-codex-list tiny">
-                  {revealedHere.map((r) => (
-                    <li key={r.id}>{revelationLabel(universe, r)}</li>
-                  ))}
-                </ul>
-              )}
-              <RevealForm group={group} sessionId={session.id} />
-            </section>
-          </Fold>
-        )}
-        <section className="table-panel sm-panel" aria-label="Registro">
-          <h3 className="shield-label">Registro</h3>
-          <LogBox />
-        </section>
-        <Fold id="sm-dados" title="Dados e tabelas" defaultOpen={false}>
-          <section className="sm-panel" aria-label="Dados">
-            <QuickDice />
-            <TableRolls />
-          </section>
-        </Fold>
-      </section>
-    ),
-  }
-
-  // Computador: os três lado a lado. Tablet: Palco | Roteiro e Mesa. O celular tem a tela dele (SessionPhone).
-  const columns: Part[][] = wide ? [['roteiro'], ['palco'], ['mesa']] : [['palco'], ['roteiro', 'mesa']]
-
   const encerrar = !readOnly && (
     <ConfirmButton className={phone ? 'more-menu-item sm-end' : 'btn btn-sm sm-end'} question="Encerrar a sessão?" confirmLabel="Encerrar" onConfirm={() => endSession(session.id)}>
       <Flag size={phone ? 16 : 15} /> Encerrar sessão
@@ -142,7 +85,7 @@ export function SessionMode({ session, diceMode, onTheme, onLeave }: { session: 
   )
 
   return (
-    <div className={`session-mode-view${phone ? ' is-phone' : ''}`}>
+    <div className={`session-mode-view is-palco${phone ? '' : ' is-larga'}`}>
       <header className="sm-bar">
         <span className="sm-emblem" aria-hidden="true">
           <Dices size={20} />
@@ -258,21 +201,7 @@ export function SessionMode({ session, diceMode, onTheme, onLeave }: { session: 
         </div>
       </header>
 
-      {phone ? (
-        <SessionPhone session={session} folha={folha} onFolha={setFolha} onSheet={setSheetId} onAsk={() => setAsking(true)} onAnnounce={() => setAnnouncing(true)} />
-      ) : (
-        <div className={`sm-body sm-cols-${columns.length}${wide ? ' is-shield' : ''}`}>
-          {columns.map((col, i) => (
-            <div key={i} className="sm-col">
-              {col.map((p) => (
-                <div key={p} className="sm-slot">
-                  {panels[p]}
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
-      )}
+      <SessionStage session={session} large={!phone} folha={folha} onFolha={setFolha} onSheet={setSheetId} onAsk={() => setAsking(true)} onAnnounce={() => setAnnouncing(true)} />
 
       {announcing && <AnnounceDialog onClose={() => setAnnouncing(false)} />}
       {asking && <AskRollDialog onClose={() => setAsking(false)} />}

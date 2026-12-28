@@ -40,6 +40,8 @@ export const MOVED = {
   'escrever-limpo': { since: '2027-01-31a', until: '2027-02-20' },
   /** A sessão do celular virou um palco: a cena enche a tela, e Grupo, Registro, Pedir teste e Anunciar foram para o ⋯. */
   'sessao-palco': { since: '2027-03-06a', until: '2027-02-28' },
+  /** No computador, as três colunas da sessão viraram o palco: o roteiro em gaveta e o resto na régua da direita. */
+  'sessao-computador': { since: '2027-03-10a', until: '2027-02-28' },
   /** O Codex da Mesa (e do celular do jogador) passou a se chamar “O grupo sabe”. */
   'codex-nome': { since: '2027-03-02a', until: '2027-02-28' },
   /** Na barra da Mesa, “Regras” virou “Dados”; as regras do sistema foram para o ⋯ e para “Sistema e grupos”. */

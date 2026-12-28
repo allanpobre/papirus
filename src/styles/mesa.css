@@ -2033,36 +2033,10 @@ body[data-sector='mesa'][data-mesa-tema] .rail {
   box-shadow: 0 0 0 3px rgb(var(--glow) / 18%);
 }
 
-.sm-body {
-  display: grid;
-  flex: 1;
-  gap: 0.75rem;
-  min-height: 0;
-  padding: 0.75rem max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
-}
 
-.sm-cols-3 {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.05fr);
-}
 
-.sm-cols-2 {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-}
 
-.sm-cols-1 {
-  grid-template-columns: minmax(0, 1fr);
-}
 
-/* Cada coluna rola sozinha: a barra e as outras colunas ficam paradas. */
-.sm-col {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  min-height: 0;
-  padding-bottom: 6rem;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
 
 /* No painel da mesa, a iniciativa não precisa da linha de cima (ela separa nas Sessões). */
 .table-panel .initiative {
@@ -2120,12 +2094,6 @@ body[data-sector='mesa'][data-mesa-tema] .rail {
   }
   .sm-acts .mesa-dice-mode {
     margin-right: auto;
-  }
-  .sm-body {
-    padding-top: 0.6rem;
-  }
-  .sm-col {
-    padding-bottom: 7rem;
   }
 }
 
@@ -2511,10 +2479,7 @@ body[data-sector='mesa'][data-mesa-tema] .rail {
   box-shadow: 0 0 0 4px rgb(var(--glow) / 20%);
 }
 
-/* ─── O escudo do mestre: Roteiro · Palco · Mesa ─────────────────────── */
-.sm-body.is-shield {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr);
-}
+/* ─── Os cartões do roteiro ─────────────────────── */
 
 .shield-panel {
   display: flex;
@@ -2705,50 +2670,11 @@ body[data-sector='mesa'][data-mesa-tema] .rail {
 }
 
 /* O palco: a cena atual com o clima. */
-.stage-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 0.2rem;
-  min-height: 6.5rem;
-  padding: 0.9rem 1rem;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-l);
-  background:
-    radial-gradient(120% 90% at 85% 0%, rgb(var(--glow) / 30%), transparent 62%),
-    linear-gradient(160deg, var(--surface-2), var(--surface));
-}
 
-.stage-card.is-empty {
-  min-height: 0;
-  border-style: dashed;
-  background: var(--surface);
-}
 
-.stage-kick {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
 
-.stage-title {
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  line-height: 1.15;
-}
 
-.stage-mood {
-  color: var(--ink-2);
-  font-style: italic;
-}
 
-.stage-card.is-empty .stage-mood {
-  font-style: normal;
-}
 
 /* Relógios de progresso. */
 .clocks {
@@ -2829,13 +2755,7 @@ body[data-sector='mesa'][data-mesa-tema] .rail {
   max-width: 100%;
 }
 
-.shield-palco .sm-combate {
-  padding: 0.85rem;
-}
 
-.shield-mesa .sm-panel .shield-label {
-  margin-bottom: 0.1rem;
-}
 
 /* As espécies do Mundo que viram inimigo com um toque. */
 .bestiary-world {
@@ -2893,29 +2813,6 @@ body[data-sector='mesa'][data-mesa-tema] .rail {
   50% {
     box-shadow: 0 0 0 6px rgb(62 207 122 / 8%);
   }
-}
-.session-mode-view .stage-card:not(.is-empty) {
-  min-height: 8.5rem;
-  padding: 1.1rem 1.15rem 1.2rem;
-  border: 0;
-  border-radius: 20px;
-  color: var(--noite-luz);
-  background:
-    radial-gradient(90% 120% at 100% 0%, rgb(255 230 170 / 18%), transparent 60%),
-    linear-gradient(160deg, #7a6038 0%, #5a4327 55%, #3d2c1a 100%);
-  background-color: #5a4327;
-  box-shadow: 0 14px 34px -14px rgb(0 0 0 / 70%);
-}
-.session-mode-view .stage-card:not(.is-empty) .stage-kick {
-  color: #f6d878;
-}
-.session-mode-view .stage-card:not(.is-empty) .stage-title {
-  font-size: clamp(1.6rem, 7vw, 2.1rem);
-  letter-spacing: 0.01em;
-}
-.session-mode-view .stage-card:not(.is-empty) .stage-mood {
-  color: #efdfd2;
-  font-style: normal;
 }
 .session-mode-view .fight-row.current {
   border-color: var(--accent);
@@ -3191,7 +3088,6 @@ body[data-sector='mesa'][data-mesa-tema] .rail {
 }
 
 /* Com a bandeja de rolagens aberta, o que rola ganha embaixo o espaço dela (a altura vem em --tray-h). */
-html:has(.dice-tray) .sm-col,
 html:has(.dice-tray) .rpg-view {
   padding-bottom: calc(var(--tray-h, 0px) + 2rem);
 }
@@ -3858,40 +3754,40 @@ details[open] > summary > .gm-chevron {
     display: none;
   }
 }
-.session-mode-view.is-phone .sm-bar {
+.session-mode-view.is-palco .sm-bar {
   flex-wrap: nowrap;
 }
-.session-mode-view.is-phone .sm-kicker {
+.session-mode-view.is-palco .sm-kicker {
   display: inline-flex;
   font-size: 0.75rem;
   letter-spacing: 0.06em;
 }
-.session-mode-view.is-phone .sm-title {
+.session-mode-view.is-palco .sm-title {
   flex: 1;
 }
 /* O nome inteiro, em até duas linhas: cortado, não diz qual é a sessão. */
-.session-mode-view.is-phone .sm-name {
+.session-mode-view.is-palco .sm-name {
   display: -webkit-box;
   font-size: 1.05rem;
   white-space: normal;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
-.is-phone .sm-kicker .sm-clock {
+.session-mode-view.is-palco .sm-kicker .sm-clock {
   gap: 0;
   padding: 0;
   border: 0;
   background: none;
   color: var(--ink-2);
 }
-.is-phone .sm-kicker .sm-clock .mesa-live-dot {
+.session-mode-view.is-palco .sm-kicker .sm-clock .mesa-live-dot {
   display: none;
 }
-.session-mode-view.is-phone .sm-acts {
+.session-mode-view.is-palco .sm-acts {
   width: auto;
   flex: none;
 }
-.sm-phone {
+.sm-cena {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -3901,17 +3797,17 @@ details[open] > summary > .gm-chevron {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-.sm-phone > * {
+.sm-cena > * {
   flex: none;
 }
-html:has(.dice-tray) .sm-phone {
+html:has(.dice-tray) .sm-cena {
   padding-bottom: calc(var(--tray-h, 0px) + 1.5rem);
 }
 /* A bandeja de rolagens fica acima dos botões de baixo, sem cobri-los. */
-html:has(.session-mode-view.is-phone) .dice-tray {
+html:has(.session-mode-view.is-palco) .dice-tray {
   bottom: calc(6.4rem + env(safe-area-inset-bottom, 0px));
 }
-.sm-phone .requests {
+.sm-cena .requests {
   padding: 0;
 }
 
@@ -3951,7 +3847,7 @@ html:has(.session-mode-view.is-phone) .dice-tray {
   font-size: 0.8125rem;
   cursor: pointer;
 }
-.sm-phone .turn-who {
+.sm-cena .turn-who {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -3959,24 +3855,24 @@ html:has(.session-mode-view.is-phone) .dice-tray {
 }
 
 /* Quem ainda não rolou: o nome e o valor numa linha só. */
-.sm-phone .fight-row.is-waiting {
+.sm-cena .fight-row.is-waiting {
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
-.sm-phone .fight-row.is-waiting .fight-line {
+.sm-cena .fight-row.is-waiting .fight-line {
   flex: 1;
   min-width: 0;
 }
-.sm-phone .fight-row.is-waiting .fight-line > :first-child {
+.sm-cena .fight-row.is-waiting .fight-line > :first-child {
   display: none;
 }
-.sm-phone .fight-row.is-waiting .fight-type {
+.sm-cena .fight-row.is-waiting .fight-type {
   flex: none;
   margin: 0;
   padding: 0;
 }
-.sm-phone .fight-row.is-waiting .fight-type .input {
+.sm-cena .fight-row.is-waiting .fight-type .input {
   width: 4.2rem;
 }
 
@@ -4010,7 +3906,7 @@ html:has(.session-mode-view.is-phone) .dice-tray {
 }
 
 /* A linha de cima do combate já diz que falta rolar: a frase inteira em cada um só empurra a luta para baixo. */
-.sm-phone .fight-hint {
+.sm-cena .fight-hint {
   display: none;
 }
 .dice-tray .tray-close {
@@ -4027,12 +3923,12 @@ html:has(.session-mode-view.is-phone) .dice-tray {
   margin-left: auto;
 }
 /* "Salvo" fica no vão entre o grupo e os botões de baixo, sem cobrir nenhum. */
-body:has(.session-mode-view.is-phone) .mobile-save {
+body:has(.session-mode-view.is-palco) .mobile-save {
   bottom: calc(86px + env(safe-area-inset-bottom, 0px));
 }
-.sm-phone .fight-start,
-.sm-phone .fight-add,
-.sm-phone .fight-add .input {
+.sm-cena .fight-start,
+.sm-cena .fight-add,
+.sm-cena .fight-add .input {
   min-width: 0;
 }
 /* Rolou de dentro de uma folha (um teste, no Grupo): o resultado aparece por cima dela. */
@@ -4453,32 +4349,32 @@ html:has(.dice-tray) .is-mesa-folha .modal-body {
     transform: translateY(12px);
   }
 }
-.session-mode-view.is-phone {
+.session-mode-view.is-palco {
   position: relative;
   isolation: isolate;
   background: #0a0f19;
 }
-.session-mode-view.is-phone > :is(.sm-bar, .sm-phone, .palco-dock) {
+.session-mode-view.is-palco > :is(.sm-bar, .sm-cena, .palco-dock) {
   position: relative;
   z-index: 1;
 }
 /* O alto fica por cima do miolo: o ⋯ abre para baixo. */
-.session-mode-view.is-phone > .sm-bar {
+.session-mode-view.is-palco > .sm-bar {
   z-index: 3;
   border: 0;
   background: none;
   box-shadow: none;
 }
-.session-mode-view.is-phone .sm-emblem {
+.session-mode-view.is-palco .sm-emblem {
   display: none;
 }
-.session-mode-view.is-phone .sm-name,
-.session-mode-view.is-phone .sm-kicker,
-.session-mode-view.is-phone .sm-bar > .sm-acts > .btn-icon {
+.session-mode-view.is-palco .sm-name,
+.session-mode-view.is-palco .sm-kicker,
+.session-mode-view.is-palco .sm-bar > .sm-acts > .btn-icon {
   color: #f4efe4;
   text-shadow: 0 1px 6px #000c;
 }
-.sm-phone.palco {
+.sm-cena.palco {
   gap: 0.8rem;
   padding-top: 0;
   padding-bottom: 0.5rem;
@@ -4822,7 +4718,7 @@ html:has(.dice-tray) .is-mesa-folha .modal-body {
   text-align: center;
   animation: palco-entra 0.15s ease-out both;
 }
-html:has(.session-mode-view.is-phone) .dice-tray.is-caiu {
+html:has(.session-mode-view.is-palco) .dice-tray.is-caiu {
   bottom: 0;
 }
 .is-caiu .tray-roll.tray-latest {
@@ -4913,7 +4809,7 @@ html:has(.session-mode-view.is-phone) .dice-tray.is-caiu {
   color: #f4efe4;
 }
 /* Rolou de dentro de uma janela: o resultado fica na faixa, sem cobrir o que a pessoa está fazendo. */
-html:has(.session-mode-view.is-phone):has(.modal) .dice-tray.is-caiu {
+html:has(.session-mode-view.is-palco):has(.modal) .dice-tray.is-caiu {
   inset: auto 16px calc(0.75rem + env(safe-area-inset-bottom, 0px)) auto;
   z-index: 51;
   align-items: stretch;
@@ -5195,7 +5091,7 @@ html:has(.modal) .is-caiu .tray-close {
   }
 }
 /* O dado por cima de tudo não empurra a cena. */
-html:has(.dice-tray.is-caiu) .sm-phone.palco {
+html:has(.dice-tray.is-caiu) .sm-cena.palco {
   padding-bottom: 0.5rem;
 }
 /* Na abertura, "Salvo" cairia em cima dos botões. */
@@ -5395,7 +5291,7 @@ button.tabu-peca {
 }
 
 /* A vez, no celular do mestre. */
-.sm-phone .luta {
+.sm-cena .luta {
   display: flex;
   flex-direction: column;
   gap: 0.7rem;
@@ -5431,7 +5327,7 @@ button.tabu-peca {
   padding-inline: 0.6rem;
 }
 /* Na grade, o espaço é do tabuleiro: a fila fica só com os rostos, que são as mesmas letras das peças. */
-.sm-phone .luta.is-grade,
+.sm-cena .luta.is-grade,
 .is-grade .luta-vez.turn-panel {
   gap: 0.5rem;
 }
@@ -5616,7 +5512,7 @@ button.tabu-peca {
   text-overflow: ellipsis;
 }
 /* Uma janela aberta de dentro da luta cobre o alto e os botões de baixo. */
-.session-mode-view.is-phone > .sm-phone:has(.modal) {
+.session-mode-view.is-palco > .sm-cena:has(.modal) {
   z-index: 4;
 }
 .beat-foes {
@@ -6239,4 +6135,325 @@ section.player-fim .player-voice-sent {
   .player-quieto {
     animation: none;
   }
+}
+
+/* ------------------------------------------------------------ o palco no computador: a cena inteira, o roteiro numa
+   gaveta à esquerda e o que se consulta noutra à direita. As gavetas empurram a cena; em tela média, passam por cima. */
+.session-mode-view.is-larga {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.is-larga > .sm-bar {
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  padding: 0.7rem 20px 0.5rem;
+}
+.session-mode-view.is-palco.is-larga .sm-title {
+  flex: 0 1 auto;
+}
+.session-mode-view.is-palco.is-larga .sm-name {
+  font-size: 1.35rem;
+}
+.session-mode-view.is-palco.is-larga .sm-acts {
+  flex: 0 1 auto;
+}
+.is-larga .sm-clock {
+  color: #f4efe4;
+  background: #0a0f19b8;
+}
+.is-larga > .sm-cena {
+  grid-column: 2;
+  grid-row: 2;
+  padding: 0.25rem 28px 1rem;
+}
+.is-larga > .palco-dock {
+  grid-column: 2;
+  grid-row: 3;
+  display: flex;
+  gap: 1rem;
+  padding: 0.75rem 28px 1.25rem;
+}
+.is-larga > .palco-dock > .palco-gente {
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: none;
+  justify-content: flex-start;
+  min-width: 0;
+}
+/* Na luta não há rostos embaixo: os botões ficam no meio. */
+.is-larga > .palco-dock:not(:has(.palco-gente)) {
+  justify-content: center;
+}
+.is-larga .palco-bt {
+  flex: none;
+  padding: 0 1.5rem;
+}
+.is-larga .palco-dado {
+  flex: none;
+}
+.is-larga .palco-trilha {
+  justify-content: flex-start;
+  align-self: flex-start;
+  width: auto;
+  min-width: 190px;
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  background: #0a0f1999;
+}
+.is-larga .palco-trilha i {
+  flex: 0 0 24px;
+}
+.is-larga .palco-trilha > span {
+  padding: 0;
+  background: none;
+}
+.is-larga .palco-trilha > span > svg {
+  display: none;
+}
+.is-larga .palco-cena:not(.is-small) .palco-titulo {
+  max-width: 18ch;
+  font-size: clamp(2.4rem, 4.4vw, 4rem);
+}
+.is-larga .palco-clima {
+  max-width: 46ch;
+  font-size: 1.25rem;
+}
+.is-larga .palco-ler {
+  max-width: 62ch;
+}
+.is-larga > .palco-fundo::after {
+  background: linear-gradient(#0a0f19b0, #0a0f1900 22%, #0a0f1900 40%, #0a0f19e0 88%), linear-gradient(90deg, #0a0f19b0, #0a0f1933 55%, #0a0f1900);
+}
+.is-larga > .palco-fundo.is-luta::after {
+  background: linear-gradient(#2a0d10d9, #240b0ec9 40%, #12080cf5 88%);
+}
+
+.gaveta {
+  position: relative;
+  z-index: 2;
+  grid-row: 2 / span 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  align-self: start;
+  width: clamp(270px, 24vw, 330px);
+  max-height: calc(100% - 16px);
+  min-height: 0;
+  margin: 0 0 16px;
+  padding: 0.9rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 18px;
+  background: #0a0f19d9;
+  animation: palco-entra 0.2s ease-out;
+}
+.gaveta.is-roteiro {
+  grid-column: 1;
+  margin-left: 16px;
+}
+.gaveta.is-direita {
+  grid-column: 3;
+}
+.gaveta .shield-head {
+  align-items: center;
+  min-height: 40px;
+}
+.gaveta.is-roteiro .shield-head {
+  justify-content: flex-start;
+  padding-right: 48px;
+}
+.gaveta-x {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+.gaveta.is-roteiro > .gaveta-x {
+  position: absolute;
+  z-index: 1;
+  top: 0.9rem;
+  right: 0.7rem;
+}
+.palco-regua {
+  position: relative;
+  z-index: 1;
+  grid-column: 4;
+  grid-row: 2 / span 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  align-self: start;
+  max-height: 100%;
+  margin: 0 12px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.palco-regua button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  width: 76px;
+  min-height: 60px;
+  padding: 0.3rem;
+  border: 0;
+  border-radius: 14px;
+  background: #0a0f1999;
+  color: #f4efe4;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+.palco-regua button:hover {
+  background: #0a0f19d9;
+}
+.palco-regua button[aria-expanded='true'] {
+  background: #263a60;
+}
+/* Camadas: a cena e as gavetas, o alto (o ⋯ abre para baixo, por cima delas) e as janelas abertas de dentro. */
+.session-mode-view.is-palco.is-larga > .sm-bar {
+  z-index: 5;
+}
+.session-mode-view.is-palco.is-larga > :is(.sm-cena, .gaveta, .palco-dock):has(.modal) {
+  z-index: 6;
+}
+/* A faixa das rolagens fica por cima do fim da gaveta: o que rola ganha o espaço dela. */
+html:has(.dice-tray:not(.is-caiu)) .gaveta.is-direita {
+  padding-bottom: calc(var(--tray-h, 0px) + 6.4rem);
+}
+@media (max-width: 1180px) {
+  .is-larga > .gaveta {
+    position: absolute;
+    top: 56px;
+    /* Os botões do jogo continuam à mão. */
+    bottom: 126px;
+    z-index: 4;
+    max-height: none;
+    background: #0a0f19f5;
+    box-shadow: 0 12px 40px #000a;
+  }
+  .is-larga > .gaveta:is(.is-roteiro, .is-direita) {
+    grid-column: 1 / -1;
+  }
+  .is-larga > .gaveta.is-roteiro {
+    left: 0;
+  }
+  .is-larga > .gaveta.is-direita {
+    right: 100px;
+  }
+}
+@media (max-width: 1180px) {
+  .is-larga .sm-acts {
+    gap: 0.35rem;
+  }
+  .is-larga .sm-acts > .btn > svg,
+  .is-larga .sm-acts > .sm-end > svg {
+    display: none;
+  }
+}
+/* Celular deitado: a gaveta usa a altura toda. */
+@media (max-width: 1180px) and (max-height: 560px) {
+  .palco-regua button {
+    min-height: 50px;
+  }
+  .is-larga > .gaveta {
+    top: 0;
+    bottom: 0;
+  }
+}
+
+/* A luta no computador: o tabuleiro (ou quem age) de um lado, os golpes do outro. */
+.is-larga .sm-combate {
+  width: min(1180px, 100%);
+  margin: 0 auto;
+}
+.is-larga .sm-combate:has(> .fight:not(.luta)) {
+  width: min(720px, 100%);
+}
+.is-larga .luta-golpe {
+  cursor: pointer;
+}
+/* `is-ampla`: cabe o tabuleiro ao lado dos golpes. Com as duas gavetas abertas numa tela média, volta a ser uma coluna só. */
+.is-ampla .luta.is-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+  align-items: start;
+  gap: 0.6rem 1rem;
+}
+/* A vez some como caixa: o tabuleiro vai para a esquerda e tudo o que é botão, para a direita. */
+.is-ampla .is-grade .luta-vez.turn-panel {
+  display: contents;
+}
+.is-ampla .luta.is-grade > *,
+.is-ampla .is-grade .luta-vez > * {
+  grid-column: 2;
+}
+.is-ampla .luta.is-grade > :is(.luta-alto, .turn-queue, .luta-pergunta) {
+  grid-column: 1 / -1;
+}
+.is-ampla .is-grade .luta-vez > .luta-tab {
+  grid-column: 1;
+  grid-row: 3 / span 20;
+}
+.is-ampla .is-grade .luta-pe {
+  flex-wrap: wrap;
+}
+.is-ampla .is-grade .luta-pe > .palco-pil {
+  flex: 1 1 100%;
+}
+.is-ampla .is-grade .luta-pe > .fight-next {
+  flex: 1 1 60%;
+  order: -1;
+}
+.is-ampla .is-grade .luta-golpes.is-varios {
+  grid-template-columns: minmax(0, 1fr);
+}
+.is-larga .is-grade .turn-queue .tq-name {
+  display: revert;
+}
+.is-larga .luta-alvos {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.is-larga .luta-alvos > :is(:first-child, :last-child) {
+  margin: 0;
+}
+.is-larga .luta-alvo {
+  flex-basis: 110px;
+}
+.is-larga .luta:not(.is-grade) .luta-golpes {
+  width: min(640px, 100%);
+  margin: 0 auto;
+}
+.is-larga .luta-pe {
+  justify-content: center;
+}
+.is-larga .luta-pe > .palco-pil {
+  flex: 0 1 300px;
+}
+.is-larga .palco-acoes .palco-ic {
+  margin-left: 0;
+}
+.is-larga .palco-gente li {
+  flex: 0 0 84px;
+}
+.is-larga .luta-quem {
+  justify-content: center;
+}
+.is-larga .luta-quem .turn-life {
+  margin-left: 0;
+}
+/* As duas gavetas abertas numa tela média: rostos e botões mais juntos, para caberem lado a lado. */
+.is-larga > .sm-cena:not(.is-ampla) ~ .palco-dock {
+  gap: 0.6rem;
+  padding-inline: 16px;
+}
+.sm-cena:not(.is-ampla) ~ .palco-dock > .palco-gente {
+  gap: 0.2rem;
+}
+.is-larga > .sm-cena:not(.is-ampla) ~ .palco-dock > .palco-gente > li {
+  flex-basis: 64px;
+}
+.is-larga > .sm-cena:not(.is-ampla) ~ .palco-dock .palco-bt {
+  padding: 0 0.9rem;
 }

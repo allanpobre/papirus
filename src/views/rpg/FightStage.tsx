@@ -22,6 +22,8 @@ import { useAttack } from './useAttack'
 
 type Entry = Session['initiative'][number]
 const FALLBACK = makeSystem('narrativo')
+/** O que fica em volta do tabuleiro na sessão do computador: o alto, a fila e os botões de baixo. */
+const AROUND = 370
 const signed = (n: number) => (n >= 0 ? `+${n}` : String(n))
 
 /** O rosto de quem luta com a vida em volta; o do inimigo sem retrato é a inicial com o número. */
@@ -41,7 +43,7 @@ function FightFace({ entry: e, className = '' }: { entry: Entry; className?: str
 }
 
 /**
- * A luta no celular do mestre (protótipo "A sessão como palco"): um por vez, com o alvo e o golpe num toque, nos
+ * A luta na sessão ao vivo, no celular e no computador (protótipo "A sessão como palco"): um por vez, com o alvo e o golpe num toque, nos
  * rostos ou na grade. A vida de todos, as condições e quem mais entra ficam recolhidos embaixo.
  */
 export function FightStage({ session }: { session: Session }) {
@@ -129,7 +131,7 @@ export function FightStage({ session }: { session: Session }) {
               {life}
             </p>
           )}
-          {onBoard && <BattleBoard session={session} actorId={actor.id} targetId={target?.id} onPick={pickOnBoard} reach={Math.max(1, ...turn.attacks.map((a) => a.reach))} />}
+          {onBoard && <BattleBoard around={AROUND} session={session} actorId={actor.id} targetId={target?.id} onPick={pickOnBoard} reach={Math.max(1, ...turn.attacks.map((a) => a.reach))} />}
           {!onBoard && others.length > 0 && (
             <div className="luta-alvos" role="radiogroup" aria-label="Em quem">
               {[...foes, ...up.filter((e) => !foes.includes(e)), ...others.filter((e) => !up.includes(e))].map((e) => {

@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { fakeRealtime } from './fakeRealtime.ts'
 import { runPageTour } from './pageTour.ts'
 import { expect, test, type Locator, type Page } from './fixtures.ts'
-import { irPara } from './areas.ts'
+import { irPara, gaveta } from './areas.ts'
 import { fakeCodex, ostria, SERVER } from './mesaServidor.ts'
 
 const tray = (page: Page) => page.getByRole('complementary', { name: 'Últimas rolagens' })
@@ -32,9 +32,10 @@ async function combat(page: Page, baseURL: string) {
   await page.getByRole('button', { name: 'Começar agora' }).click()
   await page.getByRole('button', { name: 'Começar a jogar' }).click()
 
+  await gaveta(page, 'Registro')
   // Começar combate: os jogadores esperam a iniciativa (sem celular, o mestre digita o que saiu).
   const init = page.getByRole('region', { name: 'Iniciativa' })
-  await init.getByRole('button', { name: 'Combate!' }).click()
+  await page.getByRole('button', { name: 'Luta!' }).click()
   for (const [name, value] of [
     ['Brisa', '20'],
     ['Taren', '15'],
@@ -66,8 +67,8 @@ async function combat(page: Page, baseURL: string) {
 test('combate na mesa: em quem, acerta ou erra pela CA, e o dano sai da vida do alvo', async ({ page, baseURL }) => {
   const init = await combat(page, baseURL!)
   const turn = page.getByRole('region', { name: 'Vez de Brisa' })
-  await turn.getByRole('button', { name: 'Atacar com Rapieira (+5)' }).click()
-  await page.getByRole('dialog', { name: 'Rapieira: em quem?' }).getByRole('button', { name: /^Goblin/ }).click()
+  await turn.getByRole('radiogroup', { name: 'Em quem' }).getByRole('radio', { name: /^Goblin/ }).click()
+  await turn.getByRole('button', { name: 'Atacar com Rapieira (+5) contra Goblin' }).click()
 
   const quanto = page.getByRole('dialog', { name: 'Quanto saiu no dado?' })
   await expect(quanto).toContainText('Rapieira contra Goblin')
@@ -107,12 +108,14 @@ test('combate na mesa: em quem, acerta ou erra pela CA, e o dano sai da vida do 
   const bandido = page.getByRole('region', { name: 'Vez de Bandido' })
   await bandido.getByRole('textbox', { name: 'Bônus do ataque' }).fill('4')
   await bandido.getByRole('textbox', { name: 'Dano do ataque' }).fill('1d6+2')
+  await bandido.getByRole('radiogroup', { name: 'Em quem' }).getByRole('radio', { name: /^Ilmar/ }).click()
   await bandido.getByRole('button', { name: 'Atacar' }).click()
-  await page.getByRole('dialog', { name: 'Ataque: em quem?' }).getByRole('button', { name: /^Ilmar/ }).click()
   await quanto.getByRole('spinbutton').fill('20')
   await expect(quanto.getByRole('status')).toContainText('Crítico! Acerta')
   await quanto.getByRole('button', { name: 'Registrar' }).click()
   await expect(tray(page).getByRole('button', { name: 'Rolar dano crítico (2d6+2)' })).toBeVisible()
+  // O dado fica no meio da tela esperando o dano: Esc o guarda na faixa.
+  await page.keyboard.press('Escape')
   await init.getByRole('button', { name: /Próxima vez/ }).click()
   await expect(init.getByText('Rodada 2')).toBeVisible()
   await expect(init.getByRole('button', { name: 'Tirar Atordoado de Ilmar' })).toHaveCount(0)
@@ -278,8 +281,9 @@ test('sessão ao vivo: convidar, ver quem está na mesa, a abertura e o fim, no 
   await expect(page.locator('.sm-bar')).toContainText('Grupo de sexta · Sessão 2')
   await expect(page.locator('.sm-name')).toHaveText('A Torre')
   await expect(page.getByLabel('Tempo de jogo: 0 h 0 min')).toBeVisible()
+  await gaveta(page, 'Registro')
   await page.getByRole('textbox', { name: 'Anotar no registro' }).fill('Ilsa apareceu na janela da Torre.')
-  await page.getByRole('button', { name: 'Anotar' }).click()
+  await page.getByRole('region', { name: 'Registro' }).getByRole('button', { name: 'Anotar' }).click()
   await expect(page.getByRole('region', { name: 'Registro' })).toContainText('A sessão começou.')
 
   // Encerrar: o resumo para o mestre, o aviso no celular e o registro em Ideias.
@@ -337,13 +341,14 @@ test('improvisar na mesa: quem não veio, anunciar e revelar na hora, e o celula
   await abertura.getByRole('button', { name: 'Começar a jogar' }).click()
   await brisa.getByRole('status').filter({ hasText: 'A sessão começou' }).click()
 
-  const grupo = page.getByRole('region', { name: 'Grupo' })
+  const grupo = await gaveta(page, 'Grupo')
   await expect(grupo.locator('.pc-out')).toContainText('Taren')
   await expect(grupo.locator('.pc-card', { hasText: 'Ilmar' })).toContainText('mestre conduz')
   const init = page.getByRole('region', { name: 'Iniciativa' })
-  await init.getByRole('button', { name: 'Combate!' }).click()
+  await page.getByRole('button', { name: 'Luta!' }).click()
   await expect(init.locator('.fight-row')).toHaveCount(2)
   await expect(init).not.toContainText('Taren')
+  await gaveta(page, 'Registro')
   // Ilmar o mestre conduz (já rolado); Brisa rola no celular, e só então os turnos se definem.
   await expect(init.locator('.fight-row', { hasText: 'Brisa' })).toContainText('rolando no celular')
   await expect(init.getByRole('button', { name: 'Definir turnos' })).toBeDisabled()
@@ -428,8 +433,20 @@ test('modo sessão: o app vira a mesa, sai e volta de qualquer lugar', async ({ 
   await expect(page.locator('.sm-name')).toHaveText('A Torre')
   await expect(page.getByRole('timer', { name: /Tempo de jogo/ })).toBeVisible()
   await expect(page.getByRole('textbox', { name: 'Preparação da sessão' })).toHaveValue(/Luz na janela da Torre/)
-  // O escudo: Roteiro, Palco e Grupo lado a lado.
-  for (const region of ['Roteiro', 'Palco', 'Grupo', 'Iniciativa', 'Personagens', 'Segredos', 'Registro']) await expect(page.getByRole('region', { name: region, exact: true })).toBeVisible()
+  // O palco: a cena no meio, o roteiro (com os segredos) à esquerda e o resto à direita, um por vez.
+  await expect(page.getByRole('group', { name: 'Cena atual' })).toBeVisible()
+  for (const region of ['Roteiro', 'Segredos']) await expect(page.getByRole('region', { name: region, exact: true })).toBeVisible()
+  await expect(page.getByRole('list', { name: 'Quem joga hoje' })).toBeVisible()
+  for (const nome of ['Registro', 'Dados', 'Relógios', 'Iniciativa', 'Grupo'] as const) await gaveta(page, nome)
+  await expect(page.locator('.gaveta.is-direita')).toHaveCount(1)
+  // Os tracinhos das cenas fecham e abrem o roteiro, e o app lembra o que ficou aberto.
+  await page.getByRole('button', { name: /Fechar o roteiro$/ }).last().click()
+  await expect(page.getByRole('region', { name: 'Roteiro', exact: true })).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('region', { name: 'Personagens', exact: true })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Roteiro', exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: /Abrir o roteiro$/ }).click()
+  await expect(page.getByRole('region', { name: 'Roteiro', exact: true })).toBeVisible()
 
   // A ficha completa de um personagem, sem sair da mesa.
   await page.getByRole('button', { name: 'Ficha de Brisa' }).click()
@@ -674,7 +691,7 @@ test('o mestre pede um teste, põe inimigos prontos no combate e publica o diár
 
   // Bestiário: três goblins entram numerados, com os ataques prontos na vez deles.
   const init = page.getByRole('region', { name: 'Iniciativa' })
-  await init.getByRole('button', { name: 'Combate!' }).click()
+  await page.getByRole('button', { name: 'Luta!' }).click()
   await init.getByRole('combobox', { name: 'Inimigo pronto' }).selectOption({ label: 'Goblin das falésias' })
   await init.getByRole('textbox', { name: 'Quantos' }).fill('3')
   await init.getByRole('button', { name: 'Pôr no combate' }).click()
@@ -727,8 +744,9 @@ test('o mestre pede um teste, põe inimigos prontos no combate e publica o diár
   await expect(testes).toHaveCount(0)
 
   // O diário: o mestre começa pelas notas, revisa e publica; o Codex dos jogadores mostra.
+  await gaveta(page, 'Registro')
   await page.getByRole('textbox', { name: 'Anotar no registro' }).fill('Os goblins fugiram pelas falésias.')
-  await page.getByRole('button', { name: 'Anotar' }).click()
+  await page.getByRole('region', { name: 'Registro' }).getByRole('button', { name: 'Anotar' }).click()
   await page.getByRole('button', { name: 'Encerrar sessão', exact: true }).click()
   await page.getByRole('group', { name: 'Encerrar a sessão?' }).getByRole('button', { name: 'Encerrar' }).click()
   const fim = page.getByRole('dialog', { name: 'Fim da sessão' })
@@ -789,14 +807,16 @@ test('escudo e cartão: roteiro e cena, relógio, pipoca pelo celular e por lado
   await expect(page.getByRole('group', { name: 'Cena atual' })).toContainText('Subir pelas falésias')
   await expect(brisa.getByRole('group', { name: 'Cena' })).toContainText('Vento forte, pedra molhada')
   // O relógio enche um pedaço, e o celular acompanha.
+  await gaveta(page, 'Relógios')
   await page.getByRole('button', { name: 'Encher um pedaço de A guarda de Cassian chega' }).click()
   await expect(brisa.getByRole('list', { name: 'Relógios' })).toContainText('2 de 4')
+  await gaveta(page, 'Registro')
   await expect(page.getByRole('region', { name: 'Registro' })).toContainText('Relógio A guarda de Cassian chega: 2 de 4')
 
   // Pipoca: Taren começa e passa para Brisa; ela vê a vez no meio da tela e passa para o goblin.
   const init = page.getByRole('region', { name: 'Iniciativa' })
-  await init.getByRole('radio', { name: 'Pipoca' }).click()
-  await init.getByRole('button', { name: 'Combate!' }).click()
+  await (await gaveta(page, 'Iniciativa')).getByRole('radio', { name: 'Pipoca' }).click()
+  await page.getByRole('button', { name: 'Luta!' }).click()
   await init.getByRole('combobox', { name: 'Inimigo pronto' }).selectOption({ label: 'Goblin das falésias' })
   await init.getByRole('button', { name: 'Pôr no combate' }).click()
   await init.getByRole('combobox', { name: 'Quem começa?' }).selectOption({ label: 'Taren' })
@@ -812,6 +832,7 @@ test('escudo e cartão: roteiro e cena, relógio, pipoca pelo celular e por lado
   await vez.getByRole('group', { name: 'Terminei: quem vem agora?' }).getByRole('button', { name: 'Goblin das falésias' }).click()
   await expect(vez).toHaveCount(0)
   await expect(page.getByRole('list', { name: 'Fila de turnos' }).locator('.tq.is-now')).toContainText('Goblin')
+  await gaveta(page, 'Registro')
   await expect(page.getByRole('region', { name: 'Registro' })).toContainText('Brisa passa a vez para Goblin das falésias.')
 
   // As abas do cartão: a ficha para jogar e o Codex em partes.
@@ -829,17 +850,17 @@ test('escudo e cartão: roteiro e cena, relógio, pipoca pelo celular e por lado
   // Por lados: os heróis escolhem a ordem; quando todos agiram, vem a vez dos inimigos.
   await init.getByRole('button', { name: 'Encerrar combate' }).click()
   await page.getByRole('group', { name: 'Encerrar o combate?' }).getByRole('button', { name: 'Encerrar' }).click()
-  await init.getByRole('radio', { name: 'Por lados' }).click()
-  await init.getByRole('button', { name: 'Combate!' }).click()
+  await (await gaveta(page, 'Iniciativa')).getByRole('radio', { name: 'Por lados' }).click()
+  await page.getByRole('button', { name: 'Luta!' }).click()
   await init.getByRole('combobox', { name: 'Inimigo pronto' }).selectOption({ label: 'Goblin das falésias' })
   await init.getByRole('button', { name: 'Pôr no combate' }).click()
   await init.getByRole('textbox', { name: 'Dado dos heróis' }).fill('15')
   await init.getByRole('textbox', { name: 'Dado dos inimigos' }).fill('9')
   await init.getByRole('button', { name: 'Definir turnos' }).click()
-  await expect(page.getByRole('group', { name: 'Vez dos heróis' })).toBeVisible()
+  await expect(init.locator('.luta-lado')).toHaveText('Vez dos heróis')
   await abas.getByRole('button', { name: 'Palco' }).click()
   await brisa.getByRole('dialog', { name: 'Sua vez, Brisa' }).getByRole('button', { name: 'Terminei' }).click()
-  await expect(page.getByRole('group', { name: 'Vez dos heróis' }).getByRole('button', { name: 'Brisa agiu' })).toHaveCount(0)
+  await expect(init.getByRole('button', { name: 'Brisa agiu' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Todos os heróis agiram' }).click()
   await expect(page.getByRole('region', { name: /^Vez de Goblin das falésias/ })).toBeVisible()
   for (const scheme of ['light', 'dark'] as const) {

@@ -13,6 +13,17 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-03-10a',
+    when: '29 de dezembro',
+    title: 'No computador, a sessão também virou palco',
+    items: [
+      'A cena enche a tela, com o grupo e os botões do jogo embaixo. As três colunas saíram.',
+      'O roteiro é uma gaveta à esquerda, só para você: os tracinhos das cenas abrem e fecham.',
+      'Grupo, Registro, Dados, Relógios e Iniciativa ficam à direita, a um clique. O app lembra o que você deixou aberto.',
+      'A luta é a mesma do celular, com o tabuleiro grande e os golpes ao lado.',
+    ],
+  },
+  {
     id: '2027-03-09a',
     when: '29 de dezembro',
     title: 'Revelar virou carta, e a noite ganhou um fim',
