@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ostriaUniverse as sampleUniverse } from '../model/sampleOstria'
 import { draftFact, draftRevelation, insert, patch } from '../model/universe'
-import { playerLink, readPlayerLink } from './server'
+import { playerLink, readPlayerLink, readTvLink, tvLink, tvWindowUrl } from './server'
 import { codexSnapshot, isEmptySnapshot, sameContent } from './snapshot'
 
 const u = sampleUniverse()
@@ -45,5 +45,18 @@ describe('link dos jogadores', () => {
     expect(readPlayerLink(new URL(link).search)).toEqual({ id, server })
     expect(readPlayerLink('?mesa=nao-e-um-id')).toBeNull()
     expect(readPlayerLink('')).toBeNull()
+  })
+
+  it('o link da TV é o mesmo dos jogadores; a janela deste computador leva o grupo', () => {
+    const id = '6f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f'
+    const server = { url: 'https://x.supabase.co', anonKey: 'chave' }
+    const link = playerLink('https://exemplo.github.io/papirus/', server, id)
+    expect(readTvLink(new URL(tvLink(link)).search)).toEqual({ group: null, from: null, mesa: { id, server } })
+    const here = 'https://exemplo.github.io/papirus/app/?exemplo=ostria#x'
+    expect(tvWindowUrl(here, 'g1', 'eu')).toBe('https://exemplo.github.io/papirus/app/?tv=g1&de=eu')
+    expect(readTvLink(new URL(tvWindowUrl(here, 'g1', 'eu', link)).search)).toEqual({ group: 'g1', from: 'eu', mesa: { id, server } })
+    // O link dos jogadores não é da TV, e "tv=1" sem a mesa não abre nada.
+    expect(readTvLink(new URL(link).search)).toBeNull()
+    expect(readTvLink('?tv=1')).toBeNull()
   })
 })

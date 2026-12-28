@@ -1,4 +1,4 @@
-import { Dices, Flag, ListChecks, Maximize2, Megaphone, Minimize2, NotebookPen, Palette, ScrollText, Swords, Timer, Users, X, type LucideIcon } from 'lucide-react'
+import { Dices, Flag, ListChecks, Maximize2, Megaphone, Minimize2, NotebookPen, Palette, ScrollText, Swords, Timer, Tv, Users, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import type { Session } from '../../model/schema'
 import { sessionName } from '../../rpg/sessionLife'
@@ -14,6 +14,7 @@ import { useRpg } from './rpgContext'
 import { AskRollDialog } from './Requests'
 import { FOLHA, SessionStage, type Folha } from './SessionStage'
 import { SheetPlay } from './SheetPlay'
+import { TvDialog } from './TvDialog'
 
 /** No celular, o que não cabe nos três botões do palco mora no ⋯. */
 const NO_MENU: [Folha, LucideIcon][] = [
@@ -55,6 +56,7 @@ export function SessionMode({ session, diceMode, onTheme, onLeave }: { session: 
   const phone = useMediaQuery('(max-width: 760px)')
   const [announcing, setAnnouncing] = useState(false)
   const [asking, setAsking] = useState(false)
+  const [onTv, setOnTv] = useState(false)
   const [folha, setFolha] = useState<Folha | null>(null)
   const [sheetId, setSheetId] = useState<string | null>(null)
   const [full, setFull] = useState(() => Boolean(document.fullscreenElement))
@@ -160,6 +162,16 @@ export function SessionMode({ session, diceMode, onTheme, onLeave }: { session: 
                     ))}
                   </div>
                 )}
+                <button
+                  type="button"
+                  className="more-menu-item"
+                  onClick={() => {
+                    close()
+                    setOnTv(true)
+                  }}
+                >
+                  <Tv size={16} /> Mostrar na TV
+                </button>
                 <div className="sm-more-dice">{diceMode}</div>
                 {!readOnly && (
                   <button
@@ -204,6 +216,7 @@ export function SessionMode({ session, diceMode, onTheme, onLeave }: { session: 
       <SessionStage session={session} large={!phone} folha={folha} onFolha={setFolha} onSheet={setSheetId} onAsk={() => setAsking(true)} onAnnounce={() => setAnnouncing(true)} />
 
       {announcing && <AnnounceDialog onClose={() => setAnnouncing(false)} />}
+      {onTv && <TvDialog group={group} onClose={() => setOnTv(false)} />}
       {asking && <AskRollDialog onClose={() => setAsking(false)} />}
       {sheet && (
         <Modal about="A ficha de jogo do personagem durante a sessão: role direto daqui; o resultado entra no registro." title={`Ficha de ${sheet.name}`} side onClose={() => setSheetId(null)}>

@@ -40,38 +40,43 @@ export function publishNow(server: ServerConfig, groupId: string, share: { id: s
   return sent
 }
 
+/** O retrato com as imagens dentro, já no tamanho de cada lugar: quem joga (e a TV) não abre os arquivos do mestre. */
+export async function withImages(snapshot: CodexSnapshot): Promise<CodexSnapshot> {
+  // Os jogadores não têm conta: as imagens dos mapas vão dentro do Codex.
+  const maps = await Promise.all(snapshot.maps.map(async (m) => ({ ...m, image: (await imageDataUrl(m.image)) ?? '' })))
+  // Retratos: miniaturas pequenas, para o Codex continuar leve no celular dos jogadores.
+  const sections = await Promise.all(
+    snapshot.sections.map(async (sec) => ({
+      ...sec,
+      entries: await Promise.all(
+        sec.entries.map(async ({ image, ...e }) => {
+          const thumb = image ? await imageThumbDataUrl(image) : null
+          return thumb ? { ...e, image: thumb } : e
+        }),
+      ),
+    })),
+  )
+  const party = await Promise.all(
+    snapshot.party.map(async ({ image, ...p }) => {
+      const thumb = image ? await imageThumbDataUrl(image, 200) : null
+      return thumb ? { ...p, image: thumb } : p
+    }),
+  )
+  // O que o mestre mostrou aparece grande no Palco: a imagem vai maior que as miniaturas.
+  const shownImage = snapshot.shown?.image ? await imageThumbDataUrl(snapshot.shown.image, 720) : null
+  const shown = snapshot.shown ? { name: snapshot.shown.name, summary: snapshot.shown.summary, ...(shownImage ? { image: shownImage } : {}) } : null
+  // O cenário da cena ocupa a tela do celular; sem a imagem, fica o cenário pintado.
+  const sceneImage = snapshot.scene?.image ? await imageThumbDataUrl(snapshot.scene.image, 900) : null
+  const scene = snapshot.scene && { title: snapshot.scene.title, mood: snapshot.scene.mood, scenery: snapshot.scene.scenery, ...(sceneImage ? { image: sceneImage } : {}) }
+  // O mapa que o mestre pôs no chão do tabuleiro (sem ele, o chão pintado).
+  const combat = snapshot.combat?.board?.image ? { ...snapshot.combat, board: { ...snapshot.combat.board, image: (await darkenedImage(snapshot.combat.board.image, snapshot.combat.board)) ?? undefined } } : snapshot.combat
+  return { ...snapshot, maps, sections, party, shown, scene, combat }
+}
+
 async function send(server: ServerConfig, groupId: string, share: { id: string; key: string }, snapshot: CodexSnapshot) {
   setState(groupId, { state: 'publicando' })
   try {
-    // Os jogadores não têm conta: as imagens dos mapas vão dentro do Codex.
-    const maps = await Promise.all(snapshot.maps.map(async (m) => ({ ...m, image: (await imageDataUrl(m.image)) ?? '' })))
-    // Retratos: miniaturas pequenas, para o Codex continuar leve no celular dos jogadores.
-    const sections = await Promise.all(
-      snapshot.sections.map(async (sec) => ({
-        ...sec,
-        entries: await Promise.all(
-          sec.entries.map(async ({ image, ...e }) => {
-            const thumb = image ? await imageThumbDataUrl(image) : null
-            return thumb ? { ...e, image: thumb } : e
-          }),
-        ),
-      })),
-    )
-    const party = await Promise.all(
-      snapshot.party.map(async ({ image, ...p }) => {
-        const thumb = image ? await imageThumbDataUrl(image, 200) : null
-        return thumb ? { ...p, image: thumb } : p
-      }),
-    )
-    // O que o mestre mostrou aparece grande no Palco: a imagem vai maior que as miniaturas.
-    const shownImage = snapshot.shown?.image ? await imageThumbDataUrl(snapshot.shown.image, 720) : null
-    const shown = snapshot.shown ? { name: snapshot.shown.name, summary: snapshot.shown.summary, ...(shownImage ? { image: shownImage } : {}) } : null
-    // O cenário da cena ocupa a tela do celular; sem a imagem, fica o cenário pintado.
-    const sceneImage = snapshot.scene?.image ? await imageThumbDataUrl(snapshot.scene.image, 900) : null
-    const scene = snapshot.scene && { title: snapshot.scene.title, mood: snapshot.scene.mood, scenery: snapshot.scene.scenery, ...(sceneImage ? { image: sceneImage } : {}) }
-    // O mapa que o mestre pôs no chão do tabuleiro (sem ele, o chão pintado).
-    const combat = snapshot.combat?.board?.image ? { ...snapshot.combat, board: { ...snapshot.combat.board, image: (await darkenedImage(snapshot.combat.board.image, snapshot.combat.board)) ?? undefined } } : snapshot.combat
-    const at = await publishCodex(server, share.id, share.key, { ...snapshot, maps, sections, party, shown, scene, combat })
+    const at = await publishCodex(server, share.id, share.key, await withImages(snapshot))
     setState(groupId, { state: 'ok', at })
     return true
   } catch (err) {

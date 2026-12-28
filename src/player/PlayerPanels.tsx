@@ -168,7 +168,7 @@ export function SceneBoard({ codex, pc, small = false }: { codex: CodexSnapshot;
         {pc && !small && (
           <span className="pj-eu">
             <span className={`aro${main && main[2] > 0 && main[1] / main[2] <= 0.25 ? ' is-low' : ''}`} style={{ '--v': main && main[2] > 0 ? Math.max(0, Math.min(100, (main[1] / main[2]) * 100)) : 100 } as CSSProperties}>
-              <Rosto ficha={{ id: pc.name, name: pc.name, kind: 'personagem', image: pc.image }} size="m" />
+              <Rosto ficha={{ id: pc.name, name: pc.name, kind: 'personagem', image: pc.image, color: pc.color }} size="m" />
             </span>
             <span>
               <b>{pc.name}</b>

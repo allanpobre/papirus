@@ -119,6 +119,7 @@ export function Tabuleiro({
   paint,
   carry,
   around,
+  whole = false,
 }: {
   w: number
   h: number
@@ -146,6 +147,8 @@ export function Tabuleiro({
   carry?: (from: [number, number], to: [number, number]) => void
   /** Na tela larga, quantos pixels de altura ficam para o que está em volta. Sem isso, só a largura conta. */
   around?: number
+  /** Na TV: inteiro no espaço que o cerca, do maior tamanho que couber, sem rolar nem aproximar. */
+  whole?: boolean
 }) {
   const box = useRef<HTMLDivElement>(null)
   const inner = useRef<HTMLDivElement>(null)
@@ -153,26 +156,29 @@ export function Tabuleiro({
   const [room, setRoom] = useState(Infinity)
   const [zoom, setZoom] = useState<number | null>(null)
   // Com `around`, na tela larga, o tabuleiro também cabe na altura: os botões da vez ficam à vista.
-  const fit = Math.min(MAX_CELL, Math.floor(width / w), Math.max(COMFY, Math.floor(room / h)))
-  const q = zoom ?? (fit >= COMFY ? fit : 40)
-  const tight = fit < COMFY || (fit < SMALL && fit < Math.floor(width / w))
+  const fit = whole ? Math.max(1, Math.floor(Math.min(width / w, room / h))) : Math.min(MAX_CELL, Math.floor(width / w), Math.max(COMFY, Math.floor(room / h)))
+  const q = whole ? fit : (zoom ?? (fit >= COMFY ? fit : 40))
+  const tight = !whole && (fit < COMFY || (fit < SMALL && fit < Math.floor(width / w)))
 
   useEffect(() => {
     const el = box.current
     if (!el) return
+    const place = whole ? el.parentElement?.parentElement : null
     const measure = () => {
       setWidth(el.clientWidth)
+      if (place) return setRoom(place.clientHeight)
       setRoom(around && innerWidth > 760 ? innerHeight - around : Infinity)
     }
     measure()
     const seen = new ResizeObserver(measure)
     seen.observe(el)
+    if (place) seen.observe(place)
     addEventListener('resize', measure)
     return () => {
       seen.disconnect()
       removeEventListener('resize', measure)
     }
-  }, [around])
+  }, [around, whole])
 
   // Quem age aparece no meio, no tabuleiro que não cabe inteiro.
   const at = pieces.find((p) => p.id === focus)
@@ -193,7 +199,7 @@ export function Tabuleiro({
   const pinching = useRef(false)
   useEffect(() => {
     const el = box.current
-    if (!el) return
+    if (!el || whole) return
     let from: { gap: number; q: number; x: number; y: number } | null = null
     const read = (t: TouchList) => {
       const r = el.getBoundingClientRect()
@@ -229,7 +235,7 @@ export function Tabuleiro({
       el.removeEventListener('touchend', end)
       el.removeEventListener('touchcancel', end)
     }
-  }, [])
+  }, [whole])
 
   const cellAt = (e: { clientX: number; clientY: number }): [number, number] | null => {
     const r = inner.current!.getBoundingClientRect()
