@@ -18,8 +18,9 @@ test('vários d20: o treino da perícia num seletor de graus, e o total certo no
   await expect(page.locator('body')).toHaveAttribute('data-mesa-tema', 'paranormal')
 
   await page.getByRole('button', { name: 'Criar personagens' }).click()
-  await page.getByRole('textbox', { name: 'Nome do personagem' }).fill('Iara')
+  await page.getByRole('textbox', { name: 'Personagem 1' }).fill('Iara')
   await page.getByRole('button', { name: 'Criar personagem' }).click()
+  await page.getByRole('region', { name: 'Personagens da mesa' }).getByRole('button', { name: /^Iara/ }).click()
   const modo = page.getByRole('group', { name: 'Modo da ficha de jogo' })
   await modo.getByRole('button', { name: 'Editar' }).click()
 

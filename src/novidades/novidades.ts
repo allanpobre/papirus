@@ -13,6 +13,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-03-01a',
+    when: '28 de dezembro',
+    title: 'O grupo com rostos',
+    items: [
+      'No celular, Personagens da Mesa abre no grupo inteiro: o rosto, a vida e quem joga. Um toque abre a ficha de cada um.',
+      '“Pôr personagens” cria todos de uma vez: escreva os nomes, com quem joga, ou cole uma lista. No computador, é “Vários de uma vez”.',
+    ],
+  },
+  {
     id: '2027-02-28a',
     when: '27 de dezembro',
     title: 'No celular, o jogo cabe numa tela',

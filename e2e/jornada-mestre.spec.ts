@@ -56,14 +56,13 @@ test('o mestre vai da campanha ao fim da primeira sessão', async ({ page }) => 
   await page.getByRole('combobox', { name: 'Sistema do grupo' }).selectOption({ label: '+ Novo: d20 com modificador' })
   await expect(page.getByRole('combobox', { name: 'Sistema do grupo' })).toContainText('d20 com modificador')
   await tap(page.getByRole('tab', { name: 'Personagens', exact: true }))
-  for (const [personagem, jogador] of [['Kaya', 'Ana'], ['Brenn', 'Bruno'], ['Lume', 'Carla']]) {
-    await page.getByRole('textbox', { name: 'Nome do personagem' }).fill(personagem)
-    await page.getByRole('textbox', { name: 'Quem joga' }).fill(jogador)
-    await tap(page.getByRole('button', { name: 'Criar personagem' }))
-    // A ficha nova abre em Jogar: um toque em "Voltar para a lista" leva de volta ao formulário.
-    await expect(page.getByRole('heading', { name: personagem, level: 2 })).toBeVisible()
-    await tap(page.getByRole('button', { name: 'Voltar para a lista' }))
+  const mesa = page.getByRole('region', { name: 'Personagens da mesa' })
+  for (const [i, [personagem, jogador]] of [['Kaya', 'Ana'], ['Brenn', 'Bruno'], ['Lume', 'Carla']].entries()) {
+    await mesa.getByRole('textbox', { name: `Personagem ${i + 1}` }).fill(personagem)
+    await mesa.getByRole('textbox', { name: `Quem joga ${i + 1}` }).fill(jogador)
   }
+  await tap(mesa.getByRole('button', { name: 'Criar 3 personagens' }))
+  await expect(mesa.getByRole('button', { name: /Lume.*Carla/ })).toBeVisible()
   mark('3 sistema e fichas de jogo')
 
   // 4. Rola um boato do mundo e o vira pista.

@@ -15,6 +15,8 @@ import { Empty, Field, Select, YearInput } from '../../ui/bits'
 import { Fold } from '../../ui/Fold'
 import { ConfirmButton } from '../../ui/ConfirmButton'
 import { EntityPicker } from '../../ui/EntityPicker'
+import { useMediaQuery } from '../../ui/useMediaQuery'
+import { AddCharactersDialog, GroupHome } from './GroupHome'
 import { useRpg } from './rpgContext'
 
 const signed = (n: number) => (n >= 0 ? `+${n}` : String(n))
@@ -27,6 +29,8 @@ export function SheetsTab() {
   const [name, setName] = useState('')
   const [newRole, setNewRole] = useState<Sheet['role']>('pj')
   const [player, setPlayer] = useState('')
+  const [many, setMany] = useState(false)
+  const phone = useMediaQuery('(max-width: 760px)')
   const sheets = universe.sheets
     .filter((s) => s.groupId === group.id && (role === 'todos' || s.role === role))
     .sort((a, b) => (a.role === b.role ? a.name.localeCompare(b.name, 'pt') : a.role === 'pj' ? -1 : 1))
@@ -34,9 +38,12 @@ export function SheetsTab() {
   const [openId, setOpenId] = useState<string | null>(() => {
     const asked = recall('rpg-ficha')
     if (asked) remember('rpg-ficha', null)
-    return sheets.find((s) => s.id === asked)?.id ?? sheets[0]?.id ?? null
+    // No celular, começa pelo grupo; no computador, a primeira ficha já aparece ao lado da lista.
+    return sheets.find((s) => s.id === asked)?.id ?? (phone ? null : (sheets[0]?.id ?? null))
   })
   const open = openId ? byId(universe, 'sheets', openId) : undefined
+
+  if (phone && !open) return <GroupHome onOpen={setOpenId} />
 
   return (
     <div className={`split${open ? ' has-detail' : ''}`}>
@@ -86,7 +93,11 @@ export function SheetsTab() {
           <button type="submit" className="btn btn-primary" aria-label="Criar personagem">
             <Plus size={16} /> Criar
           </button>
+          <button type="button" className="link-btn small" onClick={() => setMany(true)}>
+            Vários de uma vez…
+          </button>
         </form>
+        {many && <AddCharactersDialog onClose={() => setMany(false)} />}
         <div className="filter-chips" role="radiogroup" aria-label="Mostrar">
           {(
             [
