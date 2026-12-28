@@ -68,6 +68,27 @@ test('a janela de uma ponta no celular: o caminho cena por cena, uma pista a mai
   await expect(page.getByRole('dialog', { name: 'Quem é o Pálido?' })).toBeVisible()
 })
 
+test('com a pergunta "Vai voltar em…" aberta, "Marcar" guarda a cena que se vê, mesmo depois de uma aparição nova', async ({ page }) => {
+  await page.goto('/app/?exemplo=ostria')
+  await openPart(page, 'Pontas soltas')
+  await page.locator('.end-open', { hasText: 'Os trezentos e doze degraus' }).click()
+  const janela = page.getByRole('dialog', { name: 'Os trezentos e doze degraus' })
+  const aparece = async (texto: string, cena: RegExp) => {
+    await janela.getByRole('textbox', { name: 'Nova aparição' }).fill(texto)
+    const lista = janela.getByRole('combobox', { name: 'Cena da nova aparição' })
+    await lista.selectOption(await lista.locator('option').filter({ hasText: cena }).first().getAttribute('value'))
+    await janela.getByRole('button', { name: 'Guardar' }).click()
+  }
+  await aparece('Mira conta os degraus de novo', /^3\. /)
+  await janela.getByRole('button', { name: 'Vai voltar em…' }).click()
+  const volta = janela.getByRole('combobox', { name: 'Em que cena ela volta?' })
+  await expect(volta.locator('option').first()).toHaveText(/^4\. /)
+  await aparece('Falta um degrau', /^5\. /)
+  await expect(volta.locator('option').first()).toHaveText(/^6\. /)
+  await janela.getByRole('button', { name: 'Marcar' }).click()
+  await expect(janela.getByText('Solta desde a cena 2, volta na cena 6')).toBeVisible()
+})
+
 test('no celular, anotar uma ponta solta e criar evento ficam atrás do "+"', async ({ page }) => {
   await page.goto('/app/?exemplo=ostria')
   // Pontas soltas: a lista vem primeiro; o botão abre o campo, que fecha ao anotar.

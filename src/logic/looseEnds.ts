@@ -47,15 +47,22 @@ export function endPath(universe: Universe, s: Seed): EndStep[] {
   return steps.sort((a, b) => (place(a) === place(b) ? 0 : place(a) - place(b)))
 }
 
+/** O livro de uma cena, para dizer junto do número quando a ponta passa por mais de um (a contagem recomeça em cada livro). */
+export const bookTitle = (universe: Universe, scene: Scene): string => (scene.storyId && universe.stories.find((x) => x.id === scene.storyId)?.title) || 'sem livro'
+export const crossesBooks = (steps: EndStep[]): boolean => new Set(steps.flatMap((x) => (x.scene ? [x.scene.storyId] : []))).size > 1
+
 /** Uma linha sobre a ponta: desde quando está solta, onde volta ou onde foi amarrada. */
 export function endSummary(universe: Universe, s: Seed, numbers = sceneNumbers(universe)): string {
-  const n = (id: string | null) => (id ? numbers.get(id) : undefined)
-  const payoff = n(s.payoffSceneId)
-  if (s.status === 'resolvida') return payoff ? `Amarrada na cena ${payoff}` : 'Amarrada'
+  const path = endPath(universe, s)
+  const many = crossesBooks(path)
+  const say = (scene: Scene) => `cena ${numbers.get(scene.id)}${many ? ` de “${bookTitle(universe, scene)}”` : ''}`
+  const end = path.find((x) => x.kind === 'volta' || x.kind === 'amarra')?.scene
+  const payoff = end && say(end)
+  if (s.status === 'resolvida') return payoff ? `Amarrada na ${payoff}` : 'Amarrada'
   if (s.status === 'abandonada') return 'Deixada em aberto'
-  const first = endPath(universe, s).find((x) => x.kind !== 'volta')?.scene
-  const since = first ? `Solta desde a cena ${numbers.get(first.id)}` : payoff ? 'Solta' : 'Ainda não está em cena nenhuma'
-  return payoff ? `${since}, volta na cena ${payoff}` : since
+  const first = path.find((x) => x.kind !== 'volta')?.scene
+  const since = first ? `Solta desde a ${say(first)}` : payoff ? 'Solta' : 'Ainda não está em cena nenhuma'
+  return payoff ? `${since}, volta na ${payoff}` : since
 }
 
 /** As cenas onde uma ponta pode voltar: as que vêm depois do último ponto dela, no mesmo livro. Sem começo, todas. */

@@ -166,7 +166,9 @@ export function promiseLines(universe: Universe, map: MapScene[]): PromiseLine[]
       points.sort((a, b) => a.at - b.at)
       const planted = points.find((p) => p.kind === 'plantada')
       const later = planted ? points.filter((p) => p.at > planted.at) : []
-      const stalled = Boolean(planted && !later.length && seed.status !== 'resolvida' && end - planted.at >= 0.25)
+      // Noutro livro da série ela continua: aqui a linha acaba, mas a ponta não parou.
+      const elsewhere = [seed.payoffSceneId, ...seed.clues.map((c) => c.sceneId)].some((id) => id && !where.has(id))
+      const stalled = Boolean(planted && !later.length && !elsewhere && seed.status !== 'resolvida' && end - planted.at >= 0.25)
       return { seed, points, stalled }
     })
     .filter((l) => l.points.length > 0)

@@ -1,9 +1,9 @@
 import { Plus, Trash2, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { endPath, endSummary, isLoose, looseStatus, sceneNumbers, sceneOptions, scenesAhead, type EndStep } from '../logic/looseEnds'
+import { bookTitle, crossesBooks, endPath, endSummary, isLoose, looseStatus, sceneNumbers, sceneOptions, scenesAhead, type EndStep } from '../logic/looseEnds'
 import { SEED_STATUS_LABEL } from '../model/labels'
 import { SEED_STATUSES, type Seed, type SeedStatus } from '../model/schema'
-import { entityName, newId, patch, remove, sceneTitle } from '../model/universe'
+import { byId, entityName, newId, patch, remove, sceneTitle } from '../model/universe'
 import { useWorkspace } from '../state/workspace'
 import { Field, Select } from '../ui/bits'
 import { ConfirmButton } from '../ui/ConfirmButton'
@@ -22,6 +22,8 @@ export function EndAnswers({ seed: s }: { seed: Seed }) {
   const all = useMemo(() => sceneOptions(universe), [universe])
   const ahead = useMemo(() => sceneOptions(universe, scenesAhead(universe, s)), [universe, s])
   if (readOnly) return null
+  // A lista muda enquanto a pergunta está aberta (uma pista nova): vale o que se vê, nunca uma cena que já saiu dela.
+  const picked = asking !== 'volta' || ahead.some((o) => o.value === scene) ? scene : (ahead[0]?.value ?? '')
 
   const answer = (changes: Partial<Seed>, text: string) => {
     const before = { status: s.status, payoffSceneId: s.payoffSceneId, doneAt: s.doneAt }
@@ -64,14 +66,14 @@ export function EndAnswers({ seed: s }: { seed: Seed }) {
         <div className="end-ask">
           <Select
             label={asking === 'amarrei' ? 'Em que cena ela foi amarrada?' : 'Em que cena ela volta?'}
-            value={scene}
+            value={picked}
             onChange={setScene}
             options={asking === 'amarrei' ? [{ value: '', label: 'Em que cena? (se quiser dizer)' }, ...all] : ahead}
           />
           <button
             type="button"
             className="btn btn-sm btn-primary"
-            onClick={() => (asking === 'amarrei' ? tie(scene || null) : answer({ payoffSceneId: scene }, `“${nameOf(s)}” volta na cena ${sceneNumbers(universe).get(scene)}.`))}
+            onClick={() => (asking === 'amarrei' ? tie(picked || null) : answer({ payoffSceneId: picked }, `“${nameOf(s)}” volta em “${sceneTitle(byId(universe, 'scenes', picked)!)}”.`))}
           >
             {asking === 'amarrei' ? 'Amarrar' : 'Marcar'}
           </button>
@@ -88,6 +90,7 @@ function EndPath({ seed }: { seed: Seed }) {
   const { universe, go } = useWorkspace()
   const numbers = useMemo(() => sceneNumbers(universe), [universe])
   const steps = useMemo(() => endPath(universe, seed), [universe, seed])
+  const manyBooks = crossesBooks(steps)
   if (!steps.length) return <p className="small muted">Ela ainda não está em cena nenhuma. Diga onde começa em “Mudar”.</p>
   return (
     <ol className="end-path" aria-label="O caminho dela pelo livro">
@@ -102,6 +105,7 @@ function EndPath({ seed }: { seed: Seed }) {
               <button type="button" className="link-btn small" onClick={() => go('escrever', x.scene!.id)}>
                 <span className="sr-only">Cena {numbers.get(x.scene.id)}: </span>
                 {sceneTitle(x.scene)}
+                {manyBooks && `, ${bookTitle(universe, x.scene)}`}
               </button>
             ) : (
               <span className="small muted">Sem cena ainda</span>
@@ -241,7 +245,7 @@ export function LooseEndDialog({ seed: s, onClose }: { seed: Seed; onClose: () =
           {s.description && <p>{s.description}</p>}
           {s.entityIds.length > 0 && <p className="small muted">Envolve {s.entityIds.map((id) => entityName(universe, id)).join(', ')}.</p>}
           <EndPath seed={s} />
-          {!readOnly && isLoose(s) && <AddClue seed={s} />}
+          {!readOnly && <AddClue seed={s} />}
           <EndAnswers key={s.status} seed={s} />
         </div>
       )}

@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { addScene, createUniverse, draftSeed, insert, patch } from '../model/universe'
+import { addScene, addStory, createUniverse, draftSeed, insert, patch } from '../model/universe'
+import { promiseLines, storyMap } from './map'
 import { endPath, endSummary, isLoose, sceneOptions, scenesAhead } from './looseEnds'
 
 function livro() {
-  let u = createUniverse('Teste')
+  let [u] = addStory(createUniverse('Teste'), 'Livro I')
   const ids: string[] = []
   for (let i = 0; i < 4; i++) {
-    const [next, scene] = addScene(u, u.stories[0]?.id ?? null)
+    const [next, scene] = addScene(u, u.stories[0].id)
     u = next
     ids.push(scene.id)
   }
@@ -36,6 +37,17 @@ describe('pontas soltas', () => {
     expect(endSummary(com, { ...s, setupSceneId: null })).toBe('Ainda não está em cena nenhuma')
     expect(endSummary(com, { ...s, status: 'abandonada' })).toBe('Deixada em aberto')
     expect([isLoose(s), isLoose(patch(com, 'seeds', s.id, { status: 'abandonada' }).seeds[0])]).toEqual([true, false])
+  })
+
+  it('entre dois livros, diz o livro de cada cena e não conta como parada', () => {
+    const { u, ids } = livro()
+    const [dois, outro] = addStory(u, 'Livro II')
+    const [cheio, volta] = addScene({ ...dois, scenes: dois.scenes.map((x) => ({ ...x, text: 'uma frase com palavras' })) }, outro.id)
+    const [com, s] = insert(cheio, 'seeds', { ...draftSeed('A chave'), setupSceneId: ids[0], payoffSceneId: volta.id })
+    expect(endSummary(com, s)).toBe('Solta desde a cena 1 de “Livro I”, volta na cena 1 de “Livro II”')
+    const map = storyMap(com, u.stories[0].id, 'livre')
+    expect(promiseLines(com, map)[0].stalled).toBe(false)
+    expect(promiseLines(patch(com, 'seeds', s.id, { payoffSceneId: null }), map)[0].stalled).toBe(true)
   })
 
   it('só pode voltar numa cena depois do último ponto; a volta já marcada não conta', () => {
