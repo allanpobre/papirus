@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Universe } from '../model/schema'
-import { byId, createUniverse, draftGroup, insert, patch } from '../model/universe'
+import { byId, createUniverse, draftEntity, draftGroup, insert, patch } from '../model/universe'
 import { addMonsters, draftMonster } from './bestiary'
-import { boardOf, editBoard, fieldOf, movePiece, paintThing, playerStep, resizeBoard, stepBack, stepsLeft, stylePiece } from './board'
+import { applySaved, benchFor, boardForBeat, boardOf, chooseBoard, editBoard, editSaved, fieldOf, hideAll, hideCell, inTheDark, movePiece, paintThing, piecesOf, playerStep, removeBoard, resetBoard, resizeBoard, saveBoard, setFightView, stepBack, stepsLeft, stylePiece } from './board'
 import { cellOf, distanceLabel, type Field, gap, reachable, reachOf } from './grid'
 import { currentId, defineTurns, endFight, passTo, startFight } from './fight'
 import { beginSession } from './sessionLife'
@@ -34,6 +34,7 @@ const at = (u: Universe, id: string, entry: string) => {
   const p = fieldOf(u, byId(u, 'sessions', id)!).pieces.find((x) => x.id === entry)!
   return [p.x, p.y]
 }
+import { savedFor } from './savedBoards'
 
 describe('conta de grade', () => {
   it('distância: ao lado é 1, a diagonal conta como a mesa quiser, e a peça grande mede da borda', () => {
@@ -241,5 +242,114 @@ describe('os inimigos da cena', () => {
     expect(pieces().some((p) => p.lost)).toBe(false)
     const lobos = pieces().filter((p) => p.size === 4)
     expect(new Set(lobos.map((p) => `${p.x},${p.y}`)).size).toBe(3)
+  })
+
+  it('o escuro: o jogador não passa por ele, e crescer o tabuleiro não mostra nada sem querer', () => {
+    let { u, id, brisa } = fight()
+    const s = () => byId(u, 'sessions', id)!
+    const [x, y] = at(u, id, brisa)
+    u = hideAll(u, id, true)
+    expect(boardOf(u, s()).dark!.some((d) => d.x === x && d.y === y)).toBe(false)
+    expect(fieldOf(u, s()).pieces.filter((p) => inTheDark(boardOf(u, s()), p))).toHaveLength(3)
+    expect(playerStep(u, s().groupId!, 'Brisa', x, y - 1)).toBe(u)
+    u = hideCell(u, id, x, y - 1, false)
+    expect(at(playerStep(u, s().groupId!, 'Brisa', x, y - 1), id, brisa)).toEqual([x, y - 1])
+    // O mestre leva quem quiser para o escuro.
+    expect(at(movePiece(u, id, brisa, x, y - 2, true), id, brisa)).toEqual([x, y - 2])
+    const before = boardOf(u, s()).dark!.length
+    u = resizeBoard(u, id, 9, 9)
+    expect(boardOf(u, s()).dark!.length).toBe(before + 9 * 9 - 7 * 7)
+    u = hideAll(u, id, false)
+    expect(boardOf(u, s()).dark).toEqual([])
+  })
+
+  it('guardar, usar de novo, e a cena que começa no tabuleiro escolhido ou no do lugar dela', () => {
+    let { u, id, brisa } = fight()
+    const s = () => byId(u, 'sessions', id)!
+    u = saveBoard(editBoard(u, id, { floor: 'madeira' }), id, 'Taverna')
+    u = saveBoard(editBoard(u, id, { floor: 'pedra' }), id, 'taverna ')
+    expect(u.boards.map((b) => [b.name, b.floor])).toEqual([['Taverna', 'pedra']])
+    const lugar = at(u, id, brisa)
+    u = applySaved(editBoard(u, id, { floor: 'agua' }), id, u.boards[0].id)
+    expect(boardOf(u, s()).floor).toBe('pedra')
+    expect(at(u, id, brisa)).toEqual(lugar)
+
+    u = addBeat(endFight(u, id), id, 'Briga na Taverna do Porto')
+    let place
+    ;[u, place] = insert(u, 'entities', { ...draftEntity('lugar', 'Taverna do Porto') })
+    const beat = () => s().beats.at(-1)!
+    expect(savedFor(u, beat())).toBeUndefined()
+    u = patch(u, 'boards', u.boards[0].id, { placeId: place.id })
+    expect(savedFor(u, beat())?.name).toBe('Taverna')
+    expect(savedFor(u, { ...beat(), title: 'Tavernas do portão' })).toBeUndefined()
+
+    // Um montado para a cena, no preparo, vale mais que o do lugar; montar nele não mexe em nenhuma sessão.
+    let made
+    ;[u, made] = boardForBeat(u, id, beat().id)
+    u = editSaved(u, made!, s(), (v, bench) => paintThing(editBoard(v, bench, { floor: 'neve', things: [] }), bench, 3, 3, 'fogo'))
+    expect(u.sessions.map((x) => x.id)).toEqual([id])
+    expect(byId(u, 'boards', made)).toMatchObject({ floor: 'neve', things: [{ x: 3, y: 3, kind: 'fogo' }] })
+    expect(benchFor(u, made!, s())?.session.initiative).toEqual([])
+    u = startFight(playBeat(u, id, beat().id), id, undefined)
+    expect(boardOf(u, s()).floor).toBe('neve')
+    u = removeBoard(endFight(u, id), made!)
+    expect(beat().boardId).toBeUndefined()
+    // O terreno da última luta desta cena continua, até o mestre escolher de novo.
+    expect(boardOf(u, s()).floor).toBe('neve')
+    u = chooseBoard(u, id, beat().id, undefined)
+    expect(boardOf(u, s()).floor).toBe('pedra')
+  })
+
+  it('mudar o tamanho não mostra o que estava escondido', () => {
+    let { u, id } = fight()
+    const s = () => byId(u, 'sessions', id)!
+    const foes = () => piecesOf(u, s()).filter((p) => !p.hero && !p.lost)
+    // Só os inimigos no escuro: ao encolher, quem muda de lugar continua escondido.
+    for (const p of foes()) u = hideCell(u, id, p.x, p.y, true)
+    u = resizeBoard(u, id, 4, 4)
+    expect(foes().every((p) => inTheDark(boardOf(u, s()), p))).toBe(true)
+    // Com uma imagem, o recorte muda: tudo volta para o escuro, menos os heróis.
+    u = hideCell(hideAll(editBoard(resizeBoard(u, id, 7, 7), id, { image: 'img:mapa' }), id, false), id, 6, 0, true)
+    u = resizeBoard(resizeBoard(u, id, 6, 7), id, 7, 7)
+    expect(boardOf(u, s()).dark!.length).toBeGreaterThanOrEqual(7 * 7 - piecesOf(u, s()).filter((p) => p.hero).length)
+  })
+
+  it('a luta fica com a sua cópia: apagar o guardado ou trocar de vista não mostra nada', () => {
+    let { u, id } = fight()
+    const s = () => byId(u, 'sessions', id)!
+    u = saveBoard(hideAll(u, id, true), id, 'Covil')
+    const covil = u.boards[0].id
+    u = addBeat(endFight(u, id), id, 'No covil')
+    const beat = s().beats.at(-1)!
+    u = chooseBoard(u, id, beat.id, covil)
+    u = patch(u, 'groups', s().groupId!, { fightView: 'grade' })
+    u = startFight(playBeat(u, id, beat.id), id, undefined)
+    expect(s().board?.dark?.length).toBeGreaterThan(0)
+    u = removeBoard(u, covil)
+    expect(boardOf(u, s()).dark?.length).toBeGreaterThan(0)
+    // A grade aberta no meio da luta também se prende a ela.
+    u = setFightView(patch(u, 'sessions', id, { board: undefined }), s().groupId!, 'grade')
+    expect(s().board).toBeDefined()
+    expect(byId(resetBoard(u, id), 'sessions', id)!.board).toBeDefined()
+    expect(byId(resetBoard(endFight(u, id), id), 'sessions', id)!.board).toBeUndefined()
+  })
+
+  it('montar o guardado de uma cena vale para a próxima luta dela, e o lugar de nome mais certo ganha', () => {
+    let { u, id } = fight()
+    const s = () => byId(u, 'sessions', id)!
+    u = addBeat(endFight(u, id), id, 'Briga na Taverna do Porto')
+    const beat = s().beats.at(-1)!
+    for (const name of ['Taverna', 'Taverna do Porto']) {
+      let place
+      ;[u, place] = insert(u, 'entities', draftEntity('lugar', name))
+      u = saveBoard(u, id, `Mapa: ${name}`)
+      u = patch(u, 'boards', u.boards.at(-1)!.id, { placeId: place.id })
+    }
+    expect(savedFor(u, beat)?.name).toBe('Mapa: Taverna do Porto')
+    u = patch(u, 'groups', s().groupId!, { fightView: 'grade' })
+    u = endFight(startFight(playBeat(u, id, beat.id), id, undefined), id)
+    expect(s().board?.beatId).toBe(beat.id)
+    u = editSaved(u, savedFor(u, beat)!.id, s(), (v, bench) => editBoard(v, bench, { floor: 'neve' }))
+    expect(boardOf(startFight(u, id, undefined), byId(startFight(u, id, undefined), 'sessions', id)!).floor).toBe('neve')
   })
 })

@@ -13,6 +13,17 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-03-08a',
+    when: '28 de dezembro',
+    title: 'Tabuleiro: esconda partes e guarde os seus',
+    items: [
+      'No montador, a aba “Esconder” cobre com o dedo o que os jogadores ainda não podem ver. Quem está no escuro some do celular deles, até o nome.',
+      'Na luta, o botão “Mostrar” descobre com o dedo o que eles passaram a ver.',
+      'Guarde um tabuleiro com nome, na aba “Chão”, para usar de novo. Ligado a um lugar do mundo, ele já vem pronto nas cenas desse lugar.',
+      'No roteiro, cada cena pode ter o tabuleiro dela, montado antes da sessão.',
+    ],
+  },
+  {
     id: '2027-03-07a',
     when: '28 de dezembro',
     title: 'A luta ganhou um tabuleiro',

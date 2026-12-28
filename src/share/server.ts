@@ -43,15 +43,16 @@ const explain = (message: string): string => {
   return message
 }
 
-async function rpc<T>(cfg: ServerConfig, fn: string, args: Record<string, unknown>): Promise<T> {
+async function rpc<T>(cfg: ServerConfig, fn: string, args: Record<string, unknown>, limitMs?: number): Promise<T> {
   const sb = await anonClient(cfg)
-  const { data, error } = await sb.rpc(fn, args)
+  const call = sb.rpc(fn, args)
+  const { data, error } = await (limitMs ? call.abortSignal(AbortSignal.timeout(limitMs)) : call)
   if (error) throw new ServerError(explain(error.message))
   return data as T
 }
 
 export async function publishCodex(cfg: ServerConfig, id: string, key: string, snapshot: CodexSnapshot): Promise<string> {
-  const stamp = await rpc<string>(cfg, 'codex_put', { codex_id: id, codex_key: key, codex_data: snapshot })
+  const stamp = await rpc<string>(cfg, 'codex_put', { codex_id: id, codex_key: key, codex_data: snapshot }, 45_000)
   // Avisa quem está com o Codex aberto. Se o aviso falhar, os jogadores ainda recebem pela checagem periódica.
   void ping(cfg, id).catch(() => undefined)
   return stamp

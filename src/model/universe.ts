@@ -52,6 +52,7 @@ export function createUniverse(name = 'Meu universo'): Universe {
     sheets: [],
     tables: [],
     monsters: [],
+    boards: [],
     trash: [],
     history: [],
     cloudCopyOf: null,

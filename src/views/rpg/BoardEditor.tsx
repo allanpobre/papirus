@@ -1,9 +1,9 @@
-import { Eraser, ImagePlus, Minus, Move, Plus, RotateCcw, Trash2 } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { Eraser, Eye, EyeOff, ImagePlus, Minus, Move, Plus, RotateCcw, Trash2 } from 'lucide-react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { useImagePicker } from '../../images/useImagePicker'
-import { FLOORS, type Session, THINGS } from '../../model/schema'
+import { FLOORS, type Session, THINGS, type Universe } from '../../model/schema'
 import { byId, patch } from '../../model/universe'
-import { boardOf, editBoard, fieldOf, gridOf, type GridRules, MAX_SIDE, MIN_SIDE, movePiece, paintThing, resizeBoard, styleKey, stylePiece } from '../../rpg/board'
+import { benchFor, boardOf, editBoard, editSaved, fieldOf, gridOf, type GridRules, hideAll, hideCell, MAX_SIDE, MIN_SIDE, movePiece, paintThing, resetBoard, resizeBoard, styleKey, stylePiece } from '../../rpg/board'
 import { baseName } from '../../rpg/bestiary'
 import { BLOCKS, FLOOR_LABEL, THING_LABEL, type ThingKind } from '../../rpg/grid'
 import { useWorkspace } from '../../state/workspace'
@@ -12,13 +12,14 @@ import { Modal } from '../../ui/Modal'
 import { Obstaculo, Tabuleiro } from '../../ui/Tabuleiro'
 import { useTabPieces } from './BattleBoard'
 import { useRpg } from './rpgContext'
+import { SavedBoards } from './SavedBoards'
 
-type Aba = 'por' | 'chao' | 'pecas' | 'regras'
+type Aba = 'por' | 'chao' | 'esconder' | 'pecas'
 const ABAS: [Aba, string][] = [
   ['por', 'Obstáculos'],
   ['chao', 'Chão'],
+  ['esconder', 'Esconder'],
   ['pecas', 'Peças'],
-  ['regras', 'Regras'],
 ]
 /** As cores das peças: escuras o bastante para a letra branca. */
 const CORES: [string, string][] = [
@@ -47,17 +48,28 @@ function Conta({ label, value, min, max, onChange }: { label: string; value: num
   )
 }
 
-/** Montar o tabuleiro com o dedo: obstáculos, chão, tamanho, peças e regras. Tudo vale na hora. */
-export function BoardEditor({ session, onClose }: { session: Session; onClose: () => void }) {
-  const { universe, update, toast } = useWorkspace()
+/**
+ * Montar o tabuleiro com o dedo: obstáculos, chão, tamanho, o que fica escondido, peças e regras. Tudo vale na hora.
+ * Com `savedId`, monta um guardado (sem peças), no preparo.
+ */
+export function BoardEditor({ session: live, savedId, onClose }: { session: Session; savedId?: string; onClose: () => void }) {
+  const { universe: real, update: change, toast } = useWorkspace()
+  const bench = useMemo(() => (savedId ? benchFor(real, savedId, live) : null), [real, savedId, live])
+  const universe = bench?.universe ?? real
+  const session = bench?.session ?? live
+  // Montando um guardado, a mudança vai para ele; na luta, para a sessão.
+  const update = (fn: (u: Universe) => Universe) => change((u) => (savedId ? editSaved(u, savedId, live, fn) : fn(u)))
+  const saved = real.boards.find((b) => b.id === savedId)
   const { group } = useRpg()
   const [aba, setAba] = useState<Aba>('por')
   const [tool, setTool] = useState<ThingKind | 'limpar' | 'mover'>('arvore')
   const [passa, setPassa] = useState<Partial<Record<ThingKind, boolean>>>({})
+  const [hiding, setHiding] = useState(true)
   const [held, setHeld] = useState<string | null>(null)
+  const abas = saved ? ABAS.filter(([id]) => id !== 'pecas') : ABAS
   const board = boardOf(universe, session)
   const field = fieldOf(universe, session)
-  const pieces = useTabPieces(session).map((p) => ({ ...p, aim: aba === 'por' && tool === 'mover' && p.id === held }))
+  const pieces = useTabPieces(session, universe).map((p) => ({ ...p, aim: aba === 'por' && tool === 'mover' && p.id === held }))
   const grid = gridOf(group)
   const kind = tool === 'limpar' || tool === 'mover' ? null : tool
   const blocks = kind ? (passa[kind] ?? BLOCKS[kind]) : false
@@ -75,9 +87,10 @@ export function BoardEditor({ session, onClose }: { session: Session; onClose: (
       }),
     (m) => toast(m, { tone: 'erro' }),
   )
-  const rule = (c: Partial<GridRules>) => update((u) => patch(u, 'groups', group.id, { grid: { ...gridOf(byId(u, 'groups', group.id)), ...c } }))
+  const rule = (c: Partial<GridRules>) => change((u) => patch(u, 'groups', group.id, { grid: { ...gridOf(byId(u, 'groups', group.id)), ...c } }))
 
   const touch = (x: number, y: number) => {
+    if (aba === 'esconder') return update((u) => hideCell(u, session.id, x, y, hiding))
     if (tool !== 'mover') return update((u) => paintThing(u, session.id, x, y, kind, blocks))
     const p = field.pieces.find((q) => x >= q.x && y >= q.y && x < q.x + q.size && y < q.y + q.size)
     if (p) setHeld(p.id === held ? null : p.id)
@@ -99,18 +112,20 @@ export function BoardEditor({ session, onClose }: { session: Session; onClose: (
   const kinds = [...new Map(session.initiative.map((e) => [styleKey(e), e])).values()]
   const dica: Record<Aba, string> = {
     por: tool === 'mover' ? (holding ? `Agora toque para onde ${holding.entry.name} vai.` : 'Arraste a peça, ou toque nela e depois no lugar.') : tool === 'limpar' ? 'Toque ou arraste para tirar.' : 'Toque ou arraste o dedo para pôr.',
-    chao: 'O chão, o tamanho e, se quiser, a foto do seu mapa.',
-    pecas: 'A cor e o tamanho ficam guardados para as próximas lutas.',
-    regras: 'Valem para todas as lutas deste grupo.',
+    chao: saved ? 'O chão, o tamanho e, se quiser, a foto do seu mapa.' : 'O chão, o tamanho, a foto do seu mapa e os tabuleiros guardados.',
+    esconder: hiding ? 'Passe o dedo no que os jogadores ainda não podem ver.' : 'Passe o dedo no que eles passaram a ver.',
+    pecas: 'A cor, o tamanho e as regras ficam guardados para as próximas lutas deste grupo.',
   }
 
   const corpo: Record<Aba, () => ReactNode> = {
     por: () => (
       <>
         <div className="mt-paleta" role="radiogroup" aria-label="O que pôr">
-          <button type="button" role="radio" aria-checked={tool === 'mover'} onClick={() => setTool('mover')}>
-            <Move size={24} aria-hidden="true" /> Mover peça
-          </button>
+          {!saved && (
+            <button type="button" role="radio" aria-checked={tool === 'mover'} onClick={() => setTool('mover')}>
+              <Move size={24} aria-hidden="true" /> Mover peça
+            </button>
+          )}
           {THINGS.map((t) => (
             <button key={t} type="button" role="radio" aria-checked={tool === t} onClick={() => setTool(t)}>
               <Obstaculo kind={t} /> {THING_LABEL[t]}
@@ -152,12 +167,43 @@ export function BoardEditor({ session, onClose }: { session: Session; onClose: (
             </button>
           )}
         </div>
-        {board.image && <p className="muted small">Os jogadores veem esta imagem inteira: confira se não há nada secreto nela.</p>}
+        {board.image && <p className="muted small">Os jogadores veem esta imagem, menos o que você cobrir em “Esconder”.</p>}
+        {board.image && Boolean(board.dark?.length) && <p className="muted small">Mudar o tamanho muda o recorte da imagem: por segurança, tudo volta a ficar escondido.</p>}
         <Conta label="Quadrados de largura" value={board.w} min={MIN_SIDE} max={MAX_SIDE} onChange={(n) => update((u) => resizeBoard(u, session.id, n, board.h))} />
         <Conta label="Quadrados de altura" value={board.h} min={MIN_SIDE} max={MAX_SIDE} onChange={(n) => update((u) => resizeBoard(u, session.id, board.w, n))} />
+        {!saved && <SavedBoards session={live} />}
       </>
     ),
-    pecas: () =>
+    esconder: () => (
+      <>
+        <div className="segmented" role="radiogroup" aria-label="O que o dedo faz">
+          <button type="button" role="radio" aria-checked={hiding} onClick={() => setHiding(true)}>
+            <EyeOff size={15} aria-hidden="true" /> Esconder
+          </button>
+          <button type="button" role="radio" aria-checked={!hiding} onClick={() => setHiding(false)}>
+            <Eye size={15} aria-hidden="true" /> Mostrar
+          </button>
+        </div>
+        <div className="mt-imagem">
+          <button type="button" className="btn btn-sm" onClick={() => update((u) => hideAll(u, session.id, true))}>
+            Esconder tudo
+          </button>
+          <button type="button" className="btn btn-sm" disabled={!board.dark?.length} onClick={() => update((u) => hideAll(u, session.id, false))}>
+            Mostrar tudo
+          </button>
+        </div>
+        <p className="muted small">Quem está no escuro não aparece no celular dos jogadores, nem pelo nome.</p>
+      </>
+    ),
+    pecas: () => (
+      <>
+        {pecas()}
+        <h3 className="section-title">Regras de andar</h3>
+        {regras()}
+      </>
+    ),
+  }
+  const pecas = () =>
       kinds.length === 0 ? (
         <p className="muted small">Ninguém na luta ainda. Quando alguém entrar, a peça aparece aqui.</p>
       ) : (
@@ -199,8 +245,8 @@ export function BoardEditor({ session, onClose }: { session: Session; onClose: (
             )
           })}
         </ul>
-      ),
-    regras: () => (
+      )
+  const regras = () => (
       <>
         <div className="mt-medida">
           <label className="mt-campo">
@@ -231,16 +277,15 @@ export function BoardEditor({ session, onClose }: { session: Session; onClose: (
           <input type="checkbox" checked={grid.free} onChange={(e) => rule({ free: e.target.checked })} /> Sem limite: cada um anda para onde quiser
         </label>
       </>
-    ),
-  }
+  )
 
   return (
-    <Modal title="Montar o tabuleiro" about="Tudo vale na hora, também no celular dos jogadores." className="is-mesa-folha is-montar" size="lg" onClose={onClose}>
+    <Modal title={saved ? `Tabuleiro “${saved.name}”` : 'Montar o tabuleiro'} about={saved ? 'Fica guardado: a luta começa com uma cópia dele.' : 'Tudo vale na hora, também no celular dos jogadores.'} className="is-mesa-folha is-montar" size="lg" onClose={onClose}>
       <div data-autofocus tabIndex={-1} className="mt">
-        <Tabuleiro w={board.w} h={board.h} floor={board.floor} image={board.image} things={board.things} pieces={pieces} label="Tabuleiro para montar" paint={aba === 'por' ? touch : undefined} carry={tool === 'mover' ? carry : undefined} />
+        <Tabuleiro w={board.w} h={board.h} floor={board.floor} image={board.image} things={board.things} dark={board.dark} pieces={pieces} label="Tabuleiro para montar" paint={aba === 'por' || aba === 'esconder' ? touch : undefined} carry={aba === 'por' && tool === 'mover' ? carry : undefined} />
         <div className="mt-lado">
           <div className="segmented mt-abas" role="tablist" aria-label="O que montar">
-            {ABAS.map(([id, label]) => (
+            {abas.map(([id, label]) => (
               <button key={id} type="button" role="tab" aria-selected={aba === id} onClick={() => setAba(id)}>
                 {label}
               </button>
@@ -250,8 +295,8 @@ export function BoardEditor({ session, onClose }: { session: Session; onClose: (
           <div className="mt-corpo" role="tabpanel" aria-label={ABAS.find(([id]) => id === aba)![1]}>
             {corpo[aba]()}
           </div>
-          {aba !== 'regras' && session.board && (
-            <ConfirmButton className="btn btn-ghost btn-sm mt-zerar" question="Voltar ao tabuleiro da cena? O que você montou sai." confirmLabel="Voltar" onConfirm={() => update((u) => patch(u, 'sessions', session.id, { board: undefined }))}>
+          {!saved && session.board && (
+            <ConfirmButton className="btn btn-ghost btn-sm mt-zerar" question="Voltar ao tabuleiro da cena? O que você montou sai." confirmLabel="Voltar" onConfirm={() => update((u) => resetBoard(u, session.id))}>
               <RotateCcw size={14} /> Voltar ao tabuleiro da cena
             </ConfirmButton>
           )}

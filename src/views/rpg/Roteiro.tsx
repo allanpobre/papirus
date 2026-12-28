@@ -108,7 +108,7 @@ export function Roteiro({
                   )}
                 </button>
                 {!readOnly && (
-                  <button type="button" className="btn-icon btn-xs" aria-label={`Inimigos de ${b.title}`} title="Inimigos" onClick={() => setFoesOf(b.id)}>
+                  <button type="button" className="btn-icon btn-xs" aria-label={`A luta de ${b.title}`} title="Tabuleiro e inimigos" onClick={() => setFoesOf(b.id)}>
                     <Swords size={13} />
                   </button>
                 )}

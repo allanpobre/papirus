@@ -478,4 +478,17 @@ describe('o mundo em JSON', () => {
     expect(p).toContain('a parte 1 com todas as fichas')
     expect(p).toContain('desconhecido (ideia ainda não decidida)')
   })
+
+  it('os tabuleiros guardados vão e voltam, com o lugar pelo nome, e não se repetem', () => {
+    let u = createUniverse('Ostria')
+    let place
+    ;[u, place] = insert(u, 'entities', draftEntity('lugar', 'Torre de Marfim'))
+    ;[u] = insert(u, 'boards', { name: 'Topo da Torre', w: 9, h: 8, floor: 'pedra', things: [{ x: 1, y: 2, kind: 'porta', block: true }], dark: [{ x: 8, y: 7 }], placeId: place.id })
+    const plan = readWorldJson(roundTrip(exportWorldJson(u)))!
+    const { universe, report } = applyWorldJson(createUniverse('Novo'), plan)
+    expect(report.boards).toBe(1)
+    expect(universe.boards[0]).toMatchObject({ name: 'Topo da Torre', w: 9, h: 8, floor: 'pedra', things: [{ x: 1, y: 2, kind: 'porta', block: true }], dark: [{ x: 8, y: 7 }] })
+    expect(universe.entities.find((e) => e.id === universe.boards[0].placeId)?.name).toBe('Torre de Marfim')
+    expect(applyWorldJson(universe, plan).universe.boards).toHaveLength(1)
+  })
 })

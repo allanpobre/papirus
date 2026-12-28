@@ -687,7 +687,7 @@ export const PAGE_TOURS = {
         optional: true,
       },
       { target: '.luta-pergunta, .luta-modo', title: 'Rostos ou grade', body: 'Rostos mostra quem age e em quem. Grade é um tabuleiro de quadrados, com o chão da cena e todos já no lugar. O grupo escolhe na primeira luta e troca quando quiser.', optional: true },
-      { target: '.luta-tab', title: 'O tabuleiro', body: 'Os quadrados acesos mostram até onde a peça da vez anda. Toque num deles para andar, num rosto para mirar e em qualquer lugar para saber a distância. A chave inglesa abre o montador: obstáculos, chão, peças e regras.', optional: true },
+      { target: '.luta-tab', title: 'O tabuleiro', body: 'Os quadrados acesos mostram até onde a peça da vez anda. Toque num deles para andar, num rosto para mirar e em qualquer lugar para saber a distância. A chave inglesa abre o montador: obstáculos, chão, o que fica escondido dos jogadores, peças e os tabuleiros guardados.', optional: true },
       { target: '.luta-golpes', title: 'O golpe', body: 'O ataque já sai no alvo escolhido. Se ele estiver longe, o botão avisa; quem decide é você.', optional: true },
       { target: '.sm-panel[aria-label="Personagens"]', title: 'Grupo: os personagens', body: 'A vida de cada um; um toque abre as rolagens, as condições e quem joga hoje. “Ficha” abre a ficha completa.', optional: true },
       { target: '.shield-mesa details:has(.sm-codex)', title: 'Mostrar sem trocar de aba', body: 'Mostre aos jogadores um mapa, um marcador, um evento ou uma ligação na hora. O título conta o que já foi mostrado hoje.', optional: true },

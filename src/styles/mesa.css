@@ -5333,6 +5333,19 @@ body:has(.session-opening.is-palco) .mobile-save {
 .tabu-pode:hover {
   background: #f2c14e80;
 }
+.tabu-escuro {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: repeating-linear-gradient(45deg, #05070c9c 0 6px, #05070c70 6px 12px);
+  pointer-events: none;
+}
+.tabu-escuro.is-fechado {
+  background: #05070c;
+}
+.tabu-peca.is-oculta {
+  opacity: 0.6;
+}
 .tabu-quadro {
   z-index: 2;
   cursor: crosshair;
@@ -5879,6 +5892,27 @@ button.tabu-peca {
 }
 .mt-zerar {
   align-self: flex-start;
+}
+.mt-guardados {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mt-guardados li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.mt-guardados strong {
+  flex: 1;
+  min-width: 8rem;
+}
+.mt-guardados .mt-campo {
+  flex-basis: 100%;
 }
 @media (min-width: 761px) {
   .mt {

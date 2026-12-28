@@ -1,8 +1,7 @@
-import { Footprints, Undo2, Wrench } from 'lucide-react'
+import { Eye, Footprints, Undo2, Wrench } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { FIGHT_VIEWS, type Session } from '../../model/schema'
-import { patch } from '../../model/universe'
-import { boardOf, faceOf, fieldOf, type FightView, gridOf, movePiece, stepBack, stepsLeft } from '../../rpg/board'
+import { FIGHT_VIEWS, type Session, type Universe } from '../../model/schema'
+import { boardOf, faceOf, fieldOf, type FightView, gridOf, hideCell, inTheDark, movePiece, setFightView, stepBack, stepsLeft } from '../../rpg/board'
 import { currentId, sideOf } from '../../rpg/fight'
 import { cellOf, distanceLabel, gap, reachable } from '../../rpg/grid'
 import { useWorkspace } from '../../state/workspace'
@@ -21,7 +20,7 @@ export function FightViewSwitch() {
   return (
     <div className="segmented luta-modo" role="radiogroup" aria-label="Como ver a luta">
       {FIGHT_VIEWS.map((v) => (
-        <button key={v} type="button" role="radio" aria-checked={now === v} disabled={readOnly} onClick={() => update((u) => patch(u, 'groups', group.id, { fightView: v }))}>
+        <button key={v} type="button" role="radio" aria-checked={now === v} disabled={readOnly} onClick={() => update((u) => setFightView(u, group.id, v))}>
           {VIEW_LABEL[v]}
         </button>
       ))}
@@ -34,7 +33,7 @@ export function FightViewAsk() {
   const { update, readOnly } = useWorkspace()
   const { group } = useRpg()
   if (group.fightView || readOnly) return null
-  const pick = (v: FightView) => update((u) => patch(u, 'groups', group.id, { fightView: v }))
+  const pick = (v: FightView) => update((u) => setFightView(u, group.id, v))
   return (
     <div className="luta-pergunta" role="group" aria-label="Rostos ou grade?">
       <strong>Como vocês veem a luta?</strong>
@@ -63,8 +62,9 @@ export function FightViewAsk() {
 }
 
 /** As peças como o tabuleiro as mostra: cada um com o seu retrato e a sua cor. */
-export function useTabPieces(session: Session): TabPiece[] {
-  const { universe } = useWorkspace()
+export function useTabPieces(session: Session, other?: Universe): TabPiece[] {
+  const { universe: real } = useWorkspace()
+  const universe = other ?? real
   return useMemo(
     () =>
       fieldOf(universe, session).pieces.map((p) => ({
@@ -77,6 +77,7 @@ export function useTabPieces(session: Session): TabPiece[] {
         down: p.down,
         color: p.color ?? (p.hero && p.entry.sheetId ? faceColor(universe.sheets.find((s) => s.id === p.entry.sheetId)?.entityId ?? p.entry.sheetId, 'personagem') : undefined),
         image: faceOf(universe, p.entry),
+        hidden: inTheDark(boardOf(universe, session), p),
       })),
     [universe, session],
   )
@@ -105,6 +106,8 @@ export function BattleBoard({
   const { universe, update, readOnly } = useWorkspace()
   const { group } = useRpg()
   const [building, setBuilding] = useState(false)
+  // Mostrar aos jogadores, com o dedo, o que eles passaram a ver.
+  const [showing, setShowing] = useState(false)
   const [asked, setAsked] = useState<{ actor: string | null; text: string } | null>(null)
   const field = useMemo(() => fieldOf(universe, session), [universe, session])
   const grid = gridOf(group)
@@ -120,7 +123,11 @@ export function BattleBoard({
   })
   // A distância que se perguntou vale até a vez mudar.
   const answer = asked && asked.actor === actorId ? asked.text : null
-  const hint =
+  const dark = board.dark?.length ?? 0
+  // Sem nada escondido, ou ao abrir o montador, o modo de mostrar acaba: senão o próximo toque mostraria sem querer.
+  if (showing && (dark === 0 || building)) setShowing(false)
+  const peel = showing && dark > 0 && !readOnly
+  const hint = peel ? 'Passe o dedo no que os jogadores passaram a ver.' :
     answer ??
     (!actor
       ? 'Toque em quem vai agir.'
@@ -142,8 +149,10 @@ export function BattleBoard({
         floor={board.floor}
         image={board.image}
         things={board.things}
+        dark={board.dark}
         pieces={pieces}
         label="Tabuleiro da luta"
+        paint={peel ? (x, y) => update((u) => hideCell(u, session.id, x, y, false)) : undefined}
         focus={actorId ?? currentId(session)}
         reach={lit}
         stepLabel={far}
@@ -166,7 +175,12 @@ export function BattleBoard({
         <p className="luta-dica" role="status">
           {hint}
         </p>
-        {steps?.from && (
+        {dark > 0 && !readOnly && (
+          <button type="button" className={`btn btn-sm${peel ? ' btn-primary' : ''}`} aria-pressed={peel} onClick={() => setShowing(!peel)}>
+            <Eye size={15} aria-hidden="true" /> {peel ? 'Pronto' : 'Mostrar'}
+          </button>
+        )}
+        {!peel && steps?.from && (
           <button type="button" className="btn btn-sm" onClick={() => update((u) => stepBack(u, session.id, actorId!))}>
             <Undo2 size={15} aria-hidden="true" /> Voltar
           </button>
