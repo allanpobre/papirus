@@ -92,9 +92,11 @@ export function CodexDoc({ codex, me, folded = false }: { codex: CodexSnapshot; 
                 <span className="codex-journal-title">{j.title}</span>
                 <span className="muted small"> · {new Date(j.when + 'T12:00').toLocaleDateString('pt-BR')}</span>
               </summary>
+              {(j.place || j.who) && <p className="codex-journal-facts">{[j.place, j.who?.join(', ')].filter(Boolean).join(' · ')}</p>}
               {j.text.split(/\n+/).map((line, k) => (
                 <p key={k}>{line}</p>
               ))}
+              {j.found && <p className="codex-journal-facts">Descobriram: {j.found.join('; ')}.</p>}
             </details>
           ))}
         </Sec>

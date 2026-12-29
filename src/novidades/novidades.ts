@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-03-19a',
+    when: '29 de dezembro',
+    title: 'A história até aqui',
+    items: [
+      'Em Mesa, Sessões, o botão “A história até aqui” mostra a campanha inteira para reler, noite por noite: onde o grupo parou, quem jogou, o resumo e o que descobriram.',
+      '“Baixar para o grupo” guarda tudo num arquivo que abre em qualquer navegador, só com o que os jogadores já sabem.',
+      'No celular dos jogadores, o diário da campanha agora diz também onde pararam, quem estava e o que descobriram.',
+    ],
+  },
+  {
     id: '2027-03-18a',
     when: '29 de dezembro',
     title: 'Modelos de RPG com listas próprias',

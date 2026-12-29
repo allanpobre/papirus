@@ -8,6 +8,7 @@ import { byId, entityName } from '../model/universe'
 import { mesaTheme } from '../rpg/themes'
 import { conditionsOf, isDown, roundsLeft } from '../rpg/combat'
 import { attendanceOf, recentNotices, sessionSummary } from '../rpg/sessionLife'
+import { nightsOf } from '../rpg/story'
 import { openRequests, requestTargets } from '../rpg/requests'
 import { boardOf, gridOf, inTheDark, piecesOf, stepsLeft } from '../rpg/board'
 import { fightPhase, sideTurn, turnQueue } from '../rpg/fight'
@@ -80,7 +81,7 @@ export interface CodexSnapshot {
   /** Os relógios de progresso que o mestre mostra ("A guarda chega", 2 de 4). */
   clocks?: { id: string; name: string; size: number; filled: number }[]
   /** O diário da campanha: os resumos que o mestre publicou, sessão por sessão. */
-  journal?: { number: number; title: string; when: string; text: string }[]
+  journal?: { number: number; title: string; when: string; text: string; /** Onde pararam (só um lugar que o grupo conhece), quem jogou e o que descobriram. */ place?: string; who?: string[]; found?: string[] }[]
   /** Os últimos avisos do mestre na sessão em andamento ("Um inimigo aparece!"). */
   notices?: { id: string; at: string; text: string; tone: 'aviso' | 'perigo' | 'misterio' }[]
   /** Combate em andamento: a ordem e de quem é a vez. A vida e a Defesa dos inimigos não vêm. */
@@ -248,6 +249,28 @@ function combatOf(universe: Universe, groupId: string): CodexSnapshot['combat'] 
   }
 }
 
+/** O diário: os resumos publicados, cada um com o que o grupo já sabe daquela noite. */
+function journalOf(universe: Universe, groupId: string, codex: Codex, untilSession?: number): CodexSnapshot['journal'] {
+  const shared = universe.sessions.filter((s) => s.groupId === groupId && s.recapShared && s.recap.trim() && (untilSession === undefined || s.number <= untilSession))
+  if (!shared.length) return []
+  const nights = new Map(nightsOf(universe, groupId, codex).map((n) => [n.session.id, n]))
+  return shared
+    .sort((a, b) => a.number - b.number)
+    .map((s) => {
+      // Uma sessão ainda aberta pode ter o resumo publicado: vai só o texto.
+      const n = nights.get(s.id)
+      return {
+        number: s.number,
+        title: s.title,
+        when: s.playedOn,
+        text: s.recap.trim(),
+        ...(n?.place?.known ? { place: n.place.name } : {}),
+        ...(n?.who.length ? { who: n.who } : {}),
+        ...(n?.found.length ? { found: n.found } : {}),
+      }
+    })
+}
+
 export function codexSnapshot(universe: Universe, groupId: string, untilSession?: number): CodexSnapshot {
   const codex = codexFor(universe, groupId, untilSession)
   const group = byId(universe, 'groups', groupId)
@@ -294,10 +317,7 @@ export function codexSnapshot(universe: Universe, groupId: string, untilSession?
           done: r.results.map((x) => byId(universe, 'sheets', x.sheetId)?.name ?? '').filter(Boolean),
         }))
       : [],
-    journal: universe.sessions
-      .filter((s) => s.groupId === groupId && s.recapShared && s.recap.trim() && (untilSession === undefined || s.number <= untilSession))
-      .sort((a, b) => a.number - b.number)
-      .map((s) => ({ number: s.number, title: s.title, when: s.playedOn, text: s.recap.trim() })),
+    journal: journalOf(universe, groupId, codex, untilSession),
     combat: combatOf(universe, groupId),
     at: new Date().toISOString(),
     party: codex.sheets.map((s) => {

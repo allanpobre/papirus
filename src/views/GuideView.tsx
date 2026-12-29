@@ -91,7 +91,7 @@ const AREAS: Area[] = [
     intro: 'O mesmo mundo, numa campanha: preparar, o grupo, o que os jogadores veem e as regras.',
     parts: [
       { title: 'Preparar', what: 'A próxima sessão, o sistema, o grupo e os segredos ainda guardados.', tour: 'rpg-mestre', view: 'rpg', rpgTab: 'mestre' },
-      { title: 'Sessões', what: 'A estrada do grupo: cada sessão é uma parada no mapa, com preparação, registro, diário, iniciativa e as Estrelas e desejos do fim.', tour: 'rpg-sessoes', view: 'rpg', rpgTab: 'sessoes' },
+      { title: 'Sessões', what: 'A estrada do grupo: cada sessão é uma parada no mapa, com preparação, registro, diário, iniciativa e as Estrelas e desejos do fim. “A história até aqui” junta todas para reler ou baixar.', tour: 'rpg-sessoes', view: 'rpg', rpgTab: 'sessoes' },
       { title: 'Personagens', what: 'As fichas de jogo dos personagens: vida, ataques e rolagens a um toque.', tour: 'rpg-personagens', view: 'rpg', rpgTab: 'personagens' },
       { title: 'O grupo sabe', what: 'O antigo Codex: o que os jogadores já descobriram, no celular deles. Só aparece o que você revelou.', tour: 'rpg-codex', view: 'rpg', rpgTab: 'codex' },
       { title: 'Dados', what: 'Rolar qualquer dado, as tabelas aleatórias e os inimigos prontos.', tour: 'rpg-dados', view: 'rpg', rpgTab: 'dados' },

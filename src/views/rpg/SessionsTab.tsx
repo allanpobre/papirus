@@ -15,6 +15,7 @@ import { InitiativeTracker } from './InitiativeTracker'
 import { RecapEditor } from './Journal'
 import { GroupRoad, PlaceStop, StarsAndWishes } from './Road'
 import { useRpg } from './rpgContext'
+import { StorySoFar } from './StorySoFar'
 
 const QUICK_ROLLS = ['Acertou', 'Errou', 'Crítico!', 'Falha crítica', 'Passou', 'Não passou']
 
@@ -27,6 +28,7 @@ export function SessionsTab({ openFirst = null }: { openFirst?: string | null })
   const [openId, setOpenId] = useState<string | null>(
     () => openFirst ?? (nav.view === 'rpg' && nav.id && sessions.some((s) => s.id === nav.id) ? nav.id : null) ?? (phone ? null : (sessions.find((s) => s.status !== 'encerrada')?.id ?? sessions[0]?.id ?? null)),
   )
+  const [reading, setReading] = useState(false)
   const session = openId ? byId(universe, 'sessions', openId) : undefined
 
   const create = () => {
@@ -51,7 +53,7 @@ export function SessionsTab({ openFirst = null }: { openFirst?: string | null })
             <p className="muted small">Nenhuma sessão de {group.name} ainda.</p>
           </>
         ) : (
-          <GroupRoad group={group} sessions={sessions} openId={openId} onOpen={setOpenId} onCreate={create} />
+          <GroupRoad group={group} sessions={sessions} openId={openId} onOpen={setOpenId} onCreate={create} onRead={() => setReading(true)} />
         )}
       </section>
       <section className="split-detail" aria-label="Sessão">
@@ -61,6 +63,16 @@ export function SessionsTab({ openFirst = null }: { openFirst?: string | null })
           <Empty title="Escolha ou crie uma sessão." />
         )}
       </section>
+      {reading && (
+        <StorySoFar
+          group={group}
+          onClose={() => setReading(false)}
+          onOpen={(id) => {
+            setReading(false)
+            setOpenId(id)
+          }}
+        />
+      )}
     </div>
   )
 }
