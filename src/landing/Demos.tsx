@@ -755,7 +755,7 @@ function FichaScreen({ step }: { step: number }) {
         </div>
       </div>
       <div className="lp-ficha-chips">
-        <span className={`lp-chip${step >= 3 ? ' is-on' : ''}`}>Abalado</span>
+        <span className={`lp-chip${step >= 3 ? ' is-on' : ''}`}>Assustado</span>
         <span className="lp-chip lp-chip-add">+ Condição</span>
       </div>
       <div className={`lp-ficha-attack${step >= 1 && step <= 3 ? ' is-rolling' : ''}`}>
@@ -767,7 +767,7 @@ function FichaScreen({ step }: { step: number }) {
       <div className={`lp-ficha-attack${step >= 5 ? ' is-rolling' : ''}`}>
         <Zap size={14} />
         <span>
-          <strong>Golpe pessoal</strong> 2 PM · {step >= 5 ? 'usado' : 'Usar'}
+          <strong>Corte duplo</strong> 2 PM · {step >= 5 ? 'usado' : 'Usar'}
         </span>
       </div>
     </div>

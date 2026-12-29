@@ -30,7 +30,10 @@ interface TemplateSpec {
 /**
  * Modelos de partida. São só a estrutura (nomes de atributos e perícias, fórmulas e condições): sem texto de
  * livros e sem o nome de nenhum jogo comercial (os nomes dizem como se rola). Servem para muitos jogos de mesa
- * diferentes, e tudo é editável depois de criado. Os ids antigos (`d20-5e`, `t20`, `op`) ficam, porque já estão
+ * diferentes, e tudo é editável depois de criado. As listas são do Papirus, em palavras do dia a dia: não copiar a
+ * lista de perícias ou condições de um jogo. A exceção é o "d20 com modificador", que segue o documento de referência
+ * livre (SRD 5.1), com o crédito em `public/creditos.txt`. Mudar uma lista só vale para sistemas novos.
+ * Os ids antigos (`d20-5e`, `t20`, `op`) ficam, porque já estão
  * guardados nos sistemas criados.
  */
 const TEMPLATES: TemplateSpec[] = [
@@ -111,19 +114,17 @@ const TEMPLATES: TemplateSpec[] = [
       ['DEF', 'Defesa', 10],
     ],
     skills: [
-      ['Acrobacia', 'DES'], ['Adestramento', 'CAR'], ['Atletismo', 'FOR'], ['Atuação', 'CAR'], ['Cavalgar', 'DES'],
-      ['Conhecimento', 'INT'], ['Cura', 'SAB'], ['Diplomacia', 'CAR'], ['Enganação', 'CAR'], ['Fortitude', 'CON'],
-      ['Furtividade', 'DES'], ['Guerra', 'INT'], ['Iniciativa', 'DES'], ['Intimidação', 'CAR'], ['Intuição', 'SAB'],
-      ['Investigação', 'INT'], ['Jogatina', 'CAR'], ['Ladinagem', 'DES'], ['Luta', 'FOR'], ['Misticismo', 'INT'],
-      ['Nobreza', 'INT'], ['Ofício', 'INT'], ['Percepção', 'SAB'], ['Pilotagem', 'DES'], ['Pontaria', 'DES'],
-      ['Reflexos', 'DES'], ['Religião', 'SAB'], ['Sobrevivência', 'SAB'], ['Vontade', 'SAB'],
+      ['Atletismo', 'FOR'], ['Luta', 'FOR'], ['Mira', 'DES'], ['Esquiva', 'DES'], ['Furtividade', 'DES'],
+      ['Iniciativa', 'DES'], ['Mãos leves', 'DES'], ['Fôlego', 'CON'], ['Estudos', 'INT'], ['Magia', 'INT'],
+      ['Ofícios', 'INT'], ['Percepção', 'SAB'], ['Primeiros cuidados', 'SAB'], ['Vida ao ar livre', 'SAB'], ['Coragem', 'SAB'],
+      ['Convencer', 'CAR'], ['Blefar', 'CAR'], ['Intimidar', 'CAR'],
     ],
     skillFormula: '1d20+{atr}+{per}',
     attributeFormula: '1d20+{atr}',
     initiativeFormula: '1d20+{DES}+{per:Iniciativa}',
     resolution: 'total',
-    conditions: ['Abalado', 'Agarrado', 'Alquebrado', 'Apavorado', 'Atordoado', 'Caído', 'Cego', 'Confuso', 'Debilitado', 'Desprevenido', 'Enjoado', 'Enredado', 'Envenenado', 'Esmorecido', 'Exausto', 'Fascinado', 'Fatigado', 'Fraco', 'Frustrado', 'Imóvel', 'Inconsciente', 'Lento', 'Ofuscado', 'Paralisado', 'Pasmo', 'Sangrando', 'Surdo', 'Surpreendido', 'Vulnerável'],
-    fields: ['Raça', 'Classe e nível', 'Origem', 'Divindade'],
+    conditions: ['Ferido', 'Caído', 'Agarrado', 'Preso', 'Atordoado', 'Assustado', 'Confuso', 'Cego', 'Surdo', 'Envenenado', 'Sangrando', 'Cansado', 'Enfraquecido', 'Lento', 'Inconsciente'],
+    fields: ['Raça', 'Classe e nível', 'Passado', 'Crença'],
     skillGrades: [
       ['Treinado', 2],
       ['Experiente', 4],
@@ -133,13 +134,13 @@ const TEMPLATES: TemplateSpec[] = [
   {
     id: 'op',
     name: 'Vários d20, fica o maior',
-    description: 'Cinco atributos de 0 a 5 dizem quantos d20 rolar (fica o maior); com 0, rola 2 e fica o pior. Vida, esforço e sanidade.',
+    description: 'Cinco atributos de 0 a 5 dizem quantos d20 rolar (fica o maior); com 0, rola 2 e fica o pior. Vida, fôlego e calma.',
     attributes: [
       ['AGI', 'Agilidade'],
       ['FOR', 'Força'],
-      ['INT', 'Intelecto'],
-      ['PRE', 'Presença'],
-      ['VIG', 'Vigor'],
+      ['MEN', 'Mente'],
+      ['CON', 'Convívio'],
+      ['RES', 'Resistência'],
     ],
     attrDefault: 1,
     attrMin: 0,
@@ -147,25 +148,23 @@ const TEMPLATES: TemplateSpec[] = [
     modifierRule: 'nenhum',
     resources: [
       ['PV', 'Pontos de vida', 20],
-      ['PE', 'Pontos de esforço', 2],
-      ['SAN', 'Sanidade', 12],
+      ['FOL', 'Fôlego', 2],
+      ['CAL', 'Calma', 12],
       ['DEF', 'Defesa', 10],
     ],
     skills: [
-      ['Acrobacia', 'AGI'], ['Adestramento', 'PRE'], ['Artes', 'PRE'], ['Atletismo', 'FOR'], ['Atualidades', 'INT'],
-      ['Ciências', 'INT'], ['Crime', 'AGI'], ['Diplomacia', 'PRE'], ['Enganação', 'PRE'], ['Fortitude', 'VIG'],
-      ['Furtividade', 'AGI'], ['Iniciativa', 'AGI'], ['Intimidação', 'PRE'], ['Intuição', 'PRE'], ['Investigação', 'INT'],
-      ['Luta', 'FOR'], ['Medicina', 'INT'], ['Ocultismo', 'INT'], ['Percepção', 'PRE'], ['Pilotagem', 'AGI'],
-      ['Pontaria', 'AGI'], ['Profissão', 'INT'], ['Reflexos', 'AGI'], ['Religião', 'PRE'], ['Sobrevivência', 'INT'],
-      ['Tática', 'INT'], ['Tecnologia', 'INT'], ['Vontade', 'PRE'],
+      ['Atletismo', 'FOR'], ['Luta', 'FOR'], ['Mira', 'AGI'], ['Esquiva', 'AGI'], ['Furtividade', 'AGI'],
+      ['Iniciativa', 'AGI'], ['Dirigir', 'AGI'], ['Abrir fechaduras', 'AGI'], ['Investigar', 'MEN'], ['Observar', 'MEN'],
+      ['Computadores', 'MEN'], ['Primeiros socorros', 'MEN'], ['Lendas e símbolos', 'MEN'], ['Conversar', 'CON'], ['Mentir', 'CON'],
+      ['Intimidar', 'CON'], ['Aguentar firme', 'RES'], ['Sangue-frio', 'RES'],
     ],
     skillFormula: '{atr}d20kh1+{per}',
     attributeFormula: '{atr}d20kh1',
     initiativeFormula: '{AGI}d20kh1+{per:Iniciativa}',
     resolution: 'total',
     zeroDiceRule: true,
-    conditions: ['Abalado', 'Agarrado', 'Apavorado', 'Caído', 'Cego', 'Confuso', 'Enlouquecendo', 'Enredado', 'Esmorecido', 'Exausto', 'Fatigado', 'Fraco', 'Inconsciente', 'Lento', 'Machucado', 'Morrendo', 'Paralisado', 'Surdo', 'Vulnerável'],
-    fields: ['Origem', 'Classe', 'Trilha', 'Nível'],
+    conditions: ['Ferido', 'Caído', 'Preso', 'Assustado', 'Em pânico', 'Confuso', 'Cego', 'Surdo', 'Cansado', 'Lento', 'Inconsciente', 'À beira da morte'],
+    fields: ['Ocupação', 'Passado', 'Nível'],
     skillGrades: [
       ['Treinado', 5],
       ['Veterano', 10],
@@ -178,13 +177,12 @@ const TEMPLATES: TemplateSpec[] = [
     description: 'Atributos e perícias de 0 a 99; rola d100 e passa se tirar igual ou menos.',
     attributes: [
       ['FOR', 'Força'],
-      ['CON', 'Constituição'],
-      ['TAM', 'Tamanho'],
       ['DES', 'Destreza'],
-      ['APA', 'Aparência'],
-      ['INT', 'Inteligência'],
-      ['POD', 'Poder'],
-      ['EDU', 'Educação'],
+      ['VIG', 'Vigor'],
+      ['RAC', 'Raciocínio'],
+      ['SEN', 'Sentidos'],
+      ['VON', 'Vontade'],
+      ['CAR', 'Carisma'],
     ],
     attrDefault: 50,
     attrMin: 0,
@@ -192,23 +190,22 @@ const TEMPLATES: TemplateSpec[] = [
     modifierRule: 'nenhum',
     resources: [
       ['PV', 'Pontos de vida', 10],
-      ['PM', 'Pontos de magia', 10],
-      ['SAN', 'Sanidade', 50],
+      ['ENE', 'Energia', 10],
+      ['CAL', 'Calma', 50],
       ['SOR', 'Sorte', 50],
     ],
     skills: [
-      ['Antropologia', null], ['Arqueologia', null], ['Charme', null], ['Chaveiro', null], ['Ciência', null],
-      ['Contabilidade', null], ['Direito', null], ['Disfarce', null], ['Encontrar', null], ['Escalar', null],
-      ['Escutar', null], ['Esquivar', null], ['Furtividade', null], ['História', null], ['Intimidação', null],
-      ['Lábia', null], ['Medicina', null], ['Mitos', null], ['Natação', null], ['Ocultismo', null], ['Persuasão', null],
-      ['Primeiros socorros', null], ['Psicologia', null], ['Rastrear', null], ['Usar bibliotecas', null],
+      ['Briga', null], ['Tiro', null], ['Esquivar', null], ['Escalar', null], ['Nadar', null],
+      ['Esconder-se', null], ['Procurar', null], ['Escutar', null], ['Seguir rastros', null], ['Pesquisar', null],
+      ['Consertar', null], ['Dirigir', null], ['Primeiros socorros', null], ['Lendas antigas', null], ['Ler pessoas', null],
+      ['Convencer', null], ['Mentir', null], ['Assustar', null],
     ],
     skillFormula: 'd100',
     attributeFormula: 'd100',
     initiativeFormula: '{DES}',
     resolution: 'abaixo',
-    conditions: ['Ferimento grave', 'Inconsciente', 'Insanidade temporária', 'Insanidade indefinida', 'Morrendo'],
-    fields: ['Ocupação', 'Idade', 'Residência'],
+    conditions: ['Ferido', 'Gravemente ferido', 'Abalado', 'Em pânico', 'Inconsciente', 'À beira da morte'],
+    fields: ['Ocupação', 'Idade', 'De onde vem'],
   },
   {
     id: 'parada',
@@ -229,7 +226,7 @@ const TEMPLATES: TemplateSpec[] = [
     ],
     skills: [
       ['Briga', 'FIS'], ['Esportes', 'FIS'], ['Furtividade', 'FIS'], ['Empatia', 'SOC'], ['Persuasão', 'SOC'],
-      ['Manha', 'SOC'], ['Investigação', 'MEN'], ['Ocultismo', 'MEN'], ['Medicina', 'MEN'],
+      ['Lábia', 'SOC'], ['Investigação', 'MEN'], ['Ocultismo', 'MEN'], ['Medicina', 'MEN'],
     ],
     skillFormula: '{atr}d10+{per}d10',
     attributeFormula: '{atr}d10',
@@ -237,7 +234,7 @@ const TEMPLATES: TemplateSpec[] = [
     resolution: 'sucessos',
     successTarget: 8,
     conditions: ['Ferido', 'Abalado', 'Exausto', 'Em choque'],
-    fields: ['Conceito', 'Virtude', 'Vício'],
+    fields: ['Conceito', 'Qualidade', 'Defeito'],
   },
 ]
 

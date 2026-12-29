@@ -13,6 +13,19 @@ describe('modelos de sistema sem o nome de nenhum jogo', () => {
     for (const texto of [t.name, t.description, s.name, ...s.fields, ...s.resources.map((r) => r.name)]) expect(texto).not.toMatch(COMERCIAIS)
   })
 
+  it('as listas são do Papirus: nada das palavras próprias de um jogo, e curtas o bastante para não ser a lista de ninguém', () => {
+    const PROPRIAS = /jogatina|ladinagem|misticismo|nobreza|pontaria|alquebrado|esmorecido|frustrado|enlouquecendo|atualidades|mitos|usar bibliotecas|insanidade|pontos de esforço|divindade|trilha/i
+    for (const id of ['t20', 'op', 'd100', 'parada']) {
+      const s = systemFromTemplate(id)
+      expect(s.skills.length, id).toBeLessThan(20)
+      expect(s.conditions.length, id).toBeLessThan(20)
+      for (const nome of [...s.skills, ...s.attributes, ...s.resources].map((x) => x.name).concat(s.conditions, s.fields)) expect(nome, id).not.toMatch(PROPRIAS)
+      // Um nome repetido na mesma ficha confunde quem joga (e as fórmulas, que acham pelo nome).
+      const nomes = [...s.skills, ...s.attributes, ...s.resources].map((x) => x.name)
+      expect(new Set(nomes).size, id).toBe(nomes.length)
+    }
+  })
+
   it('os ids antigos continuam (já estão guardados nos sistemas criados)', () => {
     expect(SYSTEM_TEMPLATES.map((t) => t.id)).toEqual(['narrativo', 'd20-5e', 't20', 'op', 'd100', 'parada'])
   })

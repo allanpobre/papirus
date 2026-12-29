@@ -449,15 +449,15 @@ export function buildSample(chapters: { titulo: string; paragrafos: string[] }[]
       fields: { ...base.fields, ...fields },
     })
   }
-  pc('Inácia', 'Ana', { FIS: 2, SOC: 4, MEN: 3 }, { Persuasão: 2, Manha: 2, Empatia: 1 }, { Conceito: 'Costureira que ouve tudo', Virtude: 'Lealdade', Vício: 'Curiosidade' })
-  pc('Tomé', 'Bruno', { FIS: 4, SOC: 2, MEN: 2 }, { Briga: 2, Esportes: 1, Furtividade: 2 }, { Conceito: 'Sacristão do padre Lopes', Virtude: 'Coragem', Vício: 'Gula' })
-  pc('Dr. Fagundes', 'Carla', { FIS: 1, SOC: 3, MEN: 5 }, { Medicina: 3, Investigação: 2 }, { Conceito: 'O “médico sem clínica”', Virtude: 'Paciência', Vício: 'Inveja do alienista' })
+  pc('Inácia', 'Ana', { FIS: 2, SOC: 4, MEN: 3 }, { Persuasão: 2, Lábia: 2, Empatia: 1 }, { Conceito: 'Costureira que ouve tudo', Qualidade: 'Lealdade', Defeito: 'Curiosidade' })
+  pc('Tomé', 'Bruno', { FIS: 4, SOC: 2, MEN: 2 }, { Briga: 2, Esportes: 1, Furtividade: 2 }, { Conceito: 'Sacristão do padre Lopes', Qualidade: 'Coragem', Defeito: 'Gula' })
+  pc('Dr. Fagundes', 'Carla', { FIS: 1, SOC: 3, MEN: 5 }, { Medicina: 3, Investigação: 2 }, { Conceito: 'O “médico sem clínica”', Qualidade: 'Paciência', Defeito: 'Inveja do alienista' })
   {
     const base = draftSheet('Porfírio (barbeiro)', sistema, { role: 'npc', groupId: grupo.id, entityId: porfirio.id })
     ;[u] = insert(u, 'sheets', {
       ...base,
       attributes: { ...base.attributes, [attr('SOC')]: 4 },
-      skills: { ...base.skills, [skill('Persuasão')]: 3, [skill('Manha')]: 2 },
+      skills: { ...base.skills, [skill('Persuasão')]: 3, [skill('Lábia')]: 2 },
       notes: 'Ajuda os jogadores se isso o aproximar da câmara. Muda de ideia quando o vento muda.',
     })
   }

@@ -114,3 +114,16 @@ test('no celular, anotar uma ponta solta e criar evento ficam atrás do "+"', as
   await expect(menu.getByRole('group', { name: 'Escrita' }).getByRole('button', { name: 'Publicar' })).toBeVisible()
   await expect(menu.getByRole('group', { name: 'Ferramentas' }).getByRole('button', { name: /^Ajustes/ })).toBeVisible()
 })
+
+test('título comprido: a janela se chama "Ponta solta" e o título desce para o texto', async ({ page }) => {
+  const titulo = 'Por que o faroleiro apagou a luz na noite em que o navio do irmão dele voltava do norte com a chave?'
+  await page.goto('/app/?exemplo=ostria')
+  await openPart(page, 'Pontas soltas')
+  await page.getByRole('button', { name: 'Anotar uma ponta solta' }).click()
+  await page.getByRole('textbox', { name: 'Anotar uma ponta solta' }).fill(titulo)
+  await page.keyboard.press('Enter')
+  const janela = page.getByRole('dialog', { name: 'Ponta solta' })
+  if (!(await janela.isVisible())) await page.locator('.end-open', { hasText: 'faroleiro' }).click()
+  await expect(janela).toContainText(titulo)
+  expect((await janela.getByRole('heading', { name: 'Ponta solta' }).boundingBox())!.height).toBeLessThan(50)
+})

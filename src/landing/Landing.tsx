@@ -171,7 +171,7 @@ export function Landing() {
                 <WifiOff size={15} aria-hidden="true" /> Funciona sem internet
               </li>
               <li>
-                <Lock size={15} aria-hidden="true" /> Seus dados ficam com você
+                <Lock size={15} aria-hidden="true" /> Sem conta, tudo fica no aparelho
               </li>
             </ul>
             {/* No celular as seções do alto não cabem: o atalho mora aqui. */}
@@ -239,13 +239,13 @@ export function Landing() {
             </li>
             <li>
               <span className="lp-step-n">2</span>
-              <h3>Página: escreva com a porta fechada</h3>
+              <h3>Página: só você e o texto</h3>
               <p>Só o texto e, no alto, o que a cena precisa fazer. Nada de sublinhados ou perguntas puxando o olho: elas esperam a revisão. Um trecho selecionado ainda vira ficha, fato ou comentário.</p>
               <StepScreen n={2} />
             </li>
             <li>
               <span className="lp-step-n">3</span>
-              <h3>Revisão: abra a porta</h3>
+              <h3>Revisão: hora de olhar de perto</h3>
               <p>A margem volta: quem aparece, o que a cena planta ou paga e as perguntas quando algo não fecha, como alguém em dois lugares no mesmo dia. O Papirus não julga o texto; ele conta o que você marcou.</p>
               <StepScreen n={3} />
             </li>
@@ -338,17 +338,26 @@ export function Landing() {
                   <Swords size={18} aria-hidden="true" /> Combate com fila de turnos e três jeitos de iniciativa: clássica, por lados ou pipoca (quem agiu escolhe o próximo, pelo celular). O app diz se o ataque acerta pela Defesa e tira o dano da vida
                 </li>
                 <li>
-                  <Smartphone size={18} aria-hidden="true" /> O cartão do jogador: vida, defesa e ataques a um toque. Na vez dele, o celular vibra e mostra tudo no meio da tela
+                  <Smartphone size={18} aria-hidden="true" /> O cartão do jogador: vida, defesa e ataques a um toque. Na vez dele, os ataques aparecem à mão, e no Android o celular também vibra
                 </li>
               </ul>
               <details className="lp-more">
-                <summary>Mais 3 coisas da Mesa</summary>
+                <summary>Mais 6 coisas da Mesa</summary>
                 <ul className="lp-checks">
                 <li>
                   <Palette size={18} aria-hidden="true" /> Cada mesa com o clima do gênero, escolhido pelo mestre; cada jogador escolhe claro ou escuro
                 </li>
                 <li>
                   <Radio size={18} aria-hidden="true" /> Mesa ao vivo: cada jogador rola pela própria ficha no celular, e a mesa toda vê. Revelações, mapa e a vez no combate chegam na hora
+                </li>
+                <li>
+                  <Smartphone size={18} aria-hidden="true" /> Convite por link ou QR code: ninguém precisa de conta, nem o mestre
+                </li>
+                <li>
+                  <MapIcon size={18} aria-hidden="true" /> Um tabuleiro em grade para a luta, com o chão da cena e uma peça para cada um
+                </li>
+                <li>
+                  <ImageIcon size={18} aria-hidden="true" /> A cena numa TV ou tela grande, só com o que os jogadores podem saber, e som de ambiente
                 </li>
                 <li>
                   <EyeOff size={18} aria-hidden="true" /> Segredos ficam com você; uma mentira aparece só como “segundo fulano”
@@ -395,7 +404,7 @@ export function Landing() {
         <section className="lp-section lp-inside" id="telas" aria-labelledby="telas-titulo">
           <p className="lp-eyebrow">Por dentro</p>
           <h2 id="telas-titulo">Veja como é usar, setor por setor.</h2>
-          <p className="lp-lede">Três partes separadas, cada uma com as suas telas. Escolha um setor.</p>
+          <p className="lp-lede">A Escrita, a Mesa e a Oficina por dentro. Escolha uma.</p>
           <ScreensShowcase />
         </section>
         </div>
@@ -406,7 +415,7 @@ export function Landing() {
             <Users size={14} aria-hidden="true" /> Com os amigos
           </p>
           <h2 id="juntos-titulo">Escrever é sozinho. Ler pode ser junto.</h2>
-          <p className="lp-lede">Com uma conta (opcional), você ganha um perfil, adiciona amigos e decide, livro por livro, quem pode ler: só você, os amigos ou todo mundo.</p>
+          <p className="lp-lede">Com uma conta (opcional), você ganha um perfil, adiciona amigos e decide, livro por livro, quem vê e se dá para ler ali mesmo. Mostrar livros no perfil é para quem tem 16 anos ou mais.</p>
           <div className="lp-together-wrap">
             <div>
               <FeatureCards items={TOGETHER.slice(0, 4)} className="lp-together" />
@@ -439,19 +448,19 @@ export function Landing() {
           <div className="lp-principle-list">
             <blockquote>
               <p>Nada é obrigatório.</p>
-              <span>Escreva sem criar uma ficha sequer. Esconda do menu o que você não usa. Cada automação pode ser desligada.</span>
+              <span>Escreva sem criar uma ficha sequer. Esconda do menu o que você não usa. O destaque dos nomes, a margem e as perguntas podem ser desligados.</span>
             </blockquote>
             <blockquote>
               <p>Nada vira canon sem você.</p>
               <span>O Papirus sugere e pergunta. Contradições podem ser propositais: mistério, magia ou mentira de personagem.</span>
             </blockquote>
             <blockquote>
-              <p>Seu texto não some.</p>
-              <span>Cada frase fica guardada na hora, até se a aba fechar no meio dela. Sem internet, continue: quando ela volta, tudo sobe. Em dois aparelhos ao mesmo tempo, junta os dois.</span>
+              <p>Seu texto fica guardado enquanto você escreve.</p>
+              <span>Sem conta, ele mora só neste aparelho: baixe uma cópia de vez em quando (no iPhone, o Safari pode apagar o que passa 7 dias sem abrir). Com conta, o Papirus junta o que você fez em dois aparelhos e pergunta quando o mesmo trecho mudou nos dois.</span>
             </blockquote>
             <blockquote>
               <p>Seus dados são seus.</p>
-              <span>Tudo fica no seu navegador. Baixe o backup, salve numa pasta do computador ou, se quiser, numa conta para usar em vários aparelhos.</span>
+              <span>Sem conta, tudo fica no seu navegador. Baixe o backup ou, no Chrome e no Edge do computador, salve numa pasta. Só vai para o servidor o que você põe na conta, manda por link ou mostra na mesa ao vivo.</span>
             </blockquote>
           </div>
         </section>
@@ -461,7 +470,7 @@ export function Landing() {
         <section className="lp-final" aria-labelledby="final-titulo">
           <img className="lp-final-map" src={OZ_MAP} alt="" aria-hidden="true" loading="lazy" />
           <h2 id="final-titulo">Abra o caderno.</h2>
-          <p>Leva dez segundos: dê um nome ao seu mundo e comece a escrever.</p>
+          <p>Dê um nome ao seu mundo e comece a escrever.</p>
           <div className="lp-ctas">
             <a className="btn btn-primary btn-lg" href={APP}>
               {primary} <ArrowRight size={18} />
@@ -525,8 +534,8 @@ const FEATURES = [
   { icon: CalendarRange, title: 'Linha do tempo', text: 'Eras, eventos e cenas datadas, com um calendário próprio (“12 de Neblina de 359 DC”) e a idade de cada um em cada evento.' },
   { icon: MapIcon, title: 'Mapas', text: 'Suba a imagem do seu mapa e marque os lugares. Revele ao grupo só os marcadores que ele conhece.' },
   { icon: ImageIcon, title: 'Imagens', text: 'Capa do universo, retratos, mapas e imagens nas cenas, encolhidas sozinhas para não pesar.' },
-  { icon: Headphones, title: 'Ler e ouvir', text: 'Leia como livro, com um caderno que não dá spoiler, ou ouça o texto em voz alta para revisar.' },
-  { icon: Printer, title: 'Livro pronto', text: 'Do manuscrito ao livro: revisar, o que os leitores disseram, diagramar e baixar em PDF, EPUB ou Word, com a lombada e o molde da capa para a gráfica.' },
+  { icon: Headphones, title: 'Ler e ouvir', text: 'Leia como livro, com um caderno que não dá spoiler, ouça em voz alta ou veja como novela visual, com o rosto de quem fala.' },
+  { icon: Printer, title: 'Livro pronto', text: 'Do manuscrito ao livro: revisar, o que os leitores disseram, diagramar e baixar em EPUB ou Word, ou salvar em PDF pela impressão, com a lombada e o molde da capa para a gráfica.' },
   { icon: Target, title: 'Começar sem travar', text: 'O Início abre na cena em que você parou, com a última frase e o bilhete que você deixou para amanhã. Meta do dia (ou a do prazo), a semana e o calendário de escrita.' },
   { icon: MessageSquareText, title: 'Comentários e versões', text: 'Notas presas ao texto e versões de cada cena para comparar e voltar atrás.' },
   { icon: ScrollText, title: 'Perguntar ao mundo (opcional)', text: 'Pergunte à sua lore com IA, usando a sua chave. Ele só lê o que você manda e nunca muda nada.' },
@@ -540,7 +549,7 @@ const WORLD = [
   { icon: ScrollText, title: 'Lendas e documentos', text: 'cartas, profecias e crônicas, ligadas às fichas e às datas.' },
   { icon: Layers, title: 'Efeito dominó', text: '“E se sumir?” mostra o que cai junto quando uma ficha some do mundo.' },
   { icon: Dices, title: 'No jogo', text: 'espécie e cultura dão os bônus na ficha de jogo da mesa.' },
-  { icon: FolderInput, title: 'Trazer de outros apps', text: 'notas do Obsidian, Kanka e World Anvil.' },
+  { icon: FolderInput, title: 'Trazer de outros apps', text: 'Obsidian, Kanka e World Anvil (em teste). Você confere tudo antes de entrar.' },
   { icon: Sparkles, title: 'Universos alternativos', text: 'quem você autorizar cria um AU do seu mundo, sem os segredos; você escolhe o que dele vira canon.' },
   { icon: Globe, title: 'Wiki do mundo', text: 'um site para leitores ou jogadores, em quatro estilos, sem segredos e, se quiser, sem spoiler. Também por link: quem recebe lê no navegador, sem conta.' },
 ] as const
@@ -549,15 +558,15 @@ const BOOK = [
   { icon: BookOpenCheck, title: 'Revisar por onde começar', text: 'o Papirus arruma travessões, aspas e espaços; o resto vem cena a cena.' },
   { icon: MessageSquareText, title: 'O que os leitores disseram', text: 'comentários e reações, capítulo a capítulo.' },
   { icon: Palette, title: 'Diagramar', text: 'letra, tamanho da página e capa, vendo as páginas de verdade.' },
-  { icon: Printer, title: 'Baixar', text: 'PDF para imprimir, EPUB, Word, texto e a capa com lombada para a gráfica.' },
+  { icon: Printer, title: 'Baixar', text: 'EPUB, Word e texto num toque, PDF pela janela de impressão e o molde da capa com lombada para a gráfica.' },
 ] as const
 
-const SHELF = ['Fundamentos', 'Fantasia', 'Ficção científica', 'Mistério', 'Romance', 'Terror', 'Drama e realismo', 'Personagem', 'Estrutura', 'Diálogo', 'Ritmo e tensão', 'Revisão', 'Mestrar', 'Aventuras e vilões']
+const SHELF = ['Fundamentos', 'Fantasia', 'Ficção científica', 'Mistério', 'Romance', 'Terror', 'Drama e realismo', 'Personagem', 'Estrutura', 'Diálogo', 'Ritmo e tensão', 'Revisão', 'Mestrar', 'Aventuras e vilões', 'Herói e quem o guia', 'Quem complica', 'Formatos de enredo', 'Motivação e falha']
 
 const TOGETHER = [
   { icon: BookOpenCheck, title: 'Estante', text: 'Publique um livro para os amigos (ou para todo mundo) e eles leem direto no navegador.' },
   { icon: Bell, title: 'Novidades', text: 'Quem pôs livro novo na estante, quem bateu a meta, quem pediu amizade.' },
-  { icon: Users, title: 'Leitores beta', text: 'Mande um link de leitura e receba comentários presos ao trecho e reações por capítulo.' },
+  { icon: Users, title: 'Leitores beta', text: 'Mande um link de leitura e receba comentários presos ao trecho, sem a pessoa criar conta. Na Estante, quem tem conta reage a cada capítulo.' },
   { icon: Trophy, title: 'Desafios', text: 'Uma proposta por dia e desafios entre amigos. Medalhas para quem gosta.' },
   { icon: Flame, title: 'Sequência', text: 'Dias seguidos escrevendo, contados só se você quiser contar.' },
   { icon: Trophy, title: 'Placar dos treinos', text: 'Entre amigos ou de todo mundo, na semana ou no mês. Só números: o texto nunca aparece.' },
@@ -637,7 +646,7 @@ const STARTS: number[][] = (() => {
 /** Os três exemplos, prontos para abrir (a vitrine: o World Anvil mostra imagens; aqui, o mundo abre de verdade). */
 const SAMPLES: { id: string; name: string; by: string; genre: string; text: string; href: string; read?: string; map: string }[] = [
   { id: 'oz', name: 'Terra de Oz', by: '“O Mágico de Oz”, de L. Frank Baum (1900)', genre: 'Fantasia clássica', text: 'O livro inteiro, os quatro países no mapa, povos, segredos e uma Mesa pronta para jogar.', href: `${APP}?exemplo`, read: `${APP}?exemplo&ler`, map: OZ_MAP },
-  { id: 'alienista', name: 'O Alienista', by: 'Machado de Assis (1882)', genre: 'Clássico brasileiro', text: 'Itaguaí, a Casa Verde e quem é louco, ficha por ficha, com o que cada um sabe em cada capítulo.', href: `${APP}?exemplo=alienista`, map: ITAGUAI_MAP },
+  { id: 'alienista', name: 'O Alienista', by: 'Machado de Assis (1882)', genre: 'Clássico brasileiro', text: 'Itaguaí, a Casa Verde e quem é louco, ficha por ficha, com alguns segredos e quem já sabe deles.', href: `${APP}?exemplo=alienista`, map: ITAGUAI_MAP },
   { id: 'ostria', name: 'As Cinzas de Ostria', by: 'Um mundo de fantasia feito no Papirus', genre: 'Fantasia de intriga', text: 'Um reino em ruínas, um estranho pálido e uma herdeira: segredos, mapa político e ligações que mudam com o tempo.', href: `${APP}?exemplo=ostria`, map: OSTRIA_MAP },
 ]
 

@@ -142,7 +142,7 @@ body[data-sector='mesa'][data-mesa-tema='pergaminho'][data-mesa-modo='claro'] {
   --glow-2: 47 107 79;
 }
 
-/* Paranormal: terror e investigação. */
+/* Vigília (id `paranormal`): terror e investigação. */
 body[data-sector='mesa'][data-mesa-tema='paranormal'][data-mesa-modo='escuro'] {
   --bg: #09090c;
   --surface: #111116;
