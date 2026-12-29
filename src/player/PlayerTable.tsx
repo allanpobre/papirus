@@ -94,8 +94,9 @@ export function PlayerTable({
     remember('codex-aba', t)
     scrollTo({ top: 0 })
   }
-  // A vez que o jogador já fechou (ou terminou): o aviso não volta até a próxima.
+  // A vez que o jogador já tirou do meio da tela: segue no pé (no computador, no Palco) até ele dizer "Terminei".
   const [closedTurn, setClosedTurn] = useState<string | null>(null)
+  const [doneTurn, setDoneTurn] = useState<string | null>(null)
   const [rolling, setRolling] = useState(false)
   // Em quem a pessoa tocou no tabuleiro: o ataque já sai nele.
   const [aimed, setAimed] = useState<string | null>(null)
@@ -191,11 +192,46 @@ export function PlayerTable({
   const attacks = rolls.filter((r) => r.kind === 'ataque')
   const turnKey = myTurn && combat ? `${combat.round}-${combat.order.find((e) => e.current && e.name === me)?.id}` : null
   // Na grade, a vez é jogada no próprio tabuleiro: nada cobre a tela.
-  const showTurn = Boolean(!board && turnKey && turnKey !== closedTurn && !ask && !aiming && !asking && !rolling)
+  const playing = Boolean(turnKey && turnKey !== doneTurn)
+  const showTurn = Boolean(!board && playing && turnKey !== closedTurn && !ask && !aiming && !asking && !rolling)
+  const turnHere = playing && (Boolean(board) || turnKey === closedTurn)
   const done = (to?: string) => {
-    setClosedTurn(turnKey)
+    setDoneTurn(turnKey)
     onTurn(to)
   }
+  // A vez saiu dele: se o mestre voltar atrás, ela aparece de novo.
+  useEffect(() => {
+    if (turnKey) return
+    setClosedTurn(null)
+    setDoneTurn(null)
+  }, [turnKey])
+
+  // Rolou: a vez sai do meio da tela, para o dano e "Terminei" ficarem à mão.
+  const play = (act: () => void) => {
+    setClosedTurn(turnKey)
+    act()
+  }
+  const damageBtn = canDamage && (
+    <button
+      type="button"
+      className="btn btn-sm player-damage"
+      onClick={() =>
+        go({ roll: lastAttack, name: `${lastAttack.name} (dano${crit ? ' crítico' : ''})`, kind: 'dano', expression: crit ? critDamage(lastAttack.damage!, lastAttack.mult ?? 2) : lastAttack.damage! }, last.aim)
+      }
+    >
+      Rolar dano{crit ? ' crítico' : ''}
+    </button>
+  )
+  // A vez dele: no celular, fixa no pé da tela, em qualquer aba; no computador, no Palco.
+  const turnActs = me && combat && (
+    <section className={wide ? 'player-turn-here' : 'player-dock-actions player-vez'} aria-label={`Sua vez, ${me}`}>
+      <p className="player-turn" role="status">
+        <Swords size={15} aria-hidden="true" /> Sua vez, {me}!{mark && ` Alvo: ${mark.name}.`}
+      </p>
+      {!wide && damageBtn}
+      <TurnActs key={turnKey} me={me} combat={combat} attacks={attacks} dock={!wide} warn={(a) => tooFar(combat, me, mark?.id ?? null, a.reach)} onAttack={(r) => start(pick(r))} onOther={() => setRolling(true)} onDone={done} />
+    </section>
+  )
 
   // O celular quieto: durante a sessão a tela fica acesa, mas escura, e só acende na vez dele, num pedido ou numa carta.
   const [stayLit, setStayLit] = useState(() => recall('codex-acesa') !== 'nao')
@@ -289,21 +325,9 @@ export function PlayerTable({
             onTarget={(id) => setAimed(id === aimed ? null : id)}
           />
         )}
-        {combat && board && myTurn && me && turnKey !== closedTurn && (
-          <section className="player-turn-here" aria-label={`Sua vez, ${me}`}>
-            <p className="player-turn" role="status">
-              <Swords size={15} aria-hidden="true" /> Sua vez, {me}!{mark && ` Alvo: ${mark.name}.`}
-            </p>
-            <TurnActs me={me} combat={combat} attacks={attacks} warn={(a) => tooFar(combat, me, mark?.id ?? null, a.reach)} onAttack={(r) => start(pick(r))} onOther={() => setRolling(true)} onDone={done} />
-          </section>
-        )}
+        {wide && turnHere && turnActs}
         {board && <SceneBoard codex={codex} pc={pc} small />}
         {board && live}
-        {!board && myTurn && (
-          <p className="player-turn" role="status">
-            <Swords size={15} aria-hidden="true" /> Sua vez, {me}!
-          </p>
-        )}
         <Feed feed={feed} />
         {!codex.scene && !codex.shown && !combat && !feed.length && <p className="muted small player-quiet">Nada acontecendo na mesa agora. As rolagens, a cena e o combate aparecem aqui.</p>}
       </section>
@@ -365,19 +389,10 @@ export function PlayerTable({
       <div className={wide ? 'player-grid' : 'player-stack'}>{(['eu', 'mesa', 'codex'] as Tab[]).map((t) => panels[t])}</div>
 
       <div className="player-bottom">
-        {(me || codex.party.length === 0) && (
+        {!wide && turnHere && turnActs}
+        {(me || codex.party.length === 0) && (wide || !turnHere) && (
           <div className="player-dock-actions">
-            {canDamage && (
-              <button
-                type="button"
-                className="btn btn-sm"
-                onClick={() =>
-                  go({ roll: lastAttack, name: `${lastAttack.name} (dano${crit ? ' crítico' : ''})`, kind: 'dano', expression: crit ? critDamage(lastAttack.damage!, lastAttack.mult ?? 2) : lastAttack.damage! }, last.aim)
-                }
-              >
-                Rolar dano{crit ? ' crítico' : ''}
-              </button>
-            )}
+            {damageBtn}
             <button type="button" className="btn btn-primary player-roll-btn" onClick={() => setRolling(true)}>
               <Dices size={16} aria-hidden="true" /> {me ? `Rolar como ${me}` : 'Rolar'}
             </button>
@@ -403,7 +418,7 @@ export function PlayerTable({
         </div>
       )}
       {showTurn && me && combat && (
-        <YourTurn me={me} combat={combat} attacks={attacks} onAttack={(r) => start(pick(r))} onOther={() => setRolling(true)} onDone={done} onClose={() => setClosedTurn(turnKey)} />
+        <YourTurn me={me} combat={combat} attacks={attacks} onAttack={(r) => play(() => start(pick(r)))} onOther={() => play(() => setRolling(true))} onDone={done} onClose={() => setClosedTurn(turnKey)} />
       )}
 
       {creating && codex.create && (

@@ -6960,3 +6960,58 @@ html.is-tv.is-parada * {
   line-height: 1.2;
   text-align: center;
 }
+
+/* A vez do jogador no celular: no pé da tela, no lugar do botão de rolar. */
+.player-vez {
+  align-items: stretch;
+  justify-content: stretch;
+}
+.player-vez > .player-turn {
+  flex: 1 1 100%;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.player-vez > .player-turn-acts {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  max-height: 9rem;
+  overflow-y: auto;
+}
+.player-vez > .player-turn-acts > .btn {
+  flex: 1 1 calc(50% - 0.45rem);
+  flex-wrap: wrap;
+  justify-content: center;
+  min-width: 0;
+  min-height: 46px;
+  margin: 0;
+  padding: 0.3rem 0.6rem;
+  box-shadow: none;
+  font-size: 0.95rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.player-vez > .btn {
+  flex: 1 1 calc(50% - 0.45rem);
+  justify-content: center;
+  min-height: 44px;
+}
+.player-vez > .player-damage {
+  flex-basis: 100%;
+}
+.player-vez > .player-pass {
+  flex: 1 1 100%;
+  margin-top: 0;
+}
+.player-vez > .player-pass .chips {
+  max-height: 7rem;
+  overflow-y: auto;
+}
+.player.has-dock:has(.player-vez) .player-main {
+  padding-bottom: calc(17rem + env(safe-area-inset-bottom, 0px));
+}

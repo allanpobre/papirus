@@ -928,7 +928,7 @@ export const PAGE_TOURS = {
       {
         target: '.player-combat',
         title: 'Combate',
-        body: 'A fila de turnos, com você marcado. Na sua vez, o celular vibra e mostra os seus ataques no meio da tela; depois, “Terminei” (na pipoca, você escolhe quem vem).',
+        body: 'A fila de turnos, com você marcado. Na sua vez, o celular vibra e mostra os seus ataques, no meio ou no pé da tela; depois, “Terminei” (na pipoca, você escolhe quem vem).',
         optional: true,
       },
       { target: '.luta-tab', title: 'O tabuleiro', body: 'Na sua vez, os quadrados acesos mostram até onde você anda: toque num deles. Toque num inimigo para mirar e ver a distância.', optional: true },
