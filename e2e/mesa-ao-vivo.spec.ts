@@ -762,6 +762,8 @@ test('o mestre pede um teste, põe inimigos prontos no combate e publica o diár
   const diario = brisa.locator('.codex-journal')
   await expect(diario).toContainText('Sessão 2 — A Torre')
   await expect(diario).toContainText('Ilsa observava da Torre.')
+  // Junto do resumo, quem jogou.
+  await expect(diario.locator('.codex-journal-facts').first()).toContainText('Taren')
   for (const scheme of ['light', 'dark'] as const) {
     await brisa.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
     await brisa.waitForTimeout(200)

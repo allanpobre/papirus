@@ -1,4 +1,4 @@
-import { Plus, Star, Sprout, X } from 'lucide-react'
+import { BookOpenText, Plus, Star, Sprout, X } from 'lucide-react'
 import { useState } from 'react'
 import { useImageSrc } from '../../images/resolve'
 import type { AtlasMap, Group, Session } from '../../model/schema'
@@ -62,7 +62,7 @@ function stepLine(st: RoadStep): string {
     .join(' · ')
 }
 
-export function GroupRoad({ group, sessions, openId, onOpen, onCreate }: { group: Group; sessions: Session[]; openId: string | null; onOpen: (id: string) => void; onCreate: () => void }) {
+export function GroupRoad({ group, sessions, openId, onOpen, onCreate, onRead }: { group: Group; sessions: Session[]; openId: string | null; onOpen: (id: string) => void; onCreate: () => void; onRead: () => void }) {
   const { universe, readOnly } = useWorkspace()
   const road = roadOf(universe, group.id)
   const stepOf = new Map(road.steps.map((st) => [st.session.id, st]))
@@ -79,6 +79,11 @@ export function GroupRoad({ group, sessions, openId, onOpen, onCreate }: { group
         <h2 className="road-title">{road.steps.length ? `${plural(road.steps.length, 'sessão', 'sessões')}, 1 caminho` : 'O caminho começa aqui'}</h2>
         <p className="muted small">{road.map ? 'Cada sessão desenha um trecho no mapa da campanha.' : 'Cada sessão jogada vira uma parada. Diga onde o grupo parou, e ela aparece no mapa.'}</p>
       </header>
+      {road.steps.length > 0 && (
+        <button type="button" className="btn road-read" onClick={onRead}>
+          <BookOpenText size={16} aria-hidden="true" /> A história até aqui
+        </button>
+      )}
       {road.map && <RoadMap map={road.map.map} points={road.map.points} last={road.steps.at(-1)!.number} />}
       <ol className="road-steps" aria-label="Sessões">
         {sessions.map((s) => {

@@ -7015,3 +7015,107 @@ html.is-tv.is-parada * {
 .player.has-dock:has(.player-vez) .player-main {
   padding-bottom: calc(17rem + env(safe-area-inset-bottom, 0px));
 }
+
+/* A história até aqui: a campanha para reler, uma noite por quadro, com a linha da estrada ao lado. */
+.road-read {
+  justify-content: center;
+  min-height: 44px;
+}
+.saga {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.saga:focus {
+  outline: none;
+}
+.saga-found summary {
+  min-height: 32px;
+  padding: 0.3rem 0;
+  color: var(--ink-2);
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.saga-night {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.35rem;
+  padding-left: 2.6rem;
+  overflow-wrap: anywhere;
+}
+.saga-night:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 34px;
+  bottom: -1.4rem;
+  left: 13px;
+  border-left: 2px dashed var(--line-strong);
+}
+.saga-num {
+  position: absolute;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #3766b0;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.saga-night h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+.saga-night h4 {
+  margin: 0 0 0.2rem;
+  font-size: 0.88rem;
+}
+.saga-night p {
+  margin: 0;
+}
+.saga-night .saga-line {
+  color: var(--ink-2);
+  font-size: 0.88rem;
+}
+.saga-line > svg,
+.saga-star svg,
+.saga-mine svg {
+  vertical-align: -2px;
+}
+.saga-star svg {
+  color: var(--accent);
+}
+.saga-mine {
+  margin-left: 0.45rem;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+.saga-recap {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.3rem 0;
+  line-height: 1.55;
+}
+.saga-found ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+.saga-open {
+  justify-self: start;
+  margin-top: 0.2rem;
+}
+.codex-journal-entry .codex-journal-facts {
+  color: var(--muted);
+  font-size: 0.88rem;
+}

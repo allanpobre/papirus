@@ -24,6 +24,7 @@ Onde mora cada coisa, em detalhe. O `CLAUDE.md` tem só o resumo: ler aqui a par
 - `import/` — trazer de outros apps (`foreignWorld.ts`: Obsidian/Markdown, Kanka, World Anvil, .zip via `fflate`).
 - `rpg/` — sistemas, fichas de jogo, rolagens, combate; `worldBonuses.ts` leva os bônus da espécie/cultura para a ficha de jogo.
 - `views/rpg/GmHero.tsx` — o alto do Painel do mestre (usa as peças `.entry` do Início).
+- `rpg/story.ts` + `views/rpg/StorySoFar.tsx` — “A história até aqui”: a campanha para reler (`nightsOf`) e, em `export/story.ts`, o arquivo para o grupo (`storyHtml`). O diário do celular (`share/snapshot.ts`, `journalOf`) usa as mesmas noites.
 - `rpg/road.ts` + `views/rpg/Road.tsx` — a estrada do grupo e as Estrelas e desejos (as do jogador em `player/PlayerVoice.tsx`, pelo canal da mesa).
 - `player/`, `share/` — celular do jogador, canal da mesa, compartilhar e presença ao vivo (`useLiveSync.ts`, com a ficha aberta).
 - `landing/` — a apresentação (`/`): `Landing.tsx`, telinhas em `Demos.tsx`, Mundo e Livro em `WorldDemos.tsx`.  Na publicação, `vite.apresentacao.ts` a escreve em HTML (para buscadores) e põe a imagem do link (`scripts/imagem-do-link.mjs`); por isso ela não pode exigir `window` ao desenhar.

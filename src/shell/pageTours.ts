@@ -724,6 +724,7 @@ export const PAGE_TOURS = {
     title: 'Sessões',
     steps: [
       { target: '.split-list[aria-label="Sessões"]', title: 'A estrada do grupo', body: 'Cada sessão jogada é uma parada, no mapa quando dá para saber onde o grupo parou. Crie a próxima e toque numa para abrir: número, data, preparação, registro e o que foi revelado nela.' },
+      { target: '.road-read', title: 'A história até aqui', body: 'A campanha inteira para reler, noite por noite: onde pararam, quem jogou, o resumo e o que descobriram. Dá para baixar e mandar ao grupo, sem os seus segredos.', optional: true },
       { target: '.road-wishes', title: 'Desejos para a próxima', body: 'O que o grupo pediu no fim da última sessão. Aparece também no “Preparar em 15 minutos”.', optional: true },
       { target: '.session-head', title: 'Começar e encerrar', body: '“Começar” abre a sessão na tela inteira; as rolagens vão para o registro dela. Ao encerrar, vêm as Estrelas e desejos (do que cada um gostou e o que quer ver), o app pergunta “O que aconteceu?” e o registro vai para Ideias, para você revisar com calma. Com o “Ano no mundo”, a sessão entra na Linha do tempo.', optional: true },
       { target: '.session-attendance', title: 'Quem joga', body: 'Cada personagem com o seu jogador. Quem não veio: o mestre conduz o personagem nesta sessão, ou ele fica de fora. Dá para marcar antes, ao planejar.', optional: true },
