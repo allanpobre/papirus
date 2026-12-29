@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { crossedLabels, forceLayout, placeLabels, separate, settleLabels, type Point, type SeparateBox } from './graph'
+import { crossedLabels, forceLayout, placeLabels, separate, settleLabels, startNear, type Point, type SeparateBox } from './graph'
 
 const box = (pos: Map<string, Point>) => {
   const xs = [...pos.values()].map((p) => p.x)
@@ -203,5 +203,19 @@ describe('nomes sem linha por cima', () => {
       expect(p.y - n.r).toBeGreaterThanOrEqual(4 - 0.001)
       expect(p.y + n.r).toBeLessThanOrEqual(height - 4 + 0.001)
     }
+  })
+})
+
+describe('mapa grande demais para abrir inteiro', () => {
+  const chain = Array.from({ length: 30 }, (_, i) => ({ from: `n${i}`, to: `n${i + 1}` }))
+  // "hub" liga-se a 20 fichas.
+  const star = Array.from({ length: 20 }, (_, i) => ({ from: 'hub', to: `s${i}` }))
+
+  it('cabendo inteiro, não filtra', () => expect(startNear(chain, 'n3', 100)).toBeNull())
+
+  it('começa pela ficha preferida, a dois passos', () => expect(startNear(chain, 'n3', 10)).toEqual({ id: 'n3', depth: 2 }))
+
+  it('sem preferida no mapa, começa pela mais ligada, e encurta a distância se ainda não couber', () => {
+    expect(startNear([...chain, ...star], 'fora', 10)).toEqual({ id: 'hub', depth: 1 })
   })
 })

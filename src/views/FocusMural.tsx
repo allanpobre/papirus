@@ -19,7 +19,7 @@ import { faceColor, initialOf } from '../ui/rosto'
  */
 const MAX = 8
 
-export function FocusMural({ centerId, onCenter, onFullGraph }: { centerId: string | null; onCenter: (id: string) => void; onFullGraph: () => void }) {
+export function FocusMural({ centerId, onCenter, onFullGraph }: { centerId: string | null; onCenter: (id: string) => void; onFullGraph: (centerId: string) => void }) {
   const { universe, bookId, go, peek } = useWorkspace()
   // A régua da história: só o que já vale naquela cena e, como o leitor, só o que ele já descobriu.
   const scenes = manuscriptOrder(universe)
@@ -72,7 +72,7 @@ export function FocusMural({ centerId, onCenter, onFullGraph }: { centerId: stri
             ))}
           </select>
         </label>
-        <button type="button" className="btn btn-ghost btn-sm" aria-label="Grafo completo" onClick={onFullGraph}>
+        <button type="button" className="btn btn-ghost btn-sm" aria-label="Grafo completo" onClick={() => onFullGraph(center.id)}>
           <Network size={15} aria-hidden="true" />
           <span>
             Grafo<span className="focus-graph-rest"> completo</span>
