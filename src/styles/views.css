@@ -20657,3 +20657,6 @@ body:has(.overlay-is-care) .toasts {
 /* Centenas de fichas: a que está fora da tela não é desenhada (o celular travava ao abrir e ao voltar). */
 .fichas-view:not(.is-table) .entity-list .entity-row { content-visibility: auto; contain-intrinsic-size: auto 56px; }
 .fichas-view:not(.is-table) .entity-list.is-cards .entity-row { contain-intrinsic-size: auto 265px; }
+
+/* Mundo grande: o grafo abre em volta de uma ficha, e diz isso. */
+.graph-near { margin: 0 0 0.5rem; text-align: center; color: var(--muted); }

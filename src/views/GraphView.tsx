@@ -4,12 +4,12 @@ import { FamilyTree } from './FamilyTree'
 import { familyLinks } from '../logic/family'
 import { Maximize, Minus, Network, Pause, Play, Plus, Search, SlidersHorizontal, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { forceLayout, neighborhood, placeLabels, separate, settleLabels, type GraphEdge, type LabelSpot, type Point } from '../logic/graph'
+import { forceLayout, neighborhood, placeLabels, separate, settleLabels, startNear, type GraphEdge, type LabelSpot, type Point } from '../logic/graph'
 import { activeAt, relationSentence, scopeLabel } from '../logic/relations'
 import { appearances } from '../logic/reader'
 import { formatDate } from '../logic/calendar'
 import { kindLabel, kindPlural } from '../model/labels'
-import type { Relation } from '../model/schema'
+import type { Relation, Universe } from '../model/schema'
 import { bookScenes, byId, entityName, chosenBook, sceneTitle } from '../model/universe'
 import { useStoryPoint } from '../state/storyPoint'
 import { useWorkspace } from '../state/workspace'
@@ -121,13 +121,40 @@ function useBoxSize(): [(el: HTMLElement | null) => void, { w: number; h: number
   return [ref, size]
 }
 
-/** Daqui para cima o desenho é "cheio": os nomes não tentam fugir das linhas. */
+/** Daqui para cima o desenho é "cheio": abre só em volta de uma ficha, e os nomes não tentam fugir das linhas. */
 const CROWDED = 150
+
+/** As linhas do grafo: as ligações (e quem está por trás delas) e, se pedido, o que vem de "fica em" e dos campos. */
+function graphEdges(universe: Universe, derived: boolean): Edge[] {
+  const list: Edge[] = []
+  for (const r of universe.relations) {
+    list.push({ id: r.id, from: r.fromId, to: r.toId, label: r.type, kind: 'relacao', relation: r, canon: r.canon })
+    r.via.forEach((v, i) => list.push({ id: `${r.id}-via-${i}`, from: v.entityId, to: r.fromId, label: v.role || 'com', kind: 'por-tras', relation: r }))
+  }
+  if (derived) {
+    for (const e of universe.entities) {
+      if (e.parentId) list.push({ id: `p-${e.id}`, from: e.id, to: e.parentId, label: 'fica em', kind: 'derivada' })
+      // Campos que apontam para fichas ("Mãe: Ilsa").
+      e.fields.forEach((f, i) => f.type === 'ficha' && f.ref && list.push({ id: `c-${e.id}-${i}`, from: e.id, to: f.ref, label: f.key.toLocaleLowerCase('pt-BR') || 'campo', kind: 'derivada' }))
+    }
+  }
+  return list
+}
+
+/** Com um livro escolhido, só as linhas entre quem entra no mapa dele. */
+function inBookOnly(universe: Universe, bookId: string | null): (e: Edge) => boolean {
+  if (!chosenBook(universe, bookId)) return () => true
+  const seen = appearances(bookScenes(universe, bookId), universe.entities).first
+  const scope = bookScope(universe, bookId)
+  const inMap = (id: string) => seen.has(id) || Boolean(scope?.belongs(id))
+  return (e) => inMap(e.from) && inMap(e.to)
+}
 
 /** Nova cara: o mural em foco primeiro (uma ficha e as ligações dela); o grafo completo a um toque. */
 export default function GraphView() {
   const { nav } = useWorkspace()
-  const [full, setFull] = useState(false)
+  // O grafo completo aberto, e a ficha que estava no centro do mural ao abrir.
+  const [full, setFull] = useState<{ around: string } | null>(null)
   const [center, setCenter] = useState<string | null>(nav.view === 'relacoes' ? (nav.id ?? null) : null)
   // Os quadros prontos (família, árvores, diplomacia) além do mural; a escolha fica no aparelho.
   const [mode, setMode] = useState<QuadroMode>(() => {
@@ -138,7 +165,7 @@ export default function GraphView() {
     setMode(m)
     remember('ligacoes-modo', m === 'mural' ? null : m)
   }
-  if (full) return <GraphCanvas onMural={() => setFull(false)} />
+  if (full) return <GraphCanvas around={full.around} onMural={() => setFull(null)} />
   return (
     <div className="view graph-view is-mural">
       <AreaHead current="relacoes" tour="relacoes" />
@@ -146,7 +173,7 @@ export default function GraphView() {
       {mode === 'mural' ? (
         <>
           <SuggestedLinks />
-          <FocusMural centerId={center} onCenter={setCenter} onFullGraph={() => setFull(true)} />
+          <FocusMural centerId={center} onCenter={setCenter} onFullGraph={(around) => setFull({ around })} />
         </>
       ) : (
         <QuadroBoard mode={mode} />
@@ -155,14 +182,17 @@ export default function GraphView() {
   )
 }
 
-function GraphCanvas({ onMural }: { onMural?: () => void }) {
+function GraphCanvas({ around = null, onMural }: { around?: string | null; onMural?: () => void }) {
   const { universe, nav, go, peek, bookId } = useWorkspace()
-  const [focusId, setFocusId] = useState<string | null>(nav.view === 'relacoes' ? (nav.id ?? null) : null)
-  const [depth, setDepth] = useState(2)
+  const asked = nav.view === 'relacoes' ? (nav.id ?? null) : null
+  // Mundo muito grande: o grafo abre só com quem está perto da ficha do mural (inteiro, travava o celular).
+  const [near] = useState(() => (asked ? null : startNear(graphEdges(universe, true).filter(inBookOnly(universe, bookId)), around, CROWDED)))
+  const [focusId, setFocusId] = useState<string | null>(asked ?? near?.id ?? null)
+  const [depth, setDepth] = useState(near?.depth ?? 2)
   const [showDerived, setShowDerived] = useState(true)
   const [onlyConnected, setOnlyConnected] = useState(true)
   const [hiddenKinds, setHiddenKinds] = useState<Set<string>>(new Set())
-  const [selected, setSelected] = useState<string | null>(focusId)
+  const [selected, setSelected] = useState<string | null>(asked)
   const [hovered, setHovered] = useState<string | null>(null)
   // A busca (a lupa, no celular): aberta ou não, e a ficha que acabou de ser achada (o anel pulsa um instante).
   const [findOpen, setFindOpen] = useState(false)
@@ -331,21 +361,8 @@ function GraphCanvas({ onMural }: { onMural?: () => void }) {
     return () => clearTimeout(t)
   }, [playing, sceneIndex, scenes.length])
 
-  const edges = useMemo<Edge[]>(() => {
-    const list: Edge[] = []
-    for (const r of universe.relations) {
-      list.push({ id: r.id, from: r.fromId, to: r.toId, label: r.type, kind: 'relacao', relation: r, canon: r.canon })
-      r.via.forEach((v, i) => list.push({ id: `${r.id}-via-${i}`, from: v.entityId, to: r.fromId, label: v.role || 'com', kind: 'por-tras', relation: r }))
-    }
-    if (showDerived) {
-      for (const e of universe.entities) {
-        if (e.parentId) list.push({ id: `p-${e.id}`, from: e.id, to: e.parentId, label: 'fica em', kind: 'derivada' })
-        // Campos que apontam para fichas ("Mãe: Ilsa").
-        e.fields.forEach((f, i) => f.type === 'ficha' && f.ref && list.push({ id: `c-${e.id}-${i}`, from: e.id, to: f.ref, label: f.key.toLocaleLowerCase('pt-BR') || 'campo', kind: 'derivada' }))
-      }
-    }
-    return list
-  }, [universe.relations, universe.entities, showDerived])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const edges = useMemo(() => graphEdges(universe, showDerived), [universe.relations, universe.entities, showDerived])
 
   // Em que cena cada ficha aparece pela primeira vez (no texto, no elenco, como POV ou lugar). Com um livro
   // escolhido, só entra no mapa quem aparece nele; num ponto da história, quem já apareceu até a cena.
@@ -707,6 +724,15 @@ function GraphCanvas({ onMural }: { onMural?: () => void }) {
           </Empty>
         )
       ) : (
+        <>
+        {near && nodes.some((n) => n.id === focusId) && (
+          <p className="graph-near small">
+            Só quem está perto de <strong>{entityName(universe, focusId!)}</strong>.{' '}
+            <button type="button" className="link-btn" onClick={() => { setFocusId(null); setSelected(null); setView({ x: 0, y: 0, k: 1 }) }}>
+              Ver todas as fichas
+            </button>
+          </p>
+        )}
         <div className="graph-wrap" ref={wrapRef}>
           <svg
             ref={svgRef}
@@ -912,6 +938,7 @@ function GraphCanvas({ onMural }: { onMural?: () => void }) {
             </aside>
           )}
         </div>
+        </>
       )}
 {nodes.length > 0 && (
       <p className="muted small graph-hint">

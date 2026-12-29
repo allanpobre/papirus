@@ -512,6 +512,18 @@ export function separate(pos: Map<string, Point>, boxes: Map<string, SeparateBox
   return out
 }
 
+/**
+ * Mapa grande demais para abrir inteiro (mais de `max` fichas ligadas): por qual ficha começar (a preferida, se
+ * estiver no mapa; senão a mais ligada) e até que distância. `null`: cabe inteiro.
+ */
+export function startNear(edges: GraphEdge[], prefer: string | null, max: number): { id: string; depth: number } | null {
+  const degree = new Map<string, number>()
+  for (const e of edges) for (const id of [e.from, e.to]) degree.set(id, (degree.get(id) ?? 0) + 1)
+  if (degree.size <= max) return null
+  const id = prefer && degree.has(prefer) ? prefer : [...degree].reduce((a, b) => (b[1] > a[1] ? b : a))[0]
+  return { id, depth: neighborhood(id, edges, 2).size <= max ? 2 : 1 }
+}
+
 /** Vizinhança de um nó até a profundidade indicada. */
 export function neighborhood(start: string, edges: GraphEdge[], depth: number): Set<string> {
   const seen = new Set([start])

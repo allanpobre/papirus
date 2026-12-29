@@ -13,6 +13,12 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-03-16a',
+    when: '29 de dezembro',
+    title: 'Grafo de mundo grande',
+    items: ['Com muitas fichas ligadas, o “Grafo completo” abre só com quem está perto da ficha do mural, sem travar. Para ver tudo, toque em “Ver todas as fichas”.'],
+  },
+  {
     id: '2027-03-15a',
     when: '29 de dezembro',
     title: 'Acertos no celular e mundos grandes mais leves',
