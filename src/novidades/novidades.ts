@@ -13,6 +13,12 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-03-17a',
+    when: '29 de dezembro',
+    title: 'A vez do jogador, sempre à mão',
+    items: ['No celular do jogador, os ataques, o dano e “Terminei” ficam no pé da tela enquanto é a vez dele, em qualquer aba. Fechar o aviso da vez não esconde mais o “Terminei”.'],
+  },
+  {
     id: '2027-03-16a',
     when: '29 de dezembro',
     title: 'Grafo de mundo grande',

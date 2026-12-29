@@ -244,8 +244,22 @@ test('na vez dele, o jogador anda com a própria peça pelo celular, e o mestre 
   await expect(tab.getByRole('button', { name: /^Goblin/ })).toBeVisible()
   // Terminou: a vez passa, e a peça dele não anda mais.
   const vez = taren.getByRole('region', { name: 'Sua vez, Taren' })
+  // Atacar e "Terminei" ficam no pé da tela, inteiros, sem rolar, e seguem nas outras abas.
+  for (const width of [360, 390]) {
+    await taren.setViewportSize({ width, height: 740 })
+    await taren.evaluate(() => scrollTo(0, 0))
+    await expect(vez.getByRole('button', { name: /Espada longa/ })).toBeInViewport({ ratio: 1 })
+    await expect(vez.getByRole('button', { name: 'Terminei' })).toBeInViewport({ ratio: 1 })
+  }
+  await expect(taren.getByRole('button', { name: 'Rolar como Taren' })).toHaveCount(0)
+  await taren.getByRole('navigation', { name: 'Partes da mesa' }).getByRole('button', { name: 'Eu' }).click()
+  await expect(vez.getByRole('button', { name: 'Terminei' })).toBeInViewport({ ratio: 1 })
+  await taren.getByRole('navigation', { name: 'Partes da mesa' }).getByRole('button', { name: 'Palco' }).click()
+  await vez.getByRole('button', { name: 'Terminei' }).click()
   await vez.getByRole('group', { name: 'Terminei: quem vem agora?' }).getByRole('button', { name: 'Goblin' }).click()
   await expect(page.getByRole('region', { name: 'Vez de Goblin' })).toBeVisible()
   await expect(taren.locator('.luta-dica')).toContainText('Vez de Goblin')
   await expect(tab.locator('.tabu-pode')).toHaveCount(0)
+  await expect(vez).toHaveCount(0)
+  await expect(taren.getByRole('button', { name: 'Rolar como Taren' })).toBeVisible()
 })

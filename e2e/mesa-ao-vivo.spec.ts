@@ -829,7 +829,27 @@ test('escudo e cartão: roteiro e cena, relógio, pipoca pelo celular e por lado
     await brisa.waitForTimeout(200)
     await expect.poll(() => audit(brisa)).toEqual([])
   }
-  await vez.getByRole('group', { name: 'Terminei: quem vem agora?' }).getByRole('button', { name: 'Goblin das falésias' }).click()
+  // Fechou o aviso para ver a mesa: a vez segue no pé da tela, e dá para terminar por ali.
+  await vez.getByRole('button', { name: 'Fechar' }).click()
+  const pe = brisa.getByRole('region', { name: 'Sua vez, Brisa' })
+  await expect(pe.getByRole('button', { name: /Rapieira/ })).toBeInViewport({ ratio: 1 })
+  for (const scheme of ['light', 'dark'] as const) {
+    await brisa.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
+    await brisa.waitForTimeout(200)
+    await expect.poll(() => audit(brisa)).toEqual([])
+  }
+  // Atacou: o dano e "Terminei" ficam à mão, sem o aviso voltar por cima.
+  await pe.getByRole('button', { name: /Rapieira/ }).click()
+  await brisa.getByRole('dialog', { name: 'Rapieira: em quem?' }).getByRole('button', { name: /^Goblin/ }).click()
+  const saiu = brisa.getByRole('dialog', { name: 'Quanto saiu no dado?' })
+  await saiu.getByRole('spinbutton').fill('19')
+  await saiu.getByRole('button', { name: 'Registrar' }).click()
+  await expect(pe.getByRole('button', { name: /^Rolar dano/ })).toBeInViewport({ ratio: 1 })
+  await expect(pe.getByRole('button', { name: 'Terminei' })).toBeInViewport({ ratio: 1 })
+  await expect(vez).toHaveCount(0)
+  await pe.getByRole('button', { name: 'Terminei' }).click()
+  await pe.getByRole('group', { name: 'Terminei: quem vem agora?' }).getByRole('button', { name: 'Goblin das falésias' }).click()
+  await expect(pe).toHaveCount(0)
   await expect(vez).toHaveCount(0)
   await expect(page.getByRole('list', { name: 'Fila de turnos' }).locator('.tq.is-now')).toContainText('Goblin')
   await gaveta(page, 'Registro')

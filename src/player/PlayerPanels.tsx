@@ -282,12 +282,16 @@ export function Feed({ feed }: { feed: FeedRoll[] }) {
   )
 }
 
-/** O que se faz na vez: os ataques a um toque, outra rolagem e "Terminei". */
+/**
+ * O que se faz na vez: os ataques a um toque, outra rolagem e "Terminei". No pé da tela do celular (`dock`)
+ * tudo cabe em duas linhas, e quem vem depois, na pipoca, só aparece ao tocar em "Terminei".
+ */
 export function TurnActs({
   me,
   combat,
   attacks,
   warn,
+  dock,
   onAttack,
   onOther,
   onDone,
@@ -297,11 +301,14 @@ export function TurnActs({
   attacks: CodexRoll[]
   /** Na grade: o alvo está fora do alcance deste ataque. */
   warn?: (a: CodexRoll) => string | null
+  dock?: boolean
   onAttack: (r: CodexRoll) => void
   onOther: () => void
   onDone: (to?: string) => void
 }) {
   const popcorn = combat.mode === 'pipoca'
+  const [passing, setPassing] = useState(false)
+  const pick = popcorn && (!dock || passing)
   const left = combat.order.filter((e) => !e.current && !e.acted && !e.down)
   const next = left.length ? left : combat.order.filter((e) => !e.down)
   return (
@@ -316,10 +323,12 @@ export function TurnActs({
           ))}
         </div>
       )}
-      <button type="button" className="btn btn-sm" onClick={onOther}>
-        <Dices size={15} /> Outra rolagem
-      </button>
-      {popcorn ? (
+      {!(dock && passing) && (
+        <button type="button" className="btn btn-sm player-other" onClick={onOther}>
+          <Dices size={15} /> Outra rolagem
+        </button>
+      )}
+      {pick ? (
         <div className="player-pass" role="group" aria-label="Terminei: quem vem agora?">
           <p className="player-moment-sub">{left.length ? 'Terminei: quem vem agora?' : 'Todos agiram. Quem começa a próxima rodada?'}</p>
           <div className="chips">
@@ -329,9 +338,14 @@ export function TurnActs({
               </button>
             ))}
           </div>
+          {dock && (
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setPassing(false)}>
+              Ainda não
+            </button>
+          )}
         </div>
       ) : (
-        <button type="button" className="btn btn-ghost player-done" onClick={() => onDone()}>
+        <button type="button" className={`btn ${dock ? '' : 'btn-ghost '}player-done`} onClick={() => (popcorn ? setPassing(true) : onDone())}>
           <Check size={16} /> Terminei
         </button>
       )}
