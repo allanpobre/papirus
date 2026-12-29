@@ -642,10 +642,11 @@ export const PAGE_TOURS = {
   convidar: {
     title: 'Convidar jogadores',
     steps: [
+      { title: 'Chamar quem vai jogar', body: 'Um link só para o grupo todo. Cada pessoa abre no próprio celular e escolhe o personagem dela.' },
       { target: '.invite-qr', title: 'O código', body: 'Cada jogador aponta a câmera do celular para o código e a mesa abre, sem conta e sem instalar nada.', optional: true },
       { target: '.invite-side', title: 'O link', body: 'Copie e mande no grupo de mensagens, ou use “Enviar” para escolher o aplicativo. É o mesmo link para todos.', optional: true },
       { target: '.invite:not(.is-on)', title: 'Criar o link', body: 'A primeira vez, crie o link do grupo. Ele continua o mesmo nas próximas sessões.', optional: true },
-      { target: '.invite-who', title: 'Conectados agora', body: 'Quem está com o link aberto, pelo personagem que escolheu. Aparece também no alto da Mesa, ao lado de “Convidar”.' },
+      { target: '.invite-who', title: 'Conectados agora', body: 'Quem está com o link aberto, pelo personagem que escolheu. Aparece também no alto da Mesa, ao lado de “Convidar”.', optional: true },
     ],
   },
 

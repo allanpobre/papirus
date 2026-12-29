@@ -206,10 +206,12 @@ function EndForm({ seed: s }: { seed: Seed }) {
 export function LooseEndDialog({ seed: s, onClose }: { seed: Seed; onClose: () => void }) {
   const { universe, undoable, readOnly } = useWorkspace()
   const [editing, setEditing] = useState(false)
+  // Um título comprido (uma pergunta inteira) tomava meia janela no celular: ele desce para o texto.
+  const long = nameOf(s).length > 60
   return (
     <Modal
-      about="Uma ponta solta é o que ficou no ar: algo que vai voltar ou uma pergunta sem resposta. Aqui está o caminho dela pelas cenas."
-      title={nameOf(s)}
+      about="Algo da história que ainda não se resolveu. A lista mostra as cenas por onde ela passa: toque numa para abrir. Embaixo, diga o que fazer com ela."
+      title={long ? 'Ponta solta' : nameOf(s)}
       onClose={onClose}
       size="lg"
       footer={
@@ -241,6 +243,7 @@ export function LooseEndDialog({ seed: s, onClose }: { seed: Seed; onClose: () =
         <EndForm seed={s} />
       ) : (
         <div className="end-read">
+          {long && <p className="end-title">{nameOf(s)}</p>}
           <p className={`small seed-status seed-${s.status}`}>{endSummary(universe, s)}</p>
           {s.description && <p>{s.description}</p>}
           {s.entityIds.length > 0 && <p className="small muted">Envolve {s.entityIds.map((id) => entityName(universe, id)).join(', ')}.</p>}

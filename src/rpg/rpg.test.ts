@@ -50,7 +50,7 @@ describe('fórmulas', () => {
     expect(expandFormula(sys.attributeFormula, { system: sys, sheet, attributeId: attr(sys, 'FOR').id })).toBe('1d20-2')
   })
 
-  it('estilo Ordem Paranormal: atributo é quantidade de d20; zero rola 2 e fica o pior', () => {
+  it('vários d20: atributo é quantidade de d20; zero rola 2 e fica o pior', () => {
     const sys = makeSystem('op')
     const agi = attr(sys, 'AGI').id
     const comTres = sheetOf(sys, { attributes: { [agi]: 3 } })
@@ -85,8 +85,8 @@ describe('leitura dos resultados', () => {
 
   it('d100: compara com a perícia e mostra o grau', () => {
     const sys = makeSystem('d100')
-    const sheet = sheetOf(sys, { skills: { [skill(sys, 'Encontrar').id]: 60 } })
-    const at = (n: number) => rollSkill(sys, sheet, skill(sys, 'Encontrar').id, fixed([(n - 1) / 100])).verdict
+    const sheet = sheetOf(sys, { skills: { [skill(sys, 'Procurar').id]: 60 } })
+    const at = (n: number) => rollSkill(sys, sheet, skill(sys, 'Procurar').id, fixed([(n - 1) / 100])).verdict
     expect(at(1)).toBe('Crítico')
     expect(at(12)).toBe('Sucesso extremo')
     expect(at(30)).toBe('Sucesso difícil')

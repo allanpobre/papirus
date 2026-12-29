@@ -119,3 +119,12 @@ test('o mestre vai da campanha ao fim da primeira sessão', async ({ page }) => 
   console.log('TOQUES ACUMULADOS POR ETAPA', JSON.stringify(marks()))
 })
 
+
+test('convite sem servidor: diz o que falta e não fala de quem está conectado', async ({ page }) => {
+  await page.goto('/app/?exemplo')
+  await irPara(page, /^Mesa/)
+  await page.getByRole('button', { name: 'Convidar jogadores' }).first().click()
+  const convite = page.getByRole('dialog', { name: 'Convidar jogadores' })
+  await expect(convite.getByRole('button', { name: 'Configurar o servidor' })).toBeVisible()
+  await expect(convite.getByText('Conectados agora')).toHaveCount(0)
+})

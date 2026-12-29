@@ -110,15 +110,19 @@ export function InvitePanel({ group, compact = false }: { group: Group; compact?
 
 /** A janela de convite, aberta pelo botão "Convidar" do alto da mesa. */
 export function InviteDialog({ group, onClose }: { group: Group; onClose: () => void }) {
+  // Sem servidor, ninguém tem como entrar: a lista de quem está conectado só confundia.
+  const { server } = useMesaLink(group)
   return (
     <Modal title="Convidar jogadores" size="md" onClose={onClose} help="convidar">
       <InvitePanel group={group} />
-      <section className="invite-who" aria-labelledby="convite-quem">
-        <h3 id="convite-quem" className="section-label">
-          <Users size={14} aria-hidden="true" /> Conectados agora
-        </h3>
-        <PresenceList groupId={group.id} empty={group.share ? 'Ninguém entrou ainda. Quem abrir o link aparece aqui.' : 'Quando o link estiver criado, quem entrar aparece aqui.'} />
-      </section>
+      {server && (
+        <section className="invite-who" aria-labelledby="convite-quem">
+          <h3 id="convite-quem" className="section-label">
+            <Users size={14} aria-hidden="true" /> Conectados agora
+          </h3>
+          <PresenceList groupId={group.id} empty={group.share ? 'Ninguém entrou ainda. Quem abrir o link aparece aqui.' : 'Quando o link estiver criado, quem entrar aparece aqui.'} />
+        </section>
+      )}
     </Modal>
   )
 }

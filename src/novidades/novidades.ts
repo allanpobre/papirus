@@ -13,6 +13,16 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: '2027-03-18a',
+    when: '29 de dezembro',
+    title: 'Modelos de RPG com listas próprias',
+    items: [
+      'As perícias e condições dos modelos “d20 direto”, “Vários d20”, “Porcentagem” e “Parada de dados” ficaram mais curtas e em palavras simples. Só vale para sistemas novos: as suas campanhas continuam como estão.',
+      'O clima “Paranormal” da Mesa agora se chama “Vigília”. As cores são as mesmas.',
+      'Uma ponta solta com título comprido não toma mais a janela inteira.',
+    ],
+  },
+  {
     id: '2027-03-17a',
     when: '29 de dezembro',
     title: 'A vez do jogador, sempre à mão',

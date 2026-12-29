@@ -20341,6 +20341,12 @@ body:has(.overlay-is-care) .toasts {
 .end-read > p {
   margin: 0;
 }
+.end-read > .end-title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
 .end-path {
   display: grid;
   margin: 0;

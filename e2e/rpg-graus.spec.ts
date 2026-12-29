@@ -24,15 +24,15 @@ test('vários d20: o treino da perícia num seletor de graus, e o total certo no
   await modo.getByRole('button', { name: 'Editar' }).click()
 
   // O grau põe o número; mudar o número para outro valor vira "Outro".
-  const treino = page.getByRole('combobox', { name: 'Treino de Ocultismo' })
+  const treino = page.getByRole('combobox', { name: 'Treino de Lendas e símbolos' })
   await expect(treino).toHaveValue('0')
   await treino.selectOption({ label: 'Veterano (+10)' })
-  await expect(page.getByRole('textbox', { name: 'Valor de Ocultismo' })).toHaveValue('10')
+  await expect(page.getByRole('textbox', { name: 'Valor de Lendas e símbolos' })).toHaveValue('10')
   await page.getByRole('textbox', { name: 'Valor de Furtividade' }).fill('7')
   await expect(page.getByRole('combobox', { name: 'Treino de Furtividade' })).toHaveValue('outro')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 
   // No Jogar, a perícia treinada soma o grau.
   await modo.getByRole('button', { name: 'Jogar' }).click()
-  await expect(page.getByRole('button', { name: /^Ocultismo/ })).toContainText('+10')
+  await expect(page.getByRole('button', { name: /^Lendas e símbolos/ })).toContainText('+10')
 })

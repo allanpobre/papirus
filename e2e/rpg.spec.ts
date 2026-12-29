@@ -19,7 +19,7 @@ async function newUniverseWithTable(page: Page) {
 test('mesa com sistema pronto: ficha, rolagem de perícia e registro na sessão', async ({ page }) => {
   await newUniverseWithTable(page)
   await page.getByRole('combobox', { name: 'Sistema do grupo' }).selectOption({ label: '+ Novo: Vários d20, fica o maior' })
-  await expect(page.getByText(/5 atributos, 4 recursos, 28 perícias/)).toBeVisible()
+  await expect(page.getByText(/5 atributos, 4 recursos, 18 perícias/)).toBeVisible()
 
   // Sessão em andamento: as rolagens vão para o registro.
   await page.getByRole('button', { name: /Planejar sessão 1/ }).click()
@@ -298,9 +298,9 @@ test('campanha de d20 direto: criar, montar a ficha e jogar com dado físico', a
   await page.keyboard.press('Enter')
   await expect(page.locator('.sp-item')).toContainText('tochas3')
   await page.getByRole('button', { name: 'Condição', exact: true }).click()
-  await page.getByRole('dialog', { name: 'Condições' }).getByRole('button', { name: 'Abalado' }).click()
+  await page.getByRole('dialog', { name: 'Condições' }).getByRole('button', { name: 'Assustado' }).click()
   await page.getByRole('dialog', { name: 'Condições' }).getByRole('button', { name: 'Fechar' }).click()
-  await expect(page.getByRole('button', { name: 'Tirar a condição Abalado' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Tirar a condição Assustado' })).toBeVisible()
 })
 
 test('o jogador vê a ficha completa no Codex, só para consultar', async ({ page, context, baseURL }) => {
